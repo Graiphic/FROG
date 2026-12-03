@@ -41,7 +41,7 @@ class SourceReference:
         query = urlencode((("profile", PROFILE), ("symbol", self.symbol),
                            ("origin", self.origin), ("manifest", self.manifest_sha256),
                            ("contract", self.contract_sha256)))
-        return "bfrog:///" + path + "?" + query
+        return "frp:///" + path + "?" + query
 
 
 def parse_source_reference(value: str) -> SourceReference:
@@ -51,7 +51,7 @@ def parse_source_reference(value: str) -> SourceReference:
         length = len(value.encode("utf-8"))
     except UnicodeError:
         fail("library.reference_invalid", "/reference", "The source reference is not UTF-8 text.")
-    if not value.startswith("bfrog:///") or length > 8192 or "\0" in value:
+    if not value.startswith("frp:///") or length > 8192 or "\0" in value:
         fail("library.reference_invalid", "/reference", "Expected a bounded source library reference.")
     try:
         uri = urlsplit(value)
@@ -61,7 +61,7 @@ def parse_source_reference(value: str) -> SourceReference:
         query = dict(pairs)
     except (ValueError, UnicodeError):
         fail("library.reference_invalid", "/reference", "Malformed source library reference.")
-    if uri.scheme != "bfrog" or uri.netloc or uri.fragment or len(parts) != 4 or any(not x for x in parts) or len(pairs) != len(query) or set(query) != {"profile", "symbol", "origin", "manifest", "contract"}:
+    if uri.scheme != "frp" or uri.netloc or uri.fragment or len(parts) != 4 or any(not x for x in parts) or len(pairs) != len(query) or set(query) != {"profile", "symbol", "origin", "manifest", "contract"}:
         fail("library.reference_invalid", "/reference", "Unknown or ambiguous source reference fields.")
     if query["profile"] != PROFILE or not query["symbol"] or not 1 <= len(query["origin"]) <= 512 or not _DIGEST.fullmatch(query["manifest"]) or not _DIGEST.fullmatch(query["contract"]) or any(ord(c) < 32 or ord(c) == 127 for x in (*parts, query["symbol"], query["origin"]) for c in x):
         fail("library.reference_invalid", "/reference", "Unsupported profile or incomplete pinned export identity.")

@@ -42,18 +42,18 @@ from sdk.ecosystem.manager import inspect_install
 
 
 MANIFESTS = [
-    ("library-source.json", ".bfrog", "plan_library_install"),
-    ("library-compiled.json", ".bfrog", "plan_library_install"),
-    ("library-mixed.json", ".bfrog", "plan_library_install"),
+    ("library-source.json", ".frp", "plan_library_install"),
+    ("library-compiled.json", ".frp", "plan_library_install"),
+    ("library-mixed.json", ".frp", "plan_library_install"),
     ("project.json", ".pfrog", "prepare_working_copy"),
     ("example.json", ".efrog", "preview_then_working_copy"),
     ("bridge.json", ".bridgefrog", "plan_bridge_install"),
     ("driver.json", ".driverfrog", "plan_driver_prerequisites"),
 ]
 INVALID_MANIFESTS = [
-    ("future-format.json", ".bfrog", "contract.format_version", "/format_version"),
-    ("duplicate-contribution.json", ".bfrog", "contract.duplicate_identity", "/contributions/1"),
-    ("inline-widget-definition.json", ".bfrog", "contract.schema", "/contributions/0/contract"),
+    ("future-format.json", ".frp", "contract.format_version", "/format_version"),
+    ("duplicate-contribution.json", ".frp", "contract.duplicate_identity", "/contributions/1"),
+    ("inline-widget-definition.json", ".frp", "contract.schema", "/contributions/0/contract"),
     ("working-copy-installs-palette.json", ".efrog", "contract.contribution_profile", "/contributions/0"),
 ]
 
@@ -296,7 +296,7 @@ def test_s003_invalid_fixtures_fail_in_both_cli_consumers(tmp_path, name, suffix
 @pytest.mark.parametrize("name,suffix,_action", MANIFESTS)
 def test_s003_suffix_does_not_override_content_profile(name, suffix, _action):
     document = fixture(name)
-    wrong_suffix = ".pfrog" if suffix != ".pfrog" else ".bfrog"
+    wrong_suffix = ".pfrog" if suffix != ".pfrog" else ".frp"
     rejects(lambda: validate_manifest(document, wrong_suffix), "contract.suffix_profile", "/profile")
     assert validate_manifest(document, suffix.upper()) == document
 
@@ -316,15 +316,15 @@ def test_s003_ambiguous_json_has_no_partial_plan_and_no_rewrite(tmp_path, raw, c
     path = tmp_path / "ambiguous.json"
     path.write_bytes(raw)
     for consumer in (prepare_build, inspect_install):
-        rejects(lambda: consumer(path, ".bfrog"), code, "/")
+        rejects(lambda: consumer(path, ".frp"), code, "/")
     assert path.read_bytes() == raw
 
 
 def test_s003_manifest_read_errors_and_budget_are_explicit(tmp_path):
-    rejects(lambda: inspect_manifest(tmp_path / "missing.json", ".bfrog"), "contract.source_not_found", "/")
+    rejects(lambda: inspect_manifest(tmp_path / "missing.json", ".frp"), "contract.source_not_found", "/")
     path = tmp_path / "oversize.json"
     path.write_bytes(b" " * (MAX_MANIFEST_BYTES + 1))
-    rejects(lambda: inspect_manifest(path, ".bfrog"), "contract.resource_limit", "/")
+    rejects(lambda: inspect_manifest(path, ".frp"), "contract.resource_limit", "/")
 
 
 @pytest.mark.parametrize("unsafe", [
@@ -334,7 +334,7 @@ def test_s003_manifest_read_errors_and_budget_are_explicit(tmp_path):
 ])
 def test_s003_nonportable_inventory_paths_are_rejected(unsafe):
     document = changed(fixture("library-source.json"), ("files", 2, "path"), unsafe)
-    rejects(lambda: validate_manifest(document, ".bfrog"), "contract.path", "/files/2/path")
+    rejects(lambda: validate_manifest(document, ".frp"), "contract.path", "/files/2/path")
 
 
 @pytest.mark.parametrize("field", ["files", "contributions", "dependencies", "targets"])
@@ -342,19 +342,19 @@ def test_s003_duplicate_identity_has_location(field):
     document = fixture("library-compiled.json" if field == "targets" else "library-source.json")
     document[field].append(copy.deepcopy(document[field][0]))
     pointer = f"/{field}/{len(document[field]) - 1}"
-    rejects(lambda: validate_manifest(document, ".bfrog"), "contract.duplicate_identity", pointer)
+    rejects(lambda: validate_manifest(document, ".frp"), "contract.duplicate_identity", pointer)
 
 
 def test_s003_case_insensitive_inventory_alias_and_dependency_identity_are_rejected():
     document = fixture("library-source.json")
     document["files"].append(changed(document["files"][0], ("path",), "license.TXT"))
-    rejects(lambda: validate_manifest(document, ".bfrog"), "contract.duplicate_identity", "/files/3")
+    rejects(lambda: validate_manifest(document, ".frp"), "contract.duplicate_identity", "/files/3")
     document = fixture("library-source.json")
     alias = changed(document["dependencies"][0], ("id",), "another.alias")
     document["dependencies"].append(alias)
-    rejects(lambda: validate_manifest(document, ".bfrog"), "contract.duplicate_identity", "/dependencies/1")
+    rejects(lambda: validate_manifest(document, ".frp"), "contract.duplicate_identity", "/dependencies/1")
     alias["identity"]["publisher"] = "org.example.other-fixture-publisher"
-    assert validate_manifest(document, ".bfrog")["dependencies"] == document["dependencies"]
+    assert validate_manifest(document, ".frp")["dependencies"] == document["dependencies"]
 
 
 @pytest.mark.parametrize("path,value,code,pointer", [
@@ -368,7 +368,7 @@ def test_s003_case_insensitive_inventory_alias_and_dependency_identity_are_rejec
 def test_s003_references_and_unknown_contract_values_fail(path, value, code, pointer):
     document = changed(fixture("library-source.json"), path, value)
     before = copy.deepcopy(document)
-    rejects(lambda: validate_manifest(document, ".bfrog"), code, pointer)
+    rejects(lambda: validate_manifest(document, ".frp"), code, pointer)
     assert document == before
 
 
@@ -380,7 +380,7 @@ def test_s004_manifest_cannot_become_second_semantic_registry(kind, definition):
     document = fixture("library-source.json")
     document["contributions"][0]["kind"] = kind
     document["contributions"][0]["contract"].update(definition)
-    rejects(lambda: validate_manifest(document, ".bfrog"), "contract.schema", "/contributions/0/contract")
+    rejects(lambda: validate_manifest(document, ".frp"), "contract.schema", "/contributions/0/contract")
 
 
 @pytest.mark.parametrize("profile,forbidden_kind", [
@@ -394,7 +394,7 @@ def test_s003_contributions_respect_distribution_profile(profile, forbidden_kind
         document["contributions"] = fixture("library-source.json")["contributions"]
         document["contributions"][0]["payload"] = document["entry_point"]
     document["contributions"][0]["kind"] = forbidden_kind
-    suffix = {"library": ".bfrog", "project": ".pfrog", "example": ".efrog",
+    suffix = {"library": ".frp", "project": ".pfrog", "example": ".efrog",
               "bridge": ".bridgefrog", "driver": ".driverfrog"}[profile]
     rejects(lambda: validate_manifest(document, suffix), "contract.contribution_profile", "/contributions/0")
 
@@ -403,28 +403,28 @@ def test_s003_contributions_respect_distribution_profile(profile, forbidden_kind
                                        ("library-compiled.json", "mixed")])
 def test_s003_content_mode_cannot_disguise_declared_files(name, mode):
     document = changed(fixture(name), ("content_mode",), mode)
-    rejects(lambda: validate_manifest(document, ".bfrog"), "contract.content_mode", "/content_mode")
+    rejects(lambda: validate_manifest(document, ".frp"), "contract.content_mode", "/content_mode")
 
 
 def test_s003_compiled_only_cannot_silently_include_source_files():
     document = changed(fixture("library-mixed.json"), ("content_mode",), "compiled")
-    rejects(lambda: validate_manifest(document, ".bfrog"), "contract.content_mode", "/content_mode")
+    rejects(lambda: validate_manifest(document, ".frp"), "contract.content_mode", "/content_mode")
 
 
 def test_s003_compiled_requires_artifact_and_target_points_to_artifact():
     document = fixture("library-compiled.json")
     next(f for f in document["files"] if f["role"] == "artifact")["role"] = "asset"
-    rejects(lambda: validate_manifest(document, ".bfrog"), "contract.content_mode", "/content_mode")
+    rejects(lambda: validate_manifest(document, ".frp"), "contract.content_mode", "/content_mode")
     document = fixture("library-compiled.json")
     document["targets"][0]["artifact"] = document["license"]["path"]
     document["targets"][0]["sha256"] = document["files"][0]["sha256"]
-    rejects(lambda: validate_manifest(document, ".bfrog"), "contract.content_mode", "/targets/0/artifact")
+    rejects(lambda: validate_manifest(document, ".frp"), "contract.content_mode", "/targets/0/artifact")
 
 
 @pytest.mark.parametrize("version", ["0.0.9", "0.2.0"])
 def test_s003_dependency_version_must_be_inside_declared_half_open_interval(version):
     document = changed(fixture("library-source.json"), ("dependencies", 0, "identity", "version"), version)
-    rejects(lambda: validate_manifest(document, ".bfrog"), "contract.version_constraint", "/dependencies/0/identity/version")
+    rejects(lambda: validate_manifest(document, ".frp"), "contract.version_constraint", "/dependencies/0/identity/version")
 
 
 @pytest.mark.parametrize("path,value,pointer", [
@@ -437,7 +437,7 @@ def test_s003_dependency_version_must_be_inside_declared_half_open_interval(vers
 ])
 def test_s003_entitlement_rights_consumption_phases_and_locations_are_not_interchangeable(path, value, pointer):
     document = changed(fixture("library-source.json"), path, value)
-    rejects(lambda: validate_manifest(document, ".bfrog"), "contract.schema", pointer)
+    rejects(lambda: validate_manifest(document, ".frp"), "contract.schema", pointer)
 
 
 def test_s003_new_dependency_axes_are_mandatory_and_preserved():
@@ -447,15 +447,15 @@ def test_s003_new_dependency_axes_are_mandatory_and_preserved():
     dependency["required_location"] = "target"
     dependency["installation_scope"] = "machine"
     document["required_rights"] = ["develop", "update"]
-    assert validate_manifest(document, ".bfrog") == document
+    assert validate_manifest(document, ".frp") == document
     for field in ("consumption_phases", "required_location", "installation_scope"):
         incomplete = copy.deepcopy(document)
         del incomplete["dependencies"][0][field]
-        rejects(lambda: validate_manifest(incomplete, ".bfrog"), "contract.schema", "/dependencies/0")
+        rejects(lambda: validate_manifest(incomplete, ".frp"), "contract.schema", "/dependencies/0")
     legacy = copy.deepcopy(document)
     legacy["dependencies"][0]["scopes"] = ["build"]
     legacy["dependencies"][0]["location"] = "machine"
-    rejects(lambda: validate_manifest(legacy, ".bfrog"), "contract.schema", "/dependencies/0")
+    rejects(lambda: validate_manifest(legacy, ".frp"), "contract.schema", "/dependencies/0")
 
 
 @pytest.mark.parametrize("surrogate", ["\ud800", "\udfff"])
@@ -636,7 +636,7 @@ def test_s083_fingerprint_is_deterministic_for_unordered_contract_sets_without_m
 
 @pytest.mark.parametrize("bad", [None, [], "0.1"])
 def test_s003_wrong_root_values_raise_contract_diagnostics(bad):
-    rejects(lambda: validate_manifest(bad, ".bfrog"), "contract.schema", "/")
+    rejects(lambda: validate_manifest(bad, ".frp"), "contract.schema", "/")
     context, capabilities = context_inputs()
     rejects(lambda: negotiate_bridge(context, bad, capabilities), "contract.schema", "/")
 

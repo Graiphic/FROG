@@ -59,7 +59,7 @@ def test_legacy_compiled_library_keeps_its_original_frontend_requirement():
     before = copy.deepcopy(document)
     assert "frontend_provenance" in document["targets"][0]
     assert "build_provenance" not in document["targets"][0]
-    assert validate_manifest(document, ".bfrog") == before
+    assert validate_manifest(document, ".frp") == before
     assert document == before and path.read_bytes() == raw
 
 
@@ -88,7 +88,7 @@ def test_validator_checks_the_inventory_for_the_actual_chosen_provenance(native)
     reject(document, ".bridgefrog", "contract.missing_inventory", f"/targets/0/{chosen}")
 
 
-@pytest.mark.parametrize("profile,suffix", [("library", ".bfrog"), ("driver", ".driverfrog")])
+@pytest.mark.parametrize("profile,suffix", [("library", ".frp"), ("driver", ".driverfrog")])
 def test_native_build_provenance_is_not_a_substitute_for_other_profiles(profile, suffix):
     document = library()
     document["profile"] = profile

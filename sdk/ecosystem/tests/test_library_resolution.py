@@ -51,7 +51,7 @@ def library(tmp_path, name, version="1.0.0", *, deps=(), origin=ORIGIN, content=
     }
     descriptor = package / "manifest.json"
     descriptor.write_text(json.dumps(manifest), encoding="utf-8")
-    archive = package / (name + ".bfrog")
+    archive = package / (name + ".frp")
     build_archive(descriptor, package, archive)
     return LocalLibraryArchive(archive, origin)
 
@@ -126,7 +126,7 @@ def test_s074_same_version_changed_content_invalidates_lock(tmp_path):
 
 def test_resolution_can_be_cancelled_before_opening_an_archive(tmp_path):
     with pytest.raises(ContractError) as rejected:
-        resolve_library_lock(LocalLibraryArchive(tmp_path / "absent.bfrog", ORIGIN), [],
+        resolve_library_lock(LocalLibraryArchive(tmp_path / "absent.frp", ORIGIN), [],
                              "run", cancelled=lambda: True)
     assert rejected.value.code == "archive.cancelled"
 

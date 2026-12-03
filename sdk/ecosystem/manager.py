@@ -75,7 +75,7 @@ def local_bridge_command(argv):
 
 
 def resolve_library_command(argv):
-    parser = argparse.ArgumentParser(description="Resolve a .bfrog dependency lock using only explicit local archives.")
+    parser = argparse.ArgumentParser(description="Resolve a .frp dependency lock using only explicit local archives.")
     parser.add_argument("archive", type=Path)
     parser.add_argument("--origin", required=True)
     parser.add_argument("--phase", choices=PHASES, required=True)
@@ -100,7 +100,7 @@ def source_library_command(argv):
     # Same codec/closure/reference implementation for a CLI author and Studio.
     # Listing is not installation, semantic admission or an execution claim.
     from sdk.ecosystem.source_library import capture_source_library
-    parser = argparse.ArgumentParser(description="Inspect pinned callable source-document exports in a local .bfrog.")
+    parser = argparse.ArgumentParser(description="Inspect pinned callable source-document exports in a local .frp.")
     parser.add_argument("archive", type=Path)
     parser.add_argument("--origin", required=True)
     parser.add_argument("--phase", choices=PHASES, default="build")
@@ -128,7 +128,7 @@ def install_source_library_command(argv):
     """Use the same verified codec, then the native owner's transaction engine."""
     import tempfile
     from sdk.ecosystem.source_library import capture_source_library
-    parser = argparse.ArgumentParser(description="Install a self-contained source-document .bfrog locally.")
+    parser = argparse.ArgumentParser(description="Install a self-contained source-document .frp locally.")
     parser.add_argument("archive", type=Path)
     parser.add_argument("--origin", required=True)
     parser.add_argument("--root", type=Path, required=True)
