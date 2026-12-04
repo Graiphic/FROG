@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Editable FROG project library",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "format_version", "id", "name", "version", "members"],
+  "properties": {
+    "format": {"const": "frog.project.library"},
+    "format_version": {"const": 1},
+    "id": {"$ref": "#/$defs/id"},
+    "name": {"$ref": "#/$defs/label"},
+    "version": {"$ref": "#/$defs/label"},
+    "description": {"type": "string"},
+    "documentation_url": {"type": "string"},
+    "icon": {"type": "string"},
+    "edit_locked": {"type": "boolean", "default": false},
+    "friends": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "library_membership": {"$ref": "#/$defs/membership"},
+    "members": {"type": "array", "maxItems": 65536, "items": {"$ref": "#/$defs/member"}}
+  },
+  "$defs": {
+    "label": {"type": "string", "minLength": 1, "maxLength": 1024},
+    "id": {"type": "string", "minLength": 1, "maxLength": 256, "pattern": "^[^ /\\\\#?%\\u0000-\\u001f\\u007f]+$"},
+    "path": {"type": "string", "minLength": 1, "description": "Portable relative path with forward slashes; only leading .. segments are permitted."},
+    "membership": {
+      "type": "object", "additionalProperties": false,
+      "required": ["library_id", "member_id", "library_path"],
+      "properties": {"library_id": {"$ref": "#/$defs/id"}, "member_id": {"$ref": "#/$defs/id"}, "library_path": {"$ref": "#/$defs/path"}}
+    },
+    "member": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "kind", "scope"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "name": {"$ref": "#/$defs/label"},
+        "parent_id": {"type": "string"},
+        "kind": {"enum": ["folder", "frog", "class", "type_definition", "library", "resource"]},
+        "scope": {"enum": ["not_specified", "public", "private", "community"]},
+        "path": {"type": "string"}, "target_id": {"type": "string"}, "export_id": {"type": "string"}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "folder"}}},
+         "then": {"properties": {"path": {"const": ""}, "target_id": {"const": ""}, "export_id": {"const": ""}}},
+         "else": {"required": ["path"], "properties": {"path": {"$ref": "#/$defs/path"}, "scope": {"enum": ["public", "private", "community"]}}}},
+        {"if": {"properties": {"kind": {"enum": ["frog", "class", "type_definition", "library"]}}},
+         "then": {"required": ["target_id"], "properties": {"target_id": {"$ref": "#/$defs/id"}}}},
+        {"if": {"properties": {"kind": {"const": "frog"}}},
+         "then": {"required": ["export_id"], "properties": {"export_id": {"$ref": "#/$defs/id"}}},
+         "else": {"properties": {"export_id": {"const": ""}}}}
+      ]
+    }
+  }
+}

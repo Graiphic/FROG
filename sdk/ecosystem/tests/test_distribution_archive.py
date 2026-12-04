@@ -54,6 +54,23 @@ def test_s005_all_profiles_round_trip_and_are_reproducible(tmp_path, fixture):
             assert archive.read(file["path"]) == (source / file["path"]).read_bytes()
 
 
+@pytest.mark.parametrize("fixture", ["library-source", "library-compiled", "library-mixed"])
+def test_only_frp_opens_and_builds_library_packages(tmp_path, fixture):
+    source, manifest, descriptor = payload(tmp_path, fixture)
+    current = tmp_path / "Library.FRP"
+    retired = tmp_path / "Library.bfrog"
+    build_archive(descriptor, source, current)
+    assert inspect_archive(current) == manifest
+    with pytest.raises(ContractError) as error:
+        build_archive(descriptor, source, retired)
+    assert error.value.code == "contract.suffix_profile"
+    assert not retired.exists()
+    retired.write_bytes(current.read_bytes())
+    with pytest.raises(ContractError) as error:
+        inspect_archive(retired)
+    assert error.value.code == "contract.suffix_profile"
+
+
 @pytest.mark.parametrize(("defect", "code"), [
     ("hash", "archive.hash"), ("size", "archive.size"), ("extra", "archive.inventory"),
     ("missing", "archive.inventory"), ("traversal", "contract.path"),
@@ -66,7 +83,7 @@ def test_s005_all_profiles_round_trip_and_are_reproducible(tmp_path, fixture):
 ])
 def test_s006_s079_invalid_archive_is_refused(tmp_path, defect, code):
     source, manifest, _ = payload(tmp_path, "library-source")
-    output = tmp_path / ("invalid.pfrog" if defect == "suffix" else "invalid.bfrog")
+    output = tmp_path / ("invalid.pfrog" if defect == "suffix" else "invalid.frp")
     item = manifest["files"][0]
     if defect == "revision":
         manifest["format_version"] = "99"
@@ -118,7 +135,7 @@ def test_s006_s079_invalid_archive_is_refused(tmp_path, defect, code):
 
 def test_failed_and_duplicate_assembly_preserve_previous_output(tmp_path):
     source, manifest, descriptor = payload(tmp_path, "library-source")
-    output = tmp_path / "library.bfrog"
+    output = tmp_path / "library.frp"
     build_archive(descriptor, source, output)
     initial = output.read_bytes()
     with pytest.raises(ContractError, match="already exists"):
@@ -126,16 +143,16 @@ def test_failed_and_duplicate_assembly_preserve_previous_output(tmp_path):
     first = source / manifest["files"][0]["path"]
     first.write_bytes(b"!" + first.read_bytes()[1:])
     with pytest.raises(ContractError) as rejected:
-        build_archive(descriptor, source, tmp_path / "new.bfrog")
+        build_archive(descriptor, source, tmp_path / "new.frp")
     assert rejected.value.code == "archive.hash"
     assert output.read_bytes() == initial
-    assert not (tmp_path / "new.bfrog").exists()
+    assert not (tmp_path / "new.frp").exists()
     assert not list(tmp_path.glob(".frog-distribution-*"))
 
 
 def test_archive_directory_budget_is_checked_before_parsing(tmp_path, monkeypatch):
     source, _, descriptor = payload(tmp_path, "library-source")
-    output = tmp_path / "library.bfrog"
+    output = tmp_path / "library.frp"
     build_archive(descriptor, source, output)
     monkeypatch.setattr(codec, "MAX_CENTRAL_BYTES", 1)
 
@@ -150,7 +167,7 @@ def test_archive_directory_budget_is_checked_before_parsing(tmp_path, monkeypatc
 
 def test_verified_staging_and_interruption_leave_the_host_root_clean(tmp_path):
     source, manifest, descriptor = payload(tmp_path, "library-source")
-    output = tmp_path / "library.bfrog"
+    output = tmp_path / "library.frp"
     build_archive(descriptor, source, output)
     parent = tmp_path / "staging"
     parent.mkdir()
@@ -172,7 +189,7 @@ def test_verified_staging_and_interruption_leave_the_host_root_clean(tmp_path):
 
 def test_cli_build_and_inspect_share_the_manifest_without_granting_trust(tmp_path):
     source, manifest, descriptor = payload(tmp_path, "library-source")
-    output = tmp_path / "Unicode é and spaces.bfrog"
+    output = tmp_path / "Unicode é and spaces.frp"
 
     def command(module, *arguments):
         result = subprocess.run(

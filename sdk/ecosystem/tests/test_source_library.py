@@ -43,7 +43,7 @@ def library(tmp_path, *, package="addition", version="1.0.0", contribution=True)
                 "dependencies": [], "license": {"expression": "Apache-2.0", "path": "LICENSE"}, "required_rights": ["build"]}
     descriptor = folder / "manifest.json"
     descriptor.write_text(json.dumps(manifest), encoding="utf-8")
-    archive = folder / (package + ".bfrog")
+    archive = folder / (package + ".frp")
     build_archive(descriptor, folder, archive)
     return LocalLibraryArchive(archive, "local:test"), source
 
@@ -98,7 +98,7 @@ def test_native_install_never_searches_path_for_a_missing_host(tmp_path, capsys)
 def test_real_fixture_producer_preserves_authored_ports_wires_and_panel(tmp_path):
     from sdk.ecosystem import source_library
     producer = Path(source_library.__file__).parent / "examples/source-document-library/build.py"
-    output, consumer = tmp_path / "addition.bfrog", tmp_path / "consumer.frog"
+    output, consumer = tmp_path / "addition.frp", tmp_path / "consumer.frog"
     completed = subprocess.run([sys.executable, "-B", "-X", "utf8", str(producer), "--output", str(output),
         "--consumer", str(consumer), "--origin", "local:studio"], capture_output=True, text=True, check=True)
     receipt = json.loads(completed.stdout)
@@ -118,7 +118,7 @@ def test_real_fixture_producer_preserves_authored_ports_wires_and_panel(tmp_path
 def test_real_fixture_producer_refuses_an_existing_consumer_before_any_output(tmp_path):
     from sdk.ecosystem import source_library
     producer = Path(source_library.__file__).parent / "examples/source-document-library/build.py"
-    output, consumer = tmp_path / "not-created.bfrog", tmp_path / "keep.frog"
+    output, consumer = tmp_path / "not-created.frp", tmp_path / "keep.frog"
     consumer.write_bytes(b"existing user document")
     completed = subprocess.run([sys.executable, "-B", str(producer), "--output", str(output),
         "--consumer", str(consumer)], capture_output=True, text=True, check=False)
@@ -133,6 +133,9 @@ def test_pinned_source_export_uses_verified_bytes_and_existing_archive_lifetime(
         entry = captured.exports[0]
         reference = entry.reference.encode()
         assert parse_source_reference(reference) == entry.reference
+        assert reference.startswith("frp:///")
+        with refused("library.reference_invalid"):
+            parse_source_reference("bfrog" + reference[3:])
         snapshot = captured.resolve(reference)
         assert snapshot.bytes == source and snapshot.sha256 == hashlib.sha256(source).hexdigest()
         assert snapshot.reference.export_id == "add" and snapshot.reference.symbol == "add.entry"
@@ -181,7 +184,7 @@ def test_staged_source_tampering_is_refused_without_mutating_archive(tmp_path):
 @pytest.mark.parametrize("mode", ["library-compiled", "library-mixed"])
 def test_unimplemented_native_modes_are_refused_after_normal_codec_validation(tmp_path, mode):
     folder, _, descriptor = payload(tmp_path, mode)
-    archive = tmp_path / "compiled.bfrog"
+    archive = tmp_path / "compiled.frp"
     build_archive(descriptor, folder, archive)
     with refused("library.source_profile_unsupported"):
         with capture_source_library(LocalLibraryArchive(archive, "local:test"), tmp_path):
@@ -195,7 +198,7 @@ def test_package_without_callable_export_stays_non_callable(tmp_path):
             pytest.fail("The historical manifest-only witness became callable")
 
 
-@pytest.mark.parametrize("reference", ["Addition.frog", "bfrog:///x", "bfrog:///a/b/1/e?profile=unknown", "bfrog:///a/b/1/e?profile=x&profile=x", "\ud800"])
+@pytest.mark.parametrize("reference", ["Addition.frog", "frp:///x", "frp:///a/b/1/e?profile=unknown", "frp:///a/b/1/e?profile=x&profile=x", "\ud800"])
 def test_malformed_references_have_an_explicit_diagnostic(reference):
     with refused("library.reference_invalid"):
         parse_source_reference(reference)
@@ -207,7 +210,7 @@ def test_unresolved_dependency_is_reported_by_the_existing_closure_owner(tmp_pat
     manifest = json.loads(descriptor.read_bytes())
     manifest["dependencies"] = [dependency("absent")]
     descriptor.write_text(json.dumps(manifest), encoding="utf-8")
-    selected = archive.path.parent / "requiring.bfrog"
+    selected = archive.path.parent / "requiring.frp"
     build_archive(descriptor, archive.path.parent, selected)
     with refused("library.missing_offline"):
         with capture_source_library(LocalLibraryArchive(selected, archive.origin), tmp_path):
@@ -222,7 +225,7 @@ def test_cancellation_and_absent_archive_preserve_the_host_directory(tmp_path):
             pytest.fail("Cancelled staging continued")
     assert set(tmp_path.iterdir()) == before
     with refused("archive.io"):
-        with capture_source_library(LocalLibraryArchive(tmp_path / "absent.bfrog", archive.origin), tmp_path):
+        with capture_source_library(LocalLibraryArchive(tmp_path / "absent.frp", archive.origin), tmp_path):
             pytest.fail("An absent package was substituted")
     assert set(tmp_path.iterdir()) == before
 

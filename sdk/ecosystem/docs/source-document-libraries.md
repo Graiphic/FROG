@@ -14,7 +14,7 @@ pretend to implement compiled/mixed libraries or API-only contracts. The general
 distribution schema continues to admit those other profiles independently.
 
 Publisher, package, exact version, export ID, symbol, allowed local origin,
-manifest hash and callable-source hash are retained in a canonical `bfrog:///`
+manifest hash and callable-source hash are retained in a canonical `frp:///`
 reference. Labels, filenames and palette positions are not identities. An absent
 or changed entry is refused; no `latest`, similar filename or alternate symbol
 is substituted. A source edit requires an explicit package/lock decision.
@@ -31,8 +31,8 @@ From a FROG checkout with its SDK Python dependencies, choose an existing output
 directory and run:
 
 ```text
-python -B sdk/ecosystem/examples/source-document-library/build.py --output <output-directory>/addition.bfrog --origin local:studio --consumer <output-directory>/consumer.frog
-python -B -m sdk.ecosystem.manager list-source-exports <output-directory>/addition.bfrog --origin local:studio --staging-parent <existing-temporary-directory>
+python -B sdk/ecosystem/examples/source-document-library/build.py --output <output-directory>/addition.frp --origin local:studio --consumer <output-directory>/consumer.frog
+python -B -m sdk.ecosystem.manager list-source-exports <output-directory>/addition.frp --origin local:studio --staging-parent <existing-temporary-directory>
 ```
 
 The producer calls the same `build_archive` and `capture_source_library` used by
@@ -52,7 +52,7 @@ profile, without changing their general schema admission.
 
 ## Studio workflow
 
-1. Open an editable Block Diagram, then **Tools → Local Libraries… → Install .bfrog…**.
+1. Open an editable Block Diagram, then **Tools → Local Libraries… → Install .frp…**.
    Select the archive. Studio uses its bundled isolated Python/SDK and the native
    transaction owner, with no system Python or PATH requirement. The local
    development origin is `local:studio`; this is not publisher authentication.
@@ -61,13 +61,13 @@ profile, without changing their general schema admission.
    Indicator commands, wires and Undo transaction. Escape cancels placement.
 3. Wire `x`/`y` and `sum`. The independent oracles are `7+11=18`, `-2+5=3` and
    `1.5+2.25=3.75`. The comments and labels do not participate in the calculation.
-4. Save and reopen the consumer. Its `bfrog:///` reference remains pinned and
+4. Save and reopen the consumer. Its `frp:///` reference remains pinned and
    independent of the consumer's folder. An unavailable/incompatible package
    must remain a localized error, preserving its call and wires.
 5. Use the normal Build command. This source profile is compiled through the
    existing common Frontend/native pipeline, with the package's source captured
    for Build and its attribution included alongside the executable. A consumer
-   EXE is not a compiled `.bfrog` library/ABI claim.
+   EXE is not a compiled `.frp` library/ABI claim.
 
 The local root is `%LOCALAPPDATA%/GraiphicStudio/Libraries`. Installed versions
 are immutable: the same identity/version/origin with different manifest bytes
@@ -83,7 +83,7 @@ refused rather than silently replacing it. Editing the consumer remains normal.
 The standalone install CLI delegates to that same native owner:
 
 ```text
-python -B -m sdk.ecosystem.manager install-source-library addition.bfrog --origin local:studio --root <absolute-local-library-root> --native-installer <absolute-Studio-directory>/frog-bridge-manager.exe
+python -B -m sdk.ecosystem.manager install-source-library addition.frp --origin local:studio --root <absolute-local-library-root> --native-installer <absolute-Studio-directory>/frog-bridge-manager.exe
 ```
 
 This first activation host supports **self-contained source** libraries. P03's
@@ -119,7 +119,7 @@ This is a **source-document@1** acceptance, using the existing
 The canonical Source0.1 public-interface witness still receives
 `IR_PUBLIC_INTERFACE_UNSUPPORTED` in that producer path. This host profile does
 not change that language contract or make every admitted JSON document callable.
-The compiled consumer EXE is not a compiled-library `.bfrog` payload.
+The compiled consumer EXE is not a compiled-library `.frp` payload.
 
 Tests also cover exact identity/version/origin/symbol pinning, changed bytes,
 missing dependencies and unsupported modes without substitution. Broader type
