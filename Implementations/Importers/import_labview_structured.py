@@ -1,31 +1,88 @@
 # SPDX-License-Identifier: Apache-2.0
 """Project decoded LabVIEW structures into editable FROG Draft regions."""
 
+import ast
 from dataclasses import dataclass
 import json
+import math
+import re
 
-from import_labview_profile import bounds, convert_constant, require
+from import_labview_profile import SavedNaN, bounds, convert_constant, initial_value, require
 
 
 # Slot numbers are NI parameter identities. Optional, unwired NI parameters
 # can look like output terminals in termList. The DCO carries their actual direction.
 SCALAR_PORTS = {
+    (1302, 165): ("structures.wait", ("millisecond_timer_value",), ("milliseconds_to_wait",)),
+    (1327, 166): ("structures.wait_until_next", ("millisecond_timer_value",), ("millisecond_multiple",)),
+    (1077, 31): ("path.to_string", ("result",), ("value",)),
+    (1538, 120): ("string.search_split", ("offset_of_match", "match_and_rest", "substring_before_match"),
+                  ("offset", "search_string", "value")),
+    (1083, 380): ("synchronization.first_call", ("result",), ()),
+    (23061, 519): ("numeric.complex.polar_to_real_imaginary", ("im", "re"), ("theta", "r")),
+    (23060, 518): ("numeric.complex.real_imaginary_to_polar", ("theta", "r"), ("im", "re")),
+    (1171, 115): ("numeric.data_manipulation.join_numbers", ("result",), ("lo", "hi")),
+    (1606, 144): ("numeric.data_manipulation.rotate_left_with_carry", ("value_out", "carry_out"), ("value_in", "carry")),
+    (1607, 145): ("numeric.data_manipulation.rotate_right_with_carry", ("value_out", "carry_out"), ("value_in", "carry")),
+    (1082, 102): ("numeric.data_manipulation.rotate", ("result",), ("x", "y")),
+    (1162, 70): ("numeric.data_manipulation.swap_bytes", ("result",), ("x",)),
+    (1163, 71): ("numeric.data_manipulation.swap_words", ("result",), ("x",)),
+    (1074, 107): ("numeric.scale_power_two", ("result",), ("x", "n")),
     (1903, 210): ("numeric.add_array_elements", ("result",), ("value",)),
     (1156, 61): ("numeric.conversion.to_u64", ("result",), ("value",)),
+    (1140, 54): ("numeric.conversion.to_i8", ("result",), ("value",)),
+    (1141, 55): ("numeric.conversion.to_i16", ("result",), ("value",)),
+    (1142, 56): ("numeric.conversion.to_i32", ("result",), ("value",)),
+    (1155, 57): ("numeric.conversion.to_i64", ("result",), ("value",)),
+    (1144, 59): ("numeric.conversion.to_u16", ("result",), ("value",)),
+    (1146, 62): ("numeric.conversion.to_sgl", ("result",), ("value",)),
     (1147, 63): ("numeric.conversion.to_dbl", ("result",), ("value",)),
     (1200, 72): ("math.trigonometric.sin", ("result",), ("x",)),
+    (1211, 46): ("math.exponential.exponential", ("result",), ("x",)),
     (1503, 119): ("string.subset", ("result",), ("length", "offset", "value")),
     (1502, 26): ("string.length", ("result",), ("value",)),
     (1906, 214): ("array.rotate_1d", ("result",), ("array", "offset")),
+    (1908, 215): ("array.split_1d", ("after", "before"), ("index", "array")),
+    (1905, 205): ("array.interpolate_1d", ("result",), ("index", "array")),
+    (1909, 204): ("array.threshold_1d", ("index",), ("start_index", "threshold", "array")),
     (1901, 208): ("array.search_1d", ("index",), ("start_index", "value", "array")),
     (1145, 60): ("numeric.conversion.to_u32", ("result",), ("value",)),
     (1143, 58): ("numeric.conversion.to_u8", ("result",), ("value",)),
     (1081, 101): ("numeric.data_manipulation.logical_shift", ("result",), ("x", "y")),
     (1063, 98): ("boolean.xor", ("result",), ("a", "b")),
     (1061, 94): ("boolean.and", ("result",), ("a", "b")),
+    (1062, 96): ("boolean.or", ("result",), ("b", "a")),
+    (1071, 95): ("boolean.nand", ("result",), ("b", "a")),
+    (1072, 97): ("boolean.nor", ("result",), ("b", "a")),
+    (1073, 99): ("boolean.xnor", ("result",), ("b", "a")),
+    (1080, 100): ("boolean.implies", ("result",), ("b", "a")),
+    (1911, 213): ("boolean.and_array_elements", ("result",), ("value",)),
+    (1910, 212): ("boolean.or_array_elements", ("result",), ("value",)),
     (1064, 29): ("boolean.not", ("result",), ("in",)),
     (1208, 80): ("math.trigonometric.atan", ("result",), ("x",)),
+    (1228, 93): ("math.trigonometric.atan2", ("result",), ("x", "y")),
     (1188, 24): ("string.to_upper", ("result",), ("value",)),
+    (1189, 25): ("string.to_lower", ("result",), ("value",)),
+    (1537, 27): ("string.reverse", ("result",), ("value",)),
+    (1536, 28): ("string.rotate", ("result",), ("value",)),
+    (1511, 122): ("string.append_true_false", ("result",), ("selector", "false_string", "true_string", "value")),
+    (1608, 148): ("array.conversion.string_to_byte_array", ("array",), ("string",)),
+    (1609, 149): ("array.conversion.byte_array_to_string", ("string",), ("array",)),
+    (1904, 211): ("numeric.multiply_array_elements", ("result",), ("value",)),
+    (1104, 111): ("comparison.less_or_equal", ("result",), ("y", "x")),
+    (1105, 112): ("comparison.not_equal", ("result",), ("y", "x")),
+    (1113, 0): ("comparison.equal_zero", ("result",), ("x",)),
+    (1114, 1): ("comparison.greater_or_equal_zero", ("result",), ("x",)),
+    (1115, 2): ("comparison.less_or_equal_zero", ("result",), ("x",)),
+    (1116, 3): ("comparison.not_equal_zero", ("result",), ("x",)),
+    (1117, 4): ("comparison.greater_zero", ("result",), ("x",)),
+    (1118, 5): ("comparison.less_zero", ("result",), ("x",)),
+    (1112, 6): ("comparison.empty_string_or_path", ("result",), ("x",)),
+    (1119, 7): ("comparison.decimal_digit", ("result",), ("x",)),
+    (1123, 8): ("comparison.hex_digit", ("result",), ("x",)),
+    (1129, 9): ("comparison.octal_digit", ("result",), ("x",)),
+    (1125, 11): ("comparison.white_space", ("result",), ("x",)),
+    (1128, 13): ("comparison.not_a_number_path_refnum", ("result",), ("x",)),
     (1102, 109): ("comparison.equal", ("result",), ("y", "x")),
     (1111, 114): ("comparison.less", ("result",), ("y", "x")),
     (1167, 69): ("numeric.conversion.boolean_to_integer", ("result",), ("value",)),
@@ -41,6 +98,7 @@ SCALAR_PORTS = {
     (1814, 146): ("array.conversion.number_to_boolean_array", ("array",), ("number",)),
     (1815, 147): ("array.conversion.boolean_array_to_number", ("number",), ("array",)),
     (1127, 118): ("numeric.in_range", ("in_range", "coerced"), ("lower_limit", "x", "upper_limit")),
+    (1120, 206): ("array.sort_1d", ("result",), ("array",)),
     (1900, 207): ("array.reverse_1d", ("result",), ("array",)),
     (1169, 162): ("array.conversion.cluster_to_array", ("array",), ("cluster",)),
     (8201, 371): ("variant.to_variant", ("variant",), ("data",)),
@@ -48,12 +106,54 @@ SCALAR_PORTS = {
 }
 
 # For these primitives NI mixes input and output indices in the serialized DCO list.
+OPTIONAL_STANDALONE_SLOTS = {
+    (1164, 523): {0, 2, 8, 9, 10},
+    (3914, 454): {1, 2, 3, 7, 8, 9, 10, 11, 15},
+}
+
 MIXED_PORTS = {
+    (1510, 124): ("string.append_multiline", ("result", "line_index", "value", "initial_string"), {0}),
+    (1170, 30): ("numeric.data_manipulation.split_number", ("x", "hi", "lo"), {1, 2}),
+    (1150, 68): ("numeric.data_manipulation.mantissa_exponent", ("number", "mantissa", "exponent"), {1, 2}),
     (1907, 203): ("array.max_min", ("array", "max", "max_index", "min", "min_index"), {1, 2, 3, 4}),
     (1535, 128): ("string.match_pattern", ("value", "regular_expression", "offset", "before_substring",
                    "match_substring", "after_substring", "offset_past_match"), {3, 4, 5, 6}),
     (1420, 194): ("path.decompose", ("path", "stripped_path", "name"), {1, 2}),
     (1423, 197): ("path.to_string_array", ("path", "relative", "array"), {1, 2}),
+    (1422, 196): ("path.from_string_array", ("array", "relative", "path"), {2}),
+    (8507, 538): ("array.matrix.size", ("matrix", "rows", "columns"), {1, 2}),
+    (8508, 539): ("array.matrix.reshape", ("result", "columns", "rows", None, "matrix"), {0}),
+    (8509, 540): ("array.matrix.transpose", ("result", "matrix"), {0}),
+    (1166, 160): ("numeric.data_manipulation.adapt_to_type", ("x", "type", "result"), {2}),
+}
+
+
+# NI's parameter identities are stable even where an output is above a lower
+# numbered output on the diagram. The last field is the slot's expected type.
+MAP_PRIMITIVES = {
+    (2456, 582): ("collection.map.insert", {1: ("value_unchanged", True, "bool"),
+        2: ("key_already_included", True, "bool"), 3: ("map_out", True, "map"), 9: ("value", False, "value"),
+        10: ("key", False, "key"), 11: ("map", False, "map")}),
+    (2457, 583): ("collection.map.remove", {1: ("value", True, "value"),
+        2: ("key_not_found", True, "bool"), 3: ("map_out", True, "map"),
+        10: ("key", False, "key"), 11: ("map", False, "map")}),
+    (2458, 584): ("collection.map.look", {1: ("value", True, "value"), 2: ("key_not_found", True, "bool"),
+        9: ("default", False, "value"), 10: ("key", False, "key"), 11: ("map", False, "map")}),
+    (2459, 585): ("collection.map.extrema", {1: ("min_key", True, "key"),
+        3: ("max_key", True, "key"), 11: ("map", False, "map")}),
+}
+
+SET_PRIMITIVES = {
+    (2450, 576): ("collection.size", {0: ("size", True, "i32"), 1: ("collection", False, "set")}),
+    (2451, 577): ("collection.empty", {0: ("empty", True, "bool"), 1: ("collection", False, "set")}),
+    (2452, 578): ("collection.set.insert", {2: ("already_included", True, "bool"), 3: ("set_out", True, "set"),
+                                        10: ("element", False, "element"), 11: ("set", False, "set")}),
+    (2453, 579): ("collection.set.remove", {2: ("not_included", True, "bool"), 3: ("set_out", True, "set"),
+                                        10: ("element", False, "element"), 11: ("set", False, "set")}),
+    (2454, 580): ("collection.set.contains", {3: ("included", True, "bool"), 10: ("element", False, "element"),
+                                          11: ("set", False, "set")}),
+    (2455, 581): ("collection.set.extrema", {1: ("min", True, "element"), 3: ("max", True, "element"),
+                                         11: ("set", False, "set")}),
 }
 
 
@@ -61,10 +161,22 @@ OPERATIONS = {
     # Input type, result type and NI parameter indices from the saved function.
     # Binary primitive parameters 1 and 2 designate y and x respectively.
     (1300, 131): ("frog.studio.structures.tick_count", "structures.tick_count", "u32", "u32", ()),
+    (1902, 209): ("frog.studio.array.transpose_2d", "array.transpose_2d", "array<f64,rank=2>",
+                  "array<f64,rank=2>", ((1, "array"),)),
     (1050, 103): ("frog.core.add", "numeric.add", "u32", "u32", ((2, "a"), (1, "b"))),
     (1051, 104): ("frog.core.sub", "numeric.subtract", "u32", "u32", ((2, "a"), (1, "b"))),
     (1052, 105): ("frog.core.mul", "numeric.multiply", "f64", "f64", ((1, "a"), (2, "b"))),
     (1053, 106): ("frog.core.div", "numeric.divide", "i32", "f64", ((2, "a"), (1, "b"))),
+    (1054, 37): ("frog.core.abs", "numeric.absolute_value", "f64", "f64", ((1, "in"),)),
+    (1049, 42): ("frog.math.sign", "numeric.sign", "f64", "f64", ((1, "in"),)),
+    (1055, 33): ("frog.math.round", "numeric.round_nearest", "f64", "f64", ((1, "in"),)),
+    (1075, 36): ("frog.math.floor", "numeric.round_negative_infinity", "f64", "f64", ((1, "in"),)),
+    (1076, 41): ("frog.math.ceil", "numeric.round_positive_infinity", "f64", "f64", ((1, "in"),)),
+    (1058, 35): ("frog.studio.numeric.decrement", "numeric.decrement", "f64", "f64", ((1, "in"),)),
+    (1069, 39): ("frog.core.neg", "numeric.negate", "f64", "f64", ((1, "in"),)),
+    (1059, 38): ("frog.math.reciprocal", "numeric.reciprocal", "f64", "f64", ((1, "in"),)),
+    (1060, 40): ("frog.math.sqrt", "numeric.square_root", "f64", "f64", ((1, "in"),)),
+    (23059, 517): ("frog.math.square", "numeric.square", "f64", "f64", ((1, "in"),)),
     (1057, 34): ("frog.studio.numeric.increment", "numeric.increment", "i32", "i32", ((1, "in"),)),
     (1201, 73): ("frog.studio.math.trigonometric.cos", "math.trigonometric.cos", "f64", "f64", ((1, "x"),)),
     (1110, 113): ("frog.studio.comparison.greater", "comparison.greater", "u32", "bool", ((2, "x"), (1, "y"))),
@@ -73,11 +185,26 @@ OPERATIONS = {
 
 def matches_operation_types(primitive, inputs, output):
     _, _, dtype, result_type, parameters = OPERATIONS[primitive]
+    if primitive == (1050, 103) and output == "array:i32":
+        return sorted(inputs) == ["array:i32", "i32"]
+    if output in ("array:f64", "array:u32"):
+        arithmetic = {(1050, 103), (1051, 104), (1052, 105)}
+        if output == "array:f64":
+            arithmetic.update({(1053, 106), (1060, 40)})
+        leaf = output.split(":")[1]
+        return (primitive in arithmetic and len(inputs) == len(parameters)
+                and output in inputs and all(t in (leaf, output) for t in inputs))
     if primitive in ((1050, 103), (1051, 104), (1052, 105)):
-        if output not in ("i32", "u32", "u64", "f64"):
+        if output not in ("i32", "u32", "i64", "u64", "f64"):
             return False
         dtype = result_type = output
+    elif primitive == (1902, 209) and output == "array<i32,rank=2>":
+        dtype = result_type = output
     elif primitive == (1053, 106) and all(t == "f64" for t in inputs):
+        dtype = "f64"
+    elif primitive == (1057, 34) and output == "f64":
+        dtype = result_type = output
+    elif primitive == (1110, 113) and inputs and inputs[0] == "f64":
         dtype = "f64"
     return output == result_type and len(inputs) == len(parameters) and all(t == dtype for t in inputs)
 
@@ -85,7 +212,9 @@ def matches_operation_types(primitive, inputs, output):
 def result_binding(primitive):
     # Arithmetic configuration is attached to the result, including when Divide
     # changes two integral inputs to a double. The trigonometric result is fixed.
-    return ("overridableParm", 3) if primitive in ((1050, 103), (1051, 104), (1052, 105), (1053, 106), (1057, 34)) else ("parm", None)
+    configurable = {(1050, 103), (1051, 104), (1052, 105), (1053, 106), (1057, 34),
+                    (1058, 35), (1069, 39), (1059, 38), (1060, 40), (23059, 517)}
+    return ("overridableParm", 3) if primitive in configurable else ("parm", None)
 
 
 def boundary_port(tunnel, direction):
@@ -114,6 +243,9 @@ def structure(id_, kind):
 
 
 def declaration(uid, source):
+    if source.panel_declaration is not None:
+        from copy import deepcopy
+        return deepcopy(source.panel_declaration)
     dtype = source.dtype
     role = source.role
     origin_x = 32 if role == "control" else 350
@@ -126,21 +258,43 @@ def declaration(uid, source):
                 "valueType": "array<f64>", "bounds": bounds(x, y, right - x, bottom - y),
                 "props": {"label.visible": True, "waveform_graph": {**source.waveform, "datatype": "array<f64>",
                           "typed_initial_data": source.value}}}
+    if dtype.startswith("set<"):
+        require(dtype == "set<string>" and source.value == [], "panel_set",
+                "The Set display requires a verified element type and empty default.", f"FPHb/uid:{uid}")
+        x, y, right, bottom = source.bounds
+        return {"id": id_, "classId": "frog.studio.widgets.collection", "role": role, "label": source.label,
+                "valueType": dtype, "bounds": bounds(x, y, right - x, bottom - y),
+                "props": {"label.visible": True, "collection.state": {"profile": "frog.studio.collection@1",
+                    "kind": "set", "comparison_policy": "frog.studio.collection.order@1",
+                    "value_type": {"canonical": "string", "choice_kind": "none", "choices": [],
+                                     "field_names": [], "children": []}, "data": {"elements": []}}}}
     if dtype.startswith("array:"):
         element = dtype.removeprefix("array:")
-        require(element == "i32" and source.value == [], "panel_array",
-                "This profile requires the intrinsic empty default of a dynamic rank-one I32 Array.", f"FPHb/uid:{uid}")
-        element_class = f"frog.widgets.numeric_{role}"
+        require(element in {"string", "bool", "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64"}
+                and isinstance(source.value, list), "panel_array",
+                "This profile requires a rank-one array of numeric or Boolean cells.", f"FPHb/uid:{uid}")
+        family = {"bool": "boolean", "string": "string"}.get(element, "numeric")
+        element_class = f"frog.widgets.{family}_{role}"
+        cell_props = {"label.visible": False}
+        if family == "numeric":
+            cell_props["data_type.representation"] = element
+        elif family == "string":
+            cell_props["text.value"] = ""
         template = {"id": f"{id_}.element", "classId": element_class, "role": role,
-                    "valueType": element, "bounds": bounds(0, 0, 92, 30), "state": {"value": 0},
-                    "props": {"label.visible": False, "data_type.representation": element}}
+                    "valueType": element, "bounds": bounds(0, 0, 92, 30),
+                    "props": cell_props}
+        if family != "string":
+            template["state"] = {"value": False if family == "boolean" else 0}
         widget = {"id": id_, "classId": f"frog.widgets.array_{role}", "role": role, "label": source.label,
                   "valueType": f"frog.array<{element},rank=1>", "bounds": bounds(origin_x, 0, 210, 55),
-                  "props": {"dimensions.rank": 1, "dimensions.shape": [0], "dimensions.allow_resize": True,
+                  "props": {"dimensions.rank": 1, "dimensions.shape": [len(source.value)], "dimensions.allow_resize": True,
                             "index_display.visible": True, "viewport.first_indices": [0],
                             "viewport.visible_counts": [1], "viewport.orientation": "vertical",
                             "label.visible": True, "element.class_id": element_class,
                             "element.value_type": element, "element.role": role, "element.template": template}}
+        if source.value:
+            widget["props"]["elements"] = [{"indices": [index], "value": value}
+                                           for index, value in enumerate(source.value)]
     else:
         family = {"bool": "boolean", "string": "string"}.get(dtype, "numeric")
         widget = {"id": id_, "classId": f"frog.widgets.{family}_{role}", "role": role, "label": source.label,
@@ -148,6 +302,8 @@ def declaration(uid, source):
                   "props": {"label.visible": True, "text.value" if family == "string" else "value": source.value}}
         if family == "numeric":
             widget["props"]["data_type.representation"] = dtype
+        if family == "string" and isinstance(source.value, dict):
+            widget["props"]["display.string.style"] = "hexadecimal"
         if family != "string":
             widget["state"] = {"value": source.value}
     return widget
@@ -164,16 +320,20 @@ def empty_array_constant(id_, element, shape=(0,)):
 
 
 def append_ports(flags, operands, result, terminals):
-    """Map an ordered LV rank-one array + scalar to the two native Build Array inputs."""
-    if flags != 0x10000 or len(operands) != 2 or len(set((*operands, result))) != 3 or len(terminals) != 3:
+    """Map ordered scalar/scalar or array/scalar rows to a rank-one Build Array."""
+    if len(operands) != 2 or len(set((*operands, result))) != 3 or len(terminals) != 3:
         return None
     by_binding = {binding: (uid, dtype, config, output) for uid, binding, kind, dtype, config, output in terminals
                   if kind == "aBuildDCO"}
     if by_binding.keys() != {*operands, result}:
         return None
     first, second, aggregate = (by_binding[b] for b in (*operands, result))
-    if (second[1] not in ("i32", "f64") or first[1:] != (f"array<{second[1]}>", 0x50000, False)
-            or second[2:] != (0, False) or aggregate[1:] != (first[1], 1, True)):
+    scalar = second[1]
+    array = f"array<{scalar}>"
+    if scalar not in ("i32", "f64") or second[2:] != (0, False) or aggregate[1:] != (array, 1, True):
+        return None
+    if not ((flags == 0x10000 and first[1:] == (array, 0x50000, False)) or
+            (not flags and first[1:] == (scalar, 0, False))):
         return None
     return {first[0]: "array_a", second[0]: "array_b", aggregate[0]: "result"}
 
@@ -190,6 +350,13 @@ class Connector:
     source: bool
 
 
+def user_event_priority_conversion(target, port):
+    if target.get("palette_catalog_id") != "dialog.events.generate_user_event" or port != "priority":
+        return None
+    catalog = "numeric.conversion.to_i32"
+    return operation(target["id"] + "-priority-i32", "frog.studio." + catalog, catalog)
+
+
 class Projection:
     def __init__(self, graph):
         self.graph = graph
@@ -200,6 +367,7 @@ class Projection:
         self.source_edges = []
         self.adaptations = []
         self.sequence_carries = set()
+        self.type_model_consumers = set()
         self.boundaries = set()
 
     def node(self, diagram, uid, payload, source_bounds=None, adaptation=None):
@@ -222,6 +390,121 @@ class Projection:
 
     def add_adaptation_edge(self, diagram, id_, origin, target):
         self.diagrams[diagram]["edges"].append(wire(id_, origin, target))
+
+    def relabel_cluster(self, diagram, signal, consumer, origin, target):
+        from import_labview_heap_graph import positional_cluster_wire
+
+        source_term, target_term = self.graph.terms[signal.source], self.graph.terms[consumer]
+        require(origin.dtype == source_term.dtype and target.dtype == target_term.dtype and
+                positional_cluster_wire(source_term, target_term), "signal_target",
+                "The projected Cluster fields do not match the ordered NI wire.", f"BDHb/uid:{signal.uid}")
+        prefix = f"lv-cluster-schema-{signal.uid}-{consumer}"
+        fields = target_term.cluster_fields
+        # GS record identity includes field IDs. NI copies these fields by ordinal.
+        # All values from the schema literal are replaced by actual source values.
+        model = operation(prefix, "frog.studio.cluster.constant", "cluster.constant", cluster_constant_collapsed=True)
+        self.node(diagram, signal.uid, model, adaptation="positional_cluster_schema")
+        for i, (key, label, dtype) in enumerate(fields):
+            component = convert_constant(f"{prefix}-{i}", dtype, initial_value(dtype), 8, 24 + i * 32)
+            component.update(constant_owner_node_id=prefix, constant_field_id=key, constant_field_order=i,
+                             label=label, label_visible=False)
+            self.node(diagram, signal.uid, component, adaptation="positional_cluster_schema")
+
+        source_node = self.graph.nodes[source_term.owner]
+        outgoing = [s for s in self.graph.diagrams[diagram].signals if s.source == signal.source]
+        if (source_node.kind == "mux" and len(outgoing) == len(signal.targets) == 1 and
+                not any(not self.graph.terms[uid].source and self.graph.terms[uid].binding_uid == source_node.result_binding
+                        and self.is_wired(uid) for uid in source_node.terms) and
+                all(self.is_wired(uid) for uid in source_node.terms
+                    if self.graph.terms[uid].binding_uid != source_node.result_binding)):
+            # A fully wired positional Bundle already copies every field.
+            bundle = origin.node
+        else:
+            unbundle, bundle = prefix + "-read", prefix + "-write"
+            for node_id, op in ((unbundle, "cluster.unbundle"), (bundle, "cluster.bundle")):
+                self.node(diagram, signal.uid, operation(node_id, "frog.studio." + op, op,
+                          cluster_function_terminals=len(fields)), adaptation="positional_cluster_copy")
+            self.add_adaptation_edge(diagram, prefix + "-read-wire", origin, Connector(unbundle, "cluster", origin.dtype, False))
+            for i, (_, _, dtype) in enumerate(fields, 1):
+                row = f"element{i}"
+                self.add_adaptation_edge(diagram, f"{prefix}-row-{i}", Connector(unbundle, row, dtype, True),
+                                         Connector(bundle, row, dtype, False))
+        self.add_adaptation_edge(diagram, prefix + "-model-wire", Connector(prefix, "value", target.dtype, True),
+                                 Connector(bundle, "cluster", target.dtype, False))
+        self.adaptations.append({"kind": "positional_cluster_wire", "signal_uid": signal.uid,
+                                 "source_terminal": signal.source, "target_terminal": consumer,
+                                 "source_fields": source_term.cluster_fields, "target_fields": fields})
+        return Connector(bundle, "result", target.dtype, True)
+
+    def expression(self, member):
+        location = f"BDHb/uid:{member.uid}"
+        terms = [self.graph.terms[i] for i in member.terms]
+        require(len(terms) == 2 and {t.source for t in terms} == {False, True}
+                and all(t.dtype == "f64" and t.binding_kind == "bDDCO" for t in terms),
+                "expression_signature", "Expected one DBL input and one DBL output.", location)
+        argument, output = sorted(terms, key=lambda term: term.source)
+        source = member.expression.strip()
+        require(re.fullmatch(r"[xpieE0-9.()+*/ \t-]+", source) is not None, "expression_syntax",
+                "Only real arithmetic in x and pi is qualified.", location)
+        try:
+            tree = ast.parse(source, mode="eval").body
+        except (ValueError, SyntaxError, RecursionError):
+            require(False, "expression_syntax", "Invalid scalar arithmetic expression.", location)
+
+        # Lower to ordinary DBL primitives. This also preserves IEEE results for
+        # zero divisors and overflow, which the finite-only formula evaluator rejects.
+        operators = {ast.Add: (1050, 103), ast.Sub: (1051, 104), ast.Mult: (1052, 105),
+                     ast.Div: (1053, 106), ast.USub: (1069, 39)}
+        x_count = sum(isinstance(n, ast.Name) and n.id == "x" for n in ast.walk(tree))
+        require(x_count, "expression_syntax", "A scalar expression must reference its input.", location)
+        prefix = f"lv-expression-{member.uid}"
+        serial = 0
+        shared = None
+        if x_count > 1 or isinstance(tree, ast.Name):
+            # Multiple uses of x are branches of one incoming NI terminal.
+            id_ = prefix + "-input"
+            op = "numeric.conversion.to_dbl"
+            self.node(member.diagram, member.uid, operation(id_, "frog.studio." + op, op))
+            self.port(argument.uid, id_, "value", "f64", False)
+            shared = Connector(id_, "result", "f64", True)
+
+        def emit(expr, target=None):
+            nonlocal serial
+            serial += 1
+            index = serial
+            id_ = f"{prefix}-{index}"
+            if isinstance(expr, ast.Name) and expr.id == "x":
+                if shared is None:
+                    self.port(argument.uid, target.node, target.name, "f64", False)
+                    return None
+                origin = shared
+            elif isinstance(expr, ast.Constant) or isinstance(expr, ast.Name) and expr.id == "pi":
+                if isinstance(expr, ast.Constant):
+                    literal = ast.get_source_segment(source, expr)
+                    require(re.fullmatch(r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", literal)
+                            and math.isfinite(float(expr.value)), "expression_literal", "Expected a finite decimal.", location)
+                    value = float(expr.value)
+                else:
+                    value = math.pi
+                constant = convert_constant(id_, "f64", value, 0, 0)
+                self.node(member.diagram, member.uid, constant)
+                origin = Connector(constant["id"], "value", "f64", True)
+            else:
+                require(isinstance(expr, (ast.UnaryOp, ast.BinOp)) and type(expr.op) in operators,
+                        "expression_syntax", "The expression uses an unqualified operator or operand.", location)
+                kind, palette, *_ = OPERATIONS[operators[type(expr.op)]]
+                self.node(member.diagram, member.uid, operation(id_, kind, palette), member.bounds if target is None else None)
+                operands = (("in", expr.operand),) if isinstance(expr, ast.UnaryOp) else (("a", expr.left), ("b", expr.right))
+                for port, operand in operands:
+                    emit(operand, Connector(id_, port, "f64", False))
+                origin = Connector(id_, "result", "f64", True)
+            if target is not None:
+                self.add_adaptation_edge(member.diagram, f"{prefix}-wire-{index}", origin, target)
+            return origin
+
+        result = emit(tree)
+        self.port(output.uid, result.node, result.name, "f64", True)
+        self.adaptations.append({"uid": member.uid, "kind": "scalar_expression", "expression": source})
 
     def shift_registers(self, source, target):
         location = f"BDHb/uid:{source.uid}"
@@ -251,7 +534,8 @@ class Projection:
                     f"BDHb/uid:{tunnel.uid}")
             name = f"lv-tunnel-{tunnel.uid}"
             inner, outer = (self.graph.terms[uid] for uid in (tunnel.inner, tunnel.outer))
-            require(outer.dtype == ("array:" + inner.dtype if indexed else inner.dtype),
+            expected_outer = f"array<{tunnel_type(inner.dtype)}>" if indexed else tunnel_type(inner.dtype)
+            require(tunnel_type(outer.dtype) == expected_outer,
                     "loop_tunnel_type", "The two For tunnel faces have incompatible types.", location)
             dtype = tunnel_type(inner.dtype if output else outer.dtype)
             mode = {"tunnel_mode": "indexing"} if indexed else {}
@@ -393,13 +677,150 @@ class Projection:
 
     def primitive(self, member):
         location = f"BDHb/uid:{member.uid}"
+        if member.primitive == (1166, 160):
+            terms = {self.graph.terms[uid].parameter or 0: self.graph.terms[uid] for uid in member.terms}
+            if len(terms) == len(member.terms) == 3 and set(terms) == {0, 1, 2} and terms[2].dtype == "string":
+                require(member.flags == 0x1000 and terms[0].dtype == "array:u32" and terms[1].dtype == "string"
+                        and all(t.binding_kind == "parm" and t.binding_flags == int(i == 2)
+                                and self.is_wired(t.uid) for i, t in terms.items()), "type_cast_signature",
+                        "Only rank-one U32 Array to String with its exact NI bindings is qualified.", location)
+                model = next((signal for signal in self.graph.diagrams[member.diagram].signals
+                              if terms[1].uid in signal.targets), None)
+                require(model is not None, "type_cast_model", "Type Cast needs its saved String type model.", location)
+                literal = self.graph.terms[model.source]
+                require(literal.binding_kind == "bDConstDCO" and literal.dtype == "string",
+                        "type_cast_model", "This profile consumes a constant String type model.", location)
+                id_ = f"lv-operation-{member.uid}"
+                op = "string.conversion.flatten_to_string"
+                # NI Type Cast to String serializes the data in big-endian
+                # order without an Array length prefix in this flat profile.
+                self.node(member.diagram, member.uid, operation(id_, "frog.studio." + op, op), member.bounds,
+                          adaptation="NI Type Cast flat U32 array to big-endian String without a length prefix")
+                self.port(terms[0].uid, id_, "anything", terms[0].dtype, False)
+                self.port(terms[2].uid, id_, "flattened_string", "string", True)
+                for name, dtype, value in (("prepend_size", "bool", False), ("byte_order", "u16", 0)):
+                    constant = convert_constant(f"{member.uid}-{name}", dtype, value, 0, 0)
+                    self.node(member.diagram, member.uid, constant, adaptation="explicit NI Type Cast setting")
+                    self.add_adaptation_edge(member.diagram, f"{id_}-{name}-wire",
+                        Connector(constant["id"], "value", dtype, True), Connector(id_, name, dtype, False))
+                self.type_model_consumers.add(terms[1].uid)
+                self.adaptations.append({"kind": "type_only_wire", "uid": member.uid, "signal_uid": model.uid,
+                                         "producer_uid": model.source, "consumer_uid": terms[1].uid, "type": "string"})
+                return
+        if member.primitive in ((1539, 129), (1540, 130)):
+            terms = {self.graph.terms[uid].parameter or 0: self.graph.terms[uid] for uid in member.terms}
+            read = member.primitive == (1539, 129)
+            dtype = terms[0 if read else 2].dtype if terms.keys() >= {0, 2} else None
+            names = ("array", "delimiter", "array_type", "string", "format") if read else (
+                "string", "delimiter", "array", "format")
+            types = (dtype, "string", dtype, "string", "string") if read else ("string", "string", dtype, "string")
+            require(member.flags == 0x1000 and dtype == "array:i32"
+                    and len(terms) == len(names) == len(member.terms) and set(terms) == set(range(len(names)))
+                    and all(t.binding_kind == "parm" and t.binding_flags == int(i == 0) and t.dtype == types[i]
+                            for i, t in terms.items()), "spreadsheet_signature",
+                    "Expected the exact rank-one I32 Spreadsheet signature.", location)
+            op = ("string.conversion.spreadsheet_string_to_array" if read
+                  else "string.conversion.array_to_spreadsheet_string")
+            id_ = f"lv-operation-{member.uid}"
+            self.node(member.diagram, member.uid, operation(id_, "frog.studio." + op, op), member.bounds)
+            for i, term in terms.items():
+                if self.is_wired(term.uid):
+                    self.port(term.uid, id_, names[i], term.dtype, i == 0)
+            return
+        if member.primitive == (8101, 353):
+            terms = {self.graph.terms[uid].parameter or 0: self.graph.terms[uid] for uid in member.terms}
+            expected = ("i32", "string", "i32", "string", "bool", "bool",
+                        "array:string", "array:string", "i32", "string")
+            require(member.flags == 0x1000 and len(member.terms) == len(terms) == len(expected)
+                    and set(terms) == set(range(len(expected)))
+                    and all(t.binding_kind == "parm" and bool(t.binding_flags & 1) == (i < 4)
+                            and t.dtype == expected[i] for i, t in terms.items())
+                    and {i for i, t in terms.items() if self.is_wired(t.uid)} == {1, 9},
+                    "scan_tokens_signature", "Only the default token scan with its first token wired is qualified.",
+                    location)
+            op = "string.scan_tokens"
+            id_ = f"lv-operation-{member.uid}"
+            self.node(member.diagram, member.uid, operation(id_, "frog.studio." + op, op), member.bounds)
+            self.port(terms[9].uid, id_, "value", "string", False)
+            self.port(terms[1].uid, id_, "result", "string", True)
+            return
+        if member.primitive == (3914, 454):
+            terms = {self.graph.terms[i].parameter or 0: self.graph.terms[i] for i in member.terms}
+            error_type = 'cluster<"status":bool,"code":i32,"source":string>'
+            ports = {0: ("value", "string"), 1: ("replace_all", "bool"), 2: ("ignore_case", "bool"),
+                     3: (None, "bool"), 4: ("result", "string"), 5: ("search_string", "string"),
+                     7: ("replace_string", "string"), 8: ("number_of_replacements", "i32"),
+                     9: ("offset", "i32"), 10: ("offset_past_replacement", "i32"),
+                     11: ("error_in", error_type), 15: ("error_out", error_type)}
+            outputs = {4, 8, 10, 15}
+            require(member.flags in (0, 0x1000) and len(terms) == len(member.terms) and terms.keys() == ports.keys()
+                    and all(t.binding_kind == "parm" and t.dtype == ports[i][1]
+                            and bool(t.binding_flags & 1) == (i in outputs) for i, t in terms.items())
+                    and not self.is_wired(terms[3].uid) and all(self.is_wired(terms[i].uid) for i in (0, 5))
+                    and any(self.is_wired(terms[i].uid) for i in outputs),
+                    "search_replace_signature", "Unqualified Search and Replace String mode or connector.", location)
+            id_ = f"lv-operation-{member.uid}"
+            op = "string.search_replace"
+            self.node(member.diagram, member.uid, operation(id_, "frog.studio." + op, op,
+                      search_replace_labview_bytes=True), member.bounds)
+            for i, t in terms.items():
+                if self.is_wired(t.uid):
+                    self.port(t.uid, id_, ports[i][0], t.dtype, i in outputs)
+            return
+        if member.primitive == (1164, 523):
+            terms = {self.graph.terms[i].parameter or 0: self.graph.terms[i] for i in member.terms}
+            error_type = 'cluster<"status":bool,"code":i32,"source":string>'
+            names = {0: "error_out", 3: "flattened_string", 8: "error_in", 9: "byte_order",
+                     10: "prepend_size", 11: "anything"}
+            types = {0: error_type, 2: "array:i16", 3: "string", 8: error_type,
+                     9: 'enum<"byte_order",u16>', 10: "bool"}
+            require(member.flags == 0 and len(terms) == len(member.terms) and terms.keys() == names.keys() | {2}
+                    and all(t.binding_kind == "parm" and bool(t.binding_flags & 1) == (slot in (0, 2, 3))
+                            for slot, t in terms.items()) and all(terms[slot].dtype == dtype for slot, dtype in types.items())
+                    and not self.is_wired(terms[2].uid) and self.is_wired(terms[11].uid),
+                    "flatten_signature", "Unqualified Flatten To String parameters, byte order or type descriptor output.", location)
+            id_ = f"lv-operation-{member.uid}"
+            op = "string.conversion.flatten_to_string"
+            self.node(member.diagram, member.uid, operation(id_, "frog.studio." + op, op), member.bounds)
+            for slot, name in names.items():
+                term = terms[slot]
+                if self.is_wired(term.uid):
+                    self.port(term.uid, id_, name, term.dtype, slot in (0, 3))
+            return
+        if member.primitive == (1600, 140):
+            terms = {self.graph.terms[i].parameter or 0: self.graph.terms[i] for i in member.terms}
+            require(len(member.terms) == 5 and terms.keys() == {0, 1, 2, 3, 4}
+                    and tuple(terms[i].dtype for i in range(4)) == ("string", "string", "bool", "timestamp")
+                    and (terms[4].dtype == "u16" or (terms[4].dtype.startswith("enum<") and terms[4].dtype.endswith(",u16>")))
+                    and all(t.binding_kind == "parm" and bool(t.binding_flags & 1) == (k < 2)
+                            for k, t in terms.items()), "timestamp_signature",
+                    "Unrecognized Get Date/Time String connector signature.", location)
+            node_id = f"lv-operation-{member.uid}"
+            op = "timestamp.get_date_time_string"
+            self.node(member.diagram, member.uid, operation(node_id, "frog.studio." + op, op), member.bounds)
+            for i, port in enumerate(("time_string", "date_string", "want_seconds", "time_stamp", "date_format")):
+                term = terms[i]
+                if not self.is_wired(term.uid):
+                    continue
+                if i == 4 and term.dtype != "u16":
+                    converter = f"lv-date-format-{term.uid}"
+                    cast = "numeric.conversion.to_u16"
+                    self.node(member.diagram, member.uid, operation(converter, "frog.studio." + cast, cast),
+                              adaptation="read the U16 ordinal of the date format selector")
+                    self.port(term.uid, converter, "value", term.dtype, False)
+                    self.add_adaptation_edge(member.diagram, converter + "-wire",
+                        Connector(converter, "result", "u16", True), Connector(node_id, port, "u16", False))
+                else:
+                    self.port(term.uid, node_id, port, term.dtype, i < 2)
+            return
         if member.primitive == (8100, 352):
             id_ = f"lv-operation-{member.uid}"
             op = "timestamp.format_date_time"
             self.node(member.diagram, member.uid, operation(id_, "frog.studio." + op, op), member.bounds)
             terms = {self.graph.terms[i].parameter or 0: self.graph.terms[i] for i in member.terms}
             require(len(member.terms) == 4 and terms.keys() == {0, 1, 2, 3}
-                    and [terms[k].dtype for k in range(4)] == ["string", "bool", "f64", "string"]
+                    and (terms[0].dtype, terms[1].dtype, terms[3].dtype) == ("string", "bool", "string")
+                    and terms[2].dtype in ("timestamp", "f64")
                     and all(t.binding_kind == "parm" and bool(t.binding_flags & 1) == (k == 0)
                             for k, t in terms.items()), "timestamp_signature",
                     "Unrecognized Format Date/Time String signature.", location)
@@ -409,6 +830,9 @@ class Projection:
                     self.port(t.uid, id_, port, t.dtype, k == 0)
             seconds = terms[2]
             if self.is_wired(seconds.uid):
+                if seconds.dtype == "timestamp":
+                    self.port(seconds.uid, id_, "time_stamp", seconds.dtype, False)
+                    return
                 converter = f"lv-timestamp-{seconds.uid}"
                 convert = "timestamp.to_timestamp"
                 self.node(member.diagram, member.uid, operation(converter, "frog.studio." + convert, convert),
@@ -417,24 +841,38 @@ class Projection:
                 self.add_adaptation_edge(member.diagram, f"lv-time-{seconds.uid}",
                     Connector(converter, "time_stamp", "timestamp", True), Connector(id_, "time_stamp", "timestamp", False))
             return
-        if member.primitive in ((2452, 578), (2454, 580)):
-            insert = member.primitive == (2452, 578)
-            names = {10: "element", 11: "set", 3: "set_out" if insert else "included"}
-            if insert:
-                names[2] = "already_included"
-            terms = {self.graph.terms[i].parameter: self.graph.terms[i] for i in member.terms}
-            require(len(member.terms) == len(names) and terms.keys() == names.keys()
-                    and terms[11].dtype == f"set<{terms[10].dtype}>"
-                    and terms[3].dtype == (terms[11].dtype if insert else "bool")
-                    and (not insert or terms[2].dtype == "bool")
-                    and all(t.binding_kind == "parm" and bool(t.binding_flags & 1) == (k < 10)
-                            for k, t in terms.items()), "set_signature", "Inconsistent Set operation signature.", location)
-            op = "collection.set." + ("insert" if insert else "contains")
+        if member.primitive in SET_PRIMITIVES or member.primitive in MAP_PRIMITIVES:
+            map_call = member.primitive in MAP_PRIMITIVES
+            op, ports = (MAP_PRIMITIVES if map_call else SET_PRIMITIVES)[member.primitive]
+            diagnostic = "map_signature" if map_call else "set_signature"
+            terms = {self.graph.terms[i].parameter or 0: self.graph.terms[i] for i in member.terms}
+            require(len(member.terms) == len(ports) and terms.keys() == ports.keys(),
+                    diagnostic, "Inconsistent Collection parameter identities.", location)
+            if op == "collection.map.extrema":
+                map_type, key = terms[11].dtype, terms[1].dtype
+                require(map_type.startswith(f"map<{tunnel_type(key)},"), diagnostic,
+                        "The extremum must have the Map key type.", location)
+                types = {"map": map_type, "key": key}
+            elif map_call:
+                key = terms[10].dtype
+                value = terms[9 if op == "collection.map.insert" else 1].dtype
+                types = {"map": f"map<{tunnel_type(key)},{tunnel_type(value)}>", "key": key, "value": value}
+            else:
+                set_type = next(terms[slot].dtype for slot, (_, output, dtype) in ports.items()
+                                if not output and dtype == "set")
+                require(set_type.startswith("set<") and set_type.endswith(">"), diagnostic,
+                        "The input is not a typed Set.", location)
+                types = {"set": set_type, "element": set_type[4:-1]}
             id_ = f"lv-operation-{member.uid}"
             self.node(member.diagram, member.uid, operation(id_, "frog.studio." + op, op), member.bounds)
-            for k, t in terms.items():
-                if self.is_wired(t.uid):
-                    self.port(t.uid, id_, names[k], t.dtype, k < 10)
+            self.source_nodes[-1].update(source_operation=op, primitive_identity=list(member.primitive))
+            for slot, (port, output, dtype) in ports.items():
+                term = terms[slot]
+                require(term.binding_kind == "parm" and bool(term.binding_flags & 1) == output
+                        and term.dtype == types.get(dtype, dtype), diagnostic,
+                        "The Collection terminal has an inconsistent type or direction.", location)
+                if self.is_wired(term.uid):
+                    self.port(term.uid, id_, port, term.dtype, output)
             return
         if member.uid in self.graph.resource_nodes:
             target, endpoints = self.graph.resource_nodes[member.uid]
@@ -442,24 +880,33 @@ class Projection:
             for tid, (node, port) in endpoints.items():
                 if self.is_wired(tid):
                     t = self.graph.terms[tid]
+                    if conversion := user_event_priority_conversion(target, port):
+                        cast = conversion["id"]
+                        self.node(member.diagram, tid, conversion, adaptation="User Event priority Enum U32 to I32")
+                        self.add_adaptation_edge(member.diagram, cast + "-wire", Connector(cast, "result", "i32", True),
+                                                 Connector(node, port, "i32", False))
+                        self.port(tid, cast, "value", t.dtype, False)
+                        continue
                     self.port(tid, node, port, t.dtype, t.source)
             return
         if member.primitive in ((8205,375), (8204,374)):
             get = member.primitive == (8205,375)
-            slots = {0:"error_out", 2:"found" if get else None, 3:None if get else "result", 4:"error_in",
+            slots = {0:"error_out", 2:"found" if get else "replaced", 3:"duplicate_variant" if get else "result", 4:"error_in",
                      5:"default_value" if get else "value", 6:"name", 7:"variant"}
             if get:
                 slots[1] = "value"
             terms = {self.graph.terms[i].parameter or 0:self.graph.terms[i] for i in member.terms}
             require(len(terms)==len(member.terms) and terms.keys()==slots.keys() and
-                    terms[7].dtype=="variant" and terms[6].dtype=="string", "variant_signature",
+                    terms[7].dtype=="variant" and terms[6].dtype=="string" and (get or terms[2].dtype=="bool") and
+                    (not get or not self.is_wired(terms[3].uid) or terms[3].dtype=="variant") and
+                    all(t.binding_kind == "parm" and bool(t.binding_flags & 1) == (slot <= 3)
+                        for slot, t in terms.items()), "variant_signature",
                     "The saved Variant attribute signature is inconsistent.", location)
             op = "variant.get_attribute" if get else "variant.set_attribute"
             id_ = f"lv-operation-{member.uid}"
             self.node(member.diagram, member.uid, operation(id_, "frog.studio."+op,op), member.bounds)
             for slot, t in terms.items():
                 if self.is_wired(t.uid):
-                    require(slots[slot] is not None, "variant_output", "No native counterpart for this wired variant output.", location)
                     self.port(t.uid,id_,slots[slot],t.dtype,slot<=3)
             return
         if member.primitive in SCALAR_PORTS or member.primitive in MIXED_PORTS:
@@ -471,12 +918,38 @@ class Projection:
                 source_slots = range(len(outputs))
             id_ = f"lv-operation-{member.uid}"
             terms = [self.graph.terms[uid] for uid in member.terms]
+            if member.primitive in ((1200, 72), (1211, 46)) and any(
+                    term.dtype.startswith("array") for term in terms):
+                self.project_indexed_real_unary(member, terms)
+                return
             slots = {t.parameter or 0:t for t in terms}
-            require(len(slots) == len(terms) == len(names) and set(slots) == set(range(len(names))),
+            expected_slots = {i for i, name in enumerate(names) if name is not None}
+            require(len(slots) == len(terms) and slots.keys() == expected_slots,
                     "primitive_signature", "The saved parameter list differs from the primitive signature.", location)
             for slot, name in enumerate(names):
+                if name is None:
+                    continue
                 term = slots[slot]
                 output = slot in source_slots
+                if op == "array.sort_1d":
+                    require(member.flags == 0x1000 and term.dtype == "array:i32"
+                            and term.source == output and term.override is None,
+                            "array_sort_signature", "Expected a plain rank-one I32 sort with matching terminal directions.", location)
+                if op.startswith("array.matrix."):
+                    dtype = "i32" if name in ("rows", "columns") else "array<f64,rank=2>"
+                    require(term.dtype == dtype, "matrix_signature",
+                            "The saved matrix or dimension representation has not been qualified.", location)
+                if member.primitive == (1228, 93):
+                    require(member.flags == 0x11000 and term.dtype == "array:f64" and self.is_wired(term.uid),
+                            "atan2_signature", "Expected wired rank-one DBL ports for the saved atan2 variant.", location)
+                if member.primitive == (1510, 124):
+                    require(member.flags == 0x1000 and term.dtype == ("i32" if slot == 1 else "string")
+                            and (slot == 3 or self.is_wired(term.uid)), "pick_line_signature",
+                            "The saved Pick Line connectors differ from the qualified signature.", location)
+                if member.primitive == (1166, 160):
+                    require(member.flags == 0 and term.dtype == ("f32" if slot == 0 else "u32")
+                            and self.is_wired(term.uid), "type_cast_signature",
+                            "Expected a wired SGL operand, U32 type model and U32 result.", location)
                 result_override = member.primitive == (1815,147) and slot == 0
                 require(term.binding_kind == ("overridableParm" if result_override else "parm")
                         and (not result_override or (term.override is None and term.dtype == "u32"))
@@ -484,7 +957,7 @@ class Projection:
                         "primitive_signature", "The saved NI parameter direction is inconsistent.", location)
                 if self.is_wired(term.uid):
                     self.port(term.uid, id_, name, term.dtype, output)
-            type_ = ("frog.core." + op.split(".")[1] if op in ("boolean.and", "boolean.xor", "boolean.not")
+            type_ = ("frog.core." + op.split(".")[1] if op in ("boolean.and", "boolean.or", "boolean.xor", "boolean.not")
                      else "frog.studio." + op)
             self.node(member.diagram, member.uid, operation(id_, type_, op), member.bounds)
             return
@@ -509,7 +982,11 @@ class Projection:
         terms = [self.graph.terms[uid] for uid in member.terms]
         outputs = [term for term in terms if term.source]
         inputs = [term for term in terms if not term.source]
-        require(len(outputs) == 1 and matches_operation_types(member.primitive, [t.dtype for t in inputs], outputs[0].dtype),
+        widened = {term.uid for term in inputs
+                   if member.primitive == (1050, 103) and len(outputs) == 1 and outputs[0].dtype == "i32"
+                   and term.dtype == "i16" and term.flags & 0x40000}
+        input_types = ["i32" if term.uid in widened else term.dtype for term in inputs]
+        require(len(outputs) == 1 and matches_operation_types(member.primitive, input_types, outputs[0].dtype),
                 "primitive_signature", "Saved terminals do not match the qualified operation's exact type and directions.", location)
         output = outputs[0]
         expected_result = result_binding(member.primitive)
@@ -525,16 +1002,110 @@ class Projection:
                     "The saved parameter identities do not match the qualified operation.", location)
             for parameter, name in parameters:
                 term = by_parameter[parameter]
-                self.port(term.uid, id_, name, term.dtype, False)
+                if term.uid not in widened:
+                    self.port(term.uid, id_, name, term.dtype, False)
+                    continue
+                cast = f"lv-widen-{term.uid}"
+                self.node(member.diagram, term.uid,
+                          operation(cast, "frog.studio.numeric.conversion.to_i32", "numeric.conversion.to_i32"),
+                          adaptation="Saved I16 to I32 Add input coercion")
+                self.port(term.uid, cast, "value", "i16", False)
+                self.add_adaptation_edge(member.diagram, cast + "-edge",
+                                         Connector(cast, "result", "i32", True),
+                                         Connector(id_, name, "i32", False))
+
+    def project_indexed_real_unary(self, member, terms):
+        location = f"BDHb/uid:{member.uid}"
+        slots = {term.parameter or 0: term for term in terms}
+        require(member.flags == 0x1000 and len(terms) == 2 and slots.keys() == {0, 1}
+                and all(term.dtype == "array:f64" and term.binding_kind == "parm"
+                        and term.override is None and term.source == (slot == 0)
+                        and bool(term.binding_flags & 1) == (slot == 0) and self.is_wired(term.uid)
+                        for slot, term in slots.items()),
+                "primitive_signature", "Only the exact fully wired rank-1 DBL unary math signature is supported.", location)
+        # Translate elementwise application into the existing native indexed For.
+        # The scalar operation is real and editable, and stays in the source region.
+        palette = SCALAR_PORTS[member.primitive][0]
+        id_ = f"lv-operation-{member.uid}"
+        frame_id = f"{id_}-indexed"
+        frame = structure(frame_id, "for_loop")
+        for side, tunnel, output, dtype in (("left", "values", False, "array<f64>"),
+                                          ("right", "results", True, "f64")):
+            frame["boundary"]["outputs" if output else "inputs"].append(
+                {"id": tunnel, "type": dtype, "tunnel_mode": "indexing"})
+            frame["structure_tunnels"].append({"id": tunnel, "side": side, "normalized_position": 0.48,
+                "value_type": dtype, "output_from_structure": output, "tunnel_mode": "indexing"})
+        frame["structure_terminals"] = {
+            "count": {"type": "i64", "outer_visible": True, "exposed_in_body": True, "read_only": True,
+                      "role": "count", "outer_port": "count", "body_port": "count_value"},
+            "index": {"type": "i64", "outer_visible": False, "exposed_in_body": True, "read_only": True,
+                      "role": "index", "body_port": "iteration"},
+        }
+        # A synthetic region needs no synthetic NI diagram UID. Its nodes and
+        # wires are still identified by the original primitive in the map.
+        body = draft_diagram()
+        frame["regions"] = [{"id": "body", "diagram": body}]
+        self.node(member.diagram, member.uid, frame, member.bounds, "indexed_rank1_f64")
+        body["nodes"].append(operation(id_, "frog.studio." + palette, palette))
+        self.source_nodes.append({"id": id_, "uid": member.uid, "diagram_uid": member.diagram,
+                                  "target_region": frame_id + "/body", "source_bounds": member.bounds,
+                                  "source_operation": palette, "primitive_identity": list(member.primitive)})
+        read = boundary_port("values", "output")
+        write = boundary_port("results", "input")
+        body["edges"] = [
+            wire(frame_id+"-read", Connector(frame_id, read, "f64", True), Connector(id_, "x", "f64", False)),
+            wire(frame_id+"-write", Connector(id_, "result", "f64", True), Connector(frame_id, write, "f64", False)),
+        ]
+        self.port(slots[1].uid, frame_id, boundary_port("values", "input"), slots[1].dtype, False)
+        self.port(slots[0].uid, frame_id, boundary_port("results", "output"), slots[0].dtype, True)
+        self.adaptations.append({"uid": member.uid, "kind": "indexed_rank1_f64", "frame_id": frame_id,
+                                 "scalar_id": id_, "edges": [edge["id"] for edge in body["edges"]]})
+
+    def compound_add(self, member):
+        location = f"BDHb/uid:{member.uid}"
+        inputs = member.operand_bindings
+        ordered = (*inputs, member.result_binding)
+        terms = {self.graph.terms[t].binding_uid: self.graph.terms[t] for t in member.terms}
+        require(member.flags == 0x80000 and 2 <= len(inputs) <= 16 and len(member.terms) == len(ordered)
+                and len(set(ordered)) == len(ordered) and terms.keys() == set(ordered),
+                "compound_mode", "Expected ordered numeric addition inputs and their aggregate.", location)
+        node_id = f"lv-compound-{member.uid}"
+        self.node(member.diagram, member.uid, operation(node_id, "frog.core.add", "numeric.add"), member.bounds)
+        for i, binding in enumerate(ordered):
+            term = terms[binding]
+            output = i == len(inputs)
+            require(term.binding_kind == "cpdArithDCO" and term.dtype == "f64"
+                    and term.binding_flags == (1 if output else 0x40000) and term.source == output
+                    and self.is_wired(term.uid), "compound_operand",
+                    "Only fully wired plain DBL addition without inverted terminals is qualified.", location)
+            port = "result" if output else ("a", "b")[i] if i < 2 else f"input_{i+1}"
+            self.port(term.uid, node_id, port, term.dtype, output)
 
     def append(self, member):
         location = f"BDHb/uid:{member.uid}"
         terms = [self.graph.terms[uid] for uid in member.terms]
+        if member.flags == 0x200000 and any(t.dtype == "array<f64,rank=2>" for t in terms):
+            bindings = (*member.operand_bindings, member.result_binding)
+            by_binding = {t.binding_uid: t for t in terms}
+            require(len(terms) == len(bindings) == len(set(bindings)) == 3 and set(bindings) == by_binding.keys(),
+                    "matrix_build_signature", "Expected two ordered columns and a matrix result.", location)
+            ordered = [by_binding[b] for b in bindings]
+            require(all(t.binding_kind == "aBuildDCO" and t.source == (i == 2)
+                        and t.binding_flags == int(i == 2)
+                        and t.dtype == ("array<f64,rank=2>" if i == 2 else "array:f64") and self.is_wired(t.uid)
+                        for i, t in enumerate(ordered)),
+                    "matrix_build_type", "Expected two DBL vectors connected to Build Matrix.", location)
+            node_id = f"lv-build-matrix-{member.uid}"
+            self.node(member.diagram, member.uid, operation(node_id, "frog.studio.array.matrix.build",
+                      "array.matrix.build"), member.bounds)
+            for term, port in zip(ordered, ("element1", "element2", "result")):
+                self.port(term.uid, node_id, port, term.dtype, term.source)
+            return
         ports = append_ports(member.flags, member.operand_bindings, member.result_binding,
                              [(t.uid, t.binding_uid, t.binding_kind, tunnel_type(t.dtype), t.binding_flags, t.source)
                               for t in terms])
         require(ports, "build_array_signature",
-                "Build Array must append a matching scalar to the ordered rank-one numeric array.", location)
+                "Build Array requires two compatible ordered inputs and a rank-one numeric result.", location)
         id_ = f"lv-build-array-{member.uid}"
         self.node(member.diagram, member.uid, operation(id_, "frog.studio.array.build", "array.build",
                   build_array_inputs=2, build_array_concatenate=False), member.bounds)
@@ -546,7 +1117,18 @@ class Projection:
         replace = member.kind == "aReplace"
         location = f"BDHb/uid:{member.uid}"
         terms = [self.graph.terms[uid] for uid in member.terms]
+        if (member.kind, member.flags) in (("subset", 0x600000), ("aReplace", 0x640000)):
+            self.submatrix(member, terms, replace)
+            return
         roles = {t.binding_flags: t for t in terms}
+        matrix_operations = {
+            ("aIndx", 0x200000): "get_elements", ("aIndx", 0x400000): "get_diagonal",
+            ("aReplace", 0x240000): "set_elements", ("aReplace", 0x440000): "set_diagonal",
+        }
+        matrix_op = matrix_operations.get((member.kind, member.flags))
+        if matrix_op:
+            self.matrix_access(member, terms, roles, matrix_op)
+            return
         if member.kind == "subset":
             names = {0x10000:"array", 0:"index", 0x20000:"length", 1:"result"}
             require(len(terms)==4 and names.keys()==roles.keys() and roles[1].binding_uid==member.result_binding
@@ -570,13 +1152,147 @@ class Projection:
         array_type = roles[0x20000].dtype
         require(array_type.startswith("array:") and roles[0x600000].dtype == "i32" and
                 roles[1].dtype == (array_type if replace else array_type[6:]) and
-                (not replace or roles[0x40000].dtype == array_type[6:]), "array_access_type",
+                (not replace or roles[0x40000].dtype == array_type[6:]
+                     or (member.flags == 0x41000 and array_type == "array:i32"
+                         and roles[0x40000].dtype == array_type
+                         and all(t.binding_kind == "aRepDCO" and t.override is None
+                                 and t.source == (role == 1) for role, t in roles.items()))), "array_access_type",
                 "The source Array, index and element types do not agree.", location)
         op = "array.replace_subset" if replace else "array.index"
         id_ = f"lv-array-{member.uid}"
-        self.node(member.diagram, member.uid, operation(id_, "frog.studio." + op, op), member.bounds)
+        node = operation(id_, "frog.studio." + op, op)
+        if not replace:
+            node["index_default_if_out_of_bounds"] = True
+        self.node(member.diagram, member.uid, node, member.bounds)
         for role, term in roles.items():
             self.port(term.uid, id_, operands[role], term.dtype, role == 1)
+
+    def submatrix(self, member, terms, writing):
+        matrix = "array<f64,rank=2>"
+        # NI's termList preserves both endpoints of each inclusive range.
+        signature = [("matrix", matrix, 0x20000 if writing else 0x10000), ("result", matrix, 1)]
+        if writing:
+            signature.append(("subset", "f64", 0x40000))
+        signature.extend((("row", "i32", 0x200000 if writing else 0), ("rows", "i32", 0),
+                          ("column", "i32", 0), ("columns", "i32", 0x400000 if writing else 0)))
+        operand_positions = (2, 3, 4, 5, 6) if writing else (2, 4)
+        require(len(terms) == len(signature) and terms[1].binding_uid == member.result_binding
+                and tuple(terms[i].binding_uid for i in operand_positions) == member.operand_bindings
+                and all(t.binding_kind == ("aRepDCO" if writing else "subsetDCO") and t.dtype == dtype
+                        and t.binding_flags == flags and t.source == (port == "result") and self.is_wired(t.uid)
+                        for t, (port, dtype, flags) in zip(terms, signature)),
+                "submatrix_signature", "Expected the saved, wired DBL matrix and ordered I32 bounds.", f"BDHb/uid:{member.uid}")
+        op = "array.matrix." + ("set_subset" if writing else "get_subset")
+        node_id = f"lv-matrix-{member.uid}"
+        self.node(member.diagram, member.uid, operation(node_id, "frog.studio." + op, op), member.bounds)
+        for term, (port, dtype, _) in zip(terms, signature):
+            self.port(term.uid, node_id, port, dtype, term.source)
+
+    def matrix_access(self, member, terms, roles, matrix_op):
+        location = f"BDHb/uid:{member.uid}"
+        matrix_type = "array<f64,rank=2>"
+        writing = member.kind == "aReplace"
+        diagonal = matrix_op.endswith("diagonal")
+        index_names = ("diagonal", "column") if diagonal else ("row_indices", "column_indices")
+        values_name = "diagonal_values" if diagonal else "elements"
+        signature = {0x20000: ("matrix", matrix_type), 0x200000: (index_names[0], "i32"),
+                     0x400000: (index_names[1], "i32"),
+                     1: ("result" if writing else values_name, matrix_type if writing or diagonal else "f64")}
+        operand_roles = (0x200000, 0x400000)
+        if writing:
+            signature[0x40000] = (values_name, "f64")
+            operand_roles = (0x40000, *operand_roles)
+        require(len(terms) == len(signature) and roles.keys() == signature.keys()
+                and roles[1].binding_uid == member.result_binding
+                and tuple(roles[r].binding_uid for r in operand_roles) == member.operand_bindings
+                and all(roles[r].dtype == dtype and roles[r].source == (r == 1)
+                        and roles[r].binding_kind == ("aRepDCO" if writing else "aIDCO")
+                        for r, (_, dtype) in signature.items()),
+                "matrix_access_signature", "The saved Matrix element/diagonal connectors differ from the qualified signature.", location)
+        if matrix_op == "get_elements":
+            require(all(self.is_wired(roles[r].uid) for r in operand_roles), "matrix_access_indices",
+                    "Scalar Matrix extraction requires two connected scalar index terminals.", location)
+        op = "array.matrix." + matrix_op
+        node_id = f"lv-matrix-{member.uid}"
+        self.node(member.diagram, member.uid, operation(node_id, "frog.studio." + op, op), member.bounds)
+        for role, (name, dtype) in signature.items():
+            term = roles[role]
+            if self.is_wired(term.uid):
+                self.port(term.uid, node_id, name, dtype, role == 1)
+
+    def array_transform(self, member):
+        """Use saved DCO identities for repeated rows and flags for distinct terminal roles."""
+        location = f"BDHb/uid:{member.uid}"
+        terms = {self.graph.terms[uid].binding_uid: self.graph.terms[uid] for uid in member.terms}
+        rows = member.operand_bindings
+        aggregate = terms.get(member.result_binding)
+        reshape_i32 = member.kind == "aReshape" and member.flags == 0x1000
+        require(len(terms) == len(member.terms) and aggregate is not None
+                and (aggregate.dtype.startswith("array:") or (reshape_i32 and aggregate.dtype == "array<i32,rank=2>"))
+                and rows and len(rows) == len(set(rows)) and all(uid in terms for uid in rows),
+                "array_transform", "Array rows or aggregate do not resolve to unique terminals.", location)
+        array = aggregate.dtype
+        element = array.removeprefix("array:")
+        operations = {
+            "aInit": ("array.initialize", "aInitDCO", 0),
+            "aReshape": ("array.reshape", "aReshapeDCO", 0x40000),
+            "aDelete": ("array.delete", "aDelDCO", 0x40000),
+            "aInsert": ("array.insert", "aInsDCO", 0x40000),
+            "decimate": ("array.decimate_1d", "decimateDCO", 0x10000),
+            "interLeave": ("array.interleave_1d", "interLeaveDCO", 0),
+        }
+        op, dco, flags = operations[member.kind]
+        observed_flags = (flags, 0x1000) if member.kind == "aInit" else (flags,)
+        saved_i32 = reshape_i32 or (member.kind in ("interLeave", "decimate")
+                                   and array == "array:i32" and member.flags == (flags | 0x1000))
+        require((member.flags in observed_flags or saved_i32)
+                and all(t.binding_kind == dco for t in terms.values())
+                and (not saved_i32 or all(t.override is None for t in terms.values())),
+                "array_transform", "Unexpected function configuration or terminal class.", location)
+        configuration = {}
+        if reshape_i32:
+            data = [t for t in terms.values() if t.binding_flags == 0x20000 and not t.source]
+            rank_types = ("array:i32", "array<i32,rank=2>")
+            require(len(data) == 1 and data[0].dtype in rank_types and len(rows) in (1, 2)
+                    and aggregate.dtype == rank_types[len(rows)-1] and aggregate.binding_flags == 1
+                    and aggregate.source and len(terms) == len(rows) + 2
+                    and all(not terms[k].source and terms[k].binding_flags == 0 and terms[k].dtype == "i32" for k in rows),
+                    "array_transform", "Reshape requires its ordered dimensions and a matching rank and element type.", location)
+            ports = {data[0].binding_uid: "array", aggregate.binding_uid: "result"}
+            ports.update(zip(rows, ("dimension_size", "input_3")))
+            configuration["reshape_array_dimensions"] = len(rows)
+        elif member.kind in ("decimate", "interLeave"):
+            decimate = member.kind == "decimate"
+            require(len(rows) == 2 and set(terms) == {*rows, aggregate.binding_uid}
+                    and aggregate.source != decimate and aggregate.binding_flags == int(not decimate)
+                    and all(terms[k].dtype == array and terms[k].source == decimate
+                            and terms[k].binding_flags == int(decimate) for k in rows),
+                    "array_transform", "Expected two ordered rank-one rows and the matching aggregate.", location)
+            names = ("first", "second") if decimate else ("array_a", "array_b")
+            ports = {rows[0]: names[0], rows[1]: names[1], aggregate.binding_uid: "array" if decimate else "result"}
+            configuration["array_function_terminals"] = len(rows)
+        else:
+            # Each signature describes the DCO flags, native port and exact source type.
+            signatures = {
+                "aInit": ((0x20000, "element", element), (0, "size", "i32")),
+                "aReshape": ((0x20000, "array", array), (0, "dimension_size", "i32")),
+                "aDelete": ((0x20000, "array", array), (0x600000, "index", "i32"),
+                            (0x40000, "length", "i32"), (0x40001, "deleted", array)),
+                "aInsert": ((0x20000, "array", array), (0x600000, "index", "i32"), (0x40000, "subset", element)),
+            }
+            signature = (*signatures[member.kind], (1, "result", array))
+            roles = {t.binding_flags: t for t in terms.values()}
+            require(len(terms) == len(roles) == len(signature) and aggregate.binding_flags == 1
+                    and all(f in roles and roles[f].dtype == ty and roles[f].source == bool(f & 1)
+                            for f, _, ty in signature), "array_transform", "Array terminal types or directions differ.", location)
+            row_flags = {"aInit": (0,), "aReshape": (0,), "aDelete": (0x600000,), "aInsert": (0x600000, 0x40000)}
+            require(rows == tuple(roles[f].binding_uid for f in row_flags[member.kind]),
+                    "array_transform", "The saved array operand order differs.", location)
+            ports = {roles[f].binding_uid: name for f, name, _ in signature}
+        id_ = f"lv-array-{member.uid}"
+        self.node(member.diagram, member.uid, operation(id_, "frog.studio." + op, op, **configuration), member.bounds)
+        for key, term in terms.items():
+            self.port(term.uid, id_, ports[key], term.dtype, term.source)
 
     def cluster(self, member):
         bundle = member.kind == "mux"
@@ -587,16 +1303,23 @@ class Projection:
         location = f"BDHb/uid:{member.uid}"
         require(aggregate and len(ordered) == len(set(ordered)) and set(ordered) == fields.keys(),
                 "cluster_bindings", "The Cluster members do not agree with the ordered binding list.", location)
-        expected = "cluster<" + ",".join(f'"element{i}":{tunnel_type(fields[key].dtype)}'
-                                         for i, key in enumerate(ordered, 1)) + ">"
+        require(tuple(fields[key].dtype for key in ordered) == member.cluster_field_types
+                and all(term.source != bundle for term in fields.values())
+                and len(terms) == len(aggregate) + len(ordered),
+                "cluster_type", "Cluster fields or directions differ from their ordered source descriptors.", location)
+        wired_aggregate = [term for term in aggregate if self.is_wired(term.uid)]
+        # A Bundle result DCO may have several source terminal UIDs. Only a
+        # UID present on a source signal represents a connected producer.
+        roles = [term.source for term in aggregate if not bundle or not term.source or term in wired_aggregate]
+        require(len(roles) == len(set(roles)), "cluster_type",
+                "More than one aggregate terminal claims the same Cluster port.", location)
         op = "cluster.bundle" if bundle else "cluster.unbundle"
         id_ = f"lv-cluster-{member.uid}"
         self.node(member.diagram, member.uid, operation(id_, "frog.studio." + op, op,
                   cluster_function_terminals=len(ordered)), member.bounds)
-        for term in aggregate:
-            if self.is_wired(term.uid):
-                require(term.dtype == expected, "cluster_type", "Cluster port and field types differ.", location)
-                self.port(term.uid, id_, "result" if bundle else "cluster", term.dtype, bundle)
+        for term in wired_aggregate:
+            require(bundle or not term.source, "cluster_type", "Unbundle must read its cluster.", location)
+            self.port(term.uid, id_, "result" if term.source else "cluster", term.dtype, term.source)
         for i, key in enumerate(ordered, 1):
             term = fields[key]
             self.port(term.uid, id_, f"element{i}", term.dtype, not bundle)
@@ -616,12 +1339,30 @@ class Projection:
         elif term.binding_kind == "bDConstDCO":
             require(term.source and term.value is not None, "diagram_constant",
                     "The constant must have a decoded value and a source port.", location)
-            if term.dtype.startswith("cluster<"):
+            if isinstance(term.value, SavedNaN):
+                # Construct the DBL from its original bits, including its sign and payload.
+                node_id = f"lv-constant-{term.uid}"
+                catalog = "numeric.data_manipulation.reinterpret_number"
+                cast = operation(node_id, "frog.studio." + catalog, catalog)
+                self.node(term.diagram, term.uid, cast, term.bounds)
+                for port, dtype, value in (("data_in", "u64", term.value.bits), ("type", "f64", 0.0)):
+                    literal = convert_constant(f"{term.uid}-{port}", dtype, value, 0, 0)
+                    self.node(term.diagram, term.uid, literal)
+                    self.add_adaptation_edge(term.diagram, f"{node_id}-{port}-wire",
+                                             Connector(literal["id"], "value", dtype, True),
+                                             Connector(node_id, port, dtype, False))
+                self.port(term.uid, node_id, "data_out", term.dtype, True)
+                self.adaptations.append({"uid": term.uid, "kind": "ieee_nan_literal",
+                                         "bits": f"{term.value.bits:016x}"})
+                return
+            if term.dtype.startswith("enum<"):
+                payload = term.value
+            elif term.dtype.startswith("cluster<"):
                 payload = operation(f"lv-constant-{term.uid}", "frog.studio.cluster.constant","cluster.constant",
                                     cluster_constant_collapsed=True)
-                for i,(label,dtype,value) in enumerate(term.value,1):
+                for i,(field_id,label,dtype,value) in enumerate(term.value,1):
                     child=convert_constant(f"{term.uid}-field-{i}",dtype,value,8,24+(i-1)*32)
-                    child.update(constant_owner_node_id=payload["id"],constant_field_id=f"element{i}",
+                    child.update(constant_owner_node_id=payload["id"],constant_field_id=field_id,
                                  constant_field_order=i-1,label=label,label_visible=False)
                     self.node(term.diagram,term.uid,child)
             else:
@@ -649,8 +1390,10 @@ class Projection:
                 projected["regions"] = [{"id": "body", "diagram": self.diagrams[body]}]
                 self.shift_registers(member, projected)
                 self.project_diagram(body)
-            elif member.kind == "prim":
+            elif member.kind == "prim" or member.uid in self.graph.resource_nodes:
                 self.primitive(member)
+            elif member.kind == "exprNode":
+                self.expression(member)
             elif member.kind in ("select", "whileLoop"):
                 target, endpoints, notes = self.graph.region_owners[member.uid]
                 location = f"BDHb/uid:{member.uid}"
@@ -667,9 +1410,16 @@ class Projection:
                         tunnel = next((t for t in placements if t["id"]==f"lv-tunnel-{binding}"), {})
                         pair = tunnel.get("shift_register_pair_id")
                         both = [t for t in placements if pair and t.get("shift_register_pair_id")==pair]
-                        initialized_pair = (len(both)==2 and {t["output_from_structure"] for t in both}=={False,True}
-                            and all(self.is_wired(tid) for tid in endpoints if self.graph.terms[tid].binding_uid in
-                                    {int(t["id"].removeprefix("lv-tunnel-")) for t in both}))
+                        pair_ids = {int(t["id"].removeprefix("lv-tunnel-")) for t in both}
+                        pair_faces = [self.graph.terms[tid] for tid in endpoints
+                                      if self.graph.terms[tid].binding_uid in pair_ids]
+                        initialized_pair = (
+                            len(both) == 2 and len(pair_faces) == 4
+                            and {t["output_from_structure"] for t in both} == {False, True}
+                            and all(self.is_wired(face.uid) or
+                                    (face.binding_kind == "rSR" and face.source and face.diagram == member.diagram)
+                                    for face in pair_faces)
+                        )
                     require(adapted_index or stop or initialized_pair, note["code"], note["message"], location)
                 self.node(uid,member.uid,target,member.bounds)
                 for tid,(node_id,name) in endpoints.items():
@@ -685,38 +1435,61 @@ class Projection:
                 for region, row in zip(member.regions,target["regions"]):
                     row["diagram"]=self.diagrams[region]
                     self.project_diagram(region)
-            elif member.kind == "Class0189":
+            elif member.kind in ("Class0189", "Class018B"):
+                is_map = member.kind == "Class018B"
+                collection = "map" if is_map else "set"
+                columns = ("key", "value") if is_map else ("element",)
+                dco = "Class018C" if is_map else "Class018A"
+                location = f"BDHb/uid:{member.uid}"
                 terms = {self.graph.terms[i].binding_uid: self.graph.terms[i] for i in member.terms}
                 inputs = member.operand_bindings
                 result = terms.get(member.result_binding)
-                require(result and result.source and result.dtype.startswith("set<") and inputs
+                require(result and result.source and inputs and len(inputs) % len(columns) == 0
                         and len(terms) == len(inputs) + 1 == len(member.terms) and len(set(inputs)) == len(inputs)
-                        and all(uid in terms and not terms[uid].source and f"set<{terms[uid].dtype}>" == result.dtype
-                                for uid in inputs), "set_signature", "Inconsistent Build Set bindings.", f"BDHb/uid:{member.uid}")
-                rows = [f"row_{index}" for index in range(len(inputs))]
-                op = "collection.set.build"
-                id_ = f"lv-set-{member.uid}"
+                        and all(term.binding_kind == dco for term in terms.values())
+                        and all(uid in terms and not terms[uid].source for uid in inputs),
+                        collection + "_signature", "Inconsistent collection builder bindings.", location)
+                operands = [terms[uid] for uid in inputs]
+                groups = [operands[i:i + len(columns)] for i in range(0, len(operands), len(columns))]
+                for group in groups:
+                    types = ",".join(tunnel_type(term.dtype) for term in group)
+                    require(f"{collection}<{types}>" == result.dtype, collection + "_signature",
+                            "The row types disagree with the collection output.", location)
+                rows = [f"row_{index}" for index in range(len(groups))]
+                op = f"collection.{collection}.build"
+                id_ = f"lv-{collection}-{member.uid}"
                 self.node(member.diagram, member.uid, operation(id_, "frog.studio." + op, op,
                     studio_collection_build={"profile":"frog.studio.collection@1", "rows":rows,
                                              "next_row_serial":str(len(rows))}), member.bounds)
-                self.port(result.uid, id_, "set", result.dtype, True)
-                for row, binding in zip(rows, inputs):
-                    term = terms[binding]
-                    self.port(term.uid, id_, f"row:{row}:element", term.dtype, False)
+                self.port(result.uid, id_, collection, result.dtype, True)
+                for row, group in zip(rows, groups):
+                    for column, term in zip(columns, group):
+                        self.port(term.uid, id_, f"row:{row}:{column}", term.dtype, False)
             elif member.kind == "aBuild":
                 self.append(member)
+            elif member.kind == "cpdArith":
+                self.compound_add(member)
             elif member.kind == "concat":
                 parts = {self.graph.terms[i].binding_uid:self.graph.terms[i] for i in member.terms}
                 ordered = (*member.operand_bindings, member.result_binding)
                 require(len(parts) == len(ordered) == 3 and set(ordered) == parts.keys()
-                        and all(t.dtype=="string" for t in parts.values()), "concatenate_signature",
-                        "Expected two ordered string operands and one result.", f"BDHb/uid:{member.uid}")
+                        and member.flags in (0, 0x1000)
+                        and all(parts[key].binding_kind == "concatDCO" and parts[key].binding_flags == 0
+                                and not parts[key].source and parts[key].dtype in ("string", "array:string")
+                                for key in ordered[:-1])
+                        and parts[ordered[-1]].binding_kind == "concatDCO"
+                        and parts[ordered[-1]].binding_flags == 1 and parts[ordered[-1]].source
+                        and parts[ordered[-1]].dtype == "string", "concatenate_signature",
+                        "Expected two ordered String or rank-one String Array inputs and a String output.",
+                        f"BDHb/uid:{member.uid}")
                 id_ = f"lv-concat-{member.uid}"
                 self.node(uid, member.uid, operation(id_, "frog.studio.string.concatenate", "string.concatenate"), member.bounds)
                 for key, name in zip(ordered, ("a", "b", "result")):
-                    self.port(parts[key].uid, id_, name, "string", name=="result")
+                    self.port(parts[key].uid, id_, name, parts[key].dtype, name == "result")
             elif member.kind in ("aIndx", "aReplace", "subset"):
                 self.array_access(member)
+            elif member.kind in ("aInit", "aReshape", "aDelete", "aInsert", "decimate", "interLeave"):
+                self.array_transform(member)
             elif member.kind in ("mux", "demux"):
                 self.cluster(member)
             elif member.kind == "sRN":
@@ -732,11 +1505,13 @@ class Projection:
             origin = self.ports.get(signal.source)
             require(origin and origin.source, "signal_source", "The source wire has no projected producer.", location)
             for consumer in signal.targets:
+                if consumer in self.type_model_consumers:
+                    continue
                 target = self.ports.get(consumer)
-                require(target and not target.source and origin.dtype == target.dtype, "signal_target",
-                        "The wire has no exact typed projected consumer.", location)
+                require(target and not target.source, "signal_target", "The wire has no projected consumer.", location)
+                driver = origin if origin.dtype == target.dtype else self.relabel_cluster(uid, signal, consumer, origin, target)
                 id_ = f"lv-signal-{signal.uid}-{consumer}"
-                self.diagrams[uid]["edges"].append(wire(id_, origin, target))
+                self.diagrams[uid]["edges"].append(wire(id_, driver, target))
                 self.source_edges.append({"id": id_, "signal_uid": signal.uid,
                                           "producer_uid": signal.source, "consumer_uid": consumer})
 
@@ -798,8 +1573,10 @@ def project(graph, source, source_sha256):
         positions[source_widget.role] += widget["bounds"]["height"] + 45
         widget["props"]["data.default"] = json.dumps(widget, ensure_ascii=False)
         widgets.append(widget)
+        initial = ({"source_widget": source_widget.panel_declaration} if source_widget.panel_declaration is not None
+                   else {"initial_value": source_widget.value})
         widget_mapping.append({"id": widget["id"], "uid": uid, "class_id": widget["classId"], "source_bounds": source_widget.bounds,
-                               "role": source_widget.role, "value_type": source_widget.dtype, "initial_value": source_widget.value})
+                               "role": source_widget.role, "value_type": source_widget.dtype, **initial})
     document = {"format": "frog.document.draft", "draft_revision": 3, "language": "FROG", "title": source.stem,
                 "metadata": {"name": source.stem, "description": f"LabVIEW structured dataflow. Source SHA-256 {source_sha256}."},
                 "frontPanel": {"widgets": widgets}, "diagram": document_diagram,
@@ -809,3 +1586,4 @@ def project(graph, source, source_sha256):
                "adaptations": projection.adaptations,
                "scope": "Editable local dataflow. Loaded shift register state is retained after a completed loop."}
     return document, mapping
+

@@ -26,9 +26,11 @@ from import_labview_editable import (
     BindingTypes, cluster_literal, named_cluster_operation, project_editable, resource_primitive, static_control_targets,
 )
 from import_labview_interfaces import read_connector
+from import_labview_heap_graph import decode_graph
 from import_labview_profile import ATTR_UID, TYPES, ProfileRefusal, field, identity, items, kind, one_section, project
 from import_labview_regions import STRUCTURE_KINDS, project_region_owner
 from import_labview_source_diagram import decode_source_diagram, merge_error_ports
+from import_labview_structured import Projection
 
 
 def require(condition, message):
@@ -143,17 +145,29 @@ def verified_resources(vi, graph):
         altered = replace(graph, nodes={**graph.nodes, uid: missing})
         require(uid not in static_control_targets(vi, altered, types),
                 "A missing display UID was rebound to a different control.")
+    constant_sources = {term.binding: term.uid for term in graph.terminals.values() if term.direction == "source"}
     for binding in graph.bindings.values():
-        if binding.kind != "bDConstDCO" or not binding.terminals:
+        if binding.kind != "bDConstDCO" or binding.uid not in constant_sources:
             continue
-        literal = cluster_literal(binding.terminals[0], binding, types)
+        terminal = constant_sources[binding.uid]
+        literal = cluster_literal(terminal, binding, types, {})
+        if binding.padded_unnamed_numeric_zero:
+            require(literal is not None, "A qualified LV20 zero cluster was not projected.")
         if literal:
             owner, fields = literal
             require(all(f["constant_owner_node_id"] == owner["id"] and f["constant_field_order"] == i
                         for i, f in enumerate(fields)), "A literal field lost its original owner or order.")
             value = binding.fields["ConstValue"]
             altered = replace(binding, fields=dict(binding.fields, ConstValue=replace(value, payload=value.payload + b"\x01")))
-            require(cluster_literal(binding.terminals[0], altered, types) is None, "A partial cluster literal was accepted.")
+            require(cluster_literal(terminal, altered, types, {}) is None,
+                    "A cluster literal with unverified trailing data was accepted.")
+            if binding.padded_unnamed_numeric_zero:
+                require(all(f["label"] == "" and f["constant_field_id"] == f"element{i + 1}" and
+                            float(f["text"]) == 0 for i, f in enumerate(fields)),
+                        "The initial unnamed numeric cluster lost a field identity, value or empty label.")
+                without_display_proof = replace(binding, padded_unnamed_numeric_zero=False)
+                require(cluster_literal(terminal, without_display_proof, types, {}) is None,
+                        "The LV20 zero suffix was accepted without the display type proof.")
     for node in graph.nodes.values():
         if node.kind == "select" and graph.selections[node.uid].exact_string_table:
             selection = graph.selections[node.uid]
@@ -181,6 +195,22 @@ def verified_resources(vi, graph):
             require(ports.keys() == set(node.terminals), "A service port was lost.")
             wrong = replace(node, fields=dict(node.fields, primIndex=replace(node.fields["primIndex"], value=-1)))
             require(resource_primitive(wrong, graph, types, wired) is None, "Ambiguous primitive identity accepted.")
+            if native["palette_catalog_id"] == "dialog.events.generate_user_event" and len(graph.diagrams) == 1 and len(graph.nodes) == 2:
+                priority, = [uid for uid, (_, port) in ports.items() if port == "priority"]
+                structured = decode_graph(vi)
+                projection = Projection(structured)
+                projection.primitive(structured.nodes[node.uid])
+                region = projection.diagrams[node.diagram]
+                if priority in wired:
+                    conversion, = [n for n in region["nodes"] if n["palette_catalog_id"] == "numeric.conversion.to_i32"]
+                    edge, = region["edges"]
+                    require(projection.ports[priority].node == conversion["id"] and projection.ports[priority].name == "value"
+                            and projection.ports[priority].dtype.endswith(",u32>"), "The priority wire lost its nominal Enum input.")
+                    require(edge["from"] == {"node": conversion["id"], "port": "result"}
+                            and edge["to"] == {"node": native["id"], "port": "priority"}, "The I32 output missed Generate User Event.")
+                else:
+                    require(len(region["nodes"]) == 1 and not region["edges"] and priority not in projection.ports,
+                            "The unwired priority must retain the service default.")
             matched.append(native["palette_catalog_id"])
         projection = named_cluster_operation(node, graph, types)
         if projection:

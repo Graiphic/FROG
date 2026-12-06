@@ -3,11 +3,14 @@
 
 from copy import deepcopy
 from functools import cache
+from itertools import product
 import json
+import math
 from pathlib import Path
 
-from pylabview.LVdatafill import DataFillArray, DataFillPath, DataFillSimpleRefnum
-from import_labview_interfaces import EmptyMapDefault
+from pylabview.LVdatafill import DataFillArray, DataFillFixedPoint, DataFillLVVariant, DataFillMeasureData, DataFillPath, DataFillSimpleRefnum
+from pylabview.LVdatatype import MEASURE_DATA_FLAVOR
+from import_labview_interfaces import EmptyMapDefault, F64_WAVEFORM_TYPE, fixed_point_format, physical_unit
 
 from import_labview_heap_graph import (
     HeapTypes, Widget, data_value, flags, implicit_value, inline_panel_default, members, panel_defaults, rect, waveform_display,
@@ -19,6 +22,29 @@ from import_labview_structured import declaration
 
 
 ERROR_CLUSTER_TYPE = 'cluster<"status":bool,"code":i32,"source":string>'
+
+
+def _saved_path_props(stored, encoding, location):
+    props = {"text.value": "", "label.visible": True}
+    if stored is None:
+        return props
+    require(isinstance(stored, DataFillPath) and stored.value.ident == b"PTH0" and not stored.value.canZeroFill,
+            "panel_path", "An unknown saved Path encoding needs explicit translation.", location)
+    path = stored.value
+    if path.tpval == 2 and not path.content:
+        return {"path.not_a_path": True, "label.visible": True}
+    require(path.tpval == 0, "panel_path", "The saved Path is not a verified absolute Windows path.", location)
+    if not path.content:
+        return props
+    drive, *parts = path.content
+    require(len(drive) == 1 and drive in b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" and
+            all(part and not any(mark in part for mark in (b"\x00", b"/", b"\\", b":")) for part in parts),
+            "panel_path", "The saved Path has an unverified Windows volume or component.", location)
+    try:
+        props["text.value"] = drive.decode("ascii") + ":\\" + "\\".join(part.decode(encoding) for part in parts)
+    except UnicodeError as error:
+        raise ProfileRefusal("panel_path", "The saved Path has an undecodable component.", location) from error
+    return props
 
 
 @cache
@@ -56,6 +82,46 @@ def native_bounds(raw):
     return bounds(left, top, max(1, right - left), max(1, bottom - top))
 
 
+def saved_f64_waveform_fields(stored, types, location):
+    require(isinstance(stored, DataFillMeasureData) and stored.tdSubType == MEASURE_DATA_FLAVOR.Float64Waveform
+            and len(stored.value) == 1
+            and len(stored.value[0].value) == 5,
+            "panel_waveform", "The saved DBL Waveform has no complete value.", location)
+    t0, dt, samples, error, attributes = stored.value[0].value
+    require(isinstance(t0.value, bytes) and len(t0.value) == 16 and
+            isinstance(samples, DataFillArray) and samples.dimensions == [len(samples.value)],
+            "panel_waveform", "The saved Waveform has an invalid timestamp or sample dimension.", location)
+    require([item.value for item in error.value] == [0, 0, b""] and
+            isinstance(attributes, DataFillLVVariant) and not attributes.value.attrs and
+            all(item.tdType.name == "Void" for item in attributes.value.datafill),
+            "panel_waveform", "The saved Waveform has error or attribute data requiring explicit translation.", location)
+    ticks = int.from_bytes(t0.value, "big", signed=True)
+    tick_rate = 1 << 64
+    timestamp = ticks / tick_rate
+    numerator, denominator = timestamp.as_integer_ratio()
+    require(numerator * tick_rate == ticks * denominator, "panel_waveform",
+            "The saved Timestamp cannot be preserved exactly by the editor's seconds representation.", location)
+    return (timestamp, data_value(dt, "f64", types, location),
+            [data_value(sample, "f64", types, location) for sample in samples.value])
+
+
+def _waveform_widget(uid, name, box, role, values):
+    elements = []
+    for index, (field_id, dtype, value, height) in enumerate(zip(
+            ("t0", "dt", "Y"), ("timestamp", "f64", "array:f64"), values, (34, 34, 54), strict=True)):
+        child = declaration(uid, Widget(uid, field_id, dtype, role, (0, 0, 160, height), value))
+        child["id"] += "-" + field_id
+        child["bounds"] = bounds(8, 24 + index * 36, 166, height)
+        if field_id == "t0":
+            child["props"].update({"representation.kind": "timestamp", "data_type.named_numeric_size": "Timestamp"})
+        elements.append({"field_id": field_id, "technical_name": field_id, "logical_order": index, "widget": child})
+    placement = native_bounds(box)
+    placement.update(width=max(placement["width"], 184), height=max(placement["height"], 158))
+    return {"id": f"lv-widget-{uid}", "classId": f"frog.widgets.cluster_{role}", "role": role,
+            "label": name, "bounds": placement, "valueType": F64_WAVEFORM_TYPE,
+            "props": {"cluster.elements": elements, "cluster.auto_sizing": "none", "label.visible": True}}
+
+
 def unbound_reference(source, encoding):
     children = source.value_children()
     return {"profile": "frog.studio.application_control@1", "kind": "reference",
@@ -67,14 +133,14 @@ def unbound_reference(source, encoding):
 
 def resource_payload(schema, encoding, definition=()):
     """The public ApplicationControl codec stores both the spelling and its child schemas."""
-    if schema.family == "TypeDef":
+    if schema.family == "TypeDef" and not schema.service_class:
         return resource_payload(schema.children[0], encoding, schema.definition)
     enums = {}
     spelling = schema.native_type(encoding, enums, definition)
     if spelling is None:
         return None
     children = [resource_payload(child, encoding) for child in schema.value_children()]
-    fields = [child.field_label().decode(encoding) for child in schema.children] if schema.family == "Cluster" else []
+    fields = [(child.field_label() or b"").decode(encoding) for child in schema.children] if schema.family == "Cluster" else []
     record = {"canonical": spelling, "choice_kind": "none", "choices": [], "field_names": fields, "children": children}
     if spelling in enums:
         _, scalar, labels = enums[spelling]
@@ -82,6 +148,42 @@ def resource_payload(schema, encoding, definition=()):
                       "disabled": False, "visible": True} for i, label in enumerate(labels)],
                       children=[{"canonical": scalar, "choice_kind": "none", "choices": [], "field_names": [], "children": []}])
     return record
+
+
+def variant_storage(stored, types, encoding, location):
+    require(isinstance(stored, DataFillLVVariant) and not stored.value.attrs and
+            len(stored.value.datafill) <= 1, "panel_default",
+            "This saved Variant has attributes or an unsupported payload envelope.", location)
+    if not stored.value.datafill or stored.value.datafill[0].tdType.name == "Void":
+        return {"empty": True}
+    payload, = stored.value.datafill
+
+    def project(data, source, schema):
+        require(schema is not None and source.family == data.tdType.name, "panel_default",
+                "The saved Variant payload and its type descriptor disagree.", location)
+        if source.family == "Array":
+            child, = source.children
+            child_schema, = schema["children"]
+            shape = list(data.dimensions)
+            require(len(shape) == len(source.detail) and math.prod(shape) == len(data.value),
+                    "panel_default", "The saved Variant array has inconsistent dimensions.", location)
+            return {"shape": shape, "elements": [project(item, child, child_schema) for item in data.value]}
+        if source.family == "Cluster":
+            ids = source.cluster_ids(encoding)
+            require(ids is not None and len(ids) == len(data.value), "panel_default",
+                    "The saved Variant cluster has no exact field mapping.", location)
+            return {key: project(item, child, child_schema) for key, item, child, child_schema in
+                    zip(ids, data.value, source.children, schema["children"], strict=True)}
+        require(schema["canonical"] in ("bool", "string", "i8", "i16", "i32", "i64", "u8", "u16",
+                                       "u32", "u64", "f32", "f64"), "panel_default",
+                "The saved Variant payload type has no exact Source value projection.", location)
+        return data_value(data, schema["canonical"], types, location)
+
+    descriptor = types.describe(payload.td, location)
+    require(not descriptor.field_label(), "panel_default",
+            "The saved Variant has a root type label absent from the Source envelope.", location)
+    schema = resource_payload(descriptor, encoding)
+    return {"value_schema": schema, "value": project(payload, descriptor, schema), "attributes": {}}
 
 
 def enum_widget(uid, name, box, role, schema, stored, encoding, location):
@@ -112,13 +214,85 @@ def enum_widget(uid, name, box, role, schema, stored, encoding, location):
             "state": {"value.selected_value": selected}}
 
 
+def extended_default(value, location):
+    from pylabview.LVmisc import prepareQuadFloat
+
+    word = int.from_bytes(prepareQuadFloat(value), "big")
+    require(((word >> 112) & 0x7fff) != 0x7fff and not (word & ((1 << 49) - 1)),
+            "physical_precision", "The saved value is outside finite exact F80.", location)
+    return str(value)
+
+
+def numeric_physical_unit(descriptor):
+    return physical_unit([(v.intval1, v.intval2 if v.intval2 < 0x8000 else v.intval2 - 0x10000)
+                          for v in descriptor.values])
+
+
 def panel_widget(uid, body, descriptor, stored, role, types, encoding, depth=0):
     loc = f"FPHb/uid:{uid}"
     require(depth < 20, "panel_depth", "Cluster nesting exceeds the supported depth.", loc)
     name = label(body, loc, encoding)
     box = rect(body, "bounds", loc)
-    family = "Map" if descriptor.fullType() == 0x74 else getattr(descriptor.fullType(), "name", None)
+    family = {0x73: "Set", 0x74: "Map"}.get(descriptor.fullType(), getattr(descriptor.fullType(), "name", None))
     require(family is not None, "panel_type", f"Unsupported saved type code {descriptor.fullType()}.", loc)
+    if family == "FixedPoint" and kind(body) == "stdNum":
+        format_ = fixed_point_format(descriptor)
+        require(format_ is not None and types.describe(types.heap(body, "typeDesc", loc), loc).detail == format_,
+                "panel_fixed_point", "The saved Numeric and its fixed-point terminal must agree.", loc)
+        word_bits, integer_bits, tracks_overflow = format_
+        code = 0
+        overflow = False
+        if stored is not None:
+            require(isinstance(stored, DataFillFixedPoint) and fixed_point_format(stored.td) == format_,
+                    "panel_fixed_point_default", "The saved fixed-point default has a different format.", loc)
+            raw = stored.value
+            code = raw if raw < 1 << 63 else raw - (1 << 64)
+            require(-(1 << (word_bits - 1)) <= code < 1 << (word_bits - 1), "panel_fixed_point_default",
+                    "The saved fixed-point default is outside its signed word.", loc)
+            require(stored.vflags in ((0, 1) if tracks_overflow else (None,)), "panel_fixed_point_default",
+                    "The saved fixed-point overflow flag is invalid.", loc)
+            overflow = bool(stored.vflags)
+        state = {"value": math.ldexp(code, integer_bits - word_bits)}
+        if tracks_overflow:
+            state["fixed_point.overflow"] = overflow
+        return {"id": f"lv-widget-{uid}", "role": role, "label": name, "classId": f"frog.widgets.numeric_{role}",
+                "bounds": native_bounds(box), "valueType": "fxp", "state": state,
+                "props": {"label.visible": True, "data_type.representation": "fxp", "representation.kind": "fixed_point",
+                          "representation.fixed_point.signed": True, "representation.fixed_point.word_length": word_bits,
+                          "representation.fixed_point.integer_word_length": integer_bits}}
+    if family == "UnitFloat64" and kind(body) == "stdNum":
+        unit = numeric_physical_unit(descriptor)
+        body_type = types.heap(body, "typeDesc", loc)
+        require(unit and body_type.fullType() == descriptor.fullType()
+                and numeric_physical_unit(body_type) == unit
+                and (stored is None or (stored.tdType.name == family and numeric_physical_unit(stored.td) == unit)),
+                "physical_unit", "The Double display and its default must retain the saved SI dimension.", loc)
+        value = stored.value if stored is not None else 0.0
+        require(type(value) is float and math.isfinite(value), "panel_default",
+                "The saved Double with units must have an exact finite value.", loc)
+        return {"id": f"lv-widget-{uid}", "role": role, "label": name, "classId": f"frog.widgets.numeric_{role}",
+                "bounds": native_bounds(box), "valueType": "f64", "state": {"value": value},
+                "props": {"label.visible": True, "data_type.representation": "f64",
+                          "data_type.physical_unit": unit, "display.format.suffix": " " + unit}}
+    if family in ("NumFloatExt", "UnitFloatExt") and kind(body) == "stdNum":
+        require(stored is None or stored.tdType.name == family, "panel_default",
+                "The stored extended Numeric default has a different representation.", loc)
+        value = stored.value if stored is not None else 0
+        placement = native_bounds(box)
+        props = {"label.visible": True, "data_type.representation": "f80"}
+        if family == "UnitFloatExt":
+            unit = numeric_physical_unit(descriptor)
+            require(unit is not None and (stored is None or numeric_physical_unit(stored.td) == unit),
+                    "physical_unit", "The extended Numeric needs a matching saved SI unit.", loc)
+            suffix = {"s A": "C", "m^-1": "dpt"}.get(unit, unit)
+            props.update({"data_type.physical_unit": unit, "display.format.suffix": " " + suffix,
+                          "display.format.digits": 6})
+            if role == "indicator":
+                # Six significant digits may display as -9.99999E-4932.
+                placement["width"] = max(placement["width"], 10 * (len("-9.99999E-4932 ") + len(suffix)) + 14)
+        return {"id": f"lv-widget-{uid}", "role": role, "label": name, "classId": f"frog.widgets.numeric_{role}",
+                "bounds": placement, "valueType": "f80", "state": {"initial_value": extended_default(value, loc)},
+                "props": props}
     if kind(body) == "stdGraph":
         dtype = types.descriptor(descriptor, loc)
         require(types.of(body, loc) == dtype, "panel_type", "The graph display and its terminal disagree.", loc)
@@ -129,6 +303,60 @@ def panel_widget(uid, body, descriptor, stored, role, types, encoding, depth=0):
         widget = enum_widget(uid, name, box, role, types.describe(descriptor, loc), stored, encoding, loc)
         require(widget is not None, "panel_enum", "This Enum has no verified set of ordinal values.", loc)
         return widget
+    if (kind(body) == "stdRing" and family in {"NumUInt16", "NumInt32"}
+            and not members(body, "ringDisabledIndicies", loc, optional=True)):
+        parts = [p for p in members(body, "partsList", loc) if kind(p) == "multiLabel" and number(p, "partID", loc) == 12]
+        if len(parts) == 1:
+            raw = field(parts[0], "buf", loc).content
+            require(isinstance(raw, bytes) and raw, "panel_ring", "The saved text ring has no item data.", loc)
+            choices = []
+            offset = 0
+            while offset < len(raw):
+                end = offset + 1 + raw[offset]
+                require(end <= len(raw), "panel_ring", "A saved text ring item is incomplete.", loc)
+                index = len(choices)
+                choices.append({"id": f"lv-item-{index}", "label": raw[offset + 1:end].decode(encoding),
+                                "value": index, "enabled": True, "visible": True})
+                offset = end
+            require(stored is None or stored.tdType.name == family, "panel_ring", "Unverified ring value.", loc)
+            dtype = types.describe(descriptor, loc).native_type(encoding)
+            sparse = field(body, "ringSparseValues", loc, optional=True)
+            if sparse is not None:
+                entries = members(body, "ringSparseValues", loc)
+                width = 4 if family == "NumInt32" else 2
+                require(len(entries) == len(choices), "panel_ring", "The ring value and label counts differ.", loc)
+                for entry, choice in zip(entries, choices):
+                    require(isinstance(entry.content, bytes) and 0 < len(entry.content) <= width,
+                            "panel_ring", "The ring value has an unverified encoding.", loc)
+                    choice["value"] = int.from_bytes(entry.content, "big", signed=family == "NumInt32")
+            values = [choice["value"] for choice in choices]
+            value = stored.value if stored is not None else 0
+            require(len(set(values)) == len(values) and value in values,
+                    "panel_ring", "The ring default or item values are ambiguous.", loc)
+            selected = values.index(value)
+            return {"id": f"lv-widget-{uid}", "role": role, "label": name, "classId": f"frog.widgets.ring_{role}",
+                    "bounds": native_bounds(box), "valueType": dtype,
+                    "props": {"label.visible": True, "data_type.representation": dtype, "items": choices,
+                              "items.sequential_values": sparse is None, "value.selected_id": choices[selected]["id"],
+                              "value.selected_index": selected, "value.selected_label": choices[selected]["label"],
+                              "value.selected_value": value}, "state": {"value.selected_value": value}}
+    if family in ("NumComplex64", "NumComplex128") and kind(body) == "stdNum":
+        dtype = types.describe(descriptor, loc).native_type(encoding)
+        require(stored is None or (stored.tdType.name == family and isinstance(stored.value, tuple)
+                and len(stored.value) == 2), "panel_default", "Unexpected stored complex number.", loc)
+        real, imag = stored.value if stored is not None else (0.0, 0.0)
+        require(math.isfinite(real) and math.isfinite(imag), "panel_default",
+                "A non-finite complex component needs an exact native representation.", loc)
+        width = dtype[1:]
+        return {"id": f"lv-widget-{uid}", "role": role, "label": name, "classId": f"frog.widgets.numeric_{role}",
+                "bounds": native_bounds(box), "valueType": dtype,
+                "props": {"label.visible": True, "data_type.representation": dtype,
+                          "data_type.named_numeric_size": f"Complex<Float{width}>", "representation.kind": f"complex_float{width}"},
+                "state": {"initial_value": f"{real!r}{imag:+.17g}i", "numeric_value_present": True}}
+    if family == "MeasureData" and kind(body) == "stdMeasureData" and types.describe(descriptor, loc).native_type(encoding) == F64_WAVEFORM_TYPE:
+        require(types.of(body, loc) == F64_WAVEFORM_TYPE, "panel_waveform",
+                "The saved Waveform display and connector type disagree.", loc)
+        return _waveform_widget(uid, name, box, role, saved_f64_waveform_fields(stored, types, loc))
     if family == "MeasureData" and kind(body) == "absTime" and types.describe(descriptor, loc).native_type(encoding) == "timestamp":
         require(stored is None, "panel_timestamp", "This Timestamp requires translation of its saved initializer.", loc)
         widget = declaration(uid, Widget(uid, name, "timestamp", role, box, 0))
@@ -151,6 +379,14 @@ def panel_widget(uid, body, descriptor, stored, role, types, encoding, depth=0):
             require(stored.tdType.name == "TypeDef" and len(stored.value) == 1, "panel_default",
                     "The typedef default does not contain exactly one underlying value.", loc)
             stored = stored.value[0]
+        source = types.describe(descriptor, loc)
+        if source.service_class:
+            require(kind(parts[0]) == "stdRefNum" and (stored is None or
+                    isinstance(stored, DataFillSimpleRefnum) and stored.tdSubType == underlying.reftype and stored.value == 0),
+                    "panel_typedef", "The library reference requires a null default and its native reference display.", loc)
+            return {"id": f"lv-widget-{uid}", "classId": "frog.studio.widgets.reference", "role": role,
+                    "label": name, "bounds": native_bounds(box), "valueType": source.native_type(encoding),
+                    "props": {"label.visible": True}, "studio_application_control": unbound_reference(source, encoding)}
         widget = panel_widget(uid, parts[0], underlying, stored, role, types, encoding, depth + 1)
         widget["label"] = name
         if widget["valueType"] == ERROR_CLUSTER_TYPE:
@@ -193,32 +429,80 @@ def panel_widget(uid, body, descriptor, stored, role, types, encoding, depth=0):
         rank = len(source.detail)
         require(dtype and rank in (1, 2) and len(source.children) == 1,
                 "panel_array", "This array has no verified dynamic rank and element type.", loc)
-        require(stored is None or (isinstance(stored, DataFillArray) and stored.dimensions == [0] * rank
-                and not stored.value and types.describe(stored.td, loc).representation() == source.representation()),
-                "panel_array", "The saved array initializer requires explicit cell translation.", loc)
+        element = source.children[0].native_type(encoding)
+        shape = [0] * rank
+        cells = []
+        if stored is not None:
+            require(isinstance(stored, DataFillArray) and len(stored.dimensions) == rank
+                    and types.describe(stored.td, loc).representation() == source.representation(),
+                    "panel_array", "The saved array initializer has a different rank or element type.", loc)
+            shape = stored.dimensions
+            require((shape == [0] * rank and not stored.value) or
+                    (element in ("f32", "f64", "f80", "path", "string", "variant")
+                     and all(size >= 0 for size in shape)
+                     and math.prod(shape) == len(stored.value)),
+                    "panel_array", "The saved array initializer requires explicit cell translation.", loc)
         display = field(body, "ddo", loc)
         item = types.heap(display, "typeDesc", loc)
         require(types.describe(item, loc).representation() == source.children[0].representation(),
                 "panel_array", "The array element display and connector type disagree.", loc)
         template = panel_widget(identity(display, loc), display, item, None, role, types, encoding, depth + 1)
-        element = source.children[0].native_type(encoding)
         template["bounds"].update(x=0, y=0)
         template["props"]["label.visible"] = False
+        if stored is not None and stored.value:
+            for indices, cell in zip(product(*(range(size) for size in shape)), stored.value, strict=True):
+                if element == "f80":
+                    require(cell.tdType.name == "NumFloatExt", "panel_array", "The stored F80 cell has a different type.", loc)
+                    cells.append({"indices": list(indices), "kind": "number", "value": extended_default(cell.value, loc)})
+                elif element in ("f32", "f64"):
+                    cells.append({"indices": list(indices), "kind": "number", "value": data_value(cell, element, types, loc)})
+                elif element == "path":
+                    props = _saved_path_props(cell, encoding, loc)
+                    if props.get("path.not_a_path"):
+                        cell_widget = deepcopy(template)
+                        cell_widget["props"].pop("text.value", None)
+                        cell_widget["props"]["path.not_a_path"] = True
+                        cells.append({"indices": list(indices), "kind": "widget", "value": cell_widget})
+                    else:
+                        cells.append({"indices": list(indices), "kind": "string", "value": props["text.value"]})
+                elif element == "string":
+                    value = data_value(cell, "string", types, loc, widget_string=True)
+                    if isinstance(value, str):
+                        cells.append({"indices": list(indices), "kind": "string", "value": value})
+                    else:
+                        cell_widget = deepcopy(template)
+                        cell_widget["props"]["text.value"] = value
+                        cells.append({"indices": list(indices), "kind": "widget", "value": cell_widget})
+                else:
+                    cell_widget = deepcopy(template)
+                    payload = variant_storage(cell, types, encoding, loc)
+                    cell_widget["props"]["variant.payload"] = json.dumps(payload, ensure_ascii=False, allow_nan=False)
+                    cells.append({"indices": list(indices), "kind": "widget", "value": cell_widget})
+        props = {"dimensions.rank": rank, "dimensions.shape": shape, "dimensions.allow_resize": True,
+                 "index_display.visible": True, "viewport.first_indices": [0] * rank,
+                 "viewport.visible_counts": [1] * rank, "viewport.orientation": "vertical", "label.visible": True,
+                 "element.class_id": template["classId"], "element.role": role,
+                 "element.value_type": element, "element.template": template}
+        if cells:
+            props["elements"] = cells
         return {"id": f"lv-widget-{uid}", "classId": f"frog.widgets.array_{role}", "role": role,
-                "label": name, "bounds": native_bounds(box), "valueType": dtype,
-                "props": {"dimensions.rank": rank, "dimensions.shape": [0] * rank, "dimensions.allow_resize": True,
-                          "index_display.visible": True, "viewport.first_indices": [0] * rank,
-                          "viewport.visible_counts": [1] * rank, "viewport.orientation": "vertical", "label.visible": True,
-                          "element.class_id": template["classId"], "element.role": role,
-                          "element.value_type": element, "element.template": template}}
+                "label": name, "bounds": native_bounds(box), "valueType": dtype, "props": props}
     if family == "Path":
-        empty = (isinstance(stored, DataFillPath) and stored.value.ident == b"PTH0" and
-                 stored.value.tpval == 0 and not stored.value.content and not stored.value.canZeroFill)
-        require(kind(body) == "stdPath" and (stored is None or empty), "panel_path",
-                "This Path display requires translation of its saved path value.", loc)
+        require(kind(body) == "stdPath", "panel_path", "The saved Path display has an unknown representation.", loc)
         return {"id": f"lv-widget-{uid}", "classId": f"frog.widgets.path_{role}", "role": role,
                 "label": name, "bounds": native_bounds(box), "valueType": "path",
-                "props": {"text.value": "", "label.visible": True}}
+                "props": _saved_path_props(stored, encoding, loc)}
+    if family == "Set":
+        source = types.describe(descriptor, loc)
+        dtype = source.native_type(encoding)
+        require(kind(body) == "Class0185" and dtype and stored is None and types.of(body, loc) == dtype,
+                "panel_set", "This Set requires a verified element type and empty default.", loc)
+        element, = source.value_children()
+        return {"id": f"lv-widget-{uid}", "classId": "frog.studio.widgets.collection", "role": role,
+                "label": name, "bounds": native_bounds(box), "valueType": dtype,
+                "props": {"label.visible": True, "collection.state": {"profile": "frog.studio.collection@1",
+                    "kind": "set", "comparison_policy": "frog.studio.collection.order@1",
+                    "value_type": resource_payload(element, encoding), "data": {"elements": []}}}}
     if family == "Map":
         source = types.describe(descriptor, loc)
         schema = source.native_type(encoding)
@@ -244,17 +528,20 @@ def panel_widget(uid, body, descriptor, stored, role, types, encoding, depth=0):
                 "panel_type", "The resource or Variant has no matching native display and type.", loc)
         null_reference = (ref and isinstance(stored, DataFillSimpleRefnum) and
                           stored.tdSubType == descriptor.reftype and stored.value == 0)
-        require(stored is None or null_reference, "panel_default",
-                "A persisted reference or Variant default requires explicit value translation.", loc)
+        require(not ref or stored is None or null_reference, "panel_default",
+                "A persisted reference requires explicit value translation.", loc)
         widget = {"id": f"lv-widget-{uid}", "classId": "frog.studio.widgets.reference" if ref else "frog.widgets.variant_control",
                   "role": role, "label": name, "valueType": schema, "bounds": native_bounds(box),
                   "props": {"label.visible": True}}
         if ref:
             widget["studio_application_control"] = unbound_reference(source, encoding)
+        elif stored is not None:
+            widget["props"]["variant.payload"] = json.dumps(variant_storage(stored, types, encoding, loc),
+                                                            ensure_ascii=False, allow_nan=False)
         return widget
     if family != "Cluster":
         dtype = types.descriptor(descriptor, loc)
-        value = implicit_value(dtype) if stored is None else data_value(stored, dtype, types, loc)
+        value = implicit_value(dtype) if stored is None else data_value(stored, dtype, types, loc, widget_string=True)
         widget = declaration(uid, Widget(uid, name, dtype, role, box, value))
         widget["bounds"] = native_bounds(box)
         return widget
@@ -268,6 +555,7 @@ def panel_widget(uid, body, descriptor, stored, role, types, encoding, depth=0):
         require(stored.tdType.name == "Cluster" and len(stored.value) == len(ids),
                 "panel_default", "The stored cluster value does not match its type.", loc)
     elements = []
+    field_ids = types.describe(descriptor, loc).named_cluster_ids(encoding)
     for index, (child_uid, client) in enumerate(zip(ids, descriptor.clients)):
         child = displays[child_uid]
         child_type = types.consolidated.getFlatType(client.index)
@@ -276,7 +564,9 @@ def panel_widget(uid, body, descriptor, stored, role, types, encoding, depth=0):
         widget = panel_widget(child_uid, child, child_type, None if stored is None else stored.value[index],
                               role, types, encoding, depth + 1)
         field_name = child_type.label.decode(encoding) if child_type.label else widget["label"]
-        field_id = field_name if field_name and not any(e["field_id"] == field_name for e in elements) else f"lv-field-{child_uid}"
+        field_id = field_ids[index] if field_ids else field_name
+        if not field_id or any(e["field_id"] == field_id for e in elements):
+            field_id = f"lv-field-{child_uid}"
         elements.append({"field_id": field_id, "technical_name": field_name, "logical_order": index, "widget": widget})
     if ([e["field_id"] for e in elements] == ["status", "code", "source"]
             and types.describe(descriptor, loc).native_type(encoding) == ERROR_CLUSTER_TYPE):

@@ -15,7 +15,8 @@ enum class DiagramStructureFamily {
     Disabled,
     ConditionalDisable,
     Sequence,
-    InPlace
+    InPlace,
+    TypeSpecialization
 };
 
 struct DiagramStructureCatalogEntry {

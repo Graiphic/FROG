@@ -184,6 +184,8 @@ std::vector<CanonicalDraftMigrationDiagnostic> appendCanonicalDraftComposedPorts
                 addEndpoint(node,"count_value",false,binding::TypeRef::primitive("i64"));
                 addEndpoint(node,"iteration",false,binding::TypeRef::primitive("i64"));
                 if(node.forLoopConditionalTerminal)addEndpoint(node,"condition",true,binding::TypeRef::primitive("bool"));
+                for (const auto *port : {kForParallelInstancesPort, kForParallelChunkSizePort})
+                    if (forParallelInputEnabled(node, port)) addEndpoint(node, port, true, binding::TypeRef::primitive("i64"));
             } else if(node.type=="frog.studio.structures.event_structure") {
                 addEndpoint(node,"timeout",true,binding::TypeRef::primitive("i64"));
                 addEndpoint(node,"timeout_value",false,binding::TypeRef::primitive("i64"));

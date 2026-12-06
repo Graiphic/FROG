@@ -11,6 +11,7 @@
 #include "frog_native_engine/ErrorPaletteBinding.hpp"
 #include "frog_native_engine/ClusterFunctionBinding.hpp"
 #include "frog_native_engine/CanonicalNumericAggregate.hpp"
+#include "frog/semantics/studio_numeric_promotion.hpp"
 #include <bit>
 #include <algorithm>
 #include <array>
@@ -49,10 +50,627 @@ TypeRef mapLeaves(const TypeRef &type,const LeafMap &leaf) {
 #include "ArrayAuthoringDefaults.inc"
 }
 
+BindingResult positionalClusterOutput(const DiagramNode &node,std::vector<TypeRef> fields,bool defaultNames) {
+    const auto count=fields.size();
+    std::vector<std::string> ids;
+    std::vector<std::string> names;
+    if(node.clusterFieldIdPaths.size()!=node.clusterFieldNames.size())
+        return invalid("The output Cluster requires a name for each configured field identity.");
+    for(std::size_t row=0;row<std::min(count,node.clusterFieldIdPaths.size());++row) {
+        const auto &path=node.clusterFieldIdPaths[row];
+        if(path.size()!=1 || path.front().empty() || std::find(ids.begin(),ids.end(),path.front())!=ids.end())
+            return invalid("Output Cluster field identities must be unique direct fields.");
+        ids.push_back(path.front());
+        names.push_back(node.clusterFieldNames[row]);
+    }
+    // Preserve configured fields when the user changes Cluster Size.
+    for(std::size_t suffix=ids.size()+1;ids.size()<count;++suffix) {
+        auto id="element"+std::to_string(suffix);
+        if(std::find(ids.begin(),ids.end(),id)==ids.end()) {
+            ids.push_back(id);
+            names.push_back(std::move(id));
+        }
+    }
+    auto cluster=TypeRef::cluster(std::move(ids),std::move(fields));
+    if(defaultNames || !node.clusterFieldNames.empty())cluster.fieldNames=std::move(names);
+    return known(std::move(cluster));
+}
+
 static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
     const FunctionBindingDefinition &definition, std::string_view port,
     const FunctionInputResolver &input, std::span<const std::string> wiredInputs,
     std::optional<std::string_view> formatLiteral) {
+    if (const auto *op=tensorMath(definition.catalogId)) {
+        const auto connected=[&](std::string_view k){return std::find(wiredInputs.begin(),wiredInputs.end(),k)!=wiredInputs.end();};
+        if (tensorSequenceOp(op->catalog)) {
+            auto action=op->catalog.substr(std::string_view("array.tensor.sequence-").size());
+            if (port=="axis" || port=="keepdims" || port=="new_axis") return known(TypeRef::primitive("i64"));
+            if (port!="result") return connected(port)?input(port):unresolved();
+            if (action=="empty" && !connected("data")) return known(sequenceType(TypeRef::primitive("f32")));
+            if (!connected("data")) return unresolved();
+            auto src=input("data");
+            if (!src.resolution.accepted()) return src;
+            bool tensor=action=="empty" || action=="construct" || action=="split";
+            auto leaf=tensor?seqTensorElement(src.resolution.type):sequenceLeaf(src.resolution.type);
+            if (!leaf) return invalid("Expected a sequence or tensor with a supported element type.");
+            if (action=="length") return known(TypeRef::primitive("i64"));
+            if (action!="at" && action!="concat") return known(sequenceType(*leaf));
+            if (connected("prototype")) {
+                auto p=input("prototype");
+                if (!p.resolution.accepted()) return p;
+                auto pl=seqTensorElement(p.resolution.type);
+                if (!pl || pl->name!=leaf->name) return invalid("The result prototype must have the sequence element type.");
+                return p;
+            }
+            return node.reshapeArrayDimensions?known(TypeRef::array(*leaf,node.reshapeArrayDimensions)):known(*leaf);
+        }
+        if (tensorTextOp(op->catalog)) {
+            if (port=="case_sensitive") return known(TypeRef::primitive("bool"));
+            if (port=="locale" || port=="delimiter" || port=="action") return known(TypeRef::primitive("string"));
+            if (port=="maxsplit") return known(TypeRef::primitive("i64"));
+            if (port=="stopwords") return known(textResultType("string",1));
+            if (port=="data" || port=="other") return connected(port)?input(port):unresolved();
+            if (!connected("data")) return unresolved();
+            const auto first=input("data");
+            if (!first.resolution.accepted()) return first;
+            if (!textTensor(first.resolution.type)) return invalid("Expected a UTF-8 string tensor.");
+            unsigned rank=first.resolution.type.rank;
+            if (op->catalog=="array.tensor.string-normalize" && (rank==0 || rank>2))
+                return invalid("String normalization requires a vector or one-row matrix.");
+            if (op->catalog=="array.tensor.string-concat") {
+                if (!connected("other")) return unresolved();
+                auto second=input("other");
+                if (!second.resolution.accepted()) return second;
+                if (!textTensor(second.resolution.type)) return invalid("Both text operands must be string tensors.");
+                rank=(std::max)(rank,static_cast<unsigned>(second.resolution.type.rank));
+            }
+            if (op->catalog=="array.tensor.string-split") {
+                if (rank==16) return invalid("Split requires an additional tensor dimension.");
+                if (port=="lengths") return known(textResultType("i64",rank));
+                ++rank;
+            }
+            return port=="result"?known(textResultType("string",rank)):unresolved();
+        }
+        if (tensorCast(op->catalog)) {
+            if (port=="saturate") return known(TypeRef::primitive("bool"));
+            if (port=="round_mode") return known(TypeRef::primitive("string"));
+            if (port=="data" || port=="prototype" || port=="like")
+                return connected(port) ? input(port) : unresolved();
+            if (port!="result" || !connected("data")) return unresolved();
+            const auto data=input("data");
+            if (!data.resolution.accepted()) return data;
+            if (castLeaf(data.resolution.type).empty()) return invalid("Unsupported Cast source element type.");
+            const bool like=op->catalog=="array.tensor.cast-like";
+            const std::string prototype=like ? "like" : "prototype";
+            std::string target=node.valueType.empty() ? "f32" : node.valueType;
+            if (connected(prototype)) {
+                const auto sample=input(prototype);
+                if (!sample.resolution.accepted()) return sample;
+                target=castLeaf(sample.resolution.type);
+            } else if (like) return unresolved();
+            if (target.empty() || castLeaf(TypeRef::primitive(target)).empty())
+                return invalid("Unsupported Cast destination element type.");
+            return known(textResultType(target,data.resolution.type.rank));
+        }
+        if (tensorRearrangement(op->catalog)) {
+            if (auto setting=geometrySetting(op->catalog,port)) return known(*setting);
+            if (port=="data") return connected(port)?input(port):unresolved();
+            if (!connected("data")) return unresolved();
+            const auto data=input("data");
+            if (!data.resolution.accepted()) return data;
+            if (!geometryDataType(op->catalog,data.resolution.type)) return invalid("Invalid geometry data type or rank.");
+            if (port=="result") return data;
+            if (op->catalog=="array.tensor.conv-transpose") {
+                if (port=="weights") return data;
+                if (port=="bias") return known(*tensorConvPortType(port,data.resolution.type));
+            }
+            return unresolved();
+        }
+        if (tensorSliceOrNormalize(op->catalog)) {
+            if (port=="data") return connected(port)?input(port):unresolved();
+            if (op->catalog=="array.tensor.slice" && (port=="starts" || port=="ends" || port=="axes" || port=="steps")) {
+                if (connected(port)) return input(port);
+                if (connected("starts")) return input("starts");
+                return known(binding::TypeRef::array(binding::TypeRef::primitive("i64"),1));
+            }
+            if (!connected("data")) return unresolved();
+            const auto data=input("data");
+            if (!data.resolution.accepted()) return data;
+            if (!sliceDataType(op->catalog,data.resolution.type)) return invalid("Unsupported tensor data type or rank.");
+            const auto type=sliceParamType(op->catalog,port,data.resolution.type);
+            if (type) return known(*type);
+            return unresolved();
+        }
+        if (tensorCreation(op->catalog)) {
+            const bool fill=op->catalog=="array.tensor.constant-of-shape";
+            const bool eye=op->catalog=="array.tensor.eye-like";
+            const auto i64=TypeRef::primitive("i64");
+            if (port=="shape") return known(TypeRef::array(i64,1));
+            if (port=="k" || port=="start" || port=="end") return known(i64);
+            if (port=="data" || port=="value" || port=="prototype") return connected(port)?input(port):unresolved();
+            if (port!="result") return unresolved();
+            const auto operand=fill?"shape":"data";
+            if (!connected(operand)) return unresolved();
+            const auto source=input(operand);
+            if (!source.resolution.accepted()) return source;
+            if (op->catalog=="array.tensor.shape-of") return known(TypeRef::array(i64,1));
+            if (op->catalog=="array.tensor.size-of") return known(i64);
+            if (eye && source.resolution.type.rank!=2) return invalid("EyeLike needs a matrix.");
+            if (fill && !fullTypeEqual(source.resolution.type,TypeRef::array(i64,1))) return invalid("Expected an I64 shape vector.");
+            std::string leaf=fill?"f32":castLeaf(source.resolution.type);
+            const auto sample=fill?"value":"prototype";
+            if (connected(sample)) {
+                const auto type=input(sample);
+                if (!type.resolution.accepted()) return type;
+                if (type.resolution.type.rank!=0 || !creationNumeric(type.resolution.type)) return invalid("Expected a numeric or Boolean scalar.");
+                leaf=castLeaf(type.resolution.type);
+            }
+            if (leaf.empty() || leaf=="string") return invalid("Unsupported matrix element type.");
+            return known(textResultType(leaf,fill?node.reshapeArrayDimensions:2));
+        }
+        if (const auto* spec=predicate::find(op->catalog)) {
+            if (const auto type=spec->setting(port); !type.empty()) return known(TypeRef::primitive(std::string(type)));
+            if (spec->operand(port)) return connected(port)?input(port):unresolved();
+            if (port!="result" || !connected("data")) return unresolved();
+            const auto data=input("data");
+            if (!data.resolution.accepted()) return data;
+            const auto& type=data.resolution.type;
+            auto leaf=castLeaf(type);
+            if (spec->kind==predicate::Kind::Identity && leaf.empty()) {
+                if (const auto element=sequenceLeaf(type)) leaf=element->canonical();
+            }
+            if (!spec->accepts(leaf)) return invalid("Unsupported element type for this operation.");
+            if (spec->kind==predicate::Kind::Identity) return known(type);
+            auto rank=type.rank;
+            for (const auto id:{"other","condition"}) {
+                if (!spec->operand(id)) continue;
+                if (!connected(id)) return unresolved();
+                const auto source=input(id);
+                if (!source.resolution.accepted()) return source;
+                if (castLeaf(source.resolution.type)!=(std::string_view(id)=="condition"?"bool":leaf))
+                    return invalid("Incompatible operand element type.");
+                rank=(std::max)(rank,source.resolution.type.rank);
+            }
+            return known(textResultType(spec->booleanResult?"bool":leaf,rank));
+        }
+        if (const auto* spec=axisIndex::find(op->catalog)) {
+            if (const auto t=spec->setting(port);!t.empty()) return known(TypeRef::primitive(std::string(t)));
+            if (port=="data" || port==spec->second()) {
+                if (connected(port)) return input(port);
+                if (port==spec->second() && !spec->scan()) return known(TypeRef::array(TypeRef::primitive("i64"),1));
+                return unresolved();
+            }
+            if (!spec->result(port) || !connected("data")) return unresolved();
+            const auto data=input("data");
+            if (!data.resolution.accepted()) return data;
+            const auto& t=data.resolution.type;
+            auto leaf=castLeaf(t);
+            if (!spec->accepts(leaf,t.rank)) return invalid("Unsupported source for this axis operation.");
+            const auto keep=connected("keepdims");
+            const auto rank=spec->extreme() && keep?node.reshapeArrayDimensions:t.rank;
+            if (!spec->resultRank(t.rank,rank,keep)) return invalid("Invalid rank for the selected axis reduction.");
+            return known(textResultType(std::string(spec->resultLeaf(port,leaf)),rank));
+        }
+        if (const auto* spec=composedTensor::find(op->catalog)) {
+            const auto parameter=spec->parameter(port);
+            if (parameter=="array<i64>") return known(TypeRef::array(TypeRef::primitive("i64"),1));
+            if (!parameter.empty()) return known(TypeRef::primitive(std::string(parameter)));
+            if ((port!="data" && port!="result") || !connected("data")) return unresolved();
+            const auto data=input("data");
+            if (data.resolution.accepted() && !spec->accepts(castLeaf(data.resolution.type)))
+                return invalid("Expected a floating-point tensor.");
+            return data;
+        }
+        if (const auto* spec=normalizeActivation::find(op->catalog)) {
+            const auto param=spec->setting(port);
+            if (!param.empty()) return known(TypeRef::primitive(std::string(param)));
+            if (spec->operand(port) && connected(port)) return input(port);
+            if (!spec->result(port) || !connected("data")) return unresolved();
+            const auto data=input("data");
+            if (data.resolution.accepted() && (!spec->accepts(castLeaf(data.resolution.type))
+                || !spec->rank("data",data.resolution.type.rank,data.resolution.type.rank)))
+                return invalid("Unsupported floating-point tensor type or rank.");
+            return data;
+        }
+        if (const auto* spec=lossRule::find(op->catalog)) {
+            const auto param=spec->setting(port);
+            if (!param.empty()) return known(TypeRef::primitive(std::string(param)));
+            if (spec->operand(port)) return connected(port)?input(port):unresolved();
+            if (!spec->result(port) || !connected("data")) return unresolved();
+            const auto source=input("data");
+            if (!source.resolution.accepted()) return source;
+            const auto& t=source.resolution.type;
+            if (!spec->valid("data",castLeaf(t),t.rank,t.rank)) return invalid("Expected floating-point class scores of rank two or higher.");
+            if (port=="log_prob") return source;
+            if (connected("reduction") && !formatLiteral) return invalid("Choose the result rank with a constant reduction mode.");
+            const auto reduction=formatLiteral.value_or("mean");
+            if (reduction!="none" && reduction!="mean" && reduction!="sum") return invalid("Unknown loss reduction.");
+            return known(textResultType("f32",reduction=="none" ? t.rank-1 : 0));
+        }
+        if (const auto* spec=indexedRule::find(op->catalog)) {
+            const auto param=spec->setting(port);
+            if (!param.empty()) return known(TypeRef::primitive(std::string(param)));
+            if (spec->operand(port)) return connected(port)?input(port):unresolved();
+            if (port!="result" || !connected("data") || !connected("indices")) return unresolved();
+            const auto data=input("data"),indices=input("indices");
+            if (!data.resolution.accepted()) return data;
+            if (!indices.resolution.accepted()) return indices;
+            const auto& d=data.resolution.type;const auto& ix=indices.resolution.type;
+            auto leaf=castLeaf(d);
+            if (!spec->valid("data",leaf,d.rank,ix.rank,leaf,d.rank) ||
+                !spec->valid("indices",leaf,d.rank,ix.rank,castLeaf(ix),ix.rank))
+                return invalid("Expected typed data and compatible integer indices.");
+            unsigned rank=spec->scatter()?d.rank:spec->tuples()?node.reshapeArrayDimensions:ix.rank;
+            if (!spec->valid("result",leaf,d.rank,ix.rank,leaf,rank))
+                return invalid("GatherND requires a compatible result rank for its index tuples.");
+            return known(textResultType(leaf,rank));
+        }
+        if (const auto *spec = selectionRule::find(op->catalog)) {
+            const auto *portSpec = spec->find(port);
+            if (!portSpec) return unresolved();
+            if (portSpec->type != "T:any") return known(parseType(portSpec->type).type);
+            if (!portSpec->output) {
+                if (!connected(port)) return unresolved();
+                auto source = input(port);
+                if (!source.resolution.accepted()) return source;
+                const auto &type = source.resolution.type;
+                if (!selectionRule::accepts(spec->kind, port, {castLeaf(type), static_cast<unsigned>(type.rank)}))
+                    return invalid("Incompatible selection input type or rank.");
+                return source;
+            }
+            selectionRule::Types args;
+            for (const auto &slot : spec->ports) {
+                if (slot.output) continue;
+                if (!connected(slot.id)) {
+                    if (slot.required) return unresolved();
+                    continue;
+                }
+                const auto source = input(slot.id);
+                if (!source.resolution.accepted()) return source;
+                const auto &type = source.resolution.type;
+                if (slot.type != "T:any" && type.canonical() != slot.type)
+                    return invalid("Incompatible selection setting type.");
+                args.emplace(slot.id, selectionRule::Operand{castLeaf(type), static_cast<unsigned>(type.rank)});
+            }
+            const auto result = selectionRule::infer(*spec, args, port, node.reshapeArrayDimensions);
+            if (!result) return invalid("Incompatible selection operands or rank.");
+            return known(textResultType(result->leaf, result->rank));
+        }
+        if (const auto *spec = geometryRule::find(op->catalog)) {
+            const auto *portSpec = spec->find(port);
+            if (!portSpec) return unresolved();
+            
+            if (portSpec->type == "array<i64>") return known(textResultType("i64", 1));
+            if (portSpec->type == "array<f32>") return known(textResultType("f32", 1));
+            if (portSpec->type != "T:any") return known(TypeRef::primitive(std::string(portSpec->type)));
+            if (!portSpec->output) {
+                if (!connected(port)) return unresolved();
+                auto source = input(port);
+                if (!source.resolution.accepted()) return source;
+                const auto &type = source.resolution.type;
+                if (!geometryRule::accepts(spec->kind, port, {castLeaf(type), static_cast<unsigned>(type.rank)}))
+                    return invalid("Incompatible geometry input type or rank.");
+                return source;
+            }
+            geometryRule::Types args;
+            for (const auto &slot : spec->ports) {
+                if (slot.output) continue;
+                if (!connected(slot.id)) {
+                    if (slot.required) return unresolved();
+                    continue;
+                }
+                const auto source = input(slot.id);
+                if (!source.resolution.accepted()) return source;
+                const auto &type = source.resolution.type;
+                if (slot.type != "T:any" && type.canonical() != slot.type)
+                    return invalid("Incompatible geometry setting type.");
+                args.emplace(slot.id, geometryRule::Operand{castLeaf(type), static_cast<unsigned>(type.rank)});
+            }
+            if (spec->kind == geometryRule::Kind::einsum) {
+                for (const auto &id : wiredInputs) {
+                    const auto ordinal = geometryRule::einsumOperand(id);
+                    if (!ordinal || *ordinal == 1) continue;
+                    const auto source = input(id);
+                    if (!source.resolution.accepted()) return source;
+                    const auto &type = source.resolution.type;
+                    args.emplace(id, geometryRule::Operand{castLeaf(type), static_cast<unsigned>(type.rank)});
+                }
+            }
+            const auto result = geometryRule::infer(*spec, args);
+            if (!result) return invalid("Incompatible geometry operands or rank.");
+            auto rank = result->rank;
+            if (spec->kind == geometryRule::Kind::einsum) rank = node.reshapeArrayDimensions;
+            if (spec->kind == geometryRule::Kind::affineGrid || spec->kind == geometryRule::Kind::col2im) {
+                rank = node.reshapeArrayDimensions >= 3 ? node.reshapeArrayDimensions : 4;
+                if (!geometryRule::validResult(*spec, args, {result->leaf, rank}))
+                    return invalid("Invalid declared result rank for tensor geometry.");
+            }
+            return known(textResultType(result->leaf, rank));
+        }
+        if (const auto *spec = spectralRule::find(op->catalog)) {
+            const auto *descriptor = spec->find(port);
+            if (!descriptor) return unresolved();
+            if (descriptor->type != "T:any") return known(TypeRef::primitive(std::string(descriptor->type)));
+            if (!descriptor->output) {
+                if (!connected(port)) return unresolved();
+                auto source = input(port);
+                if (!source.resolution.accepted()) return source;
+                const auto &type = source.resolution.type;
+                if (!spectralRule::accepts(spec->kind, port, {castLeaf(type), static_cast<unsigned>(type.rank)}))
+                    return invalid("Incompatible spectral input type or rank.");
+                return source;
+            }
+            spectralRule::Types args;
+            for (const auto &slot : spec->ports) {
+                if (slot.output || slot.type != "T:any") continue;
+                if (!connected(slot.id)) {
+                    if (slot.required) return unresolved();
+                    continue;
+                }
+                const auto source = input(slot.id);
+                if (!source.resolution.accepted()) return source;
+                const auto &type = source.resolution.type;
+                args.emplace(slot.id, spectralRule::Operand{castLeaf(type), static_cast<unsigned>(type.rank)});
+            }
+            const auto result = spectralRule::infer(*spec, args);
+            if (!result) return invalid("Incompatible spectral operands or rank.");
+            return known(textResultType(result->leaf, result->rank));
+        }
+        if (const auto *spec = resamplingRule::find(op->catalog)) {
+            const auto *p = spec->find(port);
+            if (!p) return unresolved();
+            if (p->type == "array<i64>") return known(textResultType("i64", 1));
+            if (p->type == "array<f32>") return known(textResultType("f32", 1));
+            if (p->type != "T:any") return known(TypeRef::primitive(std::string(p->type)));
+            if (!p->output) return connected(port) ? input(port) : unresolved();
+            resamplingRule::Types args;
+            for (const auto &slot : spec->ports) {
+                if (slot.output || slot.type != "T:any") continue;
+                if (!connected(slot.id)) return unresolved();
+                const auto source = input(slot.id);
+                if (!source.resolution.accepted()) return source;
+                const auto &type = source.resolution.type;
+                args.emplace(slot.id, resamplingRule::Operand{castLeaf(type), static_cast<unsigned>(type.rank)});
+            }
+            const auto type = resamplingRule::infer(*spec, args);
+            if (!type) return invalid("Incompatible resampling tensor types or ranks.");
+            return known(textResultType(type->leaf, type->rank));
+        }
+        if (op->catalog == attentionRule::catalog) {
+            const auto *p = attentionRule::find(port);
+            if (!p) return unresolved();
+            if (p->type == "array<i64>") return known(textResultType("i64", 1));
+            if (p->type != "T:any") return known(TypeRef::primitive(std::string(p->type)));
+            if (!p->output) return connected(port) ? input(port) : unresolved();
+            attentionRule::Types args;
+            for (const auto &slot : attentionRule::ports) {
+                if (slot.output || slot.type != "T:any") continue;
+                if (!connected(slot.id)) {
+                    if (slot.required) return unresolved();
+                    continue;
+                }
+                const auto source = input(slot.id);
+                if (!source.resolution.accepted()) return source;
+                const auto &type = source.resolution.type;
+                args.emplace(slot.id, attentionRule::Operand{castLeaf(type), static_cast<unsigned>(type.rank)});
+            }
+            const auto type = attentionRule::infer(port, args);
+            if (!type) return invalid("Incompatible Attention tensor types or ranks.");
+            return known(textResultType(type->leaf, type->rank));
+        }
+        if (const auto *spec=quantRule::find(op->catalog)) {
+            const auto *p=spec->find(port);
+            if(!p) return unresolved();
+            if(p->type=="array<i64>") return known(textResultType("i64",1));
+            if(p->type!="T:any") return known(TypeRef::primitive(std::string(p->type)));
+            if(!p->output) return connected(port)?input(port):unresolved();
+            quantRule::Types args;
+            for(const auto &slot:spec->ports) {
+                if(slot.output || slot.type!="T:any") continue;
+                if(!connected(slot.id)) {
+                    if(slot.required) return unresolved();
+                    continue;
+                }
+                auto source=input(slot.id);
+                if(!source.resolution.accepted()) return source;
+                const auto &t=source.resolution.type;
+                args.emplace(slot.id,quantRule::Operand{castLeaf(t),static_cast<unsigned>(t.rank)});
+            }
+            auto type=spec->infer(port,args);
+            if(!type) return invalid("Incompatible quantization types or ranks.");
+            return known(textResultType(type->leaf,type->rank));
+        }
+        if (tensorMatrixProduct(op->catalog)) {
+            if (port=="alpha" || port=="beta") return known(TypeRef::primitive("f64"));
+            if (port=="trans_a" || port=="trans_b") return known(TypeRef::primitive("i64"));
+            if (port=="data" || port=="other" || port=="bias") return connected(port)?input(port):unresolved();
+            if (port!="result" || !connected("data") || !connected("other")) return unresolved();
+            auto left=input("data"),right=input("other");
+            if (!left.resolution.accepted()) return left;
+            if (!right.resolution.accepted()) return right;
+            const auto &a=left.resolution.type;const auto &b=right.resolution.type;
+            auto leaf=tensorShapeResultType(a,0),rhs=tensorShapeResultType(b,0);
+            if (!a.rank || !b.rank || !leaf || !rhs || !fullTypeEqual(*leaf,*rhs) || !tensorMathLeaf(op->catalog,leaf->name) ||
+                (op->catalog=="array.tensor.gemm" && (a.rank!=2 || b.rank!=2))) return invalid("Matrix ranks or element types are incompatible.");
+            const auto out=tensorShapeResultType(a,tensorProductRank(a.rank,b.rank));
+            return out?known(*out):invalid("Invalid matrix result rank.");
+        }
+        if (port=="axes") return known(TypeRef::array(TypeRef::primitive("i64"),1));
+        if (port=="keepdims" || port=="noop_with_empty_axes") return known(TypeRef::primitive("i64"));
+        if (port=="alpha" || port=="gamma") return known(TypeRef::primitive("f64"));
+        if (!connected("data")) return unresolved();
+        auto data=input("data");
+        if (!data.resolution.accepted()) return data;
+        auto leaf=tensorShapeResultType(data.resolution.type,0);
+        if (!leaf || !tensorMathLeaf(op->catalog,leaf->name)) return invalid("Unsupported tensor math data type.");
+        if (port=="data") return data;
+        if (port=="min" || port=="max") return known(*leaf);
+        if (port=="other" || port.starts_with("data_")) return connected(port)?input(port):unresolved();
+        if (port!="result") return unresolved();
+        auto rank=static_cast<unsigned>(data.resolution.type.rank);
+        if (op->reduction && connected("keepdims")) rank=node.reshapeArrayDimensions;
+        else for (const auto &k:wiredInputs) {
+            if (k!="other" && !k.starts_with("data_")) continue;
+            const auto rhs=input(k);
+            if (!rhs.resolution.accepted()) return rhs;
+            rank=(std::max)(rank,static_cast<unsigned>(rhs.resolution.type.rank));
+        }
+        auto type=tensorShapeResultType(data.resolution.type,rank);
+        return type?known(*type):invalid("Unsupported tensor result rank.");
+    }
+    if (const auto *v=tensorView(definition.catalogId)) {
+        const auto connected=[&](std::string_view k){return std::find(wiredInputs.begin(),wiredInputs.end(),k)!=wiredInputs.end();};
+        if (port=="axis" || port=="parts" || port=="smaller_last") return known(TypeRef::primitive("i64"));
+        if (port=="shape" || port=="axes" || port=="perm" || port=="sizes") return known(TypeRef::array(TypeRef::primitive("i64"),1));
+        if (port=="indices") return connected(port)?input(port):unresolved();
+        if (!connected("data")) return unresolved();
+        auto data=input("data");
+        if (!data.resolution.accepted()) return data;
+        if (port=="data" || port.starts_with("data_")) return data;
+        if (port!="result" && !port.starts_with("result_")) return unresolved();
+        const auto rank=data.resolution.type.rank;
+        unsigned resultRank=rank;
+        if (v->catalog=="array.tensor.flatten") resultRank=2;
+        else if (v->catalog=="array.tensor.gather") {
+            if (!connected("indices") || !rank) return unresolved();
+            const auto idx=input("indices");if (!idx.resolution.accepted()) return idx;
+            resultRank=rank-1+idx.resolution.type.rank;
+        } else if (v->catalog=="array.tensor.squeeze" || v->catalog=="array.tensor.expand") resultRank=node.reshapeArrayDimensions;
+        const auto type=tensorShapeResultType(data.resolution.type,resultRank);
+        if (!type) return invalid("Unsupported tensor leaf or result rank.");
+        return known(*type);
+    }
+    if (axisNormalization(definition.catalogId)) {
+        if (port=="axis" || port=="flatten_tail") return known(TypeRef::primitive("i64"));
+        if ((port=="data" || port=="result") && std::find(wiredInputs.begin(),wiredInputs.end(),"data")!=wiredInputs.end())
+            return input("data");
+        return unresolved();
+    }
+    if (const auto *op=tensorPadBatch(definition.catalogId)) {
+        const auto wired=[&](std::string_view k){return std::find(wiredInputs.begin(),wiredInputs.end(),k)!=wiredInputs.end();};
+        if (port=="mode" || port=="training" || port=="spatial") return known(TypeRef::primitive("i64"));
+        if (port=="epsilon" || port=="momentum") return known(TypeRef::primitive("f64"));
+        if (port=="pads") return known(TypeRef::array(TypeRef::primitive("i64"),1));
+        if (wired(port)) return input(port);
+        if (!wired("data")) return unresolved();
+        auto x=input("data");
+        if (!x.resolution.accepted()) return x;
+        if (port=="fill") {
+            auto t=tensorShapeResultType(x.resolution.type,0);return t?known(*t):unresolved();
+        }
+        if (port=="axes") return known(TypeRef::array(TypeRef::primitive("i64"),1));
+        if (port=="result") {
+            for (const auto k:{"pads","scale","bias","mean","variance"}) {
+                if (!padBatchRequired(*op,k)) continue;
+                if (!wired(k)) {x.complete=false;continue;}
+                auto v=input(k);if (!v.resolution.accepted()) return v;x.complete &= v.complete;
+            }
+            return x;
+        }
+        const auto key=(port=="running_mean" || port=="saved_mean")?"mean":(port=="running_variance" || port=="saved_variance")?"variance":"";
+        if (*key && wired(key)) return input(key);
+        return unresolved();
+    }
+    if (const auto *op=elementwiseDefinition(definition.catalogId)) {
+        const auto connected=[&](std::string_view id){return std::find(wiredInputs.begin(),wiredInputs.end(),id)!=wiredInputs.end();};
+        if (port=="slope" && op->parameter && connected("slope")) return input("slope");
+        if (!connected("data") || (port!="data" && port!="result")) return unresolved();
+        auto x=input("data");
+        if (!x.resolution.accepted()) return x;
+        if (!elementwiseType(x.resolution.type)) return invalid("Expected a dense floating-point value.");
+        if (port=="result" && op->parameter) {
+            if (!connected("slope")) { x.complete=false; return x; }
+            const auto slope=input("slope");
+            if (!slope.resolution.accepted()) return slope;
+            const auto joined=tensorBinaryResultType(x.resolution.type,slope.resolution.type);
+            if (!joined || !fullTypeEqual(*joined,x.resolution.type)) return invalid("The parameter must broadcast to the data.");
+            x.complete &= slope.complete;
+        }
+        return x;
+    }
+    if (const auto *pool=tensorPool(definition.catalogId)) {
+        const auto connected=[&](std::string_view id){return std::find(wiredInputs.begin(),wiredInputs.end(),id)!=wiredInputs.end();};
+        if (auto fixed=tensorPoolPort(*pool,port,TypeRef{})) return known(*fixed);
+        if (!connected("data")) return unresolved();
+        auto sample=input("data");
+        if (!sample.resolution.accepted()) return sample;
+        const auto expected=tensorPoolPort(*pool,port,sample.resolution.type);
+        if (!expected) return invalid("Unsupported pooling connector, element type or rank.");
+        auto answer=known(*expected);
+        if (port=="result" || port=="indices") {
+            answer.complete=pool->global || connected("kernel_shape");
+            for (const auto &id:wiredInputs) {
+                auto operand=input(id);
+                if (!operand.resolution.accepted()) return operand;
+                const auto type=tensorPoolPort(*pool,id,sample.resolution.type);
+                if (!type || !fullTypeEqual(*type,operand.resolution.type)) return invalid("Invalid pooling geometry type.");
+                answer.complete &= operand.complete;
+            }
+        }
+        return answer;
+    }
+    if (isTensorConv(definition.catalogId)) {
+        const auto connected=[&](std::string_view id){return std::find(wiredInputs.begin(),wiredInputs.end(),id)!=wiredInputs.end();};
+        if (auto fixed=tensorConvPortType(port,TypeRef{})) return known(*fixed);
+        if (!connected("data") && !connected("weights")) return unresolved();
+        auto sample=input(connected("data")?"data":"weights");
+        if (!sample.resolution.accepted()) return sample;
+        const auto expected=tensorConvPortType(port,sample.resolution.type);
+        if (!expected) return invalid("Convolution requires dense FLOAT or DOUBLE tensors with matching rank.");
+        auto answer=known(*expected);
+        if (port!="result") return answer;
+        answer.complete=connected("data") && connected("weights");
+        for (const auto &id:wiredInputs) {
+            auto operand=input(id);
+            if (!operand.resolution.accepted()) return operand;
+            const auto type=tensorConvPortType(id,sample.resolution.type);
+            if (!type || !fullTypeEqual(*type,operand.resolution.type)) return invalid("Incompatible convolution input.");
+            answer.complete &= operand.complete;
+        }
+        return answer;
+    }
+    if (const auto *shape = tensorShapeIdentity(definition.catalogId)) {
+        const auto connected = [&](std::string_view id) {
+            return std::find(wiredInputs.begin(),wiredInputs.end(),id) != wiredInputs.end();
+        };
+        const auto vector = TypeRef::array(TypeRef::primitive("i64"),1);
+        if (port == shape->parameter) return known(vector);
+        if (!connected("data")) return unresolved();
+        auto data = input("data");
+        if (!data.resolution.accepted()) return data;
+        const auto type = tensorShapeResultType(data.resolution.type,node.reshapeArrayDimensions);
+        if (!type) return invalid("Unsupported tensor leaf or result rank.");
+        if (port=="data") return data;
+        if (port!="result") return unresolved();
+        auto result = known(*type);
+        result.complete=false;
+        if (connected(shape->parameter)) {
+            const auto param=input(shape->parameter);
+            if (!param.resolution.accepted()) return param;
+            if (!fullTypeEqual(param.resolution.type,vector)) return invalid("Shape and axes require a vector of I64.");
+            result.complete=data.complete && param.complete;
+        }
+        return result;
+    }
+    if (!tensorBinaryIdentity(definition.catalogId).empty()) {
+        const auto wired = [&](std::string_view id) {
+            return std::find(wiredInputs.begin(),wiredInputs.end(),id) != wiredInputs.end();
+        };
+        const bool hasA = wired("a"), hasB = wired("b");
+        if (!hasA && !hasB) return unresolved();
+        const auto a = hasA ? input("a") : input("b");
+        const auto b = hasB ? input("b") : a;
+        if (!a.resolution.accepted()) return a;
+        if (!b.resolution.accepted()) return b;
+        const auto type = tensorBinaryResultType(a.resolution.type,b.resolution.type);
+        if (!type) return invalid("Tensor arithmetic requires two plain numeric operands of the same supported type.");
+        if (port == "a" && hasA) return a;
+        if (port == "b" && hasB) return b;
+        if (port != "result") return unresolved();
+        auto value = known(*type);
+        value.complete = hasA && hasB && a.complete && b.complete;
+        return value;
+    }
     if (hasSharedPolymorphicResolution(definition.catalogId))
         return resolveSharedPolymorphicFunction({node.comparisonAggregates},definition,port,input,wiredInputs);
     std::string_view id = definition.catalogId;
@@ -100,6 +718,26 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
             if (candidate.direction == FunctionPortDirection::Input) { declared = &candidate; break; }
     }
     if (!declared) return invalid("Unknown function port.");
+    if (id == "numeric.conversion.coerce_to_type") {
+        if (!wired("type")) return port == "data_in" && wired(port) ? input(port) : unresolved();
+        auto model = input("type");
+        if (!model.resolution.accepted()) return model;
+        const auto &receiver = model.resolution.type;
+        if (!runtime::studio_numeric::supportedPhysicalType(receiver.name) ||
+            !fullTypeEqual(receiver, TypeRef::primitive(receiver.name)))
+            return invalid("Coerce To Type requires a plain integer or floating-point type model.");
+        if (port == "type") return model;
+        if (!wired("data_in")) { model.complete = false; return model; }
+        const auto value = input("data_in");
+        if (!value.resolution.accepted()) return value;
+        if (!fullTypeEqual(value.resolution.type, receiver) &&
+            !canonicalNumericScalarCoercionSupported(value.resolution.type, receiver))
+            return invalid("Coerce To Type requires a numeric value convertible to its type model.");
+        model.complete = model.complete && value.complete;
+        if (port == "data_in")
+            model.resolution = connect(value.resolution.type, receiver, ConnectionPolicy::NumericImplicit);
+        return model;
+    }
     if (isQuotientRemainderNodeType(id) && !node.valueType.empty()) {
         if (!isQuotientRemainderRepresentation(node.valueType))
             return invalid("The fixed Quotient & Remainder representation must be I32 or U32.");
@@ -354,6 +992,11 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
         const auto *output = findFunctionBindingPort(definition, "result");
         if (!output) return invalid("Conversion has no result contract.");
         const auto target = parseType(output->defaultValueType).type;
+        if (id == "numeric.conversion.to_ext") {
+            if (!fullTypeEqual(value.resolution.type, TypeRef::primitive("f64")))
+                return invalid("To EXT requires an exact DBL scalar input.");
+            return declared->direction == FunctionPortDirection::Input ? value : result(value, target);
+        }
         if (id.ends_with("format_into_string") || id == "string.conversion.format_value") {
             const auto &t = value.resolution.type;
             const bool valid = t.numeric() || (id.ends_with("format_into_string") &&

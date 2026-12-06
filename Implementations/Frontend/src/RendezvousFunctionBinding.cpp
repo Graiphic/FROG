@@ -1,3 +1,4 @@
+#include "frog/sdk/catalog_terminal_defaults.hpp"
 #include "frog_native_engine/RendezvousFunctionBinding.hpp"
 #include "frog_native_engine/FrogDraftData.hpp"
 #include "frog_native_engine/RendezvousReference.hpp"
@@ -34,12 +35,8 @@ std::optional<std::string> rendezvousOptionalInputDefault(std::string_view opera
     const auto *definition=findFunctionBindingDefinition(identity(operationId));
     const auto *input=definition?findFunctionBindingPort(*definition,port):nullptr;
     if(!input || input->direction!=FunctionPortDirection::Input || input->requirement==FunctionPortRequirement::Required)return {};
-    if(port=="timeout_ms")return "-1";
-    if(port=="size")return "2";
-    if(port=="size_change")return "0";
-    if(port=="return_existing")return "false";
-    if(port=="name")return std::string{};
-    // error_in uses the common canonical no-error cluster path.
+    if (const auto value = sdk::catalogTerminalDefault(operationId, port))
+        return sdk::terminalDefaultText(*value);
     return {};
 }
 RendezvousTypeResult resolveRendezvousFunctionPort(std::string_view operationId,std::string_view nodeId,

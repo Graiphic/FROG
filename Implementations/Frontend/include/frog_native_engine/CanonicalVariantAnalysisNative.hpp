@@ -10,5 +10,5 @@ namespace frog::native_engine {
 // Only the compiled service's actual own connector contracts. This supplies
 // exact Enum definitions already held by GS; it never retags a user widget.
 [[nodiscard]] std::optional<binding::TypeRef> canonicalVariantAnalysisInternalPortType(
-    std::string_view catalog,std::string_view port,bool input);
+    std::string_view catalog,std::string_view port,bool input,bool importedLabView = false);
 }

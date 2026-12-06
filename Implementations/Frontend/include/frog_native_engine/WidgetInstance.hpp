@@ -322,6 +322,7 @@ struct WidgetInstance {
     std::optional<std::string> numericLocale{};
     std::optional<std::string> numericDisplayPrefix{};
     std::optional<std::string> numericDisplaySuffix{};
+    std::optional<std::string> numericPhysicalUnit{};
     std::optional<bool> numericRadixShowPrefix{};
     std::optional<bool> numericRadixUppercase{};
     std::optional<int> numericRadixGroupSize{};
@@ -343,6 +344,7 @@ struct WidgetInstance {
     std::optional<bool> stringHorizontalScrollbarVisible{};
     std::optional<bool> stringSizeToText{};
     std::optional<FixedPointConfiguration> numericFixedPointConfiguration{};
+    std::optional<bool> numericFixedPointOverflow; // Absent when the type has no status bit.
     std::optional<double> placementAuraBand{};
     std::optional<std::string> choiceTextHorizontalAlignment{};
     std::optional<std::string> stateTextFontFamily{};
@@ -420,6 +422,7 @@ struct WidgetInstance {
 
     // Picture Ring control presentation. The image face remains interactive.
     bool pictureRingDropdownArrowHidden = false;
+    bool pictureRingFitImage = false;
 
     // Scale presentation for Numeric instruments. Range endpoints themselves
     // are ordinary typed Cluster fields, available to the compiler and Run.
@@ -427,6 +430,9 @@ struct WidgetInstance {
     bool instrumentScaleVisible = true;
     bool instrumentFillOutside = false;
     bool instrumentCursorVisible = true;
+
+    // Not A Path is distinct from both an empty absolute Path and filename text.
+    bool pathNotAPath = false;
 
 };
 

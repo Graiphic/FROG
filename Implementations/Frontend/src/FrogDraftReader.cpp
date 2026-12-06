@@ -1,4 +1,7 @@
+#include "frog_native_engine/CanonicalNumericAggregate.hpp"
+#include "frog_native_engine/ProjectLibrary.hpp"
 #include "frog_native_engine/OptimizationBinding.hpp"
+#include "frog_native_engine/CanonicalStringNative.hpp"
 #include "frog_native_engine/ReferenceWidget.hpp"
 #include "frog_native_engine/ArrayCapacity.hpp"
 #include "frog_native_engine/FrogDraftData.hpp"
@@ -536,6 +539,7 @@ SceneObject sceneObjectFromJsonImpl(const JsonValue &value, int fallbackIndex,st
             widget.ringItems.clear(); // The normal Ring's palette seed is not an image.
             widget.pictureRingDropdownArrowHidden =
                 jsonBooleanField(*props, "picture_ring.dropdown_arrow_hidden").value_or(false);
+            widget.pictureRingFitImage = jsonBooleanField(*props, "picture_ring.fit_image").value_or(false);
         }
         if(const auto *link=props->member("type_definition")) {
             std::ostringstream encoded;document_internal::appendJsonValue(encoded,*link);
@@ -1035,6 +1039,7 @@ SceneObject sceneObjectFromJsonImpl(const JsonValue &value, int fallbackIndex,st
             if (const auto suffix = jsonStringField(*props, "display.format.suffix")) {
                 widget.numericDisplaySuffix = suffix.value();
             }
+            widget.numericPhysicalUnit = jsonStringField(*props, "data_type.physical_unit");
             if (const auto showPrefix = jsonBooleanField(*props, "display.format.radix.show_prefix")) {
                 widget.numericRadixShowPrefix = showPrefix.value();
             }
@@ -1122,6 +1127,11 @@ SceneObject sceneObjectFromJsonImpl(const JsonValue &value, int fallbackIndex,st
             widget.stringDropdown = jsonBooleanField(*props, "display.string.dropdown").value_or(false);
             if (const auto textValue = jsonStringField(*props, "text.value")) {
                 static_cast<void>(setWidgetStringValue(widget, textValue.value()));
+            } else if (const auto *binaryValue = props->member("text.value");
+                       binaryValue && binaryValue->type == JsonValue::Type::Object) {
+                auto bytes = canonicalStringValueFromJson(*binaryValue);
+                if (!bytes) return SceneObject{id,bounds,std::nullopt,std::nullopt,locked,hidden};
+                static_cast<void>(setWidgetStringValue(widget, std::move(*bytes)));
             } else if (const auto legacyValue = jsonStringField(*props, "value")) {
                 static_cast<void>(setWidgetStringValue(widget, legacyValue.value()));
             }
@@ -1172,7 +1182,10 @@ SceneObject sceneObjectFromJsonImpl(const JsonValue &value, int fallbackIndex,st
             }
         }
         if (isPathWidget(widget)) {
-            if (const auto textValue = jsonStringField(*props, "text.value")) {
+            if (jsonBooleanField(*props, "path.not_a_path").value_or(false)) {
+                widget.pathNotAPath = true;
+                widget.supportTextValue.reset();
+            } else if (const auto textValue = jsonStringField(*props, "text.value")) {
                 static_cast<void>(setWidgetPathValue(widget, textValue.value()));
             } else if (const auto legacyValue = jsonStringField(*props, "value")) {
                 static_cast<void>(setWidgetPathValue(widget, legacyValue.value()));
@@ -1576,8 +1589,14 @@ SceneObject sceneObjectFromJsonImpl(const JsonValue &value, int fallbackIndex,st
         } else if (const auto stringValue = jsonStringField(*state, "value")) {
             static_cast<void>(setWidgetStringValue(widget, stringValue.value()));
         }
+        if (isNumericWidget(widget) && widget.valueType == "fxp")
+            widget.numericFixedPointOverflow = jsonBooleanField(*state, "fixed_point.overflow");
         if(isNumericWidget(widget))if(const auto lexical=jsonStringField(*state,"initial_value")) {
-            if (numericCanonicalValueTypeIsComplex(widget.valueType)) {
+            if (widget.valueType == "f80") {
+                // This field is authoritative; the optional double is only a display cache.
+                widget.initialValue = *lexical;
+                widget.numericValue.reset();
+            } else if (numericCanonicalValueTypeIsComplex(widget.valueType)) {
                 const auto *present = objectField(*state, "numeric_value_present");
                 if (!setWidgetNumericComplexValueLexeme(widget, *lexical)) {
                     widget.initialValue = *lexical;
@@ -1891,6 +1910,15 @@ std::optional<FrogDocumentReadDiagnostic> widgetStructureReadDiagnostic(const Js
         if(!frame.visited && value.type==JsonValue::Type::Object) {
             frame.visited=true;
             const auto classId=jsonStringField(value,"classId").value_or(jsonStringField(value,"class_ref").value_or(""));
+            if (classId == "frog.widgets.string_control" || classId == "frog.widgets.string_indicator") {
+                const auto *props = value.member("props");
+                const auto *textValue = props ? props->member("text.value") : nullptr;
+                if (textValue && textValue->type == JsonValue::Type::Object &&
+                    !canonicalStringValueByteCount(*textValue))
+                    return FrogDocumentReadDiagnostic{FrogDocumentReadErrorKind::Unclassified,
+                        currentPath() + "/props/text.value",
+                        "string.bytes.invalid: String data needs one bounded hexadecimal byte sequence."};
+            }
             if (classId == "frog.widgets.cluster_control" || classId == "frog.widgets.cluster_indicator") {
                 const auto *props = value.member("props");
                 const auto *fields = props ? props->member("cluster.elements") : nullptr;
@@ -2504,6 +2532,9 @@ std::optional<FrogDraftData> readFrogDraftData(
     }
     document.title = jsonStringField(root.value(), "title").value_or("Untitled 1");
     if (const auto *metadata = objectField(root.value(), "metadata")) {
+        if (metadata->member("library_membership") &&
+            !readLibraryMembership(*root, document.properties.metadata.libraryMembership, error))
+            return std::nullopt;
         for(const auto key:{"created_by","saved_by"})if(const auto *version=metadata->member(key)) {
             if(version->type!=JsonValue::Type::String || !validFrogStudioFileVersion(version->string)) {
                 if(error)*error="Invalid metadata."+std::string(key)+": a GS version must have four unsigned decimal components.";
@@ -2934,6 +2965,7 @@ std::optional<FrogDraftData> readFrogDraftData(
                 }
                 node.valueType = jsonStringField(nodeValue, "value_type")
                     .value_or(jsonStringField(nodeValue, "valueType").value_or({}));
+                node.labViewCalibrationArithmetic=jsonStringField(nodeValue,"labview_calibration_arithmetic");
                 // An early Optimization reference used Fitting's writer, which
                 // did not store value_type. Only these finite nominal operations
                 // identify a recoverable schema; explicit declarations remain
@@ -3011,6 +3043,39 @@ std::optional<FrogDraftData> readFrogDraftData(
                 }
                 node.indexArrayOutputs = std::clamp(
                     jsonUnsignedField(nodeValue, "index_array_outputs").value_or(1U), 1U, 32U);
+                if (nodeValue.member("index_default_if_out_of_bounds")) {
+                    const auto policy = jsonBooleanField(nodeValue, "index_default_if_out_of_bounds");
+                    if (!policy.has_value() || (node.type != "frog.studio.array.index" && node.type != "array.index")) {
+                        if (error) *error = "index_default_if_out_of_bounds requires a Boolean on Index Array.";
+                        return std::nullopt;
+                    }
+                    node.indexDefaultIfOutOfBounds = *policy;
+                }
+                if (const auto *chain=nodeValue.member("labview_resource_error_call_chain")) {
+                    if (!isLabViewResourceErrorOperation(node.type) || chain->type!=JsonValue::Type::String ||
+                        chain->string.size()>65535 || chain->string.find('\r')!=std::string::npos) {
+                        if(error)*error="Invalid imported synchronization Error source configuration.";
+                        return std::nullopt;
+                    }
+                    node.labViewResourceErrorCallChain=chain->string;
+                }
+                if (nodeValue.member("search_replace_labview_bytes")) {
+                    const auto bytes = jsonBooleanField(nodeValue, "search_replace_labview_bytes");
+                    if (!bytes || (node.type != "string.search_replace" && node.type != "frog.studio.string.search_replace")) {
+                        if (error) *error = "search_replace_labview_bytes requires a Boolean on Search and Replace String.";
+                        return std::nullopt;
+                    }
+                    node.searchReplaceLabViewBytes = *bytes;
+                }
+                if (nodeValue.member("json_labview_ordinal_keys")) {
+                    const auto ordinals = jsonBooleanField(nodeValue, "json_labview_ordinal_keys");
+                    if (!ordinals || (node.type != "string.conversion.flatten_to_json" &&
+                                      node.type != "frog.studio.string.conversion.flatten_to_json")) {
+                        if (error) *error = "json_labview_ordinal_keys requires a Boolean on Flatten To JSON.";
+                        return std::nullopt;
+                    }
+                    node.jsonLabViewOrdinalKeys = *ordinals;
+                }
                 if (isRetainFirstError(node.type))
                     node.retainFirstErrorInputs=jsonUnsignedField(nodeValue,"retain_first_error_inputs");
                 node.arrayEditGroups = std::clamp(
@@ -3018,7 +3083,7 @@ std::optional<FrogDraftData> readFrogDraftData(
                 node.buildArrayInputs = std::clamp(
                     jsonUnsignedField(nodeValue, "build_array_inputs").value_or(2U), 1U, 32U);
                 node.reshapeArrayDimensions = std::clamp(
-                    jsonUnsignedField(nodeValue, "reshape_array_dimensions").value_or(1U), 1U, 16U);
+                    jsonUnsignedField(nodeValue, "reshape_array_dimensions").value_or(1U), (tensorShapeIdentity(node.type) || tensorView(node.type) || tensorMath(node.type)) ? 0U : 1U, 16U);
                 node.buildArrayConcatenate = jsonBooleanField(nodeValue, "build_array_concatenate").value_or(false);
                 node.comparisonAggregates = jsonBooleanField(nodeValue, "comparison_aggregates").value_or(false);
                 node.fittingVariant = jsonStringField(nodeValue, "fitting_variant").value_or("");
@@ -3039,6 +3104,14 @@ std::optional<FrogDraftData> readFrogDraftData(
                     return std::nullopt;
                 }
                 node.fileXmlArray = jsonBooleanField(nodeValue, "file_xml_array").value_or(false);
+                if (nodeValue.member("file_xml_labview_root_name")) {
+                    node.fileXmlLabViewRootName = jsonStringField(nodeValue, "file_xml_labview_root_name");
+                    if (!node.fileXmlLabViewRootName || node.fileXmlLabViewRootName->size() > 8192 ||
+                        (node.type != "file.flatten_to_xml" && node.type != "frog.studio.file.flatten_to_xml")) {
+                        if (error) *error = "A LabVIEW XML root name requires Flatten To XML and a bounded string.";
+                        return std::nullopt;
+                    }
+                }
                 node.numericColorBox = jsonBooleanField(nodeValue, "numeric_color_box").value_or(false) &&
                     node.valueType == "u32";
                 node.booleanArraySignExtensionMode = parseBooleanArraySignExtensionMode(
@@ -3174,6 +3247,15 @@ std::optional<FrogDraftData> readFrogDraftData(
                         (*alignment == "left" || *alignment == "right") ? *alignment : "center";
                 }
                 node.structureAutoGrow = jsonBooleanField(nodeValue, "structure_auto_grow").value_or(true);
+                node.structureExcludedFromCleanup = jsonBooleanField(nodeValue, "structure_exclude_from_cleanup").value_or(false);
+                if (node.type == "frog.studio.structures.for_loop") {
+                    const auto limit = jsonNumberField(nodeValue, "for_loop_parallel_iterations").value_or(0);
+                    if (limit >= 1 && limit <= 64 && std::floor(limit) == limit) {
+                        node.forLoopParallelIterations = static_cast<std::uint32_t>(limit);
+                        node.forLoopParallelManualChunks = jsonBooleanField(nodeValue, "for_loop_parallel_manual_chunks").value_or(false);
+                        node.forLoopParallelForceSequential = jsonBooleanField(nodeValue, "for_loop_parallel_force_sequential").value_or(false);
+                    }
+                }
                 node.forLoopIterationVisible = jsonBooleanField(nodeValue, "for_loop_iteration_visible").value_or(true);
                 node.hidden = jsonBooleanField(nodeValue, "hidden").value_or(false);
                 node.constantTextBoundsAutomatic = jsonBooleanField(nodeValue, "constant_text_bounds_automatic");
@@ -3246,6 +3328,7 @@ std::optional<FrogDraftData> readFrogDraftData(
                     node.labelTextRgb = jsonUnsignedField(*labelFont, "text_rgb");
                     node.labelBackgroundRgb = jsonUnsignedField(*labelFont, "background_rgb");
                 }
+                node.numericPhysicalUnit = jsonStringField(nodeValue, "physical_unit");
                 if (const auto *displayFormat = objectField(nodeValue, "display_format")) {
                     node.numericRadixVisible = jsonBooleanField(*displayFormat, "radix_visible");
                     node.numericDisplayFormat = jsonStringField(*displayFormat, "kind");
@@ -3570,6 +3653,19 @@ std::optional<FrogDraftData> readFrogDraftData(
                         loadedFrogCall = !untranslatedLabView;
                         if (!untranslatedLabView) {
                             node.callDocumentPath = jsonStringField(*call, "document_path").value_or({});
+                            if (const auto *identity = call->member("library_member")) {
+                                LibraryMemberCall reference{
+                                    jsonStringField(*identity, "library_id").value_or(""),
+                                    jsonStringField(*identity, "member_id").value_or(""),
+                                    jsonStringField(*identity, "export_id").value_or("")};
+                                if (node.kind != "frog_call" || identity->type != JsonValue::Type::Object ||
+                                    identity->object.size() != 3 || reference.libraryId.empty() ||
+                                    reference.memberId.empty() || !jsonStringField(*identity, "export_id")) {
+                                    if (error) *error = "Invalid project library member call identity.";
+                                    return std::nullopt;
+                                }
+                                node.libraryMemberCall = std::move(reference);
+                            }
                             node.callDocumentTitle = jsonStringField(*call, "document_title").value_or({});
                             node.callIconSvgText = jsonStringField(*call, "icon_svg").value_or({});
                         }
@@ -3875,6 +3971,10 @@ std::optional<FrogDraftData> readFrogDraftData(
                             "private.widget_terminal.type_hint.absent.v1", node.id, node.widgetId,
                             node.type, originalPosition(nodeValue.sourceBegin), originalPosition(nodeValue.sourceEnd)});
                     }
+                }
+                if (!node.constantOwnerNodeId.empty()) {
+                    // A field label is part of the Record schema and may explicitly be empty.
+                    node.label = storedLabel.value_or(node.constantFieldId);
                 }
                 maxDiagramNodeSerial = (std::max)(maxDiagramNodeSerial, diagramNodeSerialFromId(node.id));
                 document.diagramNodes.push_back(std::move(node));

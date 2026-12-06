@@ -735,6 +735,7 @@ class DataFillCluster(DataFill):
     def __init__(self, *args):
         super().__init__(*args)
         self.value = []
+        self.inline_variant_types = False
 
     def setTD(self, td, idx, tm_flags = 0):
         super().setTD(td, idx, tm_flags)
@@ -759,6 +760,8 @@ class DataFillCluster(DataFill):
         for cli_idx, td_idx, sub_td, td_flags in self.td.clientsEnumerate():
             try:
                 sub_df = newDataFillObjectWithTD(self.vi, self.blockref, td_idx, self.tm_flags, sub_td, self.po)
+                if self.inline_variant_types and isinstance(sub_df, DataFillLVVariant):
+                    sub_df.useConsolidatedTypes = False
                 self.value.append(sub_df)
                 sub_df.initWithRSRC(bldata)
             except Exception as e:
@@ -948,10 +951,17 @@ class DataFillMeasureData(DataFill):
         return d
 
     def initWithRSRCParse(self, bldata):
+        from pylabview.LVdatatype import MEASURE_DATA_FLAVOR
+
         self.initVersion()
         self.value = []
         try:
             sub_df = newDataFillObjectWithTD(self.vi, self.blockref, -1, self.tm_flags, self.containedTd, self.po)
+            # The front-panel heap stores DBL Waveform attributes with their
+            # own type table. The data-space descriptor mode stays unchanged.
+            if (self.tdSubType == MEASURE_DATA_FLAVOR.Float64Waveform
+                    and self.blockref and self.blockref[0] == b"FPHb"):
+                sub_df.inline_variant_types = True
             self.value.append(sub_df)
             sub_df.initWithRSRC(bldata)
         except Exception as e:

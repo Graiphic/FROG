@@ -1,6 +1,7 @@
 #include "frog_native_engine/DraftConditionalDisableSpecialization.hpp"
 #include "frog_native_engine/DiagramBindingResolver.hpp"
 #include "frog_native_engine/DisabledStructureData.hpp"
+#include "frog_native_engine/DraftSemanticPreparation.hpp"
 #include "frog_native_engine/StructureTunnelDefaults.hpp"
 #include <algorithm>
 #include <map>
@@ -9,10 +10,13 @@
 
 namespace frog::native_engine {
 namespace {
-bool disabled(const DiagramNode &node) { return node.type == "frog.studio.structures.disabled_structure"; }
-// Both families are compile-time containers, never runtime branch selectors.
+bool fixedRegions(const DiagramNode &node) {
+    return node.type == "frog.studio.structures.disabled_structure" || isTypeSpecializationStructure(node);
+}
+using TypeChoices = std::unordered_map<std::string, std::string>;
+// These are compile-time containers, never runtime branch selectors.
 bool conditional(const DiagramNode &node) {
-    return disabled(node) || node.type == "frog.studio.structures.conditional_disable_structure";
+    return fixedRegions(node) || node.type == "frog.studio.structures.conditional_disable_structure";
 }
 std::string key(const DiagramEdgeEndpoint &endpoint) { return endpoint.nodeId + '\x1f' + endpoint.portId; }
 
@@ -67,6 +71,7 @@ class NodeActivity {
     const ConditionalDisableSymbolMap &symbols_;
     std::vector<ConditionalDisableSelectionTrace> &selections_;
     std::vector<ConditionalDisableDiagnostic> &diagnostics_;
+    const TypeChoices *typeChoices_;
     std::unordered_map<std::string, bool> active_;
     std::unordered_set<std::string> visiting_;
     std::unordered_map<std::string, std::string> selected_;
@@ -78,8 +83,8 @@ public:
     NodeActivity(const std::unordered_map<std::string, const DiagramNode *> &nodes,
         const ConditionalDisableSymbolMap &symbols,
         std::vector<ConditionalDisableSelectionTrace> &selections,
-        std::vector<ConditionalDisableDiagnostic> &diagnostics)
-        : nodes_(nodes), symbols_(symbols), selections_(selections), diagnostics_(diagnostics) {}
+        std::vector<ConditionalDisableDiagnostic> &diagnostics, const TypeChoices *typeChoices = nullptr)
+        : nodes_(nodes), symbols_(symbols), selections_(selections), diagnostics_(diagnostics), typeChoices_(typeChoices) {}
     bool activeRegion(const std::string &owner, const std::string &region) {
         if (owner.empty()) return true;
         const auto found = nodes_.find(owner);
@@ -95,7 +100,22 @@ public:
             return false;
         }
         const bool active = activeRegion(node.diagramOwnerStructureId, node.diagramOwnerRegionId);
-        if (active && disabled(node)) {
+        if (active && isTypeSpecializationStructure(node)) {
+            if (typeChoices_) {
+                const auto choice = typeChoices_->find(node.id);
+                ConditionalDisableSelection selection{ConditionalDisableSelectionStatus::NoMatch, {},
+                    "type_specialization.no_compilable_region", "No subdiagram compiles with these inputs."};
+                if (choice != typeChoices_->end()) {
+                    const auto regions = disabledStructureRegions(node);
+                    for (std::size_t i = 0; i < regions.size(); ++i) if (regions[i].id == choice->second) {
+                        selection = {ConditionalDisableSelectionStatus::Selected, i, {}, {}};
+                        selected_[node.id] = choice->second;
+                        break;
+                    }
+                }
+                selections_.push_back({node.id, selection, selection.index ? choice->second : std::string{}});
+            }
+        } else if (active && fixedRegions(node)) {
             for (const auto &region : disabledStructureRegions(node)) if (region.enabled) {
                 selected_[node.id] = region.id; break;
             }
@@ -147,7 +167,7 @@ class Specializer {
         if (found == nodes_.end() || region.empty()) {
             error("conditional_disable.owner_missing", id, "Owner structure/region does not exist."); return;
         }
-        if (disabled(*found->second)) {
+        if (fixedRegions(*found->second)) {
             const auto regions = disabledStructureRegions(*found->second);
             if (std::none_of(regions.begin(), regions.end(), [&](const auto &r) { return r.id == region; }))
                 error("disabled_structure.region_missing", id, "Owner Diagram Disable subdiagram does not exist.");
@@ -175,9 +195,11 @@ class Specializer {
         std::vector<const DiagramNode *> structures;
         for (const auto &node : source_.diagramNodes) if (conditional(node)) {
             structures.push_back(&node);
-            if (disabled(node)) {
+            if (fixedRegions(node)) {
                 const auto regions = disabledStructureRegions(node);
                 std::unordered_set<std::string> ids; int enabled = 0;
+                if (isTypeSpecializationStructure(node) && node.disabledStructureRegions.empty())
+                    error("type_specialization.invalid_region", node.id, "At least one subdiagram is required.");
                 for (const auto &region : regions) {
                     enabled += region.enabled ? 1 : 0;
                     if (region.id.empty() || !ids.insert(region.id).second)
@@ -192,10 +214,11 @@ class Specializer {
         std::sort(structures.begin(), structures.end(), [](auto left, auto right) { return left->id < right->id; });
         for (const auto *node : structures) {
             semantic(node->id);
-            if (disabled(*node)) {
+            if (fixedRegions(*node)) {
                 for (const auto &region : disabledStructureRegions(*node)) {
                     semantic(region.id); semantic(region.enabled ? "enabled" : "disabled");
                 }
+                if (isTypeSpecializationStructure(*node)) semantic("type specialization");
                 continue;
             }
             for (const auto &region : node->conditionalDisableCases) {
@@ -221,6 +244,10 @@ class Specializer {
     DiagramEdgeEndpoint resolve(const DiagramEdgeEndpoint &endpoint) {
         const auto owner = nodes_.find(endpoint.nodeId);
         if (owner == nodes_.end() || !conditional(*owner->second)) return endpoint;
+        // A failed specialization reports its candidate failures on the
+        // frame. There is no selected branch whose output could be unwired.
+        if (isTypeSpecializationStructure(*owner->second) && !activity_.selectedRegions().contains(endpoint.nodeId))
+            return {};
         const auto endpointKey = key(endpoint);
         if (const auto cached = resolved_.find(endpointKey); cached != resolved_.end()) return cached->second;
         if (!resolving_.insert(endpointKey).second) {
@@ -258,9 +285,10 @@ class Specializer {
         resolving_.erase(endpointKey); resolved_[endpointKey] = result; return result;
     }
 public:
-    Specializer(const FrogDraftData &source, const ConditionalDisableCompilationContext &target)
+    Specializer(const FrogDraftData &source, const ConditionalDisableCompilationContext &target,
+        const TypeChoices *typeChoices = nullptr)
         : source_(source), sourceTypes_(source.diagramNodes, source.diagramEdges, source.widgets),
-          activity_(nodes_, result_.symbols, result_.selections, result_.diagnostics) {
+          activity_(nodes_, result_.symbols, result_.selections, result_.diagnostics, typeChoices) {
         result_.document = source;
         result_.symbols = resolveConditionalDisableSymbols(conditionalDisableContextForDocument(source.properties, target));
         const std::map<std::string, std::string> ordered(result_.symbols.begin(), result_.symbols.end());
@@ -269,6 +297,11 @@ public:
     DraftConditionalDisableSpecialization run() {
         indexSource();
         for (const auto &node : source_.diagramNodes) static_cast<void>(activity_.activeNode(node));
+        for (const auto &trace : result_.selections)
+            if (isTypeSpecializationStructure(*nodes_.at(trace.structureId))) {
+                semantic(trace.structureId);
+                semantic(trace.regionId);
+            }
         auto &document = result_.document;
         std::erase_if(document.diagramNodes, [&](const auto &node) { return !activity_.isActive(node.id) || conditional(node); });
         std::erase_if(document.diagramWireFragments, [&](const auto &item) { return !activity_.activeRegion(item.diagramOwnerStructureId, item.diagramOwnerRegionId); });
@@ -301,6 +334,177 @@ public:
         return std::move(result_);
     }
 };
+
+class TypeSpecializationResolver {
+    const FrogDraftData &source_;
+    const ConditionalDisableCompilationContext &target_;
+    const ConditionalDisableSymbolMap symbols_;
+    std::unordered_map<std::string, const DiagramNode *> nodes_;
+    std::unordered_map<std::string, const DiagramEdge *> edges_;
+    std::unordered_map<std::string, const DiagramWireFragment *> fragments_;
+    std::unordered_map<std::string, std::vector<std::string>> predecessors_;
+    std::unordered_map<std::string, std::vector<const DiagramNode *>> children_;
+    TypeChoices choices_;
+    std::unordered_map<std::string, std::string> failures_;
+    std::unordered_set<std::string> resolving_;
+
+    [[nodiscard]] const DiagramNode *node(std::string_view id) const {
+        const auto found = nodes_.find(std::string(id));
+        return found == nodes_.end() ? nullptr : found->second;
+    }
+
+    template<class Item>
+    [[nodiscard]] bool inside(const Item &item, const DiagramNode &frame) const {
+        auto owner = item.diagramOwnerStructureId;
+        for (std::size_t depth = 0; !owner.empty() && depth < nodes_.size(); ++depth) {
+            if (owner == frame.id) return true;
+            const auto *parent = node(owner);
+            if (!parent) break;
+            owner = parent->diagramOwnerStructureId;
+        }
+        return false;
+    }
+
+    [[nodiscard]] bool belongs(std::string_view id, const DiagramNode &frame) const {
+        if (id == frame.id || (id.starts_with(frame.id) && id.size() > frame.id.size() && id[frame.id.size()] == ':'))
+            return true;
+        if (const auto *subject = node(id)) return inside(*subject, frame);
+        if (const auto edge = edges_.find(std::string(id)); edge != edges_.end())
+            return inside(*edge->second, frame) || edge->second->from.nodeId == frame.id ||
+                edge->second->to.nodeId == frame.id;
+        if (const auto fragment = fragments_.find(std::string(id)); fragment != fragments_.end())
+            return inside(*fragment->second, frame);
+        return false;
+    }
+
+    void resolveInputProducers(const DiagramNode &frame, std::unordered_set<std::string> &settled) {
+        std::vector<std::string> pending;
+        if (const auto incoming = predecessors_.find(frame.id); incoming != predecessors_.end())
+            pending = incoming->second;
+        std::unordered_set<std::string> visited{frame.id};
+        while (!pending.empty()) {
+            auto id = std::move(pending.back());
+            pending.pop_back();
+            if (!visited.insert(id).second) continue;
+            const auto *producer = node(id);
+            if (!producer || inside(*producer, frame)) continue;
+            if (isTypeSpecializationStructure(*producer)) {
+                if (!inside(frame, *producer)) resolveFrame(*producer, settled);
+                continue;
+            }
+            if (const auto incoming = predecessors_.find(id); incoming != predecessors_.end())
+                pending.insert(pending.end(), incoming->second.begin(), incoming->second.end());
+        }
+    }
+
+    std::string inspect(const DiagramNode &frame) {
+        auto trial = Specializer(source_, target_, &choices_).run();
+        for (const auto &issue : trial.diagnostics)
+            if (belongs(issue.subjectId, frame)) return issue.message;
+        for (const auto &trace : trial.selections)
+            if (!trace.selection.index && belongs(trace.structureId, frame))
+                return failures_.contains(trace.structureId) ? failures_.at(trace.structureId) : trace.selection.message;
+        for (auto &item : trial.document.diagramNodes) {
+            if (isUntranslatedLabViewNode(item) && belongs(item.id, frame)) return untranslatedLabViewNodeMessage(item);
+            if (item.kind != "conditional_default") continue;
+            const auto type = binding::parseType(item.valueType);
+            if (!type.valid() || type.type.kind != binding::TypeKind::Primitive ||
+                (type.type.name != "bool" && type.type.name != "string" && !type.type.numeric())) continue;
+            item.kind = "primitive";
+            if (type.type.name == "bool") { item.type = "frog.studio.boolean.false_constant"; item.text = "false"; }
+            else if (type.type.name == "string") { item.type = "frog.studio.string.constant"; item.text.clear(); }
+            else { item.type = "frog.studio.numeric.numeric_constant"; item.text = "0"; }
+        }
+        for (const auto &fragment : trial.document.diagramWireFragments)
+            if (belongs(fragment.id, frame)) return "A broken or incomplete wire remains: " + fragment.id;
+        for (const auto &issue : inspectDraftSubFrogSemantics(trial.document, target_))
+            if (issue.blocksBuild && (belongs(issue.subjectId, frame) || belongs(issue.nodeId, frame) ||
+                    belongs(issue.edgeId, frame) || belongs(issue.ownerStructureId, frame)))
+                return issue.message;
+        return {};
+    }
+
+    bool active(const DiagramNode &frame) const {
+        const DiagramNode *current = &frame;
+        for (std::size_t depth = 0; depth < nodes_.size(); ++depth) {
+            if (current->diagramOwnerStructureId.empty()) return true;
+            const auto *owner = node(current->diagramOwnerStructureId);
+            if (!owner) return false;
+            if (isTypeSpecializationStructure(*owner)) {
+                const auto choice = choices_.find(owner->id);
+                if (choice == choices_.end() || choice->second != current->diagramOwnerRegionId) return false;
+            } else if (fixedRegions(*owner)) {
+                const auto regions = disabledStructureRegions(*owner);
+                if (std::none_of(regions.begin(), regions.end(), [&](const auto &r) {
+                    return r.enabled && r.id == current->diagramOwnerRegionId;
+                })) return false;
+            } else if (conditional(*owner)) {
+                const auto selection = resolveConditionalDisableSelection(owner->conditionalDisableCases, symbols_);
+                if (!selection.index || owner->conditionalDisableCases[*selection.index].id != current->diagramOwnerRegionId)
+                    return false;
+            }
+            current = owner;
+        }
+        return false;
+    }
+
+    void resolveFrame(const DiagramNode &frame, std::unordered_set<std::string> &settled) {
+        if (!active(frame) || settled.contains(frame.id) || !resolving_.insert(frame.id).second) return;
+        resolveInputProducers(frame, settled);
+        std::string reasons;
+        for (const auto &region : frame.disabledStructureRegions) {
+            choices_[frame.id] = region.id;
+            if (const auto children = children_.find(frame.id); children != children_.end()) {
+                std::unordered_set<std::string> nestedSettled;
+                for (const auto *child : children->second) resolveFrame(*child, nestedSettled);
+            }
+            const auto reason = inspect(frame);
+            if (reason.empty()) break;
+            reasons += "\n" + region.id + ": " + reason;
+            choices_.erase(frame.id);
+        }
+        if (choices_.contains(frame.id)) failures_.erase(frame.id);
+        else failures_[frame.id] = "No subdiagram compiles with these inputs." + reasons;
+        resolving_.erase(frame.id);
+        settled.insert(frame.id);
+    }
+public:
+    TypeSpecializationResolver(const FrogDraftData &source, const ConditionalDisableCompilationContext &target)
+        : source_(source), target_(target), symbols_(resolveConditionalDisableSymbols(
+            conditionalDisableContextForDocument(source.properties, target))) {
+        for (const auto &item : source.diagramNodes) nodes_.emplace(item.id, &item);
+        for (const auto &edge : source.diagramEdges) {
+            edges_.emplace(edge.id, &edge);
+            predecessors_[edge.to.nodeId].push_back(edge.from.nodeId);
+        }
+        for (const auto &fragment : source.diagramWireFragments) fragments_.emplace(fragment.id, &fragment);
+        for (const auto &frame : source.diagramNodes) if (isTypeSpecializationStructure(frame)) {
+            std::string parent;
+            auto owner = frame.diagramOwnerStructureId;
+            for (std::size_t depth = 0; !owner.empty() && depth < nodes_.size(); ++depth) {
+                const auto *outer = node(owner);
+                if (!outer) break;
+                if (isTypeSpecializationStructure(*outer)) { parent = outer->id; break; }
+                owner = outer->diagramOwnerStructureId;
+            }
+            children_[parent].push_back(&frame);
+        }
+    }
+    DraftConditionalDisableSpecialization run() {
+        const auto roots = children_.find("");
+        if (roots != children_.end()) {
+            std::unordered_set<std::string> settled;
+            for (const auto *frame : roots->second) resolveFrame(*frame, settled);
+        }
+        auto result = Specializer(source_, target_, &choices_).run();
+        for (auto &trace : result.selections) if (const auto failure = failures_.find(trace.structureId);
+                failure != failures_.end() && !trace.selection.index) {
+            trace.selection.message = failure->second;
+            result.diagnostics.push_back({trace.selection.code, trace.structureId, trace.selection.message});
+        }
+        return result;
+    }
+};
 }
 std::vector<const DiagramNode *> activeConditionalDisableDiagramNodes(
     std::span<const DiagramNode> nodes, const FrogSourceProperties &properties,
@@ -322,6 +526,8 @@ std::vector<const DiagramNode *> activeConditionalDisableDiagramNodes(
 
 DraftConditionalDisableSpecialization specializeConditionalDisableData(const FrogDraftData &source,
     const ConditionalDisableCompilationContext &target) {
+    if (std::any_of(source.diagramNodes.begin(), source.diagramNodes.end(), isTypeSpecializationStructure))
+        return TypeSpecializationResolver(source, target).run();
     return Specializer(source, target).run();
 }
 }

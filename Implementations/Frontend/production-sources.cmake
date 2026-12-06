@@ -45,6 +45,7 @@ set(FROG_FRONTEND_PRODUCTION_SOURCES
     src/CanonicalTimestampNative.cpp
     src/CanonicalVariantAnalysisNative.cpp
     src/ClassDefinition.cpp
+    src/ProjectLibrary.cpp
     src/ClassProgram.cpp
     src/ClassSource.cpp
     src/ClassAuthoring.cpp

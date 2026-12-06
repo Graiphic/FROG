@@ -191,9 +191,11 @@ bool FrogDraftInterface::declareMapWidgetPort(bool input, std::string_view id,
             found = true;
         }
     }
-    if (found) return true;
-    if (const auto *map = root->member("map"))
-        if (const auto *owners = map->member("widget_port_owners"); owners && owners->member(id)) return false;
+    const auto *map = root->member("map");
+    const auto *owners = map ? map->member("widget_port_owners") : nullptr;
+    const auto *owner = owners ? owners->member(id) : nullptr;
+    if (found) return widgetId.empty() || !owner || stringIs(owner, widgetId);
+    if (owner) return false;
     const auto port = "{\"id\":" + quote(id) + ",\"type\":" + quote(type) +
         (input && !connection.empty() ? ",\"connection\":" + quote(connection) : "") + "}";
     auto candidate = appendArrayItem(*bytes_, *root, destination, port);

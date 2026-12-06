@@ -1,3 +1,4 @@
+#include "frog_native_engine/CanonicalNumericAggregate.hpp"
 #include "frog_native_engine/FittingNodeBinding.hpp"
 #include "frog_native_engine/CalculusNodeBinding.hpp"
 #include "frog_native_engine/StatisticsNodeBinding.hpp"
@@ -46,6 +47,41 @@ const FunctionBindingDefinition *fittingBindingDefinition(std::string_view id,st
     const auto found=definitions.find(operation);return found==definitions.end()?nullptr:&found->second;
 }
 const FunctionBindingDefinition *functionBindingDefinitionForNode(const DiagramNode &node) noexcept {
+    static constexpr std::array<std::string_view,8> tileIds{
+        "array.tensor.concat","array.tensor.split","array.tensor.min","array.tensor.max","array.tensor.sum","array.tensor.mean","array.tensor.sequence-construct","array.tensor.einsum"};
+    const auto *math=tensorMath(node.type);
+    const auto *view=tensorView(node.type);
+    const std::string_view catalog=math?math->catalog:(view?view->catalog:std::string_view{});
+    const auto tile=std::find(tileIds.begin(),tileIds.end(),catalog);
+    if (tile!=tileIds.end()) {
+        static const auto definitions=[] {
+            std::array<std::array<FunctionBindingDefinition,32>,tileIds.size()> result;
+            for (unsigned kind=0;kind<tileIds.size();++kind) {
+                const auto *base=findFunctionBindingDefinition(tileIds[kind]);
+                if (!base) continue;
+                const auto *slot=findFunctionBindingPort(*base,kind==1?"result":"data");
+                if (!slot) continue;
+                for (unsigned n=1;n<=32;++n) {
+                    auto &def=result[kind][n-1];
+                    def=*base;
+                    for (unsigned i=2;i<=n;++i) {
+                        auto next=*slot;next.portId=slot->portId+"_"+std::to_string(i);
+                        next.displayName=slot->displayName+" "+std::to_string(i);
+                        def.ports.push_back(std::move(next));
+                    }
+                    if (kind!=1) {
+                        def.minimumInputCount+=n-1;
+                        def.maximumInputCount+=n-1;
+                    }
+                }
+            }
+            return result;
+        }();
+        const auto kind=static_cast<std::size_t>(tile-tileIds.begin());
+        const auto count=std::clamp(node.arrayFunctionTerminals?node.arrayFunctionTerminals:(catalog == "array.tensor.einsum" ? 1u : 2u),1u,32u);
+        return &definitions[kind][count-1];
+    }
+
     if(node.kind=="calculus_function_reference")if(const auto d=calculusFunctionReferenceDimensions(node.type);d) {
         static const auto definitions=[] {
             std::array<FunctionBindingDefinition,3> out;

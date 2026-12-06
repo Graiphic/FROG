@@ -39,6 +39,25 @@ def test_schema_version_boundaries():
     assert draft_revision["maximum"] == BASELINE["studio_schema_revisions"]["last"]
 
 
+def test_studio_reference_class_is_optional_and_reference_only():
+    schema = SCHEMAS[DRAFT]
+    validator = Draft202012Validator({"$defs": schema["$defs"], "$ref": "#/$defs/applicationControl"})
+    record = {
+        "profile": "frog.studio.application_control@1",
+        "kind": "reference",
+        "expected_class": "frog.control",
+        "value_schema": {"canonical": "f64", "choice_kind": "none", "field_names": [], "choices": [], "children": []},
+        "target": {"kind": "unbound", "owner_document": "", "widget_id": ""},
+        "properties": [],
+        "method_id": "",
+        "parameters": [],
+    }
+    validator.validate(record)
+    validator.validate({**record, "declared_reference_class": True})
+    assert not validator.is_valid({**record, "declared_reference_class": "true"})
+    assert not validator.is_valid({**record, "kind": "property", "declared_reference_class": True})
+
+
 @pytest.mark.parametrize("fixture_id", FIXTURES)
 def test_sealed_fixture_matches_its_envelope(fixture_id):
     fixture = FIXTURES[fixture_id]

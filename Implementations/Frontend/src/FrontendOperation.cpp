@@ -312,7 +312,12 @@ struct Request {
             close();fail("frontend.dependency_metadata_invalid","Resolver metadata violates the exact API contract.","resolve","dependency",std::string(ownerUri),std::string(pointer));
         }
         if(resolved.bytes.size>limits.max_dependency_bytes){close();limit("Dependency bytes exceed the effective ceiling.",ownerUri,pointer);}
-        if(span(resolved.source_uri)==uri()) {
+        const bool verifiesMemberLocation = kind==FROG_FRONTEND_DEPENDENCY_SOURCE &&
+            (pointer=="/metadata/library_membership" || pointer=="/class_member" ||
+             (pointer.starts_with("/members/") && pointer.ends_with("/path")) ||
+             (pointer.starts_with("/methods/") && pointer.ends_with("/implementation"))) &&
+            span(resolved.bytes)==span(request->source_bytes);
+        if(span(resolved.source_uri)==uri() && !verifiesMemberLocation) {
             close();fail("frontend.dependency_uri_conflict","A TypeDef dependency cannot claim the authoritative root Source URI.",
                 "resolve","dependency",std::string(ownerUri),std::string(pointer));
         }

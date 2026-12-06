@@ -3,6 +3,41 @@
   "version": 1,
   "sources": [
     {
+      "path": "include/frog_native_engine/LibraryMembership.hpp",
+      "upstream": "FROG/Implementations/Frontend/include/frog_native_engine/LibraryMembership.hpp",
+      "ownership": "created",
+      "sha256": "7b1fba373950f58fb96a8f3d6f0baccf8c3e0ed7d3c6f09144f39e00c3380f04",
+      "bytes": 249
+    },
+    {
+      "path": "include/frog_native_engine/ProjectLibrary.hpp",
+      "upstream": "FROG/Implementations/Frontend/include/frog_native_engine/ProjectLibrary.hpp",
+      "ownership": "created",
+      "sha256": "5efbf3c985f8f5207c356764f989b591a51c62d305db5de60085c11098603b7a",
+      "bytes": 3358
+    },
+    {
+      "path": "src/ProjectLibrary.cpp",
+      "upstream": "FROG/Implementations/Frontend/src/ProjectLibrary.cpp",
+      "ownership": "created",
+      "sha256": "2beaca6ac39aa38174b8f719e9e7a54c9cf668e29b29d45ff423e0248a3a96d6",
+      "bytes": 21304
+    },
+    {
+      "path": "include/frog_native_engine/ConnectorPanePortId.hpp",
+      "upstream": "FROG/Implementations/Frontend/include/frog_native_engine/ConnectorPanePortId.hpp",
+      "ownership": "created",
+      "sha256": "3eeffdaeed9a82e8562d799200bcdb7900fc53148000a0c4fb5113491b0e4e2d",
+      "bytes": 960
+    },
+    {
+      "path": "include/frog_native_engine/Float80Text.hpp",
+      "upstream": "FROG/Implementations/Frontend/include/frog_native_engine/Float80Text.hpp",
+      "ownership": "created",
+      "sha256": "0bd1bfbe43854e88663670fa1c6ee423f23fc41b75b4660096ab99604b9060a9",
+      "bytes": 9628
+    },
+    {
       "path": "include/frog_native_engine/HorizontalSlider.hpp",
       "upstream": "FROG/Implementations/Frontend/include/frog_native_engine/HorizontalSlider.hpp",
       "ownership": "created",
@@ -27,15 +62,15 @@
       "path": "src/ClassDefinition.cpp",
       "upstream": "FROG/Implementations/Frontend/src/ClassDefinition.cpp",
       "ownership": "created",
-      "sha256": "ffeee5e7bafcc086069a684892fc5e8419df444330fce17b0d657c2043cc88e4",
-      "bytes": 40960
+      "sha256": "9ddeefb59f7578a4f69069025a80a954cf333d6ae4a5f2a862874563bfcd0548",
+      "bytes": 61746
     },
     {
       "path": "include/frog_native_engine/ClassDefinition.hpp",
       "upstream": "FROG/Implementations/Frontend/include/frog_native_engine/ClassDefinition.hpp",
       "ownership": "created",
-      "sha256": "2856104532254e72c2779f0539b3c913f16d153060dac210a5164f3ec4fcf4f3",
-      "bytes": 8313
+      "sha256": "e98ec6d50c3499a6061402057eb87bc8ee013dc6ecea9fe1d511bae368d5f615",
+      "bytes": 10969
     },
     {
       "path": "src/PolymorphicFrog.cpp",
@@ -68,15 +103,15 @@
     {
       "upstream": "FROG/sdk/cpp/include/frog/sdk/runtime_contract.hpp",
       "path": "snapshot/sdk/include/frog/sdk/runtime_contract.hpp",
-      "sha256": "abd7f94e77af3aa1cb099a3a4333fc890c1f968d09c230d658111a434a068272",
-      "bytes": 33826,
+      "sha256": "3c1c54b3b906a8e74f83ab0d984061bdf8377a84567ecf764518a2be8c69d71a",
+      "bytes": 39119,
       "ownership": "snapshot"
     },
     {
       "upstream": "FROG/sdk/cpp/include/frog/sdk/runtime_type_syntax.hpp",
       "path": "snapshot/sdk/include/frog/sdk/runtime_type_syntax.hpp",
-      "sha256": "b1214f565037a2078e972641d86567f363780a2105b2be1ebf55ceca63209c3e",
-      "bytes": 5826,
+      "sha256": "b610d06ca50a0a54a2471c49aec7c09dae6e335852f012a7c9f689fafe8f6e62",
+      "bytes": 5930,
       "ownership": "snapshot"
     },
     {
@@ -117,8 +152,8 @@
     {
       "upstream": "FROG/sdk/cpp/include/frog/semantics/numeric_aggregate_contracts.hpp",
       "path": "snapshot/sdk/include/frog/semantics/numeric_aggregate_contracts.hpp",
-      "sha256": "3f1dc56233db90d3c8ae81bd438618ebead66c6fa0247b3a429373c6ed9bf034",
-      "bytes": 2538,
+      "sha256": "cae64277865062e05f5946ed1ad3849e3004f8fca20ae73f0b7ba5668d8610a8",
+      "bytes": 2829,
       "ownership": "snapshot"
     },
     {
@@ -138,8 +173,8 @@
     {
       "upstream": "FROG/sdk/cpp/include/frog/semantics/numeric_calibration_contracts.hpp",
       "path": "snapshot/sdk/include/frog/semantics/numeric_calibration_contracts.hpp",
-      "sha256": "b510e0df086c1dec772fa41eb3cbad6dbeb8d1c9b148e402b944f821ed327aac",
-      "bytes": 3991,
+      "sha256": "b5e00bac4353303bfd133b3820f14cbec0ef87108ec592751877224293ba1e79",
+      "bytes": 5126,
       "ownership": "snapshot"
     },
     {
@@ -152,8 +187,8 @@
     {
       "upstream": "FROG/sdk/cpp/include/frog/semantics/numeric_scalar_palette_contracts.hpp",
       "path": "snapshot/sdk/include/frog/semantics/numeric_scalar_palette_contracts.hpp",
-      "sha256": "2079f2424d33b89c2924513be6cb996df1c274693c44fab5751806ac8a67d5ed",
-      "bytes": 13199,
+      "sha256": "0763f91b368dea5c7e984afe73ce459c4442f40110331d5d52eb913bb90a0bf5",
+      "bytes": 13669,
       "ownership": "snapshot"
     },
     {
@@ -180,8 +215,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/build-nmake-verify/generated/WidgetCatalog.generated.hpp",
       "path": "snapshot/generated/WidgetCatalog.generated.hpp",
-      "sha256": "3af6c5bc257b1ae1c563240c14401e1d769767c8bba8f196c91bb70c6d42ee61",
-      "bytes": 50483,
+      "sha256": "2ce4b2d7579dc6a0606fd4b456a51edd991d3856edf7df379cf799e9fe1a7f9e",
+      "bytes": 51483,
       "ownership": "snapshot"
     },
     {
@@ -201,8 +236,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/include/frog_native_engine/ApplicationControlTypes.hpp",
       "path": "include/frog_native_engine/ApplicationControlTypes.hpp",
-      "sha256": "1aa2a3ff751ba1a985040a62cb6846d5780094a3b5bbb71532c9d5ffcae5a0fd",
-      "bytes": 3717,
+      "sha256": "06dba6c6c9c58dc89f8e82e3ebb6462d13b6bedb3e3c8aa4728c06dce7c19f64",
+      "bytes": 3746,
       "ownership": "move"
     },
     {
@@ -292,8 +327,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/include/frog_native_engine/CanonicalFileNative.hpp",
       "path": "include/frog_native_engine/CanonicalFileNative.hpp",
-      "sha256": "b3ba761e30a54be9bb18728c7c4e89f7bacaaf2451e7693f266eaf9c1052a1cf",
-      "bytes": 1148,
+      "sha256": "aab492d3bc15f230e43d28e7bfa5ffd12660aba8957a195f5f45baeabad79fb0",
+      "bytes": 1579,
       "ownership": "move"
     },
     {
@@ -313,8 +348,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/include/frog_native_engine/CanonicalNumericAggregate.hpp",
       "path": "include/frog_native_engine/CanonicalNumericAggregate.hpp",
-      "sha256": "1ffb11b5e469a1704235612778eca7ff0179ccceba8a3650c915504461e0f833",
-      "bytes": 2964,
+      "sha256": "c928370fe9561fdaa6b6236e763bf44857d9319fe04eba480b6dfee8e3ac6797",
+      "bytes": 29960,
       "ownership": "move"
     },
     {
@@ -327,8 +362,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/include/frog_native_engine/CanonicalNumericBitReinterpretation.hpp",
       "path": "include/frog_native_engine/CanonicalNumericBitReinterpretation.hpp",
-      "sha256": "300ce38bb04d53a306af70d9c09288beb042a22406f6815836d6a8164d052812",
-      "bytes": 3008,
+      "sha256": "79fcdf5156e92d3ea7468dd940e34f37421a5ac199179edf82fcc3d354ff1790",
+      "bytes": 3255,
       "ownership": "move"
     },
     {
@@ -439,8 +474,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/include/frog_native_engine/CanonicalStringNative.hpp",
       "path": "include/frog_native_engine/CanonicalStringNative.hpp",
-      "sha256": "086e22ae4517b46597dd5c7faef128d6b2a1fb4eac17ef0b47e2586ea7bd7ec2",
-      "bytes": 2219,
+      "sha256": "7e147a7a28cd454de8dd70269b6d537b9f94f79d0681e7753e9bfe70c736956c",
+      "bytes": 3086,
       "ownership": "move"
     },
     {
@@ -607,8 +642,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/include/frog_native_engine/FunctionPortIdentities.hpp",
       "path": "include/frog_native_engine/FunctionPortIdentities.hpp",
-      "sha256": "0ae908eb4c31e5fe9a3147811810de4dac255d7bfa3ed445ebce823cf857a820",
-      "bytes": 50082,
+      "sha256": "9bb30294ee6db9917bbed1160bab67e0a47a07324d37fc56b9cff86f6605a7db",
+      "bytes": 51063,
       "ownership": "move"
     },
     {
@@ -838,8 +873,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/manifests/file/entries.inc",
       "path": "manifests/file/entries.inc",
-      "sha256": "43f06477a9a8891b0eefd4423d8d0f74afbe059eb23d0ffb1c600c7f1c61e193",
-      "bytes": 5405,
+      "sha256": "f3193f1010a2acc6e8c817e4bbae64d85eda942792ea04883ad181e9e5eb9fbf",
+      "bytes": 6728,
       "ownership": "snapshot"
     },
     {
@@ -859,8 +894,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/manifests/function-bindings/studio.function-bindings.v2.inc",
       "path": "manifests/function-bindings/studio.function-bindings.v2.inc",
-      "sha256": "89849a71aef9ac186dbe8a7a9111c700a1fcc97e9c374ab7199374a165c84487",
-      "bytes": 6018045,
+      "sha256": "ba027b741811f5f04af7e9369e6b517afe64bbace537552ee78b4c4fc7c65e89",
+      "bytes": 7095058,
       "ownership": "snapshot"
     },
     {
@@ -887,8 +922,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/src/BindingType.cpp",
       "path": "src/BindingType.cpp",
-      "sha256": "de66e921d504f68277916c556bb22f945c94cab38e1ba5db37bec6573c589c58",
-      "bytes": 20124,
+      "sha256": "e13244b9c5737b06cea7db9ece1c7ee6b1863a7f1c56c76ff4bd3494f89ed15c",
+      "bytes": 22373,
       "ownership": "move"
     },
     {
@@ -901,8 +936,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/src/CanonicalArrayNative.cpp",
       "path": "src/CanonicalArrayNative.cpp",
-      "sha256": "671016a0da32a5551e0812f503653ab5122ec5ebc7de1c45220be19cc5bcd962",
-      "bytes": 6910,
+      "sha256": "d4fcfc180123cdb6f1264a22439ff124f20b0b4cfe3b194e7ab3e2336c100d3c",
+      "bytes": 7540,
       "ownership": "move"
     },
     {
@@ -929,8 +964,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/src/CanonicalComposedExecutionIr.cpp",
       "path": "src/CanonicalComposedExecutionIr.cpp",
-      "sha256": "2fe5f5432cb776bf0c1c281395969481653e9af6e88996781f0c7e4c4bffbeba",
-      "bytes": 152068,
+      "sha256": "88997655a51d48b43b0c60b8b894d8986f718de903dc1f5305c23ccad44f6693",
+      "bytes": 160031,
       "ownership": "move"
     },
     {
@@ -943,15 +978,15 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/src/CanonicalComposedMathNative.cpp",
       "path": "src/CanonicalComposedMathNative.cpp",
-      "sha256": "13fbeae8932468dced7f1172f2a7f3078e513dba721983f7177b1bdc94b31814",
-      "bytes": 3029,
+      "sha256": "5366ae5ab06b26b2086ffe969a1b7c69c761ea03a0d91685b0a8b0214516ea44",
+      "bytes": 11031,
       "ownership": "move"
     },
     {
       "upstream": "FROG-STUDIO/native-portable-engine/src/CanonicalErrorHandlingNative.cpp",
       "path": "src/CanonicalErrorHandlingNative.cpp",
-      "sha256": "f1c5c307e038ed253a1d1a588f232d8793695b6636ca37f7571602a0415ce366",
-      "bytes": 2452,
+      "sha256": "bc9f99108d0a525667e9067ff936c602b29a8cb9ee03df5619e3986b6528dd14",
+      "bytes": 2549,
       "ownership": "move"
     },
     {
@@ -985,8 +1020,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/src/CanonicalFileNative.cpp",
       "path": "src/CanonicalFileNative.cpp",
-      "sha256": "0d6dc2eb7aaaddcf110eea76b490c4ae9120d9de1fe7c7641a245dc1fb200876",
-      "bytes": 3472,
+      "sha256": "a6400beed3b3056d1c35d8ae8256f70830d63d915327d62dc97a669067fc33c8",
+      "bytes": 8484,
       "ownership": "move"
     },
     {
@@ -1020,15 +1055,15 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/src/CanonicalNumericAggregate.cpp",
       "path": "src/CanonicalNumericAggregate.cpp",
-      "sha256": "76ed9828dbe3bd12f2e8b3682011fb7deeabe7c2d315734521de245dcb31c8ca",
-      "bytes": 9851,
+      "sha256": "3c1f7f3cc195a2eb77ad65c22858b2347e88f69203907013d5c0469789d7f5f1",
+      "bytes": 61781,
       "ownership": "move"
     },
     {
       "upstream": "FROG-STUDIO/native-portable-engine/src/CanonicalObjectReferenceDescriptor.cpp",
       "path": "src/CanonicalObjectReferenceDescriptor.cpp",
-      "sha256": "0103b7d1639e37ac8be8432c4688321e11cc7c851d8d247199733c793ff0e657",
-      "bytes": 40766,
+      "sha256": "b00d57607d34f9159be678c78762690445f561fc3d10658aace6967e44370aaa",
+      "bytes": 46770,
       "ownership": "move"
     },
     {
@@ -1062,8 +1097,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/src/CanonicalStringNative.cpp",
       "path": "src/CanonicalStringNative.cpp",
-      "sha256": "4c259786afc52acccc5fad751c078d5635909f778c48eb915140ea32d59fc7d3",
-      "bytes": 9488,
+      "sha256": "c90a118c8cea72bb83bf0eed80700a8fc0551c81b0542602c61632e96965c027",
+      "bytes": 12095,
       "ownership": "move"
     },
     {
@@ -1090,8 +1125,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/src/CanonicalVariantAnalysisNative.cpp",
       "path": "src/CanonicalVariantAnalysisNative.cpp",
-      "sha256": "4da8b96679574c5494b39b20ca85ab3b0affe3960b5fee75592f3049f1dcfdcf",
-      "bytes": 2783,
+      "sha256": "5f406a6455af35e97d7fad0d0c0bffd82937b558940d277d374b11c0d089f445",
+      "bytes": 5983,
       "ownership": "move"
     },
     {
@@ -1153,8 +1188,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/src/FunctionCatalogEntries.inc",
       "path": "src/FunctionCatalogEntries.inc",
-      "sha256": "5ac7b739dd5b6cc3838a9b200b49fcd72f7bb84ece33ac7d7117bbaa1b744840",
-      "bytes": 82646,
+      "sha256": "1cf71fdf8016705f832461bfd2a2545ab70c3ad7693a3ad53a4f4c4e8c76ac93",
+      "bytes": 117045,
       "ownership": "snapshot"
     },
     {
@@ -1202,8 +1237,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/src/NotifierFunctionBinding.cpp",
       "path": "src/NotifierFunctionBinding.cpp",
-      "sha256": "2c5e374bec7e33154848fcc2472d4a8c40b320f23a546df9dd9d1ebf28528f38",
-      "bytes": 7839,
+      "sha256": "2ad138ca39f4ea9071fbf80d22b8ae9fd046f2422a85868e241f6fd32a259e25",
+      "bytes": 8051,
       "ownership": "move"
     },
     {
@@ -1216,8 +1251,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/src/OccurrenceFunctionBinding.cpp",
       "path": "src/OccurrenceFunctionBinding.cpp",
-      "sha256": "df12f423362c5370ebc0df8b6263d0afc15f0fa6f7c1e6fb2903469afd9fdfe1",
-      "bytes": 4196,
+      "sha256": "9606cb806dd1f9bd4f1241efa76aff32e9838ab72b9e86d1d6733a19f8046f9c",
+      "bytes": 4286,
       "ownership": "move"
     },
     {
@@ -1230,22 +1265,22 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/src/QueueFunctionBinding.cpp",
       "path": "src/QueueFunctionBinding.cpp",
-      "sha256": "49a6f2dc8593fd1081df413a344b87f6b98ce51606d50e8b64c75fcbb3f0eff3",
-      "bytes": 6509,
+      "sha256": "3e37438a486432f890d3431fbeae5a16d315b6dc7ef0579279425d7fff0c105d",
+      "bytes": 8116,
       "ownership": "move"
     },
     {
       "upstream": "FROG-STUDIO/native-portable-engine/src/RendezvousFunctionBinding.cpp",
       "path": "src/RendezvousFunctionBinding.cpp",
-      "sha256": "2997ee54280eb49d833a072d70c16a2c71522252916f5e86612ba06d1d325eca",
-      "bytes": 4858,
+      "sha256": "99ae4cbc86e4b03fefb642171f71e2d745af63c35d13e2a1ab5b1eb6680dd699",
+      "bytes": 4765,
       "ownership": "move"
     },
     {
       "upstream": "FROG-STUDIO/native-portable-engine/src/SemaphoreFunctionBinding.cpp",
       "path": "src/SemaphoreFunctionBinding.cpp",
-      "sha256": "36387474bca1323a780d28aa8785a1e5cb770de57250d069fad197b7c12cc554",
-      "bytes": 4974,
+      "sha256": "9cfc8d3c715f2af78c529d884aec3988491b49f45a0b2ce8b7a4a50fc2d97718",
+      "bytes": 4860,
       "ownership": "move"
     },
     {
@@ -1308,8 +1343,8 @@
       "path": "snapshot/generated/DiagramStructureCatalog.generated.hpp",
       "upstream": "FROG-STUDIO/native-portable-engine/build-nmake-verify/generated/DiagramStructureCatalog.generated.hpp",
       "ownership": "snapshot",
-      "sha256": "f5516bc500aa87a806befbedbcb3cbaefd4b44f187c118e33461b0a53838cd18",
-      "bytes": 1525
+      "sha256": "55f5994b99be7bea66ed5310a0f100af4f38b9883a5f02635a099ed510ee578f",
+      "bytes": 1701
     },
     {
       "path": "snapshot/generated/ConnectivityCatalog.generated.inc",
@@ -1354,8 +1389,8 @@
       "path": "src/CanonicalComposedDraftMigration.cpp",
       "upstream": "FROG-STUDIO/native-portable-engine/src/CanonicalComposedDraftMigration.cpp",
       "ownership": "moved",
-      "sha256": "cb545e9c7aed66eb16edf67acd22a2e67763a68eb3a833a18fd9ad15829c9547",
-      "bytes": 261360
+      "sha256": "a74ad77140a14b44301c98681ffa19606ab2d8bb7cfbe6a5a0bb49b78c6c844e",
+      "bytes": 284857
     },
     {
       "path": "src/CanonicalComposedDraftMigration.hpp",
@@ -1516,8 +1551,8 @@
       "path": "src/DiagramBindingResolver.cpp",
       "upstream": "FROG-STUDIO/native-portable-engine/src/DiagramBindingResolver.cpp",
       "ownership": "split",
-      "sha256": "c4b0a0ff0b4deb5142ac1af623b2c0e36973f065fdf7ac636819d43c1360a14c",
-      "bytes": 179839,
+      "sha256": "ee85921a28eeadb36e29a8c92385c56041e2ac278c13aeefdebd35b73d8a81b9",
+      "bytes": 196066,
       "origin_parts": [
         {
           "source": "FROG-STUDIO/native-portable-engine/src/DiagramBindingResolver.cpp",
@@ -1567,8 +1602,8 @@
       "path": "src/DraftConditionalDisableSpecialization.cpp",
       "upstream": "FROG-STUDIO/native-portable-engine/src/ConditionalDisableSpecialization.cpp",
       "ownership": "split",
-      "sha256": "950e45e5fa25557fa0f42919f52d85b33fdc1e7980ed5c4f7d1a9e71b721c887",
-      "bytes": 19682,
+      "sha256": "2c4f2db2437edbf4caf2a7f55613de89e071243afdafcf53f167c5085e1cb61f",
+      "bytes": 31516,
       "origin_parts": [
         {
           "source": "FROG-STUDIO/native-portable-engine/src/ConditionalDisableSpecialization.cpp",
@@ -1597,8 +1632,8 @@
       "path": "src/DraftFrontendPreparation.cpp",
       "upstream": "FROG/Implementations/Frontend/src/DraftFrontendPreparation.cpp",
       "ownership": "created",
-      "sha256": "6f7fdf73bd51dddc0e43cbe155ddb057a6c6655c19ce321b10c231a3ec8862f5",
-      "bytes": 33284
+      "sha256": "d0d4e432e203a0cbc77bc71b9bea72273ee1a854a4a44116ee169bd791ba0696",
+      "bytes": 32982
     },
     {
       "path": "src/DraftInterfaceInspection.cpp",
@@ -1629,15 +1664,15 @@
       "path": "src/DraftSemanticPreparation.cpp",
       "upstream": "FROG/Implementations/Frontend/src/DraftSemanticPreparation.cpp",
       "ownership": "created",
-      "sha256": "045d48d5f9e3346a446aa5bd2212e402dab121ded48f58a1429be4e8cd566300",
-      "bytes": 42376
+      "sha256": "323938d77f459fa2e81d4ef8bc60188b33ec0f320d7c4f03aad77f7d86de43ed",
+      "bytes": 44519
     },
     {
       "path": "src/DraftSubFrogExecutionProjection.cpp",
       "upstream": "FROG/Implementations/Frontend/src/DraftSubFrogExecutionProjection.cpp",
       "ownership": "created",
-      "sha256": "d174bea6744609a2ce76667194bffe30c525ed1085ca565cc1bad035e8cbbefe",
-      "bytes": 77957
+      "sha256": "c9bad211db91693ac0bb90f6643aeaf4d3f44530d0af112bf186adba857cd9b8",
+      "bytes": 80587
     },
     {
       "path": "src/DraftTypeDefinitionResolution.cpp",
@@ -1787,8 +1822,8 @@
       "path": "src/FrogDocumentDisabledStructureSerialization.cpp",
       "upstream": "FROG-STUDIO/native-portable-engine/src/FrogDocumentDisabledStructureSerialization.cpp",
       "ownership": "moved",
-      "sha256": "a449a842764f681d5f3edc3a943929d8ac8573aabd11536daf4f10a924751dd4",
-      "bytes": 4844
+      "sha256": "7d8a2d8d7b60ea5b0d9a0ec49a4da34a423c45b5208e9d8ba7875c68f1e22225",
+      "bytes": 5445
     },
     {
       "path": "src/FrogDocumentDisabledStructureSerialization.hpp",
@@ -1885,8 +1920,8 @@
       "path": "src/FrogDocumentJsonValue.cpp",
       "upstream": "FROG-STUDIO/native-portable-engine/src/FrogDocumentJsonValue.cpp",
       "ownership": "moved",
-      "sha256": "40dc7035b2cee92718719027e12057adcdad6ab9df86e2555cbc5246cd3eecae",
-      "bytes": 61974
+      "sha256": "858d3b98bf9c5d1d5a26345d0af6f828a06320656fdf163d31098f62735c6faf",
+      "bytes": 65507
     },
     {
       "path": "src/FrogDocumentJsonValue.hpp",
@@ -1976,8 +2011,8 @@
       "path": "src/FrogDocumentWaveformGraph.cpp",
       "upstream": "FROG-STUDIO/native-portable-engine/src/FrogDocumentWaveformGraph.cpp",
       "ownership": "moved",
-      "sha256": "be0ae0d0c2901ca7ac993f7d6e0b8afc82921766050b45da467b78c2be2d43b7",
-      "bytes": 23423
+      "sha256": "8deac23c3eb4760ce83580b3af252534c85963689a1e9bd2d181ed93e973f6a3",
+      "bytes": 26226
     },
     {
       "path": "src/FrogDocumentWaveformGraph.hpp",
@@ -2051,8 +2086,8 @@
       "path": "src/FrogDraftReader.cpp",
       "upstream": "FROG-STUDIO/native-portable-engine/src/FrogDocument.cpp",
       "ownership": "split",
-      "sha256": "b6f6994a31b4b1459c4892a539699f0bc01adab54d2497450b096636b1f4fe9e",
-      "bytes": 251820,
+      "sha256": "c618d148ae6bdd1a7227176f153484565dbde8590a50020ee23b56934b453afb",
+      "bytes": 260422,
       "origin_parts": [
         {
           "source": "FROG-STUDIO/native-portable-engine/src/FrogDocument.cpp",
@@ -2092,8 +2127,8 @@
       "path": "src/FrogDraftWriter.cpp",
       "upstream": "FROG-STUDIO/native-portable-engine/src/FrogDocumentSerialization.cpp",
       "ownership": "split",
-      "sha256": "c2396e600f020963c00d7ea5dc41a2c1879c6c892a4ba9eb62c586ae90ff5fc0",
-      "bytes": 179513,
+      "sha256": "741b43bc55bb4b819e3f17943aaa32f7189f618dd8cb1a3cd51c0fcca463f50b",
+      "bytes": 186097,
       "origin_parts": [
         {
           "source": "FROG-STUDIO/native-portable-engine/src/FrogDocumentSerialization.cpp",
@@ -2404,8 +2439,8 @@
       "path": "src/WidgetBindingType.cpp",
       "upstream": "FROG-STUDIO/native-portable-engine/src/WidgetBindingType.cpp",
       "ownership": "moved",
-      "sha256": "0bca7e3bd117c7fc193de71b81a46ddf66d5944d75e75b391e6cdb27449ef5a5",
-      "bytes": 9196
+      "sha256": "a67ce8e75768bbf8a1451d10c11346bccb8d3c194370344aefa21b46583301c9",
+      "bytes": 9223
     },
     {
       "path": "src/WidgetCatalogEntryData.cpp",
@@ -2451,8 +2486,8 @@
       "path": "src/WidgetDataOperations.cpp",
       "upstream": "FROG-STUDIO/native-portable-engine/src/WidgetDataOperations.cpp",
       "ownership": "moved",
-      "sha256": "aa3e924742d390f5e927649aa7c154b50a099754268bbb0e8f6c314229ec0470",
-      "bytes": 16935
+      "sha256": "e6fa9040515f07fe856f5288445dd577873795a5f90aa3e206153ba0092e2f43",
+      "bytes": 18672
     },
     {
       "path": "src/WidgetDataValueAssignment.cpp",
@@ -2488,8 +2523,8 @@
       "path": "src/WidgetInstanceData.cpp",
       "upstream": "FROG-STUDIO/native-portable-engine/src/WidgetInstance.cpp",
       "ownership": "split",
-      "sha256": "eab23f0bfe63ef990b884fc28eea9f175ff8303f65b949e44359928789dff49c",
-      "bytes": 42103,
+      "sha256": "563786038408e2f8ba3fd16d00650c158f7425c5728e52e99eac88a3f6ce78b2",
+      "bytes": 51625,
       "origin_parts": [
         {
           "source": "FROG-STUDIO/native-portable-engine/src/WidgetInstance.cpp",
@@ -2642,8 +2677,8 @@
       "path": "src/WidgetNumericData.cpp",
       "upstream": "FROG-STUDIO/native-portable-engine/src/WidgetNumericState.cpp",
       "ownership": "split",
-      "sha256": "7d750bc546e969204db994a211ffb13d02b3c6c21e6314a1ba6c76182d6d484f",
-      "bytes": 66173,
+      "sha256": "69c7df74e4b874e8a7be0a75ecb3845f81488f67755a572649a168f834225962",
+      "bytes": 65923,
       "origin_parts": [
         {
           "source": "FROG-STUDIO/native-portable-engine/src/WidgetNumericState.cpp",
@@ -3092,8 +3127,8 @@
       "path": "src/WidgetTypedValueSource.cpp",
       "upstream": "FROG-STUDIO/native-portable-engine/src/WidgetTypedValueSource.cpp",
       "ownership": "moved",
-      "sha256": "c6c9140408fd38203ea912ead575c3b38b814a470338b685331535a71558ecc7",
-      "bytes": 23664
+      "sha256": "277a0ebbed62cf0cb3a4f5f5bf84a1c9c8c64bb62d929c0961437349171efe6a",
+      "bytes": 28480
     },
     {
       "path": "src/graph/WaveformGraphData.cpp",
@@ -3498,8 +3533,8 @@
       "path": "include/frog_native_engine/DiagramStructureCatalog.hpp",
       "upstream": "FROG-STUDIO/native-portable-engine/include/frog_native_engine/DiagramStructureCatalog.hpp",
       "ownership": "moved",
-      "sha256": "38c5eddc07c332168b6997fd20d6525f8fa05fcf2e802736d4aff1fd2661c62a",
-      "bytes": 1359
+      "sha256": "c5df1efc0ab8d990292d2659d5dc8a0f266b21a5184e76afb884b701cfba7db7",
+      "bytes": 1384
     },
     {
       "path": "include/frog_native_engine/DiagramStructureShelfCatalog.hpp",
@@ -3512,8 +3547,8 @@
       "path": "include/frog_native_engine/DisabledStructureData.hpp",
       "upstream": "FROG-STUDIO/native-portable-engine/src/DisabledStructureEditing.cpp",
       "ownership": "split",
-      "sha256": "40c54627312d39b26e016edd477630459cc1402c1a934dbd652c47b64c575493",
-      "bytes": 1220,
+      "sha256": "0b290c9a1fcf0328f814ce25a2e4a4da7e49a43cbcf189b2f5161721158184a8",
+      "bytes": 2070,
       "origin_parts": [
         {
           "source": "FROG-STUDIO/native-portable-engine/src/DisabledStructureEditing.cpp",
@@ -3611,8 +3646,8 @@
       "path": "include/frog_native_engine/ErrorPaletteBinding.hpp",
       "upstream": "FROG-STUDIO/native-portable-engine/include/frog_native_engine/ErrorPaletteBinding.hpp",
       "ownership": "moved",
-      "sha256": "3be69db8015b4e1f9fa8a69e2c5b62ca290b744b3baf50a7e8238d21fc3e86f7",
-      "bytes": 10964
+      "sha256": "2c2f1aca496b3d136efff510af4725dddb7e90a90187a7bc45043ff3650b48d5",
+      "bytes": 11208
     },
     {
       "path": "include/frog_native_engine/EventNotificationContract.hpp",
@@ -3668,8 +3703,8 @@
       "path": "include/frog_native_engine/FrogDraftData.hpp",
       "upstream": "FROG-STUDIO/native-portable-engine/include/frog_native_engine/FrogDocument.hpp",
       "ownership": "split",
-      "sha256": "c5f3b042344ccfe24332c6122803ef3372bda37c9d0ed9ff4f1219e2b11903bb",
-      "bytes": 52753,
+      "sha256": "52faf9326f065e2609bc2edc6dfd49a2adbd4f2dd4ab2fff9955e4b173858d4e",
+      "bytes": 60380,
       "origin_parts": [
         {
           "source": "FROG-STUDIO/native-portable-engine/include/frog_native_engine/FrogDocument.hpp",
@@ -3809,8 +3844,8 @@
       "path": "include/frog_native_engine/RetainFirstErrorVisualLayout.hpp",
       "upstream": "FROG-STUDIO/native-portable-engine/include/frog_native_engine/RetainFirstErrorVisualLayout.hpp",
       "ownership": "moved",
-      "sha256": "42b3db173aa03a972d7665e882010d602d338b20f7da30b933864c0bfa6610b6",
-      "bytes": 2126
+      "sha256": "9975a2b191702515d57a9d12b5a7d6b5d069fe7a3e5f4ad62dbd05da0bb8b2f1",
+      "bytes": 1684
     },
     {
       "path": "include/frog_native_engine/RingItemIdentity.hpp",
@@ -3981,8 +4016,8 @@
       "path": "include/frog_native_engine/WidgetInstance.hpp",
       "upstream": "FROG-STUDIO/native-portable-engine/include/frog_native_engine/WidgetInstance.hpp",
       "ownership": "moved",
-      "sha256": "f14981ed7506d92b9c1bcfd2d5092b47896ca532767b0923f725e5912b319975",
-      "bytes": 44268
+      "sha256": "029f8639ed7e635d6cb8d066ecf814ed7cef4e699305c2fa97a6c8a618449a05",
+      "bytes": 46761
     },
     {
       "path": "include/frog_native_engine/WidgetNumericData.hpp",
@@ -4038,8 +4073,8 @@
       "path": "include/frog_native_engine/graph/WaveformGraph.hpp",
       "upstream": "FROG-STUDIO/native-portable-engine/include/frog_native_engine/graph/WaveformGraph.hpp",
       "ownership": "moved",
-      "sha256": "b5c95e8923a42ec2b63e5d131c2d1c26e4d92ceffe50e4fd538473260ad56064",
-      "bytes": 12744
+      "sha256": "5a701e172d31cbd04877d67e00af43d108710eb6a45cdf77d5d3605e671f91d8",
+      "bytes": 14241
     },
     {
       "path": "include/frog_native_engine/graph/XYGraph.hpp",
@@ -4380,8 +4415,8 @@
       "path": "src/ArrayPalettePolymorphism.inc",
       "ownership": "moved",
       "upstream": "FROG-STUDIO/native-portable-engine/src/ArrayPalettePolymorphism.inc",
-      "sha256": "3ee7616509c5a84c2d1ed5b82d57067fdd39d4ee0a7a79ede60c48ac523bc549",
-      "bytes": 17416
+      "sha256": "fc5f6029d1a26d8b851b4fd321facfaa215f7947858a1b951dab8231e549d54f",
+      "bytes": 17738
     },
     {
       "path": "src/BesselBindingSemanticDetail.hpp",
@@ -4699,8 +4734,8 @@
       "path": "src/FileBinding.cpp",
       "ownership": "moved",
       "upstream": "FROG-STUDIO/native-portable-engine/src/FileBinding.cpp",
-      "sha256": "26f718df984cf4da33f683dee2b91cf1c1d9bc43378cfecab630238bc5707779",
-      "bytes": 7468
+      "sha256": "1387008bc863650f49aeb33f729c6c169b74556f8129840075fae08a6d71c22d",
+      "bytes": 8916
     },
     {
       "path": "src/FrogDraftJson.hpp",
@@ -4713,8 +4748,8 @@
       "path": "src/FunctionPolymorphism.cpp",
       "ownership": "moved",
       "upstream": "FROG-STUDIO/native-portable-engine/src/FunctionPolymorphism.cpp",
-      "sha256": "8bc9b705097d86097cedc74549d1225f96cad0a444b15bbfd6a7a940bbf4831e",
-      "bytes": 38327
+      "sha256": "c1b2f8f17cff1083a9bd683fd30035f48762bdd1a571f876d21214a9ea3bd305",
+      "bytes": 77504
     },
     {
       "path": "src/FunctionPolymorphism.hpp",
@@ -5019,8 +5054,8 @@
       "path": "src/StringPalettePolymorphism.inc",
       "ownership": "moved",
       "upstream": "FROG-STUDIO/native-portable-engine/src/StringPalettePolymorphism.inc",
-      "sha256": "0e6b9fae14a20f8760389bf73049d41857fcb71bd2b4d877211bbb10c58d42fd",
-      "bytes": 12005
+      "sha256": "448f2a585a10eb95fa725479533b0d480344404228defcd28b517b0a4e97ece4",
+      "bytes": 12343
     },
     {
       "path": "src/StructureShelfPort.hpp",
@@ -5093,8 +5128,8 @@
       "path": "include/frog_native_engine/ArrayPaletteSemantics.hpp",
       "ownership": "split",
       "upstream": "FROG-STUDIO/native-portable-engine/include/frog_native_engine/ArrayPaletteBinding.hpp",
-      "sha256": "665a7c1195400d680ade4c01c64fe23742148b88fb08317a53b53d184d0575d4",
-      "bytes": 1167,
+      "sha256": "a6d3857d80a5859ae3d1701b39ccb5d315697db4d9f8e940293997165f38ee38",
+      "bytes": 2024,
       "origin_parts": [
         {
           "source": "FROG-STUDIO/native-portable-engine/include/frog_native_engine/ArrayPaletteBinding.hpp",
@@ -5326,8 +5361,8 @@
       "path": "include/frog_native_engine/StructureTunnelDefaults.hpp",
       "ownership": "moved",
       "upstream": "FROG-STUDIO/native-portable-engine/include/frog_native_engine/StructureTunnelDefaults.hpp",
-      "sha256": "7e6d20454bf4643d72ae5a1d6242fb7de04989c64a5d0bcb839db9d131e3f173",
-      "bytes": 2486
+      "sha256": "4f89b62fbe4696b4a00005be383d5d10d455ef3a67b6fd2b7e0a1f8416bfbd08",
+      "bytes": 2566
     },
     {
       "path": "include/frog_native_engine/TrigonometricBinding.hpp",
@@ -5487,15 +5522,15 @@
     {
       "upstream": "FROG/Implementations/Frontend/src/graph/WaveformGraphTypedValue.cpp",
       "path": "src/graph/WaveformGraphTypedValue.cpp",
-      "sha256": "23b18b9014ef2402d423886aeddf2196cc06e8b09a6225795bb853ac7aa59a1f",
-      "bytes": 18179,
+      "sha256": "7a8ee96a00ad112e50556a8ac87ba75de8865118706cfb1c1aac58c786bcb3dd",
+      "bytes": 22591,
       "ownership": "created"
     },
     {
       "upstream": "FROG/Implementations/Frontend/src/graph/WaveformGraphBinding.cpp",
       "path": "src/graph/WaveformGraphBinding.cpp",
-      "sha256": "ae45d4502ca2ad220c9b54e4b813720eea17be97f8117d05d0125746020cf222",
-      "bytes": 3238,
+      "sha256": "f7f026816a658910700f2594c6e631fa5d110e0f16c53d5293b4034506dcd9d6",
+      "bytes": 3355,
       "ownership": "created"
     },
     {
@@ -5551,8 +5586,8 @@
       "path": "src/FittingNodeBinding.cpp",
       "upstream": "FROG/Implementations/Frontend/src/FittingNodeBinding.cpp",
       "ownership": "native",
-      "sha256": "b0ea3651b7cac16c3be2e3862952b7c5b8657a2acded240a429c060187406712",
-      "bytes": 5887
+      "sha256": "b640f31ebc69ec1ef84310a37239343fa088efc8eea124f043b178a014bb77c5",
+      "bytes": 7847
     },
     {
       "path": "include/frog_native_engine/FittingNodeBinding.hpp",
@@ -6138,8 +6173,8 @@
       "path": "src/DraftClassProjection.cpp",
       "upstream": "FROG/Implementations/Frontend/src/DraftClassProjection.cpp",
       "ownership": "created",
-      "sha256": "09b0109245c4abe5d1d7ab92f4c5f476f0383368f2afc8655bc068da3b227505",
-      "bytes": 30490
+      "sha256": "4e5a0613fec0af0ad420b79421e227f468b4dfeea45c73fa0bd31a24c5adda10",
+      "bytes": 50965
     },
     {
       "path": "include/frog_native_engine/ClassAuthoring.hpp",
@@ -6161,6 +6196,153 @@
       "ownership": "created",
       "sha256": "137ebbbcb2a0eef1373605ba53475d8b9277697670ba3df6093f2c06c7c520c6",
       "bytes": 1236
+    },
+    {
+      "upstream": "FROG/sdk/cpp/include/frog/semantics/numeric_fixed_point_contracts.hpp",
+      "path": "snapshot/sdk/include/frog/semantics/numeric_fixed_point_contracts.hpp",
+      "sha256": "9f52cef91be662cef520424a2ac7128e4030a18cb37238de0c667077d1e06c17",
+      "bytes": 1793,
+      "ownership": "snapshot"
+    },
+    {
+      "upstream": "FROG/Implementations/Frontend/include/frog_native_engine/CanonicalNumericFixedPoint.hpp",
+      "path": "include/frog_native_engine/CanonicalNumericFixedPoint.hpp",
+      "sha256": "3c2453ec5f0c78d81c2578e92bdd8c7ebc9bfe0d8f6e43391c794a4ca93f149a",
+      "bytes": 1544,
+      "ownership": "created"
+    },
+    {
+      "upstream": "FROG/sdk/cpp/include/frog/sdk/file_terminal_defaults.hpp",
+      "path": "snapshot/sdk/include/frog/sdk/file_terminal_defaults.hpp",
+      "sha256": "8eec46c9ad8e6ee32ae4969198ace66430a74eace03cf3502d0f60fc8632b6a0",
+      "bytes": 1625,
+      "ownership": "snapshot"
+    },
+    {
+      "upstream": "FROG/Implementations/Frontend/manifests/file/defaults.inc",
+      "path": "manifests/file/defaults.inc",
+      "sha256": "5eb11992b7d3ec1c7d1e5a379f194637af04e2253fb002d2747d27e3f0288e1f",
+      "bytes": 1059,
+      "ownership": "created"
+    },
+    {
+      "path": "snapshot/sdk/include/frog/sdk/catalog_terminal_defaults.hpp",
+      "upstream": "FROG/sdk/cpp/include/frog/sdk/catalog_terminal_defaults.hpp",
+      "ownership": "snapshot",
+      "sha256": "d63cc61c8f6c2589b3a9192178f05d5da398ee162a16970b40e55728fa059303",
+      "bytes": 14593
+    },
+    {
+      "upstream": "FROG/sdk/cpp/include/frog/sdk/runtime_compound_value.hpp",
+      "path": "snapshot/sdk/include/frog/sdk/runtime_compound_value.hpp",
+      "sha256": "235ec071a3c3691924e75bf2d786e3d88e42c975df69365ccc361ab09462a8da",
+      "bytes": 62816,
+      "ownership": "snapshot"
+    },
+    {
+      "upstream": "FROG/sdk/cpp/include/frog/semantics/ieee_value_text.hpp",
+      "path": "snapshot/sdk/include/frog/semantics/ieee_value_text.hpp",
+      "sha256": "2d15400334bbd20e8bbf84416efdd00ca3d5f9ab314da75e7439d1f9933095f1",
+      "bytes": 1118,
+      "ownership": "snapshot"
+    },
+    {
+      "upstream": "FROG/sdk/cpp/include/frog/semantics/onnx_numeric_cast.hpp",
+      "path": "snapshot/sdk/include/frog/semantics/onnx_numeric_cast.hpp",
+      "sha256": "92a564bfe58385586d03819be1499049bbc3eefebaa8704fb0bbb63d9d9445e3",
+      "bytes": 8848,
+      "ownership": "snapshot"
+    },
+    {
+      "upstream": "FROG/sdk/cpp/include/frog/semantics/onnx_tensor_predicate.hpp",
+      "path": "snapshot/sdk/include/frog/semantics/onnx_tensor_predicate.hpp",
+      "sha256": "1e765f75d02021ff3d4bc903211996dd4f6ad9b0d770b734b85ab3f4a159908a",
+      "bytes": 3348,
+      "ownership": "snapshot"
+    },
+    {
+      "upstream": "FROG/sdk/cpp/include/frog/semantics/onnx_tensor_axis_index.hpp",
+      "path": "snapshot/sdk/include/frog/semantics/onnx_tensor_axis_index.hpp",
+      "sha256": "84f3807b3d067e85de37e8d732e13e3b2dde161df90fd35a03d860b8d1b2f9e9",
+      "bytes": 3153,
+      "ownership": "snapshot"
+    },
+    {
+      "upstream": "FROG/sdk/cpp/include/frog/semantics/onnx_tensor_composed.hpp",
+      "path": "snapshot/sdk/include/frog/semantics/onnx_tensor_composed.hpp",
+      "sha256": "cb2581fb29e5543b3d7446db77217f486272851205d8f0eff54b8a8216604708",
+      "bytes": 1518,
+      "ownership": "snapshot"
+    },
+    {
+      "upstream": "FROG/sdk/cpp/include/frog/semantics/onnx_normalization_activation.hpp",
+      "path": "snapshot/sdk/include/frog/semantics/onnx_normalization_activation.hpp",
+      "sha256": "cb1a88de7fd2df3f48ad09b2a81fb773dd30201a6a2a159fb451941772e8e2eb",
+      "bytes": 3152,
+      "ownership": "snapshot"
+    },
+    {
+      "upstream": "FROG/sdk/cpp/include/frog/semantics/onnx_loss.hpp",
+      "path": "snapshot/sdk/include/frog/semantics/onnx_loss.hpp",
+      "sha256": "af4cee428cddc349b3ab6ec825abbde19324f919c892f173aa6852b38a179a77",
+      "bytes": 1627,
+      "ownership": "snapshot"
+    },
+    {
+      "upstream": "FROG/sdk/cpp/include/frog/semantics/onnx_indexed.hpp",
+      "path": "snapshot/sdk/include/frog/semantics/onnx_indexed.hpp",
+      "sha256": "4b64a2fe0eb6ad3bbfdf8a7074219f4b19b305b3ada84879fea4df7bcc63ef83",
+      "bytes": 2098,
+      "ownership": "snapshot"
+    },
+    {
+      "upstream": "FROG/sdk/cpp/include/frog/semantics/onnx_quantization.hpp",
+      "path": "snapshot/sdk/include/frog/semantics/onnx_quantization.hpp",
+      "sha256": "145f3953de2c3d2d90da477dfadcbfe010eb53a74453e889ee854f23384fe700",
+      "bytes": 6924,
+      "ownership": "snapshot"
+    },
+    {
+      "upstream": "FROG/sdk/cpp/include/frog/semantics/onnx_attention.hpp",
+      "path": "snapshot/sdk/include/frog/semantics/onnx_attention.hpp",
+      "sha256": "6f8856b201e802180e98f8510a2a59e0bafbb84cfcdc520e5fd7aeef25f7b58c",
+      "bytes": 3164,
+      "ownership": "snapshot"
+    },
+    {
+      "upstream": "FROG/sdk/cpp/include/frog/semantics/onnx_resampling.hpp",
+      "path": "snapshot/sdk/include/frog/semantics/onnx_resampling.hpp",
+      "sha256": "caedff6f16039d96b842801af4493178f3d832408ec15faf77ef877cf967916a",
+      "bytes": 3135,
+      "ownership": "snapshot"
+    },
+    {
+      "upstream": "FROG/sdk/cpp/include/frog/semantics/onnx_spectral.hpp",
+      "path": "snapshot/sdk/include/frog/semantics/onnx_spectral.hpp",
+      "sha256": "9c48e5aa67fee4d8f738a98aa2fa3f45bc55ac93b65b75f80e121125f850a0b1",
+      "bytes": 3910,
+      "ownership": "snapshot"
+    },
+    {
+      "upstream": "FROG/sdk/cpp/include/frog/semantics/onnx_bitcast.hpp",
+      "path": "snapshot/sdk/include/frog/semantics/onnx_bitcast.hpp",
+      "sha256": "5c9870c02025eb79345151caffa8d535516c049164641835f7e24980e943b638",
+      "bytes": 2398,
+      "ownership": "snapshot"
+    },
+    {
+      "upstream": "FROG/sdk/cpp/include/frog/semantics/onnx_selection.hpp",
+      "path": "snapshot/sdk/include/frog/semantics/onnx_selection.hpp",
+      "sha256": "36530da93d9eab4680f75a14198411286635061573d6403f4beab5787e1c3d96",
+      "bytes": 22024,
+      "ownership": "snapshot"
+    },
+    {
+      "upstream": "FROG/sdk/cpp/include/frog/semantics/onnx_geometry.hpp",
+      "path": "snapshot/sdk/include/frog/semantics/onnx_geometry.hpp",
+      "sha256": "b3851a95cde74fac2ebda2ec895b0a5d067ca2fc001a15321fc724f7edd3d109",
+      "bytes": 11194,
+      "ownership": "snapshot"
     }
   ],
   "repository_baselines": {

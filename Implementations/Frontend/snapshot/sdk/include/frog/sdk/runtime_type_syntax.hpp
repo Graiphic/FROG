@@ -124,9 +124,9 @@ private:
         const auto begin = position_;
         while (position_ < value_.size() && value_[position_] != ',' && value_[position_] != '>') ++position_;
         const auto scalar = value_.substr(begin, position_ - begin);
-        for (const auto name : {"bool", "i4", "i8", "i16", "i32", "i64", "u4", "u8", "u16", "u32", "u64", "f32", "f64", "string", "path"})
+        for (const auto name : {"bool", "i4", "i8", "i16", "i32", "i64", "u4", "u8", "u16", "u32", "u64", "f32", "f64", "string", "path", "i2", "u2", "f16", "bf16", "f8e4m3fn", "f8e4m3fnuz", "f8e5m2", "f8e5m2fnuz", "f4e2m1", "f8e8m0"})
             if (scalar == name) return true;
-        if (!transportOnly) for (const auto name : {"c32", "c64", "fxp", "cfx", "timestamp", "variant"}) if (scalar == name) return true;
+        if (!transportOnly) for (const auto name : {"f80", "c32", "c64", "fxp", "cfx", "timestamp", "variant"}) if (scalar == name) return true;
         return false;
     }
     std::string_view value_;

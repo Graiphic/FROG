@@ -41,6 +41,9 @@ struct ArtifactEncodingLimits {
     bool compactNumericArrays=false;
 };
 inline constexpr std::uint8_t kPrivateCompactNumericArrayTag=17;
+inline constexpr std::uint8_t kNotAPathTag = 18;
+inline constexpr std::uint8_t kFloat80Tag = 19;
+inline constexpr std::uint8_t kFixedPointTag = 20;
 
 class Writer final {
 public:
@@ -94,6 +97,9 @@ public:
         std::uint8_t tag=static_cast<std::uint8_t>(value.index());
         const auto widgetSymbol=runtimeWidgetReferenceSymbol(value);
         if(!widgetSymbol.empty())tag=16;
+        else if(runtimeIsNotAPath(value))tag=kNotAPathTag;
+        else if(runtimeFloat80(value))tag=kFloat80Tag;
+        else if(runtimeFixedPoint(value))tag=kFixedPointTag;
         else if(runtimeNullReferenceOwner(value))tag=15;
         else if(runtimeComplex(value))tag=13;
         else if(const auto *array=runtimeArray(value))
@@ -103,6 +109,32 @@ public:
         enumeration(tag);
         switch (tag) {
         case 0U: break;
+        case kFloat80Tag: {
+            const auto &extended = *runtimeFloat80(value);
+            if (!typed_ || packed_ || !extended.valid()) { valid_ = false; break; }
+            unsignedInteger(extended.signExponent());
+            unsignedInteger(extended.significand());
+            break;
+        }
+        case kFixedPointTag: {
+            const auto &fixed = *runtimeFixedPoint(value);
+            if (!typed_ || packed_ || !fixed.valid() || valueBytes_ > 16'000'000 - 14) {
+                valid_ = false;
+                break;
+            }
+            const auto &format = fixed.format();
+            valueBytes_ += 14;
+            unsignedInteger(static_cast<std::uint8_t>(format.wordBits));
+            unsignedInteger(static_cast<std::uint16_t>(format.integerBits + 256));
+            boolean(format.signedEncoding);
+            boolean(format.tracksOverflow);
+            unsignedInteger(fixed.bits());
+            boolean(fixed.overflow());
+            break;
+        }
+        case kNotAPathTag:
+            if (!typed_ || packed_) valid_ = false;
+            break;
         case 1U: boolean(std::get<bool>(value)); break;
         case 2U:
             unsignedInteger(static_cast<std::uint64_t>(std::get<std::int64_t>(value)));
@@ -174,6 +206,11 @@ public:
                 if(a.packedCells()) {
                     if(a.elementCount()&&depth==32)valid_=false;
                     else writePackedArrayCells(a,tag==kPrivateCompactNumericArrayTag);
+                }else if(a.packedBoolean()) {
+                    for(auto cell:a.booleanElements()) {
+                        valueNodes_=0;valueBytes_=0;runtimeValue(RuntimeValue{cell!=0},depth+1);
+                        if(!valid_)break;
+                    }
                 }else for(const auto &v:a.elements()){valueNodes_=0;valueBytes_=0;runtimeValue(v,depth+1);}
                 --arrayDepth_;valueNodes_=outerNodes;valueBytes_=outerBytes;
                 if(!arrayDepth_)arrayEnvelopeBytes_+=data_.size()-begin;
@@ -348,6 +385,39 @@ public:
         if (!unsignedInteger(tag)) return false;
         switch (tag) {
         case 0U: value = std::monostate{}; return true;
+        case kFloat80Tag: {
+            if (!typed_ || packed_) return fail("F80 requires the typed artifact profile.");
+            std::uint16_t signExponent = 0;
+            std::uint64_t significand = 0;
+            if (!unsignedInteger(signExponent) || !unsignedInteger(significand)) return false;
+            auto extended = makeRuntimeFloat80(signExponent, significand);
+            if (!extended || valueBytes_ > 16'000'000 - 10) return fail("Invalid F80 payload or byte budget.");
+            valueBytes_ += 10;
+            value = std::move(*extended);
+            return true;
+        }
+        case kFixedPointTag: {
+            if (!typed_ || packed_) return fail("Fixed-point values require the typed artifact profile.");
+            FixedPointFormat format;
+            std::uint8_t wordBits = 0;
+            std::uint16_t biasedIntegerBits = 0;
+            std::uint64_t bits = 0;
+            bool overflow = false;
+            if (!unsignedInteger(wordBits) || !unsignedInteger(biasedIntegerBits) ||
+                !boolean(format.signedEncoding) || !boolean(format.tracksOverflow) ||
+                !unsignedInteger(bits) || !boolean(overflow)) return false;
+            format.wordBits = wordBits;
+            format.integerBits = static_cast<int>(biasedIntegerBits) - 256;
+            auto fixed = makeRuntimeFixedPoint(format, bits, overflow);
+            if (!fixed || valueBytes_ > 16'000'000 - 14) return fail("Invalid fixed-point payload or byte budget.");
+            valueBytes_ += 14;
+            value = std::move(*fixed);
+            return true;
+        }
+        case kNotAPathTag:
+            if (!typed_ || packed_) return fail("Not A Path requires the typed artifact profile.");
+            value = makeRuntimeNotAPath();
+            return true;
         case 15U: {
             if(!typed_||packed_||!arrayOwner_)return fail("An intrinsic NULL reference requires a typed receiving owner.");
             std::string type;if(!string(type)||type.size()>65536||type.size()>16'000'000-valueBytes_)return fail("The intrinsic NULL reference type exceeds its bound.");

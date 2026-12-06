@@ -301,6 +301,20 @@ The widget layer is organized as a standard-facing surface rather than a collect
 The current implementation priority remains to keep the bounded Examples 01–15 executable corridor, reference checks, widget validation, and version-governance posture coherent. The separate 47-directory example inventory must not be used as a runtime coverage count.
 </p>
 
+## 6 December 2026 source checkpoint
+
+| Surface | Version | Checkpoint scope |
+| --- | --- | --- |
+| Portable `.frog` | `spec_version: "0.1"` | Existing portable source envelope. |
+| Execution IR (FIR) | `0.1` | Existing IR envelope. Admission still depends on the operation, types and target. |
+| Studio authoring `.frog` | `draft_revision` through `14` | The writer selects the revision required by the content. The symbolic reference profile now documents the optional `declared_reference_class` flag. |
+| Common Frontend | `0.2.0-local`, API `3` | The content identity for this checkpoint is `4d4c43b18b73e7f706cafcba9dc340051ee4c07503b821f704b590d8ad0b23e3`. |
+
+Document integrity and execution admission are evaluated separately. An editable
+document can contain an incomplete wire or a value that the selected execution
+profile cannot prepare. The [authoring profile](../Expression/Studio%20authoring%20document%20profile%20v1.md#symbolic-references-and-operations)
+defines the stored reference metadata and its relation to the target.
+
 ## Corpus 0.1-draft.3 — syntax release of 27 November 2026
 
 | Retained feature | Minimum Studio Draft revision | Compatibility |

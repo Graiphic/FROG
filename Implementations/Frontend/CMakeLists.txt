@@ -52,6 +52,12 @@ add_library(frog-frontend-zstd STATIC
 target_include_directories(frog-frontend-zstd PRIVATE third_party/zstd/lib)
 target_compile_definitions(frog-frontend-zstd PRIVATE ZSTD_DISABLE_ASM=1 ZSTD_LEGACY_SUPPORT=0)
 add_library(frog-frontend-production STATIC ${FROG_FRONTEND_PRODUCTION_SOURCES})
+# Keep the reviewed catalog and binding snapshots in the object build graph.
+# An incremental MSVC build can reuse older objects with empty Ninja dependency records.
+set_property(SOURCE src/FunctionCatalogIdentity.cpp src/FunctionCatalogSemantic.cpp APPEND PROPERTY OBJECT_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/FunctionCatalogEntries.inc")
+set_property(SOURCE src/FunctionBindingCatalog.cpp APPEND PROPERTY OBJECT_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/manifests/function-bindings/studio.function-bindings.v2.inc")
 target_compile_features(frog-frontend-production PUBLIC cxx_std_20)
 target_link_libraries(frog-frontend-production PRIVATE frog-frontend-zstd)
 target_include_directories(frog-frontend-production PRIVATE third_party/zstd/lib)
@@ -105,6 +111,10 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/FrontendOperation.cpp")
         add_test(NAME frog-frontend-class-definition-smoke COMMAND frog-frontend-class-definition-smoke
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/classes-v1")
         set_tests_properties(frog-frontend-class-definition-smoke PROPERTIES TIMEOUT 30 LABELS "frontend;classes;focused")
+        add_executable(frog-project-library-model-smoke tests/project_library_smoke.cpp)
+        target_link_libraries(frog-project-library-model-smoke PRIVATE frog-frontend-production)
+        add_test(NAME frog-project-library-model-smoke COMMAND frog-project-library-model-smoke)
+        set_tests_properties(frog-project-library-model-smoke PROPERTIES TIMEOUT 30 LABELS "frontend;library;focused")
         find_package(Threads REQUIRED)
         find_package(Python3 COMPONENTS Interpreter REQUIRED)
         add_executable(frog-frontend-c-consumer tests/frontend_c_consumer.c)

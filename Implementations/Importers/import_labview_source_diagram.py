@@ -107,6 +107,8 @@ class Binding:
     padded_scalar_zero: bool = False
     empty_array_element: str | None = None
     padded_clear_error: bool = False
+    physical_dimensions: tuple[tuple[int, int], ...] | None = None
+    padded_unnamed_numeric_zero: bool = False
 
 
 @dataclass(frozen=True)
@@ -254,6 +256,18 @@ def _member(record, name):
     return None
 
 
+def is_app_kind_read(binding):
+    if not binding or binding.kind != "propItem" or binding.flags != 1:
+        return False
+    properties = binding.fields.get("propList")
+    if not properties or len(properties.children) != 1:
+        return False
+    item, = properties.children
+    fields = {field.tag: field.payload for field in item.children}
+    return (item.kind == "propItemInfo" and fields.get("PropItemName") == b"App.Kind"
+            and fields.get("PropItemCode") == b"\x03")
+
+
 def _direction(flags, binding):
     # SubVI bindings explicitly save connector direction. The flag on a wire's
     # terminal normally agrees, except for alternate call connector terminals.
@@ -264,9 +278,33 @@ def _direction(flags, binding):
             return "source", "xnode_output_binding"
         if binding.kind in {"parm", "overridableParm"} and binding.flags & 1 and flags is None:
             return "source", "primitive_output_binding"
+        if flags is None and is_app_kind_read(binding):
+            return "source", "application_kind_property_read"
     if flags is not None:
         return ("sink" if flags & 0x8000 else "source"), "terminal_flags"
     return None, None
+
+
+def _unit_conversion_output(node, terminals, bindings):
+    """Read the flag-less result of an explicit scalar unit conversion."""
+    if node.kind != "uCast" or len(node.terminals) != 2:
+        return None
+    inputs = []
+    outputs = []
+    for uid in node.terminals:
+        terminal = terminals[uid]
+        binding = bindings.get(terminal.binding)
+        if binding is None or binding.kind != "bDDCO":
+            return None
+        if (terminal.direction == "sink" and binding.type_kind == "UnitFloat64"
+                and binding.physical_dimensions and not (binding.flags or 0) & 1):
+            inputs.append(uid)
+        elif (terminal.flags is None and binding.type_kind == "NumFloat64"
+              and binding.flags == 1 and not binding.physical_dimensions):
+            outputs.append(uid)
+    if len(inputs) == len(outputs) == 1:
+        return outputs[0]
+    return None
 
 
 def is_quit_application(node, binding):
@@ -274,6 +312,28 @@ def is_quit_application(node, binding):
             and tuple(node.fields[k].value if k in node.fields else None for k in ("primResID", "primIndex")) == (1352, 138)
             and binding.kind == "parm" and binding.type_kind == "Boolean" and not (binding.flags or 0) & 1
             and "parmIndex" not in binding.fields)
+
+
+def _i32_enum_model_wire(node, value_uid, source, terminals, bindings):
+    """Recognize the saved coercion mark on the value input of an Enum specialization."""
+    if source is None or source.type_kind != "NumInt32" or len(node.terminals) != 3:
+        return False
+    signature = {}
+    for uid in node.terminals:
+        terminal = terminals.get(uid)
+        parameter = bindings.get(terminal.binding) if terminal else None
+        if not parameter or parameter.kind != "parm" or parameter.type_kind != "UnitUInt16" or not parameter.enum_labels:
+            return False
+        index = parameter.fields.get("parmIndex")
+        slot = index.value if index else 0
+        if slot in signature:
+            return False
+        signature[slot] = (uid, terminal.direction, parameter.enum_labels)
+    if signature.keys() != {0, 1, 2}:
+        return False
+    value, model, result = (signature[i] for i in range(3))
+    return (value[0] == value_uid and (value[1], model[1], result[1]) == ("sink", "sink", "source")
+            and value[2] == model[2] == result[2])
 
 
 class _Reader:
@@ -350,12 +410,18 @@ class _Reader:
             if descriptor is not None and ATTR_UID in descriptor.attribs:
                 boundary_ids[identity(descriptor, location)] = None
         saved_fields = (*NODE_FIELDS, "ddo") if category == "ctlRefConst" else NODE_FIELDS
+        if category == "uCast":
+            saved_fields = (*saved_fields, "textNodeLabel")
         self.nodes[uid] = Node(uid, category, diagram, container, _bounds(item, "bounds", location),
                                _bounds(item, "contRect", location), _number(item, "objFlags", location),
                                terminal_ids, region_ids, frame_ids, tuple(boundary_ids), _fields(item, saved_fields, location),
                                tuple(tag(child) for child in item.childs if child.getScopeInfo() != LVheap.NODE_SCOPE.TagClose))
         for terminal in _members(item, "termList", location):
             self.terminal(self._defined(terminal, location), diagram, uid)
+        unit_output = _unit_conversion_output(self.nodes[uid], self.terminals, self.bindings)
+        if unit_output is not None:
+            self.terminals[unit_output] = replace(self.terminals[unit_output], direction="source",
+                                                  direction_evidence="unit_conversion_result_binding")
         for index, region in enumerate(_members(item, "diagramList", location)):
             self.diagram(self._defined(region, location), uid, index, depth + 1)
 
@@ -397,6 +463,7 @@ class _Reader:
         type_label = None
         enum_labels = ()
         record_fields = ()
+        physical_dimensions = None
         if self.types is not None and type_id is not None and 1 <= type_id <= self.types.slice.tdCount:
             descriptor = self.types.consolidated.getTopType(self.types.slice.indexShift + type_id - 1)
             if descriptor is not None:
@@ -408,6 +475,10 @@ class _Reader:
                     labels = tuple(_saved_text(item.label, self.encoding) for item in descriptor.values)
                     if None not in labels:
                         enum_labels = labels
+                elif type_name in ("UnitFloat64", "UnitFloatExt"):
+                    # NI stores base-unit IDs and signed exponents as big-endian U16 pairs.
+                    physical_dimensions = tuple((unit.intval1, unit.intval2 if unit.intval2 < 0x8000
+                                                 else unit.intval2 - 0x10000) for unit in descriptor.values)
                 elif type_name == "Cluster":
                     children = [self.types.consolidated.getFlatType(client.index)
                                 if 0 <= client.index < self.flat_type_count else None
@@ -418,6 +489,7 @@ class _Reader:
         zero_items = None
         padded_scalar_zero = False
         padded_clear_error = False
+        padded_unnamed_numeric_zero = False
         array_element = None
         if kind(item) == "bDConstDCO":
             display = field(item, "ddo", location, optional=True)
@@ -428,14 +500,21 @@ class _Reader:
                     array_element = empty_numeric_array_element(self.types, item, display, location)
                 if value in (bytes(3), bytes(5)):
                     zero_items = _zero_ring_item_table(display, location)
-                if (self.major_version == 20 and kind(display) == "stdClust" and value == bytes(10)
-                        and record_fields == (("status", "Boolean"), ("code", "NumInt32"), ("source", "String"))):
+                if self.major_version == 20 and kind(display) == "stdClust" and type_name == "Cluster":
+                    is_clear_error = (value == bytes(10) and record_fields ==
+                                      (("status", "Boolean"), ("code", "NumInt32"), ("source", "String")))
+                    numeric_widths = {"NumInt32": 4, "NumFloat64": 8}
+                    is_unnamed_zero = bool(record_fields) and all(
+                        not label and field_type in numeric_widths for label, field_type in record_fields
+                    ) and value == bytes(1 + sum(numeric_widths[field_type] for _, field_type in record_fields))
                     display_id = _number(display, "typeDesc", location)
-                    if display_id and 1 <= display_id <= self.types.slice.tdCount:
+                    if (is_clear_error or is_unnamed_zero) and display_id and 1 <= display_id <= self.types.slice.tdCount:
                         display_td = self.types.consolidated.getTopType(self.types.slice.indexShift + display_id - 1)
-                        padded_clear_error = (display_td is not None and display_td.fullType() == descriptor.fullType()
-                                              and [child.index for child in display_td.clients]
-                                              == [child.index for child in descriptor.clients])
+                        if (display_td is not None and display_td.fullType() == descriptor.fullType()
+                                and [child.index for child in display_td.clients]
+                                == [child.index for child in descriptor.clients]):
+                            padded_clear_error = is_clear_error
+                            padded_unnamed_numeric_zero = is_unnamed_zero
                 if self.major_version == 20 and (type_name, kind(display), value) in (
                         ("NumUInt32", "stdNum", bytes(5)), ("Boolean", "stdBool", bytes(2))):
                     display_id = _number(display, "typeDesc", location)
@@ -446,7 +525,7 @@ class _Reader:
                          type_code, type_label, enum_labels, record_fields, box,
                          self._uids(item, "termList", location),
                          _fields(item, BINDING_FIELDS, location), zero_items, padded_scalar_zero, array_element,
-                         padded_clear_error)
+                         padded_clear_error, physical_dimensions, padded_unnamed_numeric_zero)
         self.bindings[uid] = result
         return result
 
@@ -471,15 +550,25 @@ class _Reader:
         state = _number(item, "state", location)
         usable = (len(sources) == 1 and bool(targets) and
                   len(set(endpoints)) == len(endpoints) == len(sources) + len(targets))
-        def coerced_divide_input(term_uid):
+        def qualified_coercion(term_uid):
             terminal = self.terminals[term_uid]
             node = self.nodes[terminal.owner]
             binding = self.bindings.get(terminal.binding)
-            return ((terminal.flags or 0) & 0x40000 and binding and binding.kind == "parm" and
-                    binding.type_kind == "NumInt32" and node.kind == "prim" and
-                    tuple(node.fields[k].value if k in node.fields else None for k in ("primResID", "primIndex"))
-                    == (1053, 106))
-        if state not in (1, 33) and not (state in (17, 49) and any(coerced_divide_input(t) for t in targets)):
+            if not ((terminal.flags or 0) & 0x40000 and binding and binding.kind == "parm" and node.kind == "prim"):
+                return False
+            identity = tuple(node.fields[k].value if k in node.fields else None for k in ("primResID", "primIndex"))
+            if identity == (2402, 335):
+                slot = binding.fields.get("parmIndex")
+                if slot and slot.value != 0:
+                    return False
+                if binding.type_kind == "UnitUInt16" and usable:
+                    return _i32_enum_model_wire(node, term_uid, self.bindings.get(self.terminals[sources[0]].binding),
+                                                self.terminals, self.bindings)
+                return binding.type_kind in {
+                    "NumInt8", "NumInt16", "NumInt32", "NumInt64", "NumUInt8", "NumUInt16",
+                    "NumUInt32", "NumUInt64", "NumFloat32", "NumFloat64"}
+            return identity == (1053, 106) and binding.type_kind == "NumInt32"
+        if state not in (1, 33) and not (state in (17, 49) and any(qualified_coercion(t) for t in targets)):
             self.issues.append(Issue("signal_state_unqualified", uid, endpoints))
         if not usable:
             self.issues.append(Issue("signal_orientation_unresolved", uid, endpoints))

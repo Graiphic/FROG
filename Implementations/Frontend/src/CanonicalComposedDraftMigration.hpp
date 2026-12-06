@@ -3,6 +3,7 @@
 
 namespace frog::native_engine {
 struct FrogDraftDataView;
+struct FrogDraftData;
 struct DraftSubFrogExecutionInput;
 struct DraftSubFrogExecutionProjection;
 // Internal handoff from the draft reader. The tree and model must both be
@@ -11,12 +12,11 @@ DraftSubFrogExecutionProjection projectPreparedSubFrogExecution(
     const DraftSubFrogExecutionInput &, const source::JsonValue *normalizedRoot);
 // Reuses the ordinary adapter's closed raw-field validators before immutable
 // call specialization. The sole call key deferred is an actual frog_call.call.
-// typeDefinitionsValidated is a private owner handoff: accepted()+linked from
-// prepareResolvedTypeDefinitionSource on THESE exact input bytes, not a user
-// option. Every deferred type_definition must also match its parsed owner.
+// Supply the original parsed owners only after successful Type Def resolution
+// on these bytes. The specialized execution view no longer carries the links.
 [[nodiscard]] std::vector<CanonicalDraftMigrationDiagnostic> validateCanonicalSubFrogProjectionSource(
     std::string_view originalUtf8,FrogDraftDataView ,
-    bool typeDefinitionsValidated = false);
+    const FrogDraftData *verifiedTypeOwners = nullptr);
 inline constexpr std::string_view canonicalComposedProgramProfile="frog.studio.composed-program@1";
 // Pure source adaptation.  This is an extension of the existing draft adapter,
 // not a second editable model, FIR representation or execution realization.

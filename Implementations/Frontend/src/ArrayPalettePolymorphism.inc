@@ -107,6 +107,19 @@
         }
         return matrix;
     }
+    if(id=="array.labview_remove_duplicates_1d") {
+        auto array=input("array");
+        if(array.resolution.accepted() && array.resolution.type!=TypeRef::array(TypeRef::primitive("variant")))
+            return invalid("Remove Duplicates requires a one-dimensional Variant array.");
+        return array;
+    }
+    if(id=="array.labview_shuffle") {
+        const auto array=input("array");
+        const auto &type=array.resolution.type;
+        if(array.resolution.accepted() && (type.kind!=TypeKind::Array || (type.rank!=1 && type.rank!=2)))
+            return invalid("Shuffle Array requires rank one or two.");
+        return array;
+    }
     if(named(id,{"array.max_min","array.sort_1d","array.search_1d","array.split_1d","array.reverse_1d",
         "array.rotate_1d","array.interpolate_1d","array.threshold_1d","array.transpose_2d"})) {
         const bool interpolation=id=="array.interpolate_1d" || id=="array.threshold_1d";
@@ -164,14 +177,9 @@
                     return invalid("Cluster size must be between 1 and 256.");
             }
             if(port=="array") return array;
-            std::vector<std::string> names; std::vector<TypeRef> fields(count,t.children.front());
-            for(unsigned i=1;i<=count;++i) names.push_back("element"+std::to_string(i));
-            // Generated Cluster fields have the same default display names as
-            // a real indicator created from this output. Retain those names in
-            // the complete Source/FIR schema, alongside their stable IDs.
-            auto cluster=TypeRef::cluster(names,std::move(fields));
-            cluster.fieldNames=std::move(names);
-            return result(array,std::move(cluster));
+            auto cluster=positionalClusterOutput(node,std::vector<TypeRef>(count,t.children.front()),true);
+            cluster.complete=cluster.complete && array.complete;
+            return cluster;
         }
         if(id.ends_with("cluster_to_array")) {
             auto cluster=input("cluster"); if(!cluster.resolution.accepted()) return cluster;

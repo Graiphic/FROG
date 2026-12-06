@@ -82,14 +82,21 @@ def main():
         tensor.data_location = T.EXTERNAL; tensor.external_data.add(key="location", value="missing-bool.bin")
         report = tool.analyze(external.SerializeToString(), root)
         check(report["diagnostics"][0]["code"] == "onnx_import.external_resource_missing", "external_resource_missing_localized")
-        for file in ("equivalent-adder18.onnx", "equivalent-expanded-adder19.onnx", "equivalent-adder18-vector1.onnx", "xor-broadcast.onnx"):
+        renamed = root / "Addition été.02 (essai).ONNX"
+        renamed.write_bytes((root / "equivalent-adder18.onnx").read_bytes())
+        for file in ("equivalent-adder18.onnx", "equivalent-expanded-adder19.onnx", "equivalent-adder18-vector1.onnx", "xor-broadcast.onnx", renamed.name):
             source = root / file; output = root / (file + "-frog"); before = source.read_bytes()
             result = subprocess.run([sys.executable, "-I", "-B", str(importers / "Import-OnnxGraph.py"), str(source),
                        "--frontend", str(args.frontend), "--output", str(output)], capture_output=True, text=True, encoding="utf-8", timeout=40)
-            check(result.returncode == 0 and (output / "model.frog").is_file() and source.read_bytes() == before,
+            document_name = source.stem + ".frog"
+            check(result.returncode == 0 and (output / document_name).is_file() and source.read_bytes() == before,
                   "frontend_admission_"+file+": "+result.stdout+result.stderr)
-            description = json.loads((output / "model.frog").read_text(encoding="utf-8"))["metadata"]["description"]
-            check(description.splitlines()[0] == f"Source (ONNX): {source.resolve()}", "embedded_origin_"+file)
+            draft = json.loads((output / document_name).read_text(encoding="utf-8"))
+            analysis = json.loads((output / "import-analysis.json").read_text(encoding="utf-8"))
+            check(draft["title"] == draft["metadata"]["name"] == source.stem and
+                  analysis["root_document"] == document_name and list(output.glob("*.frog")) == [output / document_name],
+                  "source_filename_and_document_title_"+file)
+            check(draft["metadata"]["description"].splitlines()[0] == f"Source (ONNX): {source.resolve()}", "embedded_origin_"+file)
             report = json.loads((output / "onnx-mapping.json").read_text(encoding="utf-8"))
             check(report["transformations"] == [] and report["onnx_sha256"] == hashlib.sha256(before).hexdigest(), "source_identity_"+file)
         source = root / "equivalent-adder18.onnx"

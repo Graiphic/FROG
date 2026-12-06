@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Translate the decoded, standalone scalar LabVIEW diagram profile."""
 
+from dataclasses import dataclass
 from pathlib import Path, PureWindowsPath
 import math
 import struct
@@ -88,6 +89,14 @@ def number(node, name, resource):
     require(item.format == "inline" and type(value) is int, "heap_integer",
             f"'{name}' is not a decoded integer.", resource)
     return value
+
+
+def primitive_code(node, resource):
+    resource_id = number(node, "primResID", resource)
+    # Equal To 0? is primitive index zero. Its LV20 heap omits the zero field.
+    if resource_id == 1113 and not children(node, "primIndex"):
+        return resource_id, 0
+    return resource_id, number(node, "primIndex", resource)
 
 
 def identity(node, resource):
@@ -214,8 +223,25 @@ class Types:
         return TYPES[family]
 
 
+@dataclass(frozen=True)
+class SavedNaN:
+    bits: int
+
+
 def constant_value(descriptor, dtype, location):
     data = field(descriptor, "ConstValue", location).content
+    # The saved binary64 can use a different payload from the host's quiet NaN.
+    if dtype == "f64" and isinstance(data, bytes) and len(data) == 8 and math.isnan(struct.unpack(">d", data)[0]):
+        return SavedNaN(int.from_bytes(data, "big"))
+    return diagram_constant_value(data, dtype, location)
+
+
+def diagram_constant_value(data, dtype, location):
+    if dtype == "f64":
+        if data == bytes.fromhex("7ff0000000000000"):
+            return "Infinity"
+        if data == bytes.fromhex("fff0000000000000"):
+            return "-Infinity"
     return decode_constant_value(data, dtype, location)
 
 
@@ -259,6 +285,10 @@ def convert_constant(uid, dtype, value, x, y):
     elif family == "string":
         token = value
         primitive = "frog.studio.string.constant"
+    elif dtype == "f64" and value in ("Infinity", "-Infinity"):
+        token = value
+        sign = "positive" if value == "Infinity" else "negative"
+        primitive = f"frog.studio.numeric.other_constants.{sign}_infinity"
     else:
         token = repr(value)
         primitive = "frog.studio.numeric.numeric_constant"
@@ -266,8 +296,8 @@ def convert_constant(uid, dtype, value, x, y):
             "text": token, "label_visible": False, "layout": bounds(x, y, 76, 29.75)}
 
 
-def project(vi, source, source_sha256):
-    document, mapping = _project_dataflow(vi, source, source_sha256)
+def project(vi, source, source_sha256, *, companions=None):
+    document, mapping = _project_dataflow(vi, source, source_sha256, companions)
     if "presentation" not in mapping:
         from import_labview_bundle import member_presentation
 
@@ -277,7 +307,7 @@ def project(vi, source, source_sha256):
     return document, mapping
 
 
-def _project_dataflow(vi, source, source_sha256):
+def _project_dataflow(vi, source, source_sha256, companions=None):
     diagram = field(heap_root(vi, b"BDHb"), "root", "BDHb")
     require(kind(diagram) == "diag", "diagram_root", "A source diagram is required.", "BDHb")
     plane = items(field(diagram, "zPlaneList", "BDHb"), "BDHb")
@@ -289,22 +319,149 @@ def _project_dataflow(vi, source, source_sha256):
         terms = items(field(physical[0], "termList", "BDHb"), "BDHb")
         if terms and all(kind(term) == "fPTerm" for term in terms):
             return _project_unwired_panel(vi, source, source_sha256, plane, terms)
-    if any(kind(item) in ("flatSequence", "forLoop", "aBuild") for item in plane) or any(
-            kind(item) == "prim" and (number(item, "primResID", "BDHb"), number(item, "primIndex", "BDHb"))
+    from import_labview_heap_graph import EXPANDABLE_NODES
+    # Expandable functions carry their saved operand identities in the heap,
+    # even when the enclosing diagram has no loop or sequence.
+    if any(kind(item) in ("flatSequence", "forLoop") for item in plane) or any(
+            kind(item) == "exprNode" or kind(item) in EXPANDABLE_NODES - {"nMux"} for item in physical) or any(
+            kind(item) == "prim" and primitive_code(item, "BDHb")
             in {(1053, 106), (1201, 73)} for item in physical):
         from import_labview_heap_graph import decode_graph
         from import_labview_structured import project as project_structured
 
         return project_structured(decode_graph(vi), source, source_sha256)
-    if {kind(item) for item in physical} <= {"sRN", "prim", "nMux", "mergeErrors"} and any(
-            kind(item) == "prim" and (number(item, "primResID", "BDHb"), number(item, "primIndex", "BDHb"))
-            in {(9108, 479), (9113, 485)} for item in physical):
+    operations = [kind(item) for item in physical if kind(item) != "sRN"]
+    if not operations and any(td.nested is not None and getattr(td.nested.fullType(), "name", "") == "UnitFloatExt"
+                              for td in one_section(vi, b"VCTP").content):
         from import_labview_editable import project_editable
         documents, mapping = project_editable(source, vi)
-        require(mapping.get("execution_profile"), "queue_service",
-                "The Queue wrapper has unverified operations, bindings or defaults.", "BDHb")
-        mapping.update(profile=mapping["execution_profile"], source_sha256=source_sha256)
-        return documents[vi_document_path(source)], mapping
+        if mapping.get("execution_profile") == "labview-physical-constant-v1":
+            mapping.update(profile=mapping["execution_profile"], source_sha256=source_sha256)
+            return documents[vi_document_path(source)], mapping
+    if operations in (["propNode"], ["cABuild"], ["xNode"]):
+        from import_labview_editable import project_editable
+        documents, mapping = project_editable(source, vi)
+        if mapping.get("execution_profile") in ("labview-application-kind-v1", "labview-cluster-array-v1",
+                                                "labview-regex-xnode-v1"):
+            mapping.update(profile=mapping["execution_profile"], source_sha256=source_sha256)
+            return documents[vi_document_path(source)], mapping
+    if companions is not None and operations == ["polyIUse"]:
+        from import_labview_bundle import (is_calibration_link, is_checksum_link, is_matrix_conversion_link, is_random_range_link,
+                                           is_spreadsheet_link, is_xml_file_link)
+        from import_labview_interfaces import read_dependencies
+
+        links = read_dependencies(vi, b"LIbd")
+        if any(is_random_range_link(link) or is_checksum_link(link) or is_spreadsheet_link(link)
+               or is_xml_file_link(link) or is_calibration_link(link) for link in links):
+            from import_labview_editable import project_editable
+            documents, mapping = project_editable(source, vi)
+            if mapping.get("execution_profile") in ("labview-random-range-v1", "labview-byte-array-checksum-v1",
+                                                    "labview-file-spreadsheet-dbl-v1", "labview-xml-file-v1",
+                                                    "labview-sgl-calibration-v1", "labview-waveform-calibration-v1"):
+                mapping.update(profile=mapping["execution_profile"], source_sha256=source_sha256)
+                return documents[vi_document_path(source)], mapping
+        if any(is_matrix_conversion_link(link) for link in links):
+            from import_labview_editable import project_editable
+            documents, mapping = project_editable(source, vi)
+            if mapping.get("execution_profile") == "labview-static-call-dispatch-v1":
+                root = documents.pop(vi_document_path(source))
+                require(len(documents) == 1, "matrix_member", "The conversion needs one concrete member.", "LIbd")
+                companions.update(documents)
+                mapping.update(profile="labview-real-matrix-conversion-v1", source_sha256=source_sha256,
+                               library_documents=[p.as_posix() for p in documents])
+                return root, mapping
+    if operations == ["iUse"]:
+        from import_labview_bundle import (
+            is_embedded_instance_dependency, is_native_library_dependency, is_simple_error_handler_link,
+        )
+        from import_labview_interfaces import read_dependencies
+        if any(is_native_library_dependency(link) or is_embedded_instance_dependency(link) or is_simple_error_handler_link(link)
+               for link in read_dependencies(vi, b"LIbd")):
+            from import_labview_editable import project_editable
+            documents, mapping = project_editable(source, vi)
+            if companions is not None and mapping.get("execution_profile") == "labview-static-call-dispatch-v1":
+                root = documents.pop(vi_document_path(source))
+                from import_labview_editable import walk_nodes
+                direct = [Path(n["call"]["document_path"]) for n in root["diagram"]["nodes"] if n["kind"] == "frog_call"]
+                require(len(direct) == 1 and direct[0] in documents, "embedded_instance",
+                        "Expected one directly referenced saved library member.", "VINS")
+                indirect = {direct[0].parent / n["call"]["document_path"]
+                            for n in walk_nodes(documents[direct[0]]["diagram"]) if n["kind"] == "frog_call"}
+                classes = {Path(cls["path"]) for cls in root.get("classes", ())}
+                for member in {direct[0]} | indirect:
+                    require(member in documents and documents[member].get("format") == "frog.document.draft",
+                            "embedded_instance", "The saved library member has an unresolved FROG dependency.", "VINS")
+                    classes.update(member.parent / cls["path"] for cls in documents[member].get("classes", ()))
+                require(set(documents) == {direct[0]} | indirect | classes and direct[0] not in indirect
+                        and all(documents[p].get("format") == "frog.class" for p in classes)
+                        and all(not any(n["kind"] == "frog_call" for n in walk_nodes(documents[p]["diagram"]))
+                                for p in indirect),
+                        "embedded_instance", "The saved library member has an unresolved dependency.", "VINS")
+                companions.update(documents)
+                profile = "labview-embedded-default-comparison-v1" if classes else "labview-embedded-numeric-library-v1"
+                mapping.update(profile=profile, source_sha256=source_sha256,
+                               library_documents=[p.as_posix() for p in documents])
+                return root, mapping
+            if mapping.get("execution_profile") in ("labview-string-library-v1", "labview-clear-errors-v1",
+                                                    "labview-set-library-v1", "labview-array-element-update-v1", "labview-array-shuffle-v1",
+                                                    "labview-array-remove-duplicates-v1",
+                                                    "labview-array-sort-2d-v1",
+                                                    "labview-rgb-to-color-v1", "labview-color-to-rgb-v1", "labview-path-library-v1",
+                                                    "labview-simple-error-handler-v1", "labview-file-library-v1",
+                                                    "labview-synchronization-library-v1", "labview-variant-information-v1"):
+                mapping.update(profile=mapping["execution_profile"], source_sha256=source_sha256)
+                return documents[vi_document_path(source)], mapping
+    scalar_merge = operations == ["mergeErrors"]
+    if operations == ["uCast"]:
+        from import_labview_editable import project_editable
+        documents, mapping = project_editable(source, vi)
+        if mapping.get("execution_profile") == "labview-physical-unit-conversion-v1":
+            mapping.update(profile=mapping["execution_profile"], source_sha256=source_sha256)
+            return documents[vi_document_path(source)], mapping
+    if operations == ["prim"]:
+        from import_labview_editable import FIXED_POINT_PRIMITIVES, project_editable
+
+        primitive = next(item for item in physical if kind(item) == "prim")
+        primitive_id = primitive_code(primitive, "BDHb")
+        scalar_profile = None
+        if primitive_id in FIXED_POINT_PRIMITIVES:
+            scalar_profile = "labview-fixed-point-v1"
+        elif primitive_id == (1149, 64):
+            scalar_profile = "labview-extended-real-v1"
+        elif primitive_id == (1079, 116):
+            scalar_profile = "labview-physical-unit-conversion-v1"
+        if scalar_profile:
+            documents, mapping = project_editable(source, vi)
+            if mapping.get("execution_profile") == scalar_profile:
+                mapping.update(profile=mapping["execution_profile"], source_sha256=source_sha256)
+                return documents[vi_document_path(source)], mapping
+    if operations == ["prim"] and any(kind(item) == "prim" and primitive_code(item, "BDHb") in {(1165, 524), (24202, 156), (8401, 154)}
+                                       for item in physical):
+        from import_labview_editable import project_editable
+        documents, mapping = project_editable(source, vi)
+        if mapping.get("execution_profile") in {"labview-unflatten-u16-from-string-v1", "labview-unflatten-cluster-v1"}:
+            mapping.update(profile=mapping["execution_profile"], source_sha256=source_sha256)
+            return documents[vi_document_path(source)], mapping
+    if scalar_merge or ({kind(item) for item in physical} <= {"sRN", "prim", "nMux", "mergeErrors"} and any(
+            kind(item) == "prim" and primitive_code(item, "BDHb")
+            in {(1168, 161), (1999, 305), (2076, 498), (2402, 335), (8011, 350), (8016, 455),
+                (8070, 404), (8080, 413), (9108, 479), (9113, 485)} for item in physical)):
+        from import_labview_editable import project_editable
+        documents, mapping = project_editable(source, vi)
+        if mapping.get("execution_profile"):
+            mapping.update(profile=mapping["execution_profile"], source_sha256=source_sha256)
+            return documents[vi_document_path(source)], mapping
+        if scalar_merge:
+            raise ProfileRefusal("merge_errors", "The error merge has an unverified input, ordering or connection.", "BDHb")
+        if [kind(item) for item in physical if kind(item) != "sRN"] != ["prim"]:
+            raise ProfileRefusal("queue_service", "The Queue wrapper has unverified operations, bindings or defaults.", "BDHb")
+        from import_labview_heap_graph import decode_graph
+        from import_labview_structured import project as project_structured
+        return project_structured(decode_graph(vi), source, source_sha256)
+    if any(kind(item) in {"nMux", "printf", "scanf"} for item in physical):
+        from import_labview_heap_graph import decode_graph
+        from import_labview_structured import project as project_structured
+        return project_structured(decode_graph(vi), source, source_sha256)
     for item in physical:
         requirement = unprojected_node(item)
         if requirement is not None:
@@ -321,8 +478,11 @@ def _project_dataflow(vi, source, source_sha256):
     graph = decode_graph(vi)
     signals = graph.diagrams[graph.root].signals
     endpoints = [uid for signal in signals for uid in (signal.source, *signal.targets)]
-    require(len(endpoints) == len(set(endpoints)) and set(endpoints) == graph.terms.keys(),
-            "signal_coverage", "Each standalone terminal must belong to exactly one saved signal.", "BDHb/signalList")
+    from import_labview_structured import OPTIONAL_STANDALONE_SLOTS
+    required = {uid for uid, term in graph.terms.items()
+                if (term.parameter or 0) not in OPTIONAL_STANDALONE_SLOTS.get(graph.nodes[term.owner].primitive, ())}
+    require(len(endpoints) == len(set(endpoints)) and required <= set(endpoints) <= graph.terms.keys(),
+            "signal_coverage", "Each required standalone terminal must belong to exactly one saved signal.", "BDHb/signalList")
     document, mapping = project_structured(graph, source, source_sha256)
     mapping.update(profile="labview-standalone-scalar-v1", scope="Editable standalone scalar dataflow.")
     return document, mapping

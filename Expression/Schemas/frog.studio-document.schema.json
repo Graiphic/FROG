@@ -589,6 +589,9 @@
         "expected_class": {
           "type": "string"
         },
+        "declared_reference_class": {
+          "type": "boolean"
+        },
         "value_schema": {
           "$ref": "#/$defs/typeSchema"
         },
@@ -665,6 +668,11 @@
             },
             "additionalProperties": true
           }
+        }
+      },
+      "dependentSchemas": {
+        "declared_reference_class": {
+          "properties": {"kind": {"const": "reference"}}
         }
       },
       "additionalProperties": true

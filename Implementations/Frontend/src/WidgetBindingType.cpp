@@ -27,7 +27,7 @@ TypeParseResult leafType(const WidgetInstance &widget) {
     if(isWaveformGraphWidget(widget)) {
         if(!widget.waveformGraph)return {{},"Waveform Graph has no typed state.",false};
         const auto &type=widget.waveformGraph->datatype;
-        if(const auto diagnostic=graph::validateType(type);!diagnostic.empty())return {{},diagnostic,false};
+        if(const auto diagnostic=graph::validateInputType(*widget.waveformGraph,type);!diagnostic.empty())return {{},diagnostic,false};
         if(widget.valueType!=graph::valueType && widget.valueType!=type.canonical())
             return {{},"Waveform Graph state and terminal type disagree.",false};
         return {type,{},false};

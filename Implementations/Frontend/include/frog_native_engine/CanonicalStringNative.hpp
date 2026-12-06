@@ -6,9 +6,13 @@
 #include <string_view>
 
 namespace frog::native_engine {
+namespace source { struct JsonValue; }
 // Local execution contracts, distinct from the public abstract frog.text law.
 inline constexpr std::string_view canonicalStringBytesProfile="frog.studio.string.bytes@1";
 inline constexpr std::string_view canonicalStringConstantProfile="frog.studio.string-constant.bytes@1";
+inline constexpr std::string_view canonicalLabViewFlattenToJsonId="frog.studio.string.conversion.flatten_to_json.labview.v1";
+inline constexpr std::string_view canonicalLabViewFormatIntoStringId="frog.studio.string.conversion.format_into_string.labview.v1";
+inline constexpr std::string_view canonicalLabViewScanFromStringId="frog.studio.string.conversion.scan_from_string.labview.v1";
 inline constexpr std::size_t canonicalStringMaximumBytes=1'000'000;
 inline constexpr std::size_t canonicalStringMaximumInputs=16;
 enum class CanonicalStringOperation { LengthBytes, ConcatenateBytes };
@@ -33,4 +37,9 @@ struct CanonicalStringNativeContract {
 // Bounded callers check their byte budget before this allocation-free walk.
 // U+0000 is data. Invalid sequences/surrogates are never repaired or normalized.
 [[nodiscard]] bool canonicalStringUtf8Valid(std::string_view) noexcept;
+// Private String state keeps ordinary JSON text and uses a byte envelope only
+// when the String cannot be represented by a JSON string without losing data.
+[[nodiscard]] source::JsonValue canonicalStringValueToJson(std::string_view);
+[[nodiscard]] std::optional<std::size_t> canonicalStringValueByteCount(const source::JsonValue &) noexcept;
+[[nodiscard]] std::optional<std::string> canonicalStringValueFromJson(const source::JsonValue &);
 }

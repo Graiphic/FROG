@@ -74,6 +74,41 @@ FrogDraftData polymorphicMember(std::string_view inputId, std::string_view outpu
     return document;
 }
 
+void connectorBindingOriginChecks() {
+    auto boundChild=child();
+    const std::string boundInterface=R"({"inputs":[{"id":"in","type":"i64","connection":"required","binding_origin":"widget.source.value","name":"Input","label":"Input label"}],"outputs":[{"id":"out","type":"i64"}],"map":{"widget_port_owners":{"in":"source","out":"sink"}}})";
+    boundChild.declaredInterface=FrogDraftInterface::read(boundInterface);
+    need(boundChild.declaredInterface.has_value(),"Bound child declaration was not retained");
+    auto callee=content("memory:child",serializeFrogDraftData(boundChild));
+    auto root=std::make_shared<const FrogDraftData>(parent());const auto rootBytes=serializeFrogDraftData(*root);
+    DraftSubFrogExecutionInput input;input.rootDocument=root;input.sourceUtf8=rootBytes;input.sourceUri="memory:parent";
+    input.resolver=[&](const auto &query) {
+        need(query.kind==DraftDependencyKind::Source&&query.ownerUri=="memory:parent"&&query.authoredReference=="child.frog"&&
+             query.sourcePointer=="/diagram/nodes/2/call/document_path","SubFROG resolver request lost declaration identity");return callee;
+    };
+    const auto projected=projectDraftSubFrogExecution(input);
+    if(!projected.accepted())for(const auto &d:projected.diagnostics)std::cerr<<d.code<<" "<<d.sourcePath<<": "<<d.message<<'\n';
+    need(projected.accepted()&&projected.changed&&projected.frozenSources.size()==2,"Public captured SubFROG projection failed");
+    need(serializeFrogDraftData(*root)==rootBytes,"SubFROG projection changed the input document");
+    need(std::none_of(projected.document.diagramNodes.begin(),projected.document.diagramNodes.end(),[](const auto &n){return n.kind=="frog_call";}),"Call body was not expanded");
+    need(std::any_of(projected.identities.begin(),projected.identities.end(),[](const auto &i){return i.sourceUri=="memory:child"&&!i.sourcePointer.empty();}),"Callee provenance was lost");
+    std::cout << "Accepted the wired caller with binding_origin, label, name and map/widget_port_owners\n";
+    auto refusePortField=[&](std::string field,std::string value,std::string_view expectedCode) {
+        auto source=boundInterface;
+        const auto at=source.find(R"("binding_origin":"widget.source.value")");
+        source.replace(at,std::string_view{R"("binding_origin":"widget.source.value")"}.size(),"\""+field+"\":"+value);
+        boundChild.declaredInterface=FrogDraftInterface::read(source);
+        callee=content("memory:child",serializeFrogDraftData(boundChild));
+        const auto rejected=projectDraftSubFrogExecution(input);
+        need(!rejected.accepted() && rejected.diagnostics.front().code==expectedCode &&
+            rejected.diagnostics.front().sourcePath=="/interface/inputs/0/"+field,
+            "A malformed binding origin or unknown connector field did not get its own source diagnostic");
+        std::cout << rejected.diagnostics.front().sourcePath << " -> " << expectedCode << '\n';
+    };
+    refusePortField("unrelated_field","true","subfrog.source.unknown_field");
+    refusePortField("binding_origin",R"("widget.sink.value")","subfrog.interface.invalid");
+}
+
 void polymorphicFrogChecks() {
     PolymorphicFrog family;
     family.id = "test-family";
@@ -243,6 +278,8 @@ int main(int argc, char **argv) {
             polymorphicFrogChecks();
             return 0;
         }
+        connectorBindingOriginChecks();
+        if (argc == 2 && std::string_view(argv[1]) == "--connector-binding-origin") return 0;
         const auto source=content("memory:dep","{\"exact\":9007199254740993}","dep","7");
         DraftDependencyRequest request{DraftDependencyKind::Source,"memory:owner","./literal.frog","/diagram/nodes/3/call/document_path","dep","7",source.sha256};
         unsigned calls=0;
@@ -303,19 +340,8 @@ int main(int argc, char **argv) {
             [](const auto &d) { return d.domain == DocumentDiagnosticDomain::Dependency; }),
             "Revision 14 must still refuse a missing linked Type Definition");
 
-        const auto callee=content("memory:child",serializeFrogDraftData(child()));
         auto root=std::make_shared<const FrogDraftData>(parent());const auto rootBytes=serializeFrogDraftData(*root);
         DraftSubFrogExecutionInput input;input.rootDocument=root;input.sourceUtf8=rootBytes;input.sourceUri="memory:parent";
-        input.resolver=[&](const auto &query) {
-            need(query.kind==DraftDependencyKind::Source&&query.ownerUri=="memory:parent"&&query.authoredReference=="child.frog"&&
-                 query.sourcePointer=="/diagram/nodes/2/call/document_path","SubFROG resolver request lost declaration identity");return callee;
-        };
-        const auto projected=projectDraftSubFrogExecution(input);
-        if(!projected.accepted())for(const auto &d:projected.diagnostics)std::cerr<<d.code<<": "<<d.message<<'\n';
-        need(projected.accepted()&&projected.changed&&projected.frozenSources.size()==2,"Public captured SubFROG projection failed");
-        need(serializeFrogDraftData(*root)==rootBytes,"SubFROG projection changed the input document");
-        need(std::none_of(projected.document.diagramNodes.begin(),projected.document.diagramNodes.end(),[](const auto &n){return n.kind=="frog_call";}),"Call body was not expanded");
-        need(std::any_of(projected.identities.begin(),projected.identities.end(),[](const auto &i){return i.sourceUri=="memory:child"&&!i.sourcePointer.empty();}),"Callee provenance was lost");
         const auto extendedCallee = content("memory:child", extendedBytes);
         input.resolver = [&](const auto &query) {
             return query.kind == DraftDependencyKind::Source && query.authoredReference == "child.frog"

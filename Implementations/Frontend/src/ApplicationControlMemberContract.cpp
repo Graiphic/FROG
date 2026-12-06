@@ -4,6 +4,9 @@
 
 namespace frog::native_engine {
 std::string_view applicationControlReferenceWidgetBase(std::string_view classId) noexcept {
+    if (const auto *family = binding::controlReferenceFamily(classId); family && family->id == classId)
+        return family->controlClass;
+    if (classId == binding::kPictureRingReferenceClass) return "frog.widgets.ring_control";
     if(classId=="frog.control.color_box" || classId=="frog.control.timestamp")return "frog.widgets.numeric_control";
     if(classId=="frog.control.dropdown_string")return "frog.widgets.string_control";
     if(classId=="frog.control.error_cluster")return "frog.widgets.cluster_control";
@@ -34,8 +37,22 @@ binding::TypeRef applicationControlBooleanColorsType() {
     return TypeRef::array(std::move(colors));
 }
 
+binding::TypeRef applicationControlEnabledStateType() {
+    using binding::TypeRef;
+    auto state=TypeRef::enumeration("frog.widget.enabled_state",TypeRef::primitive("u8"));
+    state.choiceKind=binding::ChoiceKind::Enum;
+    state.choices={{"enabled","Enabled",0,false,true},{"disabled","Disabled",1,false,true},
+        {"grayed","Disabled and Grayed",2,false,true}};
+    return state;
+}
+
 bool applicationControlWidgetAppearanceMember(std::string_view classId,std::string_view member) noexcept {
     if(member=="boolean_text.text")return applicationControlBooleanColorsAvailable(classId);
+    if(member=="interaction.disabled_state") {
+        const auto *definition=findWidgetDefinitionByClassId(applicationControlReferenceWidgetBase(classId));
+        return classId=="frog.control" ||
+            (definition && widgetDefinitionHasCapability(*definition,WidgetCapability::EnabledState));
+    }
     return member=="interaction.visible" && binding::referenceClassAssignable(classId,"frog.control");
 }
 ApplicationControlMemberDescriptor applicationQuitMethod() {

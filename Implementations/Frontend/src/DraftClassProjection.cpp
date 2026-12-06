@@ -1,15 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "frog_native_engine/DraftClassProjection.hpp"
+#include "frog_native_engine/ApplicationControlMemberContract.hpp"
 #include "frog_native_engine/ClassAuthoring.hpp"
 #include "frog_native_engine/ClusterFunctionBinding.hpp"
 #include "frog_native_engine/DiagramBindingResolver.hpp"
 #include "frog_native_engine/DiagramTunnelIdentity.hpp"
 #include "frog_native_engine/DiagramStructureCatalog.hpp"
 #include "frog_native_engine/DraftInterfaceInspection.hpp"
+#include "frog_native_engine/DraftSourcePreparation.hpp"
+#include "frog_native_engine/CollectionAuthoringState.hpp"
 #include "frog_native_engine/WidgetBindingType.hpp"
 #include "frog_native_engine/Sha256.hpp"
 #include "CanonicalJsonSupport.hpp"
 #include <algorithm>
+#include <map>
 #include <set>
 #include <stdexcept>
 
@@ -92,11 +96,16 @@ std::optional<std::vector<DiagramCallPort>> classOperationPorts(const ClassSourc
         if(update)ports.push_back(port("updated",classType(owner->id),false));break;
     }
     case ClassOperationKind::StaticCall:
+    case ClassOperationKind::ParentCall:
     case ClassOperationKind::DynamicCall: {
-        const auto *method=program.classes.hierarchy->findMethod({owner->id,operation.memberId});
+        const ClassCallTarget target{owner->id,operation.memberId};
+        const auto *method=program.classes.hierarchy->findMethod(target);
         if(!method)return fail("class.method_missing","The selected class has no such method declaration.");
         const auto expected=operation.kind==ClassOperationKind::DynamicCall?ClassDispatch::Dynamic:ClassDispatch::Static;
-        if(method->dispatch!=expected||(expected==ClassDispatch::Dynamic&&method->overrides))
+        if (operation.kind == ClassOperationKind::ParentCall) {
+            if (!program.classes.hierarchy->parentImplementation(target))
+                return fail("class.parent_call_context", "Call Parent requires a declared override.");
+        } else if(method->dispatch!=expected||(expected==ClassDispatch::Dynamic&&method->overrides))
             return fail("class.dispatch_mode","The call must name the original slot and its declared dispatch mode.");
         for(const auto &p:method->ports) {
             auto boundary=port(p.publicPortId,p.kind==ClassPortKind::Object?classType(owner->id):p.dataType.canonical(),p.input);
@@ -118,7 +127,11 @@ DraftClassProjection projectDraftClassOperations(const FrogDraftData &authored,c
     }
     const auto &hierarchy=*program.classes.hierarchy;
     const auto caller=program.attributeMember(uri,digest);
-    const auto path=[&](std::string_view id){const auto *diagram=original.member("diagram");return diagram?nodePath(*diagram,id):std::string{};};
+    const auto path=[&](std::string_view id){
+        const auto generated = result.generatedFrom.find(std::string(id));
+        if (generated != result.generatedFrom.end()) id = generated->second;
+        const auto *diagram=original.member("diagram");return diagram?nodePath(*diagram,id):std::string{};
+    };
     const auto wirePath=[&](std::string_view id){const auto *diagram=original.member("diagram");return diagram?nodePath(*diagram,id,"/diagram",true):std::string{};};
     const auto refuse=[&](std::string code,std::string message,std::string pointer,std::string classId={}) {
         throw Invalid{{std::move(code),std::move(classId),std::move(pointer),std::move(message),std::string(uri)}};
@@ -146,13 +159,32 @@ DraftClassProjection projectDraftClassOperations(const FrogDraftData &authored,c
                 refuse("class.member_unattributed","Private access requires the actual member URI and bytes captured from its .fclass declaration.","/class_member",m.classId);
         }
         const auto declaration=authored.declaredInterface?inspectFrogDraftInterface(*authored.declaredInterface):FrogDraftInterfaceInspection{};
+        const auto *panel=original.member("frontPanel");
+        const auto *panelWidgets=panel?panel->member("widgets"):nullptr;
+        std::set<std::string,std::less<>> defaultObjectControls;
         for(const auto &object:authored.widgets.objects())if(object.widget) {
             const auto schema=binding::widgetType(*object.widget);
             if(schema.type.kind!=TypeKind::Object && !clusterContainsClassValue(schema.type))continue;
-            // An authored Variant payload cannot manufacture an object. The
-            // first profile accepts object interface carriers only at actual
-            // call boundaries; entry objects come from checked defaults.
             const auto &widget=*object.widget;
+            // An empty class control with no instance data denotes the declared
+            // class default. Never treat a serialized Variant as an object.
+            const auto *definition=schema.type.kind==TypeKind::Object?hierarchy.findClass(schema.type.name):nullptr;
+            if(root && definition && definition->fields.empty() && !definition->parent &&
+               widget.role=="control" && widget.classId=="frog.widgets.variant_control" &&
+               !widget.publicInputId && !widget.publicOutputId && !widget.initialValue && !widget.defaultData &&
+               panelWidgets && panelWidgets->type==Json::Type::Array) {
+                const auto source=std::find_if(panelWidgets->array.begin(),panelWidgets->array.end(),[&](const auto &item){
+                    const auto *id=item.member("id");
+                    return id && id->type==Json::Type::String && id->string==object.id;
+                });
+                if(source!=panelWidgets->array.end()) {
+                    const auto *props=source->member("props");
+                    if(!source->member("state") && (!props || (!props->member("variant.payload") && !props->member("data.default")))) {
+                        defaultObjectControls.insert(object.id);
+                        continue;
+                    }
+                }
+            }
             const auto bound=std::find_if(declaration.ports.begin(),declaration.ports.end(),[&](const auto &p){
                 const auto &id=p.input?widget.publicInputId:widget.publicOutputId;
                 // Interface type expressions identify Enum domains and representations.
@@ -160,8 +192,10 @@ DraftClassProjection projectDraftClassOperations(const FrogDraftData &authored,c
                 return id && *id==p.id && schema.valid() && schema.type.known() &&
                     schema.type.canonical()==p.parsedType.type.canonical();
             });
-            if(root||bound==declaration.ports.end())refuse("class.object_factory_required",
+            if((root && !caller)||bound==declaration.ports.end())refuse("class.object_factory_required",
                 "Entry objects require a checked default-object operation; an object interface carrier requires an actual caller.","/frontPanel/"+object.id,schema.type.name);
+            if (root && bound->input && definition)
+                defaultObjectControls.insert(object.id);
         }
         for(const auto &node:authored.diagramNodes)if(node.classOperation) {
             const auto &op=*node.classOperation;const auto at=path(node.id);
@@ -197,16 +231,55 @@ DraftClassProjection projectDraftClassOperations(const FrogDraftData &authored,c
             if(op.kind==ClassOperationKind::ReadField||op.kind==ClassOperationKind::WriteField) {
                 if(!caller||!hierarchy.canAccessField(*caller,op.owner.id,op.memberId))
                     refuse("class.private_access","Only an actual method of the declaring class may directly access its private field.",at+"/call/class_operation/member_id",op.owner.id);
+            } else if (op.kind == ClassOperationKind::ParentCall) {
+                if (!caller || *caller != ClassCallTarget{op.owner.id,op.memberId})
+                    refuse("class.parent_call_context", "Call Parent belongs to the body of the overriding method.", at, op.owner.id);
             } else if(op.kind==ClassOperationKind::StaticCall||op.kind==ClassOperationKind::DynamicCall) {
                 if(!hierarchy.canAccess(caller,{op.owner.id,op.memberId}))
-                    refuse("class.method_access","The caller is outside the method's public/protected/private scope.",at+"/call/class_operation/member_id",op.owner.id);
+                    refuse("class.method_access","The caller is outside the method's declared scope.",at+"/call/class_operation/member_id",op.owner.id);
             }
         }
-        binding::TypeResolver resolver(authored.diagramNodes,authored.diagramEdges,authored.widgets,{},&hierarchy);
+        const auto memberWidgets=static_cast<FrogWidgetDataView>(authored.widgets).withClassMember(caller ? &*caller : nullptr);
+        binding::TypeResolver resolver(authored.diagramNodes,authored.diagramEdges,memberWidgets,{},&hierarchy);
+        std::set<std::string,std::less<>> memberByName;
+        for(auto &node:result.document.diagramNodes) {
+            if(!isClusterByName(node.type))continue;
+            const auto incoming=std::find_if(authored.diagramEdges.begin(),authored.diagramEdges.end(),[&](const auto &edge) {
+                return edge.to.nodeId==node.id && edge.to.portId=="cluster";
+            });
+            if(incoming==authored.diagramEdges.end())continue;
+            const auto rail=resolver.resolveSource(*incoming).resolution;
+            if(rail.type.kind!=TypeKind::Object)continue;
+            const auto schema=resolver.byNameFieldSchema(rail);
+            if(!schema.accepted() || !caller)
+                refuse("class.object_operation_required","A private field requires an actual method of its declaring class.",wirePath(incoming->id));
+            std::vector<std::vector<std::string>> physicalPaths;
+            for(unsigned row=0;row<clusterFunctionCount(node);++row) {
+                auto ids=clusterRecordFieldIdPath(node,schema.type,row);
+                if(ids.empty())refuse("class.field_missing","Select an existing private field for this row.",path(node.id));
+                const auto slot=hierarchy.privateRecordSlot(*caller,rail.type.name,ids.front());
+                if(!slot)refuse("class.private_access","The method cannot access this private field.",path(node.id));
+                ids.front()=*slot;
+                physicalPaths.push_back(std::move(ids));
+            }
+            node.clusterFieldIdPaths=std::move(physicalPaths);
+            memberByName.insert(node.id);
+        }
+        std::map<std::string, TypeRef, std::less<>> objectProperties;
+        for (const auto &node : authored.diagramNodes) {
+            if (!node.applicationControl || node.applicationControl->kind != ApplicationControlKind::Property) continue;
+            const auto receiver = resolver.resolveInRegion({node.id, "reference_in"},
+                node.diagramOwnerStructureId, node.diagramOwnerRegionId);
+            if (receiver.resolution.accepted() && receiver.resolution.type.kind == TypeKind::Object)
+                objectProperties.emplace(node.id, receiver.resolution.type);
+        }
         const auto permissible=[&](const DiagramEdgeEndpoint &endpoint,const TypeRef &nominal) {
             const auto n=std::find_if(authored.diagramNodes.begin(),authored.diagramNodes.end(),[&](const auto &v){return v.id==endpoint.nodeId;});
             if(n==authored.diagramNodes.end())return false;
             if(n->kind=="frog_call"||n->kind=="widget_value"||n->type=="frog.studio.structures.select")return true;
+            if(memberByName.contains(n->id))return true;
+            if (objectProperties.contains(n->id))
+                return endpoint.portId == "reference_in" || endpoint.portId == "reference_out";
             if(clusterContainsClassValue(nominal)) {
                 if(n->type=="frog.studio.cluster.constant" && endpoint.portId=="value")return true;
                 if((n->type=="frog.studio.cluster.bundle_by_name" || n->type=="frog.studio.cluster.unbundle_by_name") &&
@@ -248,7 +321,9 @@ DraftClassProjection projectDraftClassOperations(const FrogDraftData &authored,c
         const auto fresh=[&](std::string_view origin,std::string_view role,std::string_view identity) {
             const auto id="__class_"+hashing::sha256Hex(std::string(origin)+":"+std::string(role)+":"+std::string(identity));
             if(!ids.insert(id).second)refuse("class.generated_identity","A compiler-generated identity collided with source state.",path(origin));
-            result.generatedFrom.emplace(id,origin);return id;
+            const auto prior = result.generatedFrom.find(std::string(origin));
+            result.generatedFrom.emplace(id, prior == result.generatedFrom.end() ? std::string(origin) : prior->second);
+            return id;
         };
         const auto lowerValue=[&](auto &self,TypeRef &type) -> void {
             if(type.kind==TypeKind::Object) {
@@ -279,7 +354,15 @@ DraftClassProjection projectDraftClassOperations(const FrogDraftData &authored,c
             const auto nominal=binding::widgetType(widget);
             if(nominal.valid()&&nominal.type.kind==TypeKind::Object) {
                 const auto &old=widget;const auto layout=hierarchy.recordLayout(nominal.type.name);
-                ClassIssue issue;auto value=layout?makeClassPortCarrier(layout->schema,old.instanceId,old.role=="control",&issue):std::nullopt;
+                ClassIssue issue;
+                std::optional<WidgetInstance> value;
+                if(layout && defaultObjectControls.contains(old.instanceId)) {
+                    const auto initial=hierarchy.defaultRecord(nominal.type.name,*layout);
+                    if(!initial)refuse("class.default_invalid","The control's declared object default cannot be realized.","/frontPanel/"+old.instanceId,nominal.type.name);
+                    value=makeClassValueWidget(layout->schema,*initial,old.instanceId,true,&issue);
+                } else if(layout) {
+                    value=makeClassPortCarrier(layout->schema,old.instanceId,old.role=="control",&issue);
+                }
                 if(!value)refuse("class.carrier_unavailable",issue.message,"/frontPanel/"+widget.instanceId,nominal.type.name);
                 value->bounds=old.bounds;value->label=old.label;value->publicInputId=old.publicInputId;value->publicOutputId=old.publicOutputId;
                 value->interfaceMapSlotId=old.interfaceMapSlotId;value->interfaceConnectionRequirement=old.interfaceConnectionRequirement;
@@ -319,23 +402,181 @@ DraftClassProjection projectDraftClassOperations(const FrogDraftData &authored,c
             node.kind="primitive";node.classOperation.reset();node.callPorts.clear();node.callDocumentPath.clear();node.valueType=type.canonical();
             if(type.kind==TypeKind::Cluster) {
                 node.type="frog.studio.cluster.constant";node.clusterConstantCollapsed=true;
-                const auto parent=node.id;extra.push_back(std::move(node));
+                const auto parent=node.id;
+                const auto structure=node.diagramOwnerStructureId;
+                const auto region=node.diagramOwnerRegionId;
+                extra.push_back(std::move(node));
                 for(std::size_t i=0;i<type.children.size();++i) {
                     const auto *v=value.member(type.fieldIds[i]);if(!v)refuse("class.default_invalid","A private default field is absent.",path(origin));
                     DiagramNode child;child.id=fresh(origin,"default_field",parent+":"+type.fieldIds[i]);
                     child.constantOwnerNodeId=parent;child.constantFieldId=type.fieldIds[i];child.constantFieldOrder=static_cast<std::uint32_t>(i);
+                    child.diagramOwnerStructureId=structure;
+                    child.diagramOwnerRegionId=region;
                     child.label=type.fieldIds[i];
                     self(self,std::move(child),type.children[i],*v,origin);
                 }
+            } else if(type.kind==TypeKind::Enum||type.kind==TypeKind::Array) {
+                ClassIssue issue;
+                const auto widget=makeClassValueWidget(type,value,node.id,true,&issue);
+                if(!widget)refuse("class.default_invalid",issue.message,path(origin));
+                const auto id=node.id;
+                std::vector<DiagramNode> constant;
+                constant.push_back(std::move(node));
+                std::string reason;
+                if(!installTypeDefinitionConstantWidget(constant,id,*widget,&reason))
+                    refuse("class.default_invalid",reason,path(origin));
+                extra.push_back(std::move(constant.front()));
             } else {
                 if(type.name=="bool"){node.type=value.boolean?"frog.studio.boolean.true_constant":"frog.studio.boolean.false_constant";node.text=value.boolean?"true":"false";}
                 else if(type.name=="string"){node.type="frog.studio.string.constant";node.text=value.string;}
                 else if(type.name=="path"){node.type="frog.studio.path.constant";node.text=value.string;}
+                else if(type.name=="variant"){node.type="frog.studio.variant.constant";node.text=cj::encode(value);}
+                else if(type.name=="timestamp") {
+                    const auto widget=makeClassValueWidget(type,value,node.id,true);
+                    if(!widget)refuse("class.default_invalid","The Timestamp default has no exact native value.",path(origin));
+                    node.type="frog.studio.timestamp.constant";node.text=widget->initialValue.value_or("0");
+                } else if(type.kind==TypeKind::Map||type.kind==TypeKind::Set) {
+                    const auto data=readCollectionData(type,value);
+                    auto state=data?makeCollectionState(*data):std::nullopt;
+                    if(!state)refuse("class.default_invalid","The Collection default has no exact native value.",path(origin));
+                    node.type=type.kind==TypeKind::Map?"frog.studio.collection.map.constant":"frog.studio.collection.set.constant";
+                    node.collectionConstant=std::move(*state);
+                }
                 else{node.type="frog.studio.numeric.numeric_constant";node.text=value.string;}
                 extra.push_back(std::move(node));
             }
         };
         std::set<std::string> replaced;
+        if (!objectProperties.empty()) {
+            using PortKey = std::pair<std::string, std::string>;
+            std::map<PortKey, DiagramEdgeEndpoint> inputs, outputs;
+            std::map<PortKey, std::vector<const DiagramEdge *>> incoming;
+            std::set<std::string, std::less<>> errorConsumers;
+            for (const auto &edge : authored.diagramEdges) {
+                if (objectProperties.contains(edge.to.nodeId)) incoming[{edge.to.nodeId, edge.to.portId}].push_back(&edge);
+                if (edge.from.portId == "error_out" && objectProperties.contains(edge.from.nodeId))
+                    errorConsumers.insert(edge.from.nodeId);
+            }
+            std::vector<DiagramNode> calls;
+            std::vector<DiagramEdge> dependencies;
+            for (const auto &node : authored.diagramNodes) {
+                const auto nominal = objectProperties.find(node.id);
+                if (nominal == objectProperties.end()) continue;
+                const auto at = path(node.id) + "/studio_application_control/properties";
+                const auto source = [&](std::string_view input) -> std::optional<DiagramEdgeEndpoint> {
+                    const auto found = incoming.find({node.id, std::string(input)});
+                    if (found == incoming.end()) return {};
+                    std::optional<DiagramEdgeEndpoint> signal;
+                    for (const auto *edge : found->second) {
+                        if (edge->diagramOwnerStructureId != node.diagramOwnerStructureId ||
+                            edge->diagramOwnerRegionId != node.diagramOwnerRegionId)
+                            refuse("class.property_input", "A property input must be wired in its own region.", at);
+                        if (signal) refuse("class.property_input", "A property input requires a single producer.", at);
+                        signal = edge->from;
+                    }
+                    return signal;
+                };
+                auto object = source("reference_in");
+                auto error = source("error_in");
+                if (!object) refuse("class.property_receiver", "A Property Node requires a wired class object.", at);
+                if (node.applicationControl->properties.empty())
+                    refuse("class.property_missing", "Select a published class property.", at, nominal->second.name);
+                const auto link = [&](const DiagramEdgeEndpoint &from, DiagramEdgeEndpoint to) {
+                    DiagramEdge edge;
+                    edge.id = fresh(node.id, "property_wire", to.nodeId + ":" + to.portId);
+                    edge.from = from;
+                    edge.to = std::move(to);
+                    edge.diagramOwnerStructureId = node.diagramOwnerStructureId;
+                    edge.diagramOwnerRegionId = node.diagramOwnerRegionId;
+                    dependencies.push_back(std::move(edge));
+                };
+                const auto defaultError = [&]() -> DiagramEdgeEndpoint {
+                    const auto type = resolver.resolveInRegion({node.id, "error_in"},
+                        node.diagramOwnerStructureId, node.diagramOwnerRegionId).resolution.type;
+                    auto noError = cj::object();
+                    Json code;
+                    code.type = Json::Type::Number;
+                    code.string = "0";
+                    noError.object = {{"status", cj::boolean(false)}, {"code", std::move(code)}, {"source", cj::string("")}};
+                    DiagramNode value;
+                    value.id = fresh(node.id, "property_default", "error");
+                    value.diagramOwnerStructureId = node.diagramOwnerStructureId;
+                    value.diagramOwnerRegionId = node.diagramOwnerRegionId;
+                    const DiagramEdgeEndpoint endpoint{value.id, "value"};
+                    literal(literal, std::move(value), type, noError, node.id);
+                    return endpoint;
+                };
+                std::set<std::string> rows;
+                for (std::size_t index = 0; index < node.applicationControl->properties.size(); ++index) {
+                    const auto &row = node.applicationControl->properties[index];
+                    const auto rowPath = at + "/" + std::to_string(index);
+                    if (row.id.empty() || !rows.insert(row.id).second)
+                        refuse("class.property_row_identity", "Property row identities must be unique and stable.", rowPath);
+                    const bool write = row.mode == ApplicationControlPropertyMode::Write;
+                    ClassIssue issue;
+                    const auto accessor = hierarchy.propertyAccessor(nominal->second.name, row.memberId, write, &issue);
+                    if (!accessor) refuse(issue.code, issue.message, rowPath + "/member_id", issue.classId);
+                    const auto &target = accessor->target;
+                    if (!hierarchy.canAccess(caller, target))
+                        refuse("class.property_access", "Property '" + row.memberId + "' cannot call accessor '" +
+                            target.methodId + "' from this member scope.", rowPath + "/member_id", target.classId);
+                    const auto *owner = hierarchy.findClass(target.classId);
+                    ClassSourceOperation operation;
+                    operation.kind = accessor->method->dispatch == ClassDispatch::Dynamic
+                        ? ClassOperationKind::DynamicCall : ClassOperationKind::StaticCall;
+                    operation.owner = {owner->id, {}, owner->revision};
+                    operation.memberId = target.methodId;
+                    DiagramNode call;
+                    call.id = fresh(node.id, "property_call", row.id);
+                    call.kind = "frog_call";
+                    call.type = "frog.studio.frog_call";
+                    call.diagramOwnerStructureId = node.diagramOwnerStructureId;
+                    call.diagramOwnerRegionId = node.diagramOwnerRegionId;
+                    call.classOperation = std::move(operation);
+                    const auto valuePort = applicationControlPropertyPortId(row.id);
+                    if (write) {
+                        if (!source(valuePort)) refuse("class.property_value_required", "The write accessor needs a value.", rowPath);
+                        inputs.emplace(PortKey{node.id, valuePort}, DiagramEdgeEndpoint{call.id, accessor->value->publicPortId});
+                    } else outputs.emplace(PortKey{node.id, valuePort}, DiagramEdgeEndpoint{call.id, accessor->value->publicPortId});
+                    link(*object, {call.id, accessor->receiver->publicPortId});
+                    if (accessor->updated) object = DiagramEdgeEndpoint{call.id, accessor->updated->publicPortId};
+                    if (accessor->errorIn) {
+                        if (!error) error = defaultError();
+                        link(*error, {call.id, accessor->errorIn->publicPortId});
+                        error = DiagramEdgeEndpoint{call.id, accessor->errorOut->publicPortId};
+                    }
+                    calls.push_back(std::move(call));
+                }
+                outputs.emplace(PortKey{node.id, "reference_out"}, *object);
+                if (!error && errorConsumers.contains(node.id)) error = defaultError();
+                if (error) outputs.emplace(PortKey{node.id, "error_out"}, *error);
+                replaced.insert(node.id);
+            }
+            result.document.diagramEdges.insert(result.document.diagramEdges.end(),
+                std::make_move_iterator(dependencies.begin()), std::make_move_iterator(dependencies.end()));
+            std::erase_if(result.document.diagramEdges, [&](const auto &edge) {
+                return objectProperties.contains(edge.to.nodeId) &&
+                    (edge.to.portId == "reference_in" || edge.to.portId == "error_in");
+            });
+            for (auto &edge : result.document.diagramEdges) {
+                if (objectProperties.contains(edge.to.nodeId)) {
+                    const auto found = inputs.find({edge.to.nodeId, edge.to.portId});
+                    if (found == inputs.end())
+                        refuse("class.property_port", "The connection must target a write property row.", wirePath(edge.id));
+                    edge.to = found->second;
+                }
+                std::set<PortKey> aliases;
+                while (objectProperties.contains(edge.from.nodeId)) {
+                    const PortKey key{edge.from.nodeId, edge.from.portId};
+                    const auto found = outputs.find(key);
+                    if (found == outputs.end() || !aliases.insert(key).second)
+                        refuse("class.property_port", "The connection needs an available property output.", wirePath(edge.id));
+                    edge.from = found->second;
+                }
+            }
+            result.document.diagramNodes.insert(result.document.diagramNodes.end(),
+                std::make_move_iterator(calls.begin()), std::make_move_iterator(calls.end()));
+        }
         for(auto &node:result.document.diagramNodes)if(node.classOperation) {
             const auto op=*node.classOperation;const auto origin=node.id;
             node.classOperation.reset();
@@ -371,6 +612,27 @@ DraftClassProjection projectDraftClassOperations(const FrogDraftData &authored,c
                 }
             };
             if(op.kind==ClassOperationKind::StaticCall){configureCall(node,declaration);continue;}
+            if (op.kind == ClassOperationKind::ParentCall) {
+                const auto target = hierarchy.parentImplementation(declaration);
+                if (!target) refuse("class.parent_call_context", "The overriding member has no ancestor implementation.", path(origin));
+                const auto *parent = hierarchy.findMethod(*target);
+                const auto translate = [&](DiagramEdgeEndpoint &endpoint, bool input) {
+                    if (endpoint.nodeId != origin) return;
+                    const auto from = std::find_if(declared->ports.begin(), declared->ports.end(),
+                        [&](const auto &slot) { return slot.publicPortId == endpoint.portId && slot.input == input; });
+                    if (from == declared->ports.end()) refuse("class.connector_stale", "Unknown override connector.", path(origin));
+                    const auto to = std::find_if(parent->ports.begin(), parent->ports.end(),
+                        [&](const auto &slot) { return slot.slot == from->slot; });
+                    if (to == parent->ports.end()) refuse("class.override_signature", "Missing corresponding parent connector.", path(origin));
+                    endpoint.portId = to->publicPortId;
+                };
+                for (auto &edge : result.document.diagramEdges) {
+                    translate(edge.from,false);
+                    translate(edge.to,true);
+                }
+                configureCall(node, *target);
+                continue;
+            }
             const auto plan=hierarchy.planDynamicCall(op.owner.id,declaration,caller,path(origin));
             if(!plan)refuse("class.dynamic_dispatch","The original dynamic slot has no valid concrete implementations.",path(origin));
             const auto receiver=std::find_if(declared->ports.begin(),declared->ports.end(),[](const auto &p){return p.kind==ClassPortKind::Object&&p.input;});

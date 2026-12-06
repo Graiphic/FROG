@@ -6,6 +6,9 @@ namespace frog::native_engine {
 inline std::string_view canonicalNumericBitReinterpretationMigrationIdentity(std::string_view id)noexcept{
     namespace b=runtime::numeric_aggregate::bit_reinterpretation;if(b::supports(id))return id;
     if(id.starts_with("frog.studio."))id.remove_prefix(12);
+    // The authored Coerce To Type receiver converts the wire first. The
+    // execution primitive then transfers identical bits at the model type.
+    if(id=="numeric.conversion.coerce_to_type")id="numeric.data_manipulation.reinterpret_number";
     for(const auto &c:b::contracts)if(c.catalog==id)return c.id;return {};
 }
 inline bool canonicalNumericBitReinterpretationSignatureValid(std::string_view id,

@@ -249,6 +249,15 @@ Revision 6 records `studio_application_control` with profile
 `close`, `expected_class`, complete `value_schema`, symbolic `target`, ordered
 property rows, `method_id` and parameter bindings.
 
+A record of kind `reference` can carry the optional Boolean
+`declared_reference_class`. Writers emit `true` when the expected class was
+explicitly selected. If omitted, the reader uses the historical default of
+`false`. This field is separate from the symbolic target. It can describe an
+unbound reference and does not resolve an instance by itself. Readers must
+preserve the complete value schema, including the fields and choices of strict
+reference types. This field uses the existing authoring profile and does not
+raise the required draft revision.
+
 The target distinguishes `unbound`, `this_frog`, `this_application`,
 `front_panel` and `widget`, with document/widget identity. It is not a persisted
 OS pointer. Complete schema includes canonical type, choice kind, field names,
@@ -275,6 +284,10 @@ Front Panel references and reference-valued Cluster fields retain their complete
 value schema. Use the relevant product receipt for supported widget and field
 combinations. Reference-node wiring, widget authoring and runtime use each require
 their own evidence.
+
+A typed reference input can store an empty default. The expected class and
+the value schema describe the accepted references. When an invocation supplies
+a compatible reference, that value identifies the object used for the call.
 
 Revision 7 retains `studio_connectivity`, `studio_native_call` and .NET reference
 metadata with their exact signatures and owner/lifetime requirements. Assembly

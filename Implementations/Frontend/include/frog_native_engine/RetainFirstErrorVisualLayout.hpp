@@ -6,18 +6,13 @@
 
 namespace frog::native_engine {
 
-// Logical diagram units, shared by layout, ports and the repeated SVG artwork.
-// The supplied artwork's X coordinates are authored in a 72-unit viewBox;
-// only that horizontal coordinate system is converted, never the row pitch.
+// Logical diagram units shared by the node, its real terminals and its SVG.
 struct RetainFirstErrorVisualLayout {
     static constexpr double width = 48.0;
-    static constexpr double artworkWidth = 72.0;
-    static constexpr double artworkScaleX = width / artworkWidth;
     static constexpr double rowPitch = 18.0;
     static constexpr double legacyRowPitch = 24.0;
     static constexpr double inputX = 2.0;
     static constexpr double outputX = width - inputX;
-    static constexpr double collectorX = 52.0 * artworkScaleX;
     unsigned inputCount;
 
     explicit constexpr RetainFirstErrorVisualLayout(unsigned count = 2) noexcept
@@ -38,8 +33,7 @@ struct RetainFirstErrorVisualLayout {
     }
     constexpr double height() const noexcept { return inputCount * rowPitch; }
     constexpr double inputY(unsigned row) const noexcept { return (row + .5) * rowPitch; }
-    constexpr double outputY() const noexcept { return height() / 2; }
-    static constexpr double artworkX(double logicalX) noexcept { return logicalX / artworkScaleX; }
+    constexpr double outputY() const noexcept { return inputY(0); }
 };
 
 }

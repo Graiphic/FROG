@@ -28,6 +28,9 @@ struct CapturedClassProgram {
 // No host-supplied interface, directory scan or filename-derived identity.
 // This is a source contract check; ordinary Frontend admission still checks
 // the member body and derives FIR through the existing Sub-FROG projection.
+enum class ClassCapturePurpose { Execution, Authoring };
 [[nodiscard]] CapturedClassProgram captureClassProgram(
     std::span<const ClassDependencyRoot>,const DraftDependencyResolver &);
+[[nodiscard]] CapturedClassProgram captureClassProgram(
+    std::span<const ClassDependencyRoot>,const DraftDependencyResolver &,ClassCapturePurpose);
 }

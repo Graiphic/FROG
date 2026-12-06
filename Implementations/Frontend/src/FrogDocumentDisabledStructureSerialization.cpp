@@ -26,11 +26,18 @@ std::string serializeDisabledStructureProperties(
         output << "{\n";
         appendIndent(output, indent + 2);
         output << "\"id\": "; appendJsonString(output, id); output << ",\n";
-        appendIndent(output, indent + 2);
-        output << "\"activation\": ";
-        appendJsonString(output, activation);
-        output << ",\n";
-        if (!node.disabledStructureRegions.empty()) {
+        if (!activation.empty()) {
+            appendIndent(output, indent + 2);
+            output << "\"activation\": ";
+            appendJsonString(output, activation);
+            output << ",\n";
+        }
+        if (isTypeSpecializationStructure(node)) {
+            appendIndent(output, indent + 2);
+            output << "\"subdiagram_label_text\": ";
+            appendJsonString(output, region->subdiagramLabelText);
+            output << ",\n";
+        } else if (!node.disabledStructureRegions.empty()) {
             appendIndent(output, indent + 2);
             if (region) {
                 output << "\"studio_region_id\": "; appendJsonString(output, region->id); output << ",\n";
@@ -49,11 +56,16 @@ std::string serializeDisabledStructureProperties(
     }
     // The public profile requires precisely these two buckets. Extra authoring
     // regions live in an extension, never duplicated (including nested bodies).
-    appendRegion(kDisabledStructureEnabledRegionId, enabled, "enabled", true);
-    appendRegion(kDisabledStructureDisabledRegionId, disabled, "disabled", false);
+    if (isTypeSpecializationStructure(node)) {
+        for (std::size_t i = 0; i < node.disabledStructureRegions.size(); ++i)
+            appendRegion(regions[i].id, &regions[i], {}, i + 1 < regions.size());
+    } else {
+        appendRegion(kDisabledStructureEnabledRegionId, enabled, "enabled", true);
+        appendRegion(kDisabledStructureDisabledRegionId, disabled, "disabled", false);
+    }
     appendIndent(output, indent);
     output << "],\n";
-    if (!node.disabledStructureRegions.empty()) {
+    if (!isTypeSpecializationStructure(node) && !node.disabledStructureRegions.empty()) {
         appendIndent(output, indent); output << "\"studio_disabled_regions\": [";
         for (std::size_t i = 0; i < regions.size(); ++i) {
             if (i) output << ',';

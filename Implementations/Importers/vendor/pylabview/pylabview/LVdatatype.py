@@ -2865,6 +2865,30 @@ class TDObjectSingleContainer(TDObjectContainer):
         return ret
 
 
+class TDObjectSet(TDObjectSingleContainer):
+    """A Set descriptor contains one flat element-type index and an optional label."""
+
+    def parseRSRCData(self, bldata):
+        self.otype, self.oflags, size = TDObject.parseRSRCDataHeader(bldata)
+        index_start = bldata.tell()
+        client, _ = self.parseRSRCIndexedTD(bldata)
+        index_end = bldata.tell()
+        index_size = 4 if bldata.getvalue()[index_start:index_start + 1] >= b'\x80' else 2
+        if index_end - index_start != index_size or size != len(bldata.getvalue()):
+            raise ValueError("Invalid LabVIEW Set descriptor size or element index.")
+        self.clients = [client]
+        if self.oflags & TYPEDESC_FLAGS.HasLabel.value:
+            label_size = bldata.read(1)
+            if not label_size:
+                raise EOFError("LabVIEW Set descriptor has no declared label.")
+            self.label = bldata.read(label_size[0])
+            if len(self.label) != label_size[0]:
+                raise EOFError("LabVIEW Set descriptor ended inside its label.")
+        if bldata.read() not in (b'', b'\0'):
+            raise ValueError("Unknown LabVIEW Set descriptor suffix.")
+        self.raw_data_updated = False
+
+
 def tdEnToName(tdEn):
     """ Return text name for TD_FULL_TYPE element
 
@@ -3419,6 +3443,7 @@ def newTDObject(vi, blockref, idx, obj_flags, obj_type, po):
         TD_FULL_TYPE.Function: TDObjectFunction,
         TD_FULL_TYPE.TypeDef: TDObjectTypeDef,
         TD_FULL_TYPE.PolyVI: TDObjectPolyVI,
+        0x73: TDObjectSet,
     }.get(obj_type, None)
     if ctor is None:
         # If no specific constructor - go by general type

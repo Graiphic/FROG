@@ -48,9 +48,23 @@ std::optional<ClassCallTarget> CapturedClassProgram::attributeMember(std::string
     return found==methods.end()?std::nullopt:std::optional{found->declaration};
 }
 CapturedClassProgram captureClassProgram(std::span<const ClassDependencyRoot> roots,const DraftDependencyResolver &resolver) {
+    return captureClassProgram(roots, resolver, ClassCapturePurpose::Execution);
+}
+
+CapturedClassProgram captureClassProgram(std::span<const ClassDependencyRoot> roots,
+    const DraftDependencyResolver &resolver, ClassCapturePurpose purpose) {
     CapturedClassProgram result;
     result.classes=captureClassHierarchy(roots,resolver);
     if(!result.classes.hierarchy||!result.classes.issues.empty())return result;
+    if (purpose == ClassCapturePurpose::Execution) {
+        result.issues = result.classes.hierarchy->missingRequiredOverrides();
+        for (auto &issue : result.issues) {
+            const auto source = std::find_if(result.classes.definitions.begin(), result.classes.definitions.end(),
+                [&](const auto &definition) { return definition.identity == issue.classId; });
+            if (source != result.classes.definitions.end()) issue.sourceUri = source->canonicalUri;
+        }
+        if (!result.issues.empty()) return result;
+    }
     constexpr std::size_t maximumBytes=64U*1024U*1024U,maximumMethods=1024;
     std::size_t totalBytes=0;
     for(const auto &definition:result.classes.definitions)totalBytes+=definition.bytes->size();
@@ -112,6 +126,17 @@ CapturedClassProgram captureClassProgram(std::span<const ClassDependencyRoot> ro
                 failure.relatedPointer="/interface";result.issues.push_back(std::move(failure));
             }
             if(!failures.empty())continue;
+            // A call in a contingent region cannot discharge an unconditional obligation.
+            if (purpose == ClassCapturePurpose::Execution && result.classes.hierarchy->requiresParentCall(target) &&
+                std::none_of(document->diagramNodes.begin(), document->diagramNodes.end(), [&](const auto &node) {
+                    return node.classOperation && node.diagramOwnerStructureId.empty() && node.diagramOwnerRegionId.empty() &&
+                        node.classOperation->kind == ClassOperationKind::ParentCall &&
+                        node.classOperation->owner.id == owner->id && node.classOperation->memberId == method.id;
+                })) {
+                issue("class.parent_call_required", owner->name + "." + method.name +
+                    " must call its parent implementation at the root of its diagram.", captured.canonicalUri, "/diagram");
+                continue;
+            }
             // The resolver's identity/revision describe a source snapshot.
             // Nominal member identity/revision come from verified source bytes.
             result.methods.push_back({target,std::move(captured),std::move(connector),

@@ -12,7 +12,7 @@ enum class ApplicationControlTargetKind { Unbound, ThisFrog, ThisApplication, Fr
 enum class ApplicationControlPropertyMode { Read, Write };
 inline bool applicationControlCastReference(const binding::TypeRef &type) {
     return type.kind==binding::TypeKind::Reference && type.known() &&
-        (type.name=="frog.object" || binding::referenceClassAssignable(type.name,"frog.control"));
+        (type.name=="frog.object" || type.name=="frog.gobject" || binding::referenceClassAssignable(type.name,"frog.control"));
 }
 struct ApplicationControlTarget {
     ApplicationControlTargetKind kind = ApplicationControlTargetKind::Unbound;
@@ -42,6 +42,8 @@ struct ApplicationControlNode {
     std::vector<ApplicationControlPropertyRow> properties;
     std::string methodId;
     std::vector<ApplicationControlParameterBinding> parameters;
+    // Explicit editor choice. Historical linked literals may infer their class from the target.
+    bool declaredReferenceClass = false;
     bool operator==(const ApplicationControlNode &) const = default;
 };
 

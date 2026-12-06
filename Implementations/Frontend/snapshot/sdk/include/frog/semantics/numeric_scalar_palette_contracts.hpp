@@ -14,16 +14,18 @@ namespace numeric=studio_numeric;
 enum class Kind {QuotientRemainder,Sign,Scale,MaxMin,InRange,LogicalShift,Rotate,
     CarryLeft,CarryRight,Split,Join,SwapBytes,SwapWords,MantissaExponent,
     Subtract,Multiply,Divide,Increment,Decrement,Negate,Absolute,Round,Floor,Ceil,
-    Square,SquareRoot,Reciprocal};
+    Square,SquareRoot,Reciprocal,ColorToRgb};
 struct Spec {
     std::string_view id,catalog;
     Kind kind;
     std::array<std::string_view,16> inputs;
-    std::array<std::string_view,2> outputs;
+    std::array<std::string_view,4> outputs;
     bool includeLower=false,includeUpper=false;
     unsigned minimumInputs=0; // zero means the exact fixed input list
 };
-inline constexpr std::array<Spec,30> specs{{
+inline constexpr std::array<Spec,31> specs{{
+    {"frog.studio.numeric.color_to_rgb.windows.v1","numeric.color_to_rgb",Kind::ColorToRgb,
+     {"color"},{"resolved_color","red","green","blue"}},
     {"frog.studio.numeric.quotient_remainder.owned.v1","numeric.quotient_remainder",Kind::QuotientRemainder,{"x","y"},{"quotient","remainder"}},
     {"frog.studio.numeric.sign.owned.v1","numeric.sign",Kind::Sign,{"in"},{"result"}},
     {"frog.studio.numeric.scale_power_two.owned.v1","numeric.scale_power_two",Kind::Scale,{"x","n"},{"result"}},
@@ -81,7 +83,7 @@ inline std::size_t count(const auto &ids) noexcept {
 template<class Port> struct SignatureFor {
     const Spec *spec=nullptr;
     std::array<const Port *,16> inputs{};
-    std::array<const Port *,2> outputs{};
+    std::array<const Port *,4> outputs{};
     rt::ValueType common;
     std::size_t inputCount=0;
 };
@@ -153,7 +155,13 @@ inline SignatureFor<Port> signature(std::string_view operation,std::span<const P
             (spec.kind==Kind::Join&&(!isInteger(s.inputs[1]->type)||s.inputs[1]->type.bitWidth<8)))
             fail("signature_invalid","This data manipulation operation requires an exact 8/16/32/64-bit integer representation.");
     }
-    if(spec.kind==Kind::Split) {
+    if(spec.kind==Kind::ColorToRgb) {
+        const auto u32=rt::valueTypeFromCanonicalName("u32");
+        const auto u8=rt::valueTypeFromCanonicalName("u8");
+        expect(s.inputs[0],u32);
+        expect(s.outputs[0],u32);
+        for(std::size_t i=1;i<s.outputs.size();++i)expect(s.outputs[i],u8);
+    } else if(spec.kind==Kind::Split) {
         const auto width=(std::max)(8U,static_cast<unsigned>(s.common.bitWidth)/2U);
         const auto out=rt::valueTypeFromCanonicalName("u"+std::to_string(width));
         expect(s.outputs[0],out);expect(s.outputs[1],out);

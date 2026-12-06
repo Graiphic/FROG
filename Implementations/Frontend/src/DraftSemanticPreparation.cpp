@@ -24,6 +24,7 @@
 #include "frog_native_engine/ArrayEditSemantics.hpp"
 #include "frog_native_engine/ReshapeArraySemantics.hpp"
 #include "frog_native_engine/ClusterFunctionBinding.hpp"
+#include "frog_native_engine/FileBinding.hpp"
 #include "frog_native_engine/NativeCall.hpp"
 #include "frog_native_engine/DiagramStructureCatalog.hpp"
 #include "frog_native_engine/DraftFrontendPreparation.hpp"
@@ -32,6 +33,13 @@
 #include "frog_native_engine/DiagramBindingResolver.hpp"
 #include "frog_native_engine/CanonicalScalarNative.hpp"
 #include "frog_native_engine/CanonicalScalarSelection.hpp"
+#include "frog_native_engine/TrigonometricBinding.hpp"
+#include "frog_native_engine/HyperbolicBinding.hpp"
+#include "frog_native_engine/ErrorFunctionsBinding.hpp"
+#include "frog_native_engine/ExponentialIntegralsBinding.hpp"
+#include "frog_native_engine/EllipticBinding.hpp"
+#include "frog_native_engine/HypergeometricBinding.hpp"
+#include "frog_native_engine/ExponentialBinding.hpp"
 #include "frog_native_engine/CanonicalNumericAggregate.hpp"
 #include "frog_native_engine/FunctionBindingCatalog.hpp"
 #include "frog_native_engine/FittingNodeBinding.hpp"
@@ -272,6 +280,7 @@ DraftConnectionInspection inspectDraftTypedConnections(FrogDraftDataView source,
         // arrays may each satisfy logical_tree but have incompatible ranks.
         // Use the same graph-aware candidate check as the visible wire editor.
         const bool pilotSink = (sinkDefinition && sinkDefinition->resolverId == binding::kStudioPolymorphicResolver) ||
+            isFileFunction(sinkNode->type) || isErrorFunctionsFunction(sinkNode->type) || isExponentialIntegralsFunction(sinkNode->type) || isEllipticFunction(sinkNode->type) || isHypergeometricFunction(sinkNode->type) ||
             sinkNode->applicationControl.has_value() ||
             (sinkNode->kind=="frog_call" && sinkPort->valueType=="variant") ||
             sinkNode->kind == "widget_value" || isPolynomialFunction(sinkNode->type) || isDiagramStructureNodeType(sinkNode->type) || isQueueFunction(sinkNode->type) || isEventFunction(sinkNode->type) || isNotifierFunction(sinkNode->type) || isSemaphoreFunction(sinkNode->type) || isRendezvousFunction(sinkNode->type) || isOccurrenceFunction(sinkNode->type);
@@ -458,9 +467,17 @@ CanonicalDraftResolvedTypes resolveCanonicalDraftTypes(FrogDraftDataView documen
     CanonicalDraftResolvedTypes result;result.originalSha256=std::move(sourceSha256);
     for(const auto &node:document.diagramNodes) {
         if(node.kind!="primitive"||!node.constantOwnerNodeId.empty())continue;
-        if(const auto *selection=canonicalScalarSelectionAuthoredContract(node.type)) {
+        const auto *selection=canonicalScalarSelectionAuthoredContract(node.type);
+        const bool exponential=isExponentialFunction(node.type);
+        const auto inputs=selection?selection->inputs:exponential?exponentialInputPortIds(node.type):
+            isHyperbolicFunction(node.type)?hyperbolicInputPortIds(node.type):
+            isErrorFunctionsFunction(node.type)?errorFunctionsInputPortIds(node.type):
+            isExponentialIntegralsFunction(node.type)?exponentialIntegralsInputPortIds(node.type):
+            isEllipticFunction(node.type)?ellipticInputPortIds(node.type):
+            isHypergeometricFunction(node.type)?hypergeometricInputPortIds(node.type):trigonometricInputPortIds(node.type);
+        if(!inputs.empty()) {
             CanonicalDraftScalarResolution resolved;resolved.nodeId=node.id;resolved.authoredOperation=node.type;
-            for(const auto port:selection->inputs) {
+            for(const auto port:inputs) {
                 CanonicalDraftScalarOperandType operand;operand.inputPortId=port;
                 const DiagramEdge *driver=nullptr;bool unique=true;
                 for(const auto &edge:document.diagramEdges)if(edge.to.nodeId==node.id&&edge.to.portId==port){if(driver)unique=false;else driver=&edge;}
@@ -469,7 +486,13 @@ CanonicalDraftResolvedTypes resolveCanonicalDraftTypes(FrogDraftDataView documen
                     if(operand.accepted)operand.valueType=actual.resolution.type.canonical();}
                 resolved.operands.push_back(std::move(operand));
             }
-            result.scalars.push_back(std::move(resolved));continue;
+            // The classic trigonometric FIR admits only DBL and promoted I64/U64.
+            // Retain the actual operand evidence for the composed adapter for other domains.
+            const bool needsComposition=!selection && std::any_of(resolved.operands.begin(),resolved.operands.end(),
+                [typedPromotion=exponential||isErrorFunctionsFunction(node.type)||isExponentialIntegralsFunction(node.type)||isEllipticFunction(node.type)||isHypergeometricFunction(node.type), integral=isExponentialIntegralsFunction(node.type)](const auto &operand){return operand.accepted && operand.complete &&
+                    (!integral || operand.inputPortId=="x") && operand.valueType!="f64" && (typedPromotion || (operand.valueType!="i64" && operand.valueType!="u64"));});
+            if(selection || needsComposition)result.scalars.push_back(std::move(resolved));
+            continue;
         }
         const auto *contract=canonicalScalarNativeContract(canonicalScalarMigrationIdentity(node.type));if(!contract)continue;
         CanonicalDraftScalarResolution resolved;resolved.nodeId=node.id;resolved.authoredOperation=node.type;

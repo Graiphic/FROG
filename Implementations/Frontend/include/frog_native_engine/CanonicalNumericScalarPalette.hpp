@@ -63,7 +63,8 @@ inline bool canonicalNumericScalarPaletteSignatureValid(std::string_view id,
         namespace p=numeric_scalar_palette_detail;using Kind=binding::TypeKind;
         const bool add=id==canonicalNumericAggregateAddId;const auto *spec=p::palette::find(id);if(!spec&&!add)return false;
         const bool scalarOnly=!add&&(spec->kind==p::palette::Kind::LogicalShift||spec->kind==p::palette::Kind::Rotate||
-            spec->kind==p::palette::Kind::CarryLeft||spec->kind==p::palette::Kind::CarryRight);
+            spec->kind==p::palette::Kind::CarryLeft||spec->kind==p::palette::Kind::CarryRight||
+            spec->kind==p::palette::Kind::ColorToRgb);
         const auto refuse=[&](std::string_view why,std::string_view port={}){if(message)*message=why;if(at)*at=port;return false;};
         // Pure Source-schema validation only. It calls neither the Runtime
         // value walker nor canonicalRecordDataType/WorkBudget/LLVM. The one

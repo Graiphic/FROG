@@ -14,11 +14,15 @@
 namespace frog::native_engine::graph {
 
 inline constexpr char classId[] = "frog.widgets.waveform_graph";
+inline constexpr char chartClassId[] = "frog.widgets.waveform_chart";
 inline constexpr char valueType[] = "frog.waveform_graph_value";
 inline constexpr Size minimumSize{240.0, 160.0};
 inline constexpr Size defaultSize{640.0, 400.0};
 inline constexpr std::size_t maximumSeries = 64;
 inline constexpr std::size_t maximumSamples = 1'000'000;
+[[nodiscard]] inline bool isWaveformFamily(std::string_view id) noexcept {
+    return id == classId || id == chartClassId;
+}
 inline constexpr double minimumPlotLegendWidth = 110.0;
 inline constexpr double maximumPlotLegendWidth = 320.0;
 
@@ -32,6 +36,9 @@ struct Series {
     std::vector<double> y;
     double origin = 0.0;
     double step = 1.0;
+    std::vector<double> x; // Optional irregular time coordinates in a transient Chart snapshot.
+    std::vector<std::size_t> breaks; // The index of the first sample after each line break.
+    [[nodiscard]] double sampleX(std::size_t index) const noexcept;
 };
 struct Dataset {
     std::vector<Series> series;
@@ -39,6 +46,8 @@ struct Dataset {
     // remain authoritative for transport, defaults and wide integer samples.
     std::optional<binding::TypeRef> datatype;
     std::shared_ptr<const source::JsonValue> exactSource;
+    std::optional<double> sweepCursor;
+    std::optional<std::pair<double,double>> chartWindow;
 };
 struct Range {
     double minimum = 0.0;
@@ -135,6 +144,18 @@ struct AxisOptions {
     bool visible = true;
     bool operator==(const AxisOptions &) const = default;
 };
+
+enum class ChartUpdateMode : std::uint8_t { Strip, Scope, Sweep };
+struct ChartDesign {
+    std::uint32_t historyLength = 1024;
+    ChartUpdateMode updateMode = ChartUpdateMode::Strip;
+    bool transpose = false;
+    bool stackPlots = false;
+    bool xScroll = false;
+    bool digitalDisplay = false;
+    bool operator==(const ChartDesign &) const = default;
+};
+
 struct Design {
     std::string xLabel = "Time";
     std::string yLabel = "Amplitude";
@@ -154,6 +175,7 @@ struct Design {
     // Logical top-left of the legend relative to its widget. Empty uses the default placement.
     std::optional<Point> legendPosition;
     std::optional<double> legendWidth;
+    std::optional<ChartDesign> chart;
     bool operator==(const Design &) const = default;
 };
 [[nodiscard]] inline const AxisOptions &axisOptions(const Design &design, bool xAxis) noexcept {
@@ -184,9 +206,15 @@ struct State {
 
 [[nodiscard]] std::string validate(const Dataset &data);
 [[nodiscard]] std::string validateType(const binding::TypeRef &type);
+[[nodiscard]] std::string validateChartType(const binding::TypeRef &type);
+[[nodiscard]] bool isChartWaveformType(const binding::TypeRef &type);
+[[nodiscard]] std::string validateInputType(const State &state, const binding::TypeRef &type);
 [[nodiscard]] std::shared_ptr<const Dataset> decodeTypedValue(const binding::TypeRef &type,
     const source::JsonValue &value, std::string *error = nullptr);
+[[nodiscard]] std::shared_ptr<const Dataset> decodeInputValue(const State &state, const binding::TypeRef &type,
+    const source::JsonValue &value, std::string *error = nullptr);
 [[nodiscard]] source::JsonValue emptyValue(const binding::TypeRef &type);
+[[nodiscard]] source::JsonValue emptyInputValue(const State &state, const binding::TypeRef &type);
 // Faithful bridge for the existing sample editor and WFG-1 initial_data.
 [[nodiscard]] binding::TypeRef legacyDataType(const Dataset &data);
 // A legacy source is reconstructed only if its declared shape/timing preserve

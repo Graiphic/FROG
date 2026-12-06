@@ -10,8 +10,8 @@
 namespace frog::native_engine::binding {
 namespace {
 constexpr std::string_view primitiveNames[]{
-    "bool", "i4", "i8", "i16", "i32", "i64", "i128", "u4", "u8", "u16", "u32", "u64", "u128", "biguint",
-    "f8e4m3", "f8e5m2", "f16", "bf16", "f32", "f64", "f80", "f128",
+    "bool", "i2", "i4", "i8", "i16", "i32", "i64", "i128", "u2", "u4", "u8", "u16", "u32", "u64", "u128", "biguint",
+    "f4e2m1", "f8e4m3", "f8e4m3fn", "f8e4m3fnuz", "f8e5m2fnuz", "f8e8m0", "f8e5m2", "f16", "bf16", "f32", "f64", "f80", "f128",
     "c32", "c64", "c80", "c128", "c256", "fxp", "cfx", "decimal", "string", "path", "timestamp", "variant", "refnum"
 };
 std::string quoted(std::string_view text) {
@@ -202,8 +202,29 @@ private:
 };
 } // namespace
 
+const ControlReferenceFamily *controlReferenceFamily(std::string_view classId) noexcept {
+    static constexpr ControlReferenceFamily families[]{
+        {"frog.control.array", "frog.widgets.array_control", "frog.widgets.array_indicator"},
+        {"frog.control.boolean", "frog.widgets.boolean_control", "frog.widgets.boolean_indicator"},
+        {"frog.control.cluster", "frog.widgets.cluster_control", "frog.widgets.cluster_indicator"},
+        {"frog.control.enum", "frog.widgets.enum_control", "frog.widgets.enum_indicator"},
+        {"frog.control.listbox", "frog.widgets.listbox_control", "frog.widgets.listbox_indicator"},
+        {"frog.control.numeric", "frog.widgets.numeric_control", "frog.widgets.numeric_indicator"},
+        {"frog.control.path", "frog.widgets.path_control", "frog.widgets.path_indicator"},
+        {"frog.control.ring", "frog.widgets.ring_control", "frog.widgets.ring_indicator"},
+        {"frog.control.string", "frog.widgets.string_control", "frog.widgets.string_indicator"},
+        {"frog.control.tab", "frog.studio.widgets.tab_control", "frog.studio.widgets.tab_indicator"},
+    };
+    for (const auto &[alias, canonical]:generated::widgets::aliases)
+        if (classId == alias) { classId = canonical; break; }
+    const auto found = std::find_if(std::begin(families), std::end(families), [classId](const auto &family) {
+        return classId == family.id || classId == family.controlClass || classId == family.indicatorClass;
+    });
+    return found == std::end(families) ? nullptr : found;
+}
+
 std::span<const std::string_view> nativeObjectReferenceClasses() noexcept {
-    static constexpr std::string_view classes[]{"frog.object", "frog.control",
+    static constexpr std::string_view classes[]{"frog.object", "frog.gobject", "frog.control",
         "frog.application", "frog.program", "frog.front_panel", "frog.menu",
         "frog.cursor", "frog.graph.cursor", "frog.graph.scale", "frog.graph.plot",
         "frog.text.label", "frog.text.caption", "frog.text.boolean", "frog.pane",
@@ -228,6 +249,7 @@ bool referenceClassAssignable(std::string_view source, std::string_view target) 
         if(id=="frog.control.color_box" || id=="frog.control.timestamp")return "frog.widgets.numeric_control";
         if(id=="frog.control.dropdown_string")return "frog.widgets.string_control";
         if(id=="frog.control.error_cluster")return "frog.widgets.cluster_control";
+        if(id==kPictureRingReferenceClass)return "frog.widgets.ring_control";
         return id;
     };
     const auto sourceBase=specializedBase(source);
@@ -241,9 +263,14 @@ bool referenceClassAssignable(std::string_view source, std::string_view target) 
         const bool historicalRole=target==sourceBase ||
             (sourceBase=="frog.widgets.numeric_control" && target=="frog.widgets.numeric_indicator") ||
             (sourceBase=="frog.widgets.string_control" && target=="frog.widgets.string_indicator") ||
-            (sourceBase=="frog.widgets.cluster_control" && target=="frog.widgets.cluster_indicator");
+            (sourceBase=="frog.widgets.cluster_control" && target=="frog.widgets.cluster_indicator") ||
+            (source==kPictureRingReferenceClass && target=="frog.widgets.ring_indicator");
         if(historicalRole && sourceDefinition!=generated::widgets::definitions.end() && targetDefinition!=generated::widgets::definitions.end())return true;
         source=sourceBase;
+    }
+    if (const auto *family = controlReferenceFamily(source)) {
+        if (target == family->id) return true;
+        if (source == family->id) return target == "frog.control" || target == "frog.gobject" || target == "frog.object";
     }
     const auto found=std::find_if(generated::widgets::definitions.begin(),generated::widgets::definitions.end(),
         [source](const auto &definition){return definition.classId==source;});
@@ -255,6 +282,9 @@ bool referenceClassAssignable(std::string_view source, std::string_view target) 
     if (sourceWidget && source == target) return true;
     if (target == "frog.control") return hiddenValueWidget ||
         (generatedWidget && found->terminal.direction!=WidgetTerminalDirection::None);
+    if (target == "frog.gobject")
+        return sourceWidget || source=="frog.control" || source=="frog.front_panel" ||
+            source=="frog.pane" || source=="frog.graph.scale";
     if (target == "frog.object") {
         const auto classes=nativeObjectReferenceClasses();
         return sourceWidget || std::find(classes.begin(),classes.end(),source)!=classes.end();
@@ -343,8 +373,8 @@ bool TypeRef::known() const {
 }
 bool TypeRef::integer() const {
     return kind == TypeKind::Primitive &&
-        (name == "i4" || name == "i8" || name == "i16" || name == "i32" || name == "i64" || name == "i128" ||
-         name == "u4" || name == "u8" || name == "u16" || name == "u32" || name == "u64" || name == "u128" || name == "biguint");
+        (name == "i2" || name == "i4" || name == "i8" || name == "i16" || name == "i32" || name == "i64" || name == "i128" ||
+         name == "u2" || name == "u4" || name == "u8" || name == "u16" || name == "u32" || name == "u64" || name == "u128" || name == "biguint");
 }
 bool TypeRef::numeric() const {
     return kind == TypeKind::Primitive && known() && name != "bool" && name != "string" &&

@@ -204,6 +204,7 @@ void appendConfiguration(std::ostringstream &out,const ApplicationControlNode &c
     appendIndent(out,n);out << "\"studio_application_control\": {\n";
     appendJsonField(out,n+1,"profile","frog.studio.application_control@1");
     appendJsonField(out,n+1,"kind",kindToken(c.kind));appendJsonField(out,n+1,"expected_class",c.expectedClass);
+    if(c.declaredReferenceClass)appendJsonBooleanField(out,n+1,"declared_reference_class",true);
     appendIndent(out,n+1);out << "\"value_schema\": ";appendType(out,c.valueType,n+1);out << ",\n";
     appendIndent(out,n+1);out << "\"target\": {\n";
     appendJsonField(out,n+2,"kind",targetToken(c.target.kind));appendJsonField(out,n+2,"owner_document",c.target.ownerDocumentId);
@@ -238,6 +239,11 @@ std::optional<ApplicationControlNode> readConfiguration(const JsonValue &value,s
     else return fail("Unknown operation kind.");
     const auto cls=jsonStringField(*v,"expected_class");if(!cls || cls->empty())return fail("Missing expected class.");
     c.expectedClass=*cls;
+    if(v->member("declared_reference_class")) {
+        const auto declared=jsonBooleanField(*v,"declared_reference_class");
+        if(!declared || c.kind!=ApplicationControlKind::Reference)return fail("Invalid declared reference class flag.");
+        c.declaredReferenceClass=*declared;
+    }
     const auto *schema=objectField(*v,"value_schema");std::string why;
     if(!schema || !decodeType(*schema,c.valueType,why,policy))return fail(why.empty()?"Missing schema.":why);
     const auto *target=objectField(*v,"target");if(!target)return fail("Missing symbolic target.");

@@ -7,6 +7,7 @@
 namespace frog::native_engine::graph {
 namespace {
 bool emptyInitialValue(const State &state) {
+    if (state.design.chart) return !state.preservedSource;
     if (std::any_of(state.initialData.series.begin(), state.initialData.series.end(),
             [](const auto &series) { return !series.y.empty(); })) return false;
     try {
@@ -26,7 +27,7 @@ bool synchronizeTypes(std::vector<DiagramNode> &nodes, std::span<const DiagramEd
     for (auto &node : nodes) {
         if (node.kind != "widget_value") continue;
         const auto *widget = canvas.widgetById(node.widgetId);
-        if (!widget || widget->classId != classId || !widget->waveformGraph || widget->waveformGraph->preservedSource ||
+        if (!widget || !isWaveformGraphWidget(*widget) || !widget->waveformGraph || widget->waveformGraph->preservedSource ||
             widget->role != "indicator" || widget->waveformGraph->datatypeExplicit ||
             widget->typeDefinition || !emptyInitialValue(*widget->waveformGraph)) continue;
         if (widget->defaultData) {
@@ -42,13 +43,13 @@ bool synchronizeTypes(std::vector<DiagramNode> &nodes, std::span<const DiagramEd
         if (!connection) continue;
         const auto source = types.resolve(connection->from);
         if (!source.complete || !source.resolution.accepted() ||
-            !validateType(source.resolution.type).empty()) continue;
+            !validateInputType(*widget->waveformGraph,source.resolution.type).empty()) continue;
         const auto &type = source.resolution.type;
         const auto canonical = type.canonical();
         if (binding::fullTypeEqual(type, widget->waveformGraph->datatype) &&
             widget->valueType == canonical && node.type == canonical && node.valueType == canonical) continue;
         auto next = *widget;
-        if (!setTypedInitialData(*next.waveformGraph, type, emptyValue(type))) continue;
+        if (!setTypedInitialData(*next.waveformGraph, type, emptyInputValue(*next.waveformGraph,type))) continue;
         next.valueType = canonical;
         if (widget->defaultData) {
             next.defaultData.reset();

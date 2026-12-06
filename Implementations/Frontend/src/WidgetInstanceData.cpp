@@ -9,6 +9,7 @@
 #include "frog_native_engine/ReferenceWidget.hpp"
 #include "frog_native_engine/TabControl.hpp"
 #include "frog_native_engine/NumericValueLexeme.hpp"
+#include "frog_native_engine/Float80Text.hpp"
 #include "frog_native_engine/PreparedWidgetValueAssignment.hpp"
 #include "frog_native_engine/RingItemIdentity.hpp"
 #include "frog_native_engine/PictureRing.hpp"
@@ -161,7 +162,7 @@ bool isPictureWidget(const WidgetInstance &widget) noexcept {
 }
 
 bool isWaveformGraphWidget(const WidgetInstance &widget) noexcept {
-    return widget.classId == graph::classId;
+    return graph::isWaveformFamily(widget.classId);
 }
 
 bool isXYGraphWidget(const WidgetInstance &widget) noexcept {
@@ -361,6 +362,11 @@ void materializeArrayScalarElementValue(
         return;
     }
     if (value->kind == ArrayElementValueKind::Widget) return;
+    if (widget.valueType == "f80") {
+        if (value->kind == ArrayElementValueKind::Number || value->kind == ArrayElementValueKind::String)
+            static_cast<void>(setWidgetNumericExtendedValueLexeme(widget, value->displayValue));
+        return;
+    }
     if (isStringWidget(widget)) {
         static_cast<void>(setWidgetStringValue(widget, value->displayValue));
         return;
@@ -449,6 +455,12 @@ std::optional<ArrayElementValue> prepareArrayScalarElementValue(
     next.defined = true;
     if (isNumericWidget(elementWidget)) {
         next.kind = ArrayElementValueKind::Number;
+        if (elementWidget.valueType == "f80") {
+            const auto &text = elementWidget.initialValue;
+            if (elementTemplate.valueType != "f80" || !text || !float80::parse(*text)) return std::nullopt;
+            next.displayValue = *text;
+            return next;
+        }
         const double numeric = widgetNumericValue(elementWidget);
         if (numericCanonicalValueTypeIsComplex(elementWidget.valueType)) {
             if (elementWidget.valueType != elementTemplate.valueType) return std::nullopt;
@@ -772,6 +784,7 @@ std::string_view widgetPathValue(const WidgetInstance &widget) noexcept {
     if (!isPathWidget(widget)) {
         return {};
     }
+    if (widget.pathNotAPath) return "<Not A Path>";
     if (widget.supportTextValue.has_value()) {
         return widget.supportTextValue.value();
     }
@@ -826,15 +839,17 @@ bool setWidgetPathValue(WidgetInstance &widget, std::string text) {
     if (!isPathWidget(widget)) {
         return false;
     }
+    const bool wasNotAPath = widget.pathNotAPath;
+    widget.pathNotAPath = false;
     if (text == "C:/FROG/hello_world.txt") {
         if (!widget.supportTextValue.has_value()) {
-            return false;
+            return wasNotAPath;
         }
         widget.supportTextValue.reset();
         return true;
     }
     if (widget.supportTextValue.has_value() && widget.supportTextValue.value() == text) {
-        return false;
+        return wasNotAPath;
     }
     widget.supportTextValue = std::move(text);
     return true;
@@ -1027,6 +1042,11 @@ WidgetInstance makeWidgetData(
     } else if (isWaveformGraphWidget(widget)) {
         widget.waveformGraph = graph::State{};
         widget.waveformGraph->design.legendRows = 1;
+        if (widget.classId == graph::chartClassId) {
+            widget.waveformGraph->design.chart.emplace();
+            widget.waveformGraph->design.autoscaleX = false;
+            widget.waveformGraph->datatype = binding::TypeRef::primitive("f64");
+        }
     } else if (isPictureWidget(widget)) {
         widget.pictureDisplay = PictureDisplayState{};
         widget.pictureDisplay->width=picture_data::axisForBounds(bounds.width);

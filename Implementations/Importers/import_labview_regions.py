@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Project saved LabVIEW structure ownership and proven ports into an editable Draft."""
 
-from import_labview_structured import boundary_port, structure
+from import_labview_structured import boundary_port, operation, structure
 
 
 STRUCTURE_KINDS = {
@@ -309,6 +309,61 @@ def unwired_panel_close_data(graph, region, types, wired):
     return candidates[0] if len(candidates) == 1 else None
 
 
+def value_change_data(graph, region, widget, types, signal_uses):
+    """Project the NI Boolean payload rows of an already qualified Value Change case."""
+    if widget.get("role") != "control" or widget.get("valueType") != "bool":
+        return None
+    diagram = graph.diagrams[region]
+    shelves = [graph.nodes[uid] for uid in diagram.nodes if graph.nodes[uid].kind == "eventDataNode"]
+    if len(shelves) != 1:
+        return None
+    node = shelves[0]
+    aggregate = node.fields.get("dcoAgg")
+    rows = node.fields.get("dcoList")
+    binding = graph.bindings.get(aggregate.uid) if aggregate else None
+    if not binding or binding.type_label != "Event Data" or not rows or not 1 <= len(rows.children) <= 2:
+        return None
+    schema = types.schema(binding)
+    if not schema or schema.family != "Cluster" or len(node.terminals) != len(rows.children) + 1:
+        return None
+    terminals = {}
+    for uid in node.terminals:
+        terminal = graph.terminals.get(uid)
+        if (not terminal or terminal.owner != node.uid or terminal.diagram != region or
+                terminal.direction != "source" or terminal.binding in terminals):
+            return None
+        terminals[terminal.binding] = terminal
+    if set(terminals) != {binding.uid, *(row.uid for row in rows.children)}:
+        return None
+    # The complete NI cluster is not a native Event Data row. Keep the original
+    # node visible for review if that aggregate is used, even alongside NewVal.
+    if signal_uses.get(terminals[binding.uid].uid):
+        return None
+
+    payload = {b"OldVal": "old_value", b"NewVal": "new_value"}
+    labels = [child.field_label() for child in schema.children]
+    fields, ports = [], {}
+    for row in rows.children:
+        selected = graph.bindings.get(row.uid)
+        index = selected.fields["i"].value if selected and "i" in selected.fields else None
+        if not selected or selected.kind != "nmxDCO" or not isinstance(index, int) or not 0 <= index < len(labels):
+            return None
+        label = labels[index]
+        field = payload.get(label)
+        # NI counts the saved alignment slot in this index. Resolve the label
+        # through the aggregate schema and check the selected terminal binding.
+        if (not field or field in fields or labels.count(label) != 1 or schema.children[index].family != "Boolean"
+                or selected.type_label != label.decode("ascii") or types(selected) != "bool"):
+            return None
+        terminal = terminals[row.uid]
+        if any(signal.diagram != region or signal.source != terminal.uid or not signal.targets
+               for signal in signal_uses.get(terminal.uid, ())):
+            return None
+        fields.append(field)
+        ports[terminal.uid] = (f"lv-node-{diagram.owner}", "event_data." + field)
+    return node.uid, fields, ports
+
+
 def _single_dynamic_events(graph, node, types):
     # The LV20 index 2 selects the sole User Event nested in this one-field
     # source cluster. Other layouts require resolving their own index table.
@@ -384,7 +439,24 @@ def _native_endpoints(node, target, binding, exterior, interior, dtype, wired, n
     if port in NATIVE_TERMINALS:
         key, native_type, role, outer, inner, read_only = NATIVE_TERMINALS[port]
         target["structure_terminals"][key] = _terminal_record(native_type, role, outer, inner, read_only)
-        if dtype != native_type and not unused_counter:
+        signed_for_counter = (
+            node.kind == "forLoop" and dtype == "i32" and port in ("iteration", "count") and
+            len(target["regions"]) == 1 and len(interior) == 1 and interior[0].direction == "source" and
+            (not exterior if port == "iteration" else len(exterior) == 1 and exterior[0].direction == "sink"))
+        if signed_for_counter and interior[0].uid in wired:
+            # GS accepts I32 on the exterior N receiver. Its body exposes I64;
+            # preserve the original I32 before any branch of this NI wire.
+            adapter = f"lv-body32-{binding.uid}"
+            body = target["regions"][0]["diagram"]
+            left, top = binding.bounds[:2] if binding.bounds else (0, 0)
+            catalog = "numeric.conversion.to_i32"
+            body["nodes"].append(operation(adapter, "frog.studio." + catalog, catalog,
+                                           layout={"x": left + 20, "y": top, "width": 40, "height": 24}))
+            body["edges"].append({"id": f"lv-index-edge-{binding.uid}",
+                                  "from": {"node": target["id"], "port": output_inner},
+                                  "to": {"node": adapter, "port": "value"}})
+            ports[interior[0].uid] = (adapter, "result")
+        elif dtype != native_type and not signed_for_counter and not unused_counter:
             notes.append(_note(node, "native_boundary_type_differs", "The native port's type differs from the saved terminal type.",
                                binding_uid=binding.uid, source_type=dtype, native_type=native_type))
     if binding.kind == "eventDynDCO":
@@ -437,12 +509,16 @@ def loop_tunnel_modes(graph, types):
                for uid in signal.endpoints}
     found = {}
     for b in graph.bindings.values():
-        if b.kind != "lpTun" or b.flags not in (0x800, 0x801, 0x01000800, 0x01000801) or len(b.terminals) != 2:
+        if b.kind != "lpTun" or len(b.terminals) != 2:
             continue
         owner = graph.nodes.get(b.owner)
-        indexed = bool(b.flags & 0x01000000)
         if not owner or owner.kind not in ("forLoop", "whileLoop") or len(owner.regions) != 1:
             continue
+        enum_input = (b.flags == 0x40800 and owner.kind == "forLoop" and
+                      b.type_kind == "UnitUInt16" and bool(b.enum_labels))
+        if not enum_input and b.flags not in (0x800, 0x801, 0x01000800, 0x01000801):
+            continue
+        indexed = bool(b.flags & 0x01000000)
         element = array_type(b) if indexed else types(b)
         if not element or element == "unknown" or (indexed and owner.kind != "forLoop"):
             continue

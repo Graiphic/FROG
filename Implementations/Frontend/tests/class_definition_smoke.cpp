@@ -8,6 +8,8 @@
 #include "frog_native_engine/ClassAuthoring.hpp"
 #include "frog_native_engine/DraftInterfaceInspection.hpp"
 #include "frog_native_engine/DiagramBindingResolver.hpp"
+#include "frog_native_engine/WidgetTypedValueSource.hpp"
+#include "frog_native_engine/WidgetBindingType.hpp"
 
 #include <algorithm>
 #include <array>
@@ -27,6 +29,47 @@ void check(bool condition, const char *message) {
 
 source::JsonValue value(std::string_view text) {
     return source::parseJson(text, nullptr, source::JsonNumberPolicy::PreserveLexeme).value();
+}
+
+void emptyObjectControlDefault() {
+    constexpr std::string_view uri="fixture:/entry.frog";
+    constexpr std::string_view draft=R"({"format":"frog.document.draft","draft_revision":10,"language":"FROG",
+        "title":"Entry control","classes":[{"id":"comparator","path":"Compare.fclass","revision":1}],
+        "frontPanel":{"widgets":[{"id":"compare","classId":"frog.widgets.variant_control",
+        "label":"Comparator","role":"control","valueType":"object<\"comparator\">",
+        "bounds":{"x":0,"y":0,"width":80,"height":24}}]},"diagram":{"nodes":[],"edges":[]}})";
+    ClassDefinition definition{"comparator", "Comparator", 1, {}, {}, {}};
+    const DraftDependencyResolver resolver=[&](const DraftDependencyRequest &request) {
+        if(request.kind!=DraftDependencyKind::ClassDefinition||request.authoredReference!="Compare.fclass")
+            return DraftDependencyResult{};
+        return DraftDependencyResult{DraftDependencyState::Present,"fixture:/Compare.fclass","comparator","1",{},
+            std::make_shared<const std::string>(writeClassDefinition(definition)),{}};
+    };
+    const auto project=[&](std::string_view text) {
+        auto source=readFrogDraftData(text);
+        check(source.has_value(),"An entry Object control is unreadable");
+        auto closure=captureDraftClassProgram(*source,uri,resolver);
+        check(closure.accepted(),"Entry Object control dependency could not be captured");
+        return projectDraftClassOperations(*source,value(text),closure,uri,hashing::sha256Hex(text),resolver,true);
+    };
+    const auto projected=project(draft);
+    check(projected.accepted(),"An empty nominal class control must accept its declared default");
+    const auto *widget=projected.document.widgets.widgetById("compare");
+    const auto initial=widget?typedWidgetSourceValue(*widget):std::nullopt;
+    check(initial&&initial->member("class:concrete")&&initial->member("class:concrete")->string=="1"&&widget->defaultData,
+        "The entry control must carry a checked class record instead of a zero discriminator");
+    const auto reopened=readFrogDraftData(draft);
+    check(reopened&&project(serializeFrogDraftData(*reopened)).accepted(),"Reopening the nominal control lost its default");
+    auto invalid=std::string(draft);
+    const auto at=invalid.find("\"bounds\"");
+    invalid.insert(at,R"("props":{"variant.payload":"{\"value\":false}"},)");
+    auto rejected=project(invalid);
+    check(!rejected.accepted()&&rejected.issues.front().code=="class.object_factory_required",
+        "A Variant payload must not initialize a nominal Object control");
+    definition.fields.push_back({"offset","Offset",TypeRef::primitive("i64"),value("4")});
+    rejected=project(draft);
+    check(!rejected.accepted()&&rejected.issues.front().code=="class.object_factory_required",
+        "Object controls with private data still require a verified initializer");
 }
 
 ClassMethod measure(std::string_view owner, std::string id, std::optional<ClassOverride> base = {}) {
@@ -73,6 +116,102 @@ void rejects(ClassDefinitions invalid, std::string_view code, std::string_view p
     }), "Missing located class diagnostic");
 }
 
+void classPresentationAndAccess() {
+    auto definitions = sensors();
+    auto &owner = definitions.at("sensor");
+    const auto legacyBytes = writeClassDefinition(owner);
+    const auto legacy = readClassDefinition(legacyBytes);
+    check(legacy && legacy->description.empty() && legacy->documentationUrl.empty() && !legacy->wireColor &&
+        legacy->friends.empty() && !legacy->methods.front().descendantsMustOverride &&
+        !legacy->methods.front().overridesMustCallParent && writeClassDefinition(*legacy) == legacyBytes,
+        "An older class acquired authored presentation or policy while reopening");
+
+    std::vector<ClassIssue> issues;
+    const auto oldHierarchy = ClassHierarchy::validate(definitions, issues);
+    check(oldHierarchy && issues.empty(), "Class presentation fixture is not valid");
+    owner.description = "Calibration de référence\nSecond paragraphe";
+    owner.documentationUrl = "guides/Capteur.html#calibration";
+    owner.wireColor = 0x3ac878;
+    definitions.at("digital").wireColor = 0; // Black is an explicit choice, not inheritance.
+    const auto authoredBytes = writeClassDefinition(owner);
+    const auto reopened = readClassDefinition(authoredBytes);
+    check(reopened && reopened->description == owner.description && reopened->documentationUrl == owner.documentationUrl &&
+        reopened->wireColor == owner.wireColor && reopened->revision == legacy->revision &&
+        writeClassDefinition(*reopened) == authoredBytes, "Class metadata did not round-trip independently of the revision");
+    const auto hierarchy = ClassHierarchy::validate(definitions, issues);
+    check(hierarchy && hierarchy->effectiveWireColor("sensor") == owner.wireColor &&
+        hierarchy->effectiveWireColor("analog") == owner.wireColor && hierarchy->effectiveWireColor("digital") == 0 &&
+        !hierarchy->effectiveWireColor("other") && !hierarchy->effectiveWireColor("missing") &&
+        hierarchy->lowerDefaultObject("analog", "/object") == oldHierarchy->lowerDefaultObject("analog", "/object"),
+        "Class wire inheritance or documentation changed the executable object");
+    auto invalid = authoredBytes;
+    const auto color = invalid.find(std::to_string(*owner.wireColor));
+    check(color != std::string::npos, "The class codec did not encode the packed RGB color");
+    invalid.replace(color, std::to_string(*owner.wireColor).size(), "16777216");
+    std::string error;
+    check(!readClassDefinition(invalid, &error) && error.starts_with("/wire_color"),
+        "Class codec accepted a color beyond RGB");
+
+    auto styled = definitions;
+    auto &styledParent = styled.at("sensor");
+    styledParent.wireColor.reset();
+    styledParent.wireStyle = ClassWireStyle{0x579ACC, 0xF8DF95, 0x444450, 8, 5, ClassWirePattern::Dashed};
+    styled.at("analog").studioWireStyle = true;
+    const auto richBytes = writeClassDefinition(styledParent);
+    const auto rich = readClassDefinition(richBytes);
+    const auto studio = readClassDefinition(writeClassDefinition(styled.at("analog")));
+    check(rich && rich->wireStyle == styledParent.wireStyle && !rich->wireColor &&
+        rich->revision == styledParent.revision && writeClassDefinition(*rich) == richBytes &&
+        studio && studio->studioWireStyle && !studio->wireStyle, "Explicit class wire modes did not round-trip");
+    const auto richHierarchy = ClassHierarchy::validate(styled, issues);
+    check(richHierarchy && richHierarchy->wireStyleOwner("inherited")->id == styledParent.id &&
+        richHierarchy->effectiveWireColor("inherited") == styledParent.wireStyle->foreground &&
+        richHierarchy->wireStyleOwner("analog")->studioWireStyle && !richHierarchy->effectiveWireColor("analog") &&
+        richHierarchy->effectiveWireColor("digital") == 0, "Wire style inheritance ignored an explicit override");
+    auto invalidStyle = richBytes;
+    const auto centerWidth = invalidStyle.find("\"center_width\":5");
+    check(centerWidth != std::string::npos, "The class codec did not encode the center width");
+    invalidStyle[centerWidth + std::string_view{"\"center_width\":"}.size()] = '9';
+    check(!readClassDefinition(invalidStyle, &error) && error.starts_with("/wire_style"),
+        "Class codec accepted a stroke with a center wider than its border");
+
+    auto outsider = measure("other", "outsider");
+    outsider.implementation.path = "Other Measure.frog";
+    definitions.at("other").methods.push_back(std::move(outsider));
+    owner.methods.at(1).visibility = ClassVisibility::Community;
+    owner.friends = {{"analog", "child/Analogique.fclass", 1}};
+    const auto communityBytes = writeClassDefinition(owner);
+    const auto reopenedCommunity = readClassDefinition(communityBytes);
+    check(reopenedCommunity && reopenedCommunity->friends == owner.friends &&
+        reopenedCommunity->methods.at(1).visibility == ClassVisibility::Community,
+        "Community or friend reference was lost on Save/Open");
+    const auto friends = ClassHierarchy::validate(definitions, issues);
+    const ClassCallTarget member{"sensor", "set-offset"};
+    check(friends && friends->canAccess(ClassCallTarget{"sensor", "private"}, member) &&
+        friends->canAccess(ClassCallTarget{"analog", "measure-analog"}, member) &&
+        !friends->canAccess(ClassCallTarget{"analog", "invented-member"}, member) &&
+        !friends->canAccess(ClassCallTarget{"other", "outsider"}, member) && !friends->canAccess({}, member),
+        "Community did not require same-class or known explicit friend member access");
+
+    auto bad = definitions;
+    bad.at("sensor").friends.push_back(owner.friends.front());
+    rejects(std::move(bad), "class.friend_dependency", "/friends/1");
+    bad = definitions;
+    bad.at("sensor").friends.front().revision = 2;
+    rejects(std::move(bad), "class.friend_dependency", "/friends/0");
+    bad = definitions;
+    bad.at("sensor").methods.at(1).dispatch = ClassDispatch::Dynamic;
+    rejects(std::move(bad), "class.community_dispatch", "/methods/1/visibility");
+    bad = definitions;
+    bad.at("sensor").methods.at(1).overridesMustCallParent = true;
+    rejects(std::move(bad), "class.static_override_policy", "/methods/1/override_policy");
+
+    owner.friends.clear();
+    const auto removed = ClassHierarchy::validate(std::move(definitions), issues);
+    check(removed && !removed->canAccess(ClassCallTarget{"analog", "measure-analog"}, member),
+        "Removing the friend retained Community access");
+}
+
 void fieldPresentationContract(ClassDefinitions definitions) {
     auto &sensor = definitions.at("sensor");
     auto &analog = definitions.at("analog");
@@ -108,7 +247,7 @@ void fieldPresentationContract(ClassDefinitions definitions) {
     check(writeClassDefinition(*moved) == legacyBytes,
         "Moving fields changed their logical order, defaults, types or class revision");
 
-    const auto movedHierarchy = ClassHierarchy::validate(std::move(definitions), issues);
+    const auto movedHierarchy = ClassHierarchy::validate(definitions, issues);
     check(movedHierarchy && issues.empty(), "Field geometry changed the class hierarchy");
     const auto movedRecord = movedHierarchy->recordLayout("analog");
     const ClassCallTarget accessor{"sensor", "set-offset"};
@@ -118,6 +257,28 @@ void fieldPresentationContract(ClassDefinitions definitions) {
         movedRecord->discriminants == previousRecord->discriminants &&
         oldAccessor && newAccessor && *oldAccessor == *newAccessor,
         "Changing presentation modified the existing accessor or Record carrier");
+
+    sensor.fields.push_back({"scale", "Scale", TypeRef::primitive("i64"), value("83")});
+    const auto originalHierarchy = ClassHierarchy::validate(definitions, issues);
+    std::swap(sensor.fields[0], sensor.fields[2]);
+    const auto reordered = readClassDefinition(writeClassDefinition(sensor));
+    check(reordered && reordered->revision == sensor.revision && reordered->fields[0].id == "scale" &&
+        reordered->fields[2].id == "offset" && reordered->fields[2].layout &&
+        reordered->fields[2].layout->x == 36.25 && reordered->fields[2].layout->y == 132.5,
+        "Reopening after a private field permutation lost field identity, layout or class revision");
+    sensor = *reordered;
+    const auto reorderedHierarchy = ClassHierarchy::validate(definitions, issues);
+    const auto checkValues = [&](const ClassHierarchy &hierarchy) {
+        const auto layout = hierarchy.recordLayout("sensor");
+        const auto offset = hierarchy.privateRecordSlot(accessor, "sensor", "offset");
+        const auto scale = hierarchy.privateRecordSlot(accessor, "sensor", "scale");
+        if (!layout || !offset || !scale || *offset == *scale) return false;
+        const auto record = hierarchy.defaultRecord("sensor", *layout);
+        return record && record->member(*offset) && record->member(*scale) &&
+            record->member(*offset)->string == "9007199254740993" && record->member(*scale)->string == "83";
+    };
+    check(originalHierarchy && reorderedHierarchy && checkValues(*originalHierarchy) && checkValues(*reorderedHierarchy),
+        "A same-type private field permutation changed the accessor slot or its default value");
 
     const auto malformed = [](std::string_view layout) {
         return std::string{R"({"format":"frog.class","version":1,"id":"broken","name":"Broken","revision":1,"parent":null,"fields":[{"id":"field","label":"Field","type":"bool","default":false,"layout":)"}
@@ -133,7 +294,100 @@ void fieldPresentationContract(ClassDefinitions definitions) {
     }
 }
 
+void typedPrivateFields() {
+    auto ring = TypeRef::primitive("u32");
+    ring.choiceKind = binding::ChoiceKind::Ring;
+    ring.choices = {{"exact", "Exact", 9}};
+    auto enumeration = TypeRef::enumeration("author.mode", TypeRef::primitive("u8"));
+    enumeration.choiceKind = binding::ChoiceKind::Enum;
+    enumeration.choices = {{"stop", "Stop", 0}, {"go", "Go", 1}};
+    const auto grid = TypeRef::array(TypeRef::primitive("i64"), 2);
+    const auto gridDefault = value(R"({"shape":[2,2],"elements":[9007199254740993,-2,17,42]})");
+    auto ringField = prepareClassField("choice", "Choice", ring, value("9"));
+    auto enumField = prepareClassField("mode", "Mode", enumeration, value("1"));
+    auto arrayField = prepareClassField("samples", "Samples", grid, gridDefault);
+    check(ringField && enumField && arrayField, "Class lost an exact Ring, Enum or rank-two Array default");
+    check(ringField->type.choiceKind == binding::ChoiceKind::None && binding::fullTypeEqual(enumField->type, enumeration),
+        "The Ring catalogue entered the field's type or the Enum domain was erased");
+    check(!prepareClassField("mode", "Mode", enumeration, value("2")), "Undeclared Enum value accepted");
+    check(!prepareClassField("samples", "Samples", grid, value(R"({"shape":[1,2],"elements":[42]})")),
+        "An Array default with a mismatched shape was accepted");
+    ringField->presentation = value(R"({"classId":"frog.widgets.ring_control","catalogue":["Exact"]})");
+    ClassDefinitions definitions = sensors();
+    auto &sensor = definitions.at("sensor");
+    sensor.fields.insert(sensor.fields.end(), {*ringField, *enumField, *arrayField});
+    const auto bytes = writeClassDefinition(sensor);
+    const auto reopened = readClassDefinition(bytes);
+    check(reopened && writeClassDefinition(*reopened) == bytes && reopened->revision == sensor.revision &&
+        reopened->fields[1].presentation && reopened->fields[1].presentation->member("catalogue") &&
+        binding::fullTypeEqual(reopened->fields[2].type, enumeration) && reopened->fields[3].type == grid &&
+        reopened->fields[3].defaultValue.member("elements")->array.front().string == "9007199254740993",
+        "Class codec projected a numeric lexeme, lost a domain/shape or changed presentation identity");
+    std::vector<ClassIssue> issues;
+    auto hierarchy = ClassHierarchy::validate(definitions, issues);
+    check(hierarchy && issues.empty(), "The class member closure refused the new stored fields");
+    const auto object = hierarchy->lowerDefaultObject("analog", "/object");
+    check(object.has_value(), "Object default lost an inherited typed field");
+    sensor.fields[1].presentation = value(R"({"classId":"frog.widgets.ring_control","catalogue":["Renamed"]})");
+    hierarchy = ClassHierarchy::validate(std::move(definitions), issues);
+    check(hierarchy && hierarchy->lowerDefaultObject("analog", "/object") == object,
+        "A presentation-only change affected the executable object default");
+    for (const auto *field : {&*enumField,&*arrayField}) {
+        const auto widget = makeClassValueWidget(field->type,field->defaultValue,field->id,true);
+        const auto literal = widget ? typedWidgetSourceValue(*widget) : std::nullopt;
+        check(widget && binding::widgetType(*widget).type == field->type && literal,
+            "Native class carrier lost the exact type");
+        if (field->id == "mode") check(literal->string == "1", "Native Enum lost its selected item");
+        else {
+            const auto *shape = literal->member("shape"), *elements = literal->member("elements");
+            check(shape && shape->array.size() == 2 && shape->array[0].string == "2" && shape->array[1].string == "2" &&
+                elements && elements->array.size() == 4 && elements->array.front().string == "9007199254740993" &&
+                elements->array[1].string == "-2" && elements->array[2].string == "17" && elements->array[3].string == "42",
+                "Native Array lost its shape or exact defaults");
+        }
+    }
+
+    const auto layout = hierarchy->recordLayout("analog");
+    const auto defaults = layout ? hierarchy->defaultRecord("analog", *layout) : std::nullopt;
+    check(layout && defaults, "Mixed class Record has no exact default");
+    FrogDraftData document;
+    document.title = "Mixed class Record port carriers";
+    for (const bool input : {true, false}) {
+        const std::string id = input ? "receiver" : "result";
+        ClassIssue issue;
+        auto widget = makeClassValueWidget(layout->schema, *defaults, id, input, &issue);
+        if (!widget) throw std::runtime_error(issue.message);
+        const auto *cluster = clusterContainerState(*widget);
+        check(cluster && widget->role == (input ? "control" : "indicator"),
+              "Mixed class Record has the wrong port role");
+        const auto array = std::find_if(cluster->elements.begin(), cluster->elements.end(),
+            [](const auto &field) { return field.widget && isArrayWidget(*field.widget); });
+        check(array != cluster->elements.end() &&
+              array->widget->classId == (input ? "frog.widgets.array_control" : "frog.widgets.array_indicator") &&
+              arrayContainerState(*array->widget)->shape == std::vector<std::uint32_t>{2, 2},
+              "Mixed class Record lost the real Array role or its exact shape");
+        widget->bounds.x = input ? 30 : 240;
+        widget->defaultData = serializeArrayElementWidget(*widget);
+        DiagramNode terminal;
+        terminal.id = id + "-terminal";
+        terminal.kind = "widget_value";
+        terminal.widgetId = id;
+        terminal.type = diagramTerminalValueType(*widget);
+        document.widgets.addObject({id, widget->bounds, std::move(*widget)});
+        document.diagramNodes.push_back(std::move(terminal));
+    }
+    document.diagramEdges.push_back({"mixed-record", {"receiver-terminal", "value"}, {"result-terminal", "value"}});
+    const auto migrated = prepareDraftFrontend(serializeFrogDraftData(document), "fixture:/MixedClassCarriers.frog", {}, {});
+    if (!migrated.accepted()) {
+        std::string why = "Mixed class Record failed native widget migration:";
+        for (const auto &diagnostic : migrated.diagnostics)
+            why += "\n" + diagnostic.code + " at " + diagnostic.sourcePath + ": " + diagnostic.message;
+        throw std::runtime_error(why);
+    }
+}
+
 void run() {
+    classPresentationAndAccess();
     std::string fieldError;
     const auto preparedField = prepareClassField("offset", "Offset", "i64", "9007199254740993", &fieldError);
     check(preparedField && preparedField->defaultValue.string == "9007199254740993" && fieldError.empty(),
@@ -142,6 +396,7 @@ void run() {
         "Class editor accepted a nonintegral default");
     auto definitions = sensors();
     fieldPresentationContract(definitions);
+    typedPrivateFields();
     const auto memberDraft=makeClassMemberDraft(definitions.at("sensor"),"set-offset",{"sensor","Capteur.fclass",1});
     if(!memberDraft.accepted())throw std::runtime_error(memberDraft.issues.front().message);
     const auto actualBindings=inspectFrogDraftInterfaceBindings(memberDraft.document->declaredInterface,
@@ -387,6 +642,82 @@ void actualMembers() {
     const auto sourceCopy=readFrogDraftData(serializeFrogDraftData(source));
     check(sourceCopy&&sourceCopy->properties.classSource==source.properties.classSource&&
         sourceCopy->diagramNodes.front().classOperation==node.classOperation,"Object declaration did not survive Save/Open");
+
+    auto &sensor = definitions.at("sensor");
+    auto &base = sensor.methods.front();
+    base.descendantsMustOverride = true;
+    files["Capteur.fclass"] = writeClassDefinition(sensor);
+    const auto abstract = captureClassProgram(roots, resolve);
+    check(!abstract.accepted() && abstract.issues.size() == 1 &&
+        abstract.issues.front().code == "class.override_required" && abstract.issues.front().classId == "inherited" &&
+        abstract.issues.front().sourceUri == "fixture:/inherited.fclass" &&
+        captureClassProgram(roots, resolve, ClassCapturePurpose::Authoring).accepted(),
+        "A required override must block execution at the incomplete class, with authoring available");
+
+    base.descendantsMustOverride = false;
+    base.overridesMustCallParent = true;
+    files["Capteur.fclass"] = writeClassDefinition(sensor);
+    assertRefused("class.parent_call_required");
+    for (const auto id : {"analog", "digital"}) {
+        const auto &owner = definitions.at(id);
+        const auto &implementation = owner.methods.front();
+        const auto draft = makeClassMemberDraft(owner, implementation.id, {id, owner.id + ".fclass", 1}, true);
+        check(draft.document.has_value(), "Unable to author an override forwarding to its parent");
+        files[implementation.implementation.path] = serializeFrogDraftData(*draft.document);
+    }
+    const auto forwarded = captureClassProgram(roots, resolve);
+    check(forwarded.accepted() && forwarded.classes.hierarchy->requiresParentCall(member),
+        "The authenticated member's parent call did not satisfy the obligation");
+    const auto *forwardedMember = forwarded.findMember(member);
+    check(forwardedMember != nullptr, "Lost the overriding implementation after adding a parent call");
+    const auto &forwardedSource = forwardedMember->source;
+    const auto projection = projectDraftClassOperations(*forwardedMember->document, value(*forwardedSource.bytes),
+        forwarded, forwardedSource.canonicalUri, forwardedSource.sha256, resolve);
+    check(projection.accepted() && projection.memberCalls.contains("call-parent") &&
+        projection.memberCalls.at("call-parent") == ClassCallTarget{"sensor", "measure"} &&
+        std::any_of(projection.document.diagramEdges.begin(), projection.document.diagramEdges.end(), [](const auto &edge) {
+            return edge.to.nodeId == "call-parent" && edge.to.portId == "sensor.self";
+        }), "The projected parent call did not target the ancestor body and translate connector IDs");
+
+    base.overridesMustCallParent = false;
+    auto &helper = sensor.methods.back();
+    helper.visibility = ClassVisibility::Community;
+    sensor.friends = {{"analog", "analog.fclass", 1}};
+    files["Capteur.fclass"] = writeClassDefinition(sensor);
+    const auto authorized = captureClassProgram(roots, resolve);
+    check(authorized.accepted(), "The friend declaration could not capture the already loaded descendant");
+    auto community = *forwardedMember->document;
+    DiagramNode scopeCall;
+    scopeCall.id = "scope-call";
+    scopeCall.kind = "frog_call";
+    scopeCall.type = "frog.studio.frog_call";
+    scopeCall.classOperation = ClassSourceOperation{ClassOperationKind::StaticCall, {"sensor", "Capteur.fclass", 1}, helper.id};
+    scopeCall.callPorts = *classOperationPorts(*scopeCall.classOperation, authorized);
+    community.diagramNodes.push_back(std::move(scopeCall));
+    DiagramEdge scopeWire;
+    scopeWire.id = "scope-call-receiver";
+    scopeWire.from = {"terminal.analog.self", "value"};
+    scopeWire.to = {"scope-call", "sensor.self"};
+    community.diagramEdges.push_back(std::move(scopeWire));
+    files["analog.measure.frog"] = serializeFrogDraftData(community);
+    const auto projectFriendMember = [&] {
+        const auto captured = captureClassProgram(roots, resolve);
+        check(captured.accepted(), "The class access fixture stopped capturing its members");
+        const auto *callee = captured.findMember(member);
+        check(callee != nullptr, "The class access fixture lost its authoring member");
+        return projectDraftClassOperations(*callee->document, value(*callee->source.bytes), captured,
+            callee->source.canonicalUri, callee->source.sha256, resolve);
+    };
+    const auto granted = projectFriendMember();
+    check(granted.accepted() && granted.memberCalls.contains("scope-call") &&
+        granted.memberCalls.at("scope-call") == ClassCallTarget{"sensor", helper.id},
+        "A real member from a friend class could not call a Community member");
+    sensor.friends.clear();
+    files["Capteur.fclass"] = writeClassDefinition(sensor);
+    const auto refused = projectFriendMember();
+    check(!refused.accepted() && refused.issues.front().code == "class.method_access" &&
+        refused.issues.front().sourceUri == "fixture:/analog.measure.frog",
+        "Removing friendship failed to refuse the same sealed member call");
 }
 
 void checkExample(const std::filesystem::path &directory) {
@@ -469,6 +800,7 @@ void checkExample(const std::filesystem::path &directory) {
 int main(int argc, char **argv) {
     try {
         run();
+        emptyObjectControlDefault();
         actualMembers();
         if (argc == 2) checkExample(argv[1]);
         std::cout << "Class codec, nominal hierarchy, member contract and immutable transport: PASS\n";

@@ -3,7 +3,7 @@
 
 from collections import deque
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 import io
 import json
@@ -19,6 +19,44 @@ from import_labview_profile import (
 )
 
 
+# Fingerprints of the NI typedef's qualified name, ordered labels and base.
+# Only the ordinary sequential encoding uses the Studio connector's ordinals.
+_NI_ANALYSIS_ENUM_DOMAINS = {
+    "labview.enum.d984f9733520e380c36c6869": "variant.analysis.data_type",
+    "labview.enum.dabcd857f264b5ec7e8e28b0": "variant.analysis.numeric_representation",
+    "labview.enum.c80bb4851a1e495b0a48a220": "variant.analysis.unit_type",
+    "labview.enum.32089df9b883e72ff618f47d": "variant.analysis.memory_type",
+    "labview.enum.2baa1c18222e0f3da4253759": "variant.analysis.refnum_type",
+    "labview.enum.f77877afc403c4e018a14738": "variant.analysis.vi_server_type",
+}
+F64_WAVEFORM_TYPE = 'cluster<"t0":timestamp,"dt":f64,"Y":array<f64>>'
+
+
+def fixed_point_format(td):
+    """Return the signed scalar format of the verified version-1 NI descriptor."""
+    if not isinstance(td, LVdatatype.TDObjectFixedPoint) or td.fullType() != LVdatatype.TD_FULL_TYPE.FixedPoint:
+        return None
+    if (td.dataVersion, td.rangeFormat, td.dataEncoding, td.dataEndianness, td.dataUnit, td.leftovFlags) != (1, 1, 1, 0, 3, 2):
+        return None
+    # The current Studio scalar control stores an exact binary64 display value.
+    # Do not project a wider saved word through that cache.
+    word_bits, integer_bits = td.field1E, td.field20
+    if not (1 <= word_bits <= 53 and 0 <= integer_bits <= 256 and td.allocOv in (0, 1)):
+        return None
+    return word_bits, integer_bits, bool(td.allocOv)
+
+
+def physical_unit(dimensions):
+    """Canonical SI dimensions for the verified NI base identifiers."""
+    symbols = {2: "s", 3: "m", 4: "kg", 5: "A", 6: "K", 7: "mol"}
+    if not dimensions or len({base for base, _ in dimensions}) != len(dimensions):
+        return None
+    if any(base not in symbols or not exponent or not -32768 <= exponent <= 32767 for base, exponent in dimensions):
+        return None
+    return " ".join(symbols[base] if exponent == 1 else f"{symbols[base]}^{exponent}"
+                    for base, exponent in sorted(dimensions))
+
+
 @dataclass(frozen=True)
 class ConnectorType:
     family: str
@@ -28,6 +66,7 @@ class ConnectorType:
     children: tuple["ConnectorType", ...]
     complete: bool
     class_id: str | None = None
+    service_class: str | None = None
 
     def representation(self, *, include_label=False):
         return (self.family, self.label if include_label else None, self.definition,
@@ -38,6 +77,8 @@ class ConnectorType:
         # Its complete saved descriptor is compared before consulting the actual owner's class.
         if not binding.complete or self.class_id and self.class_id != binding.class_id:
             return False
+        if self.service_class or binding.service_class:
+            return self.service_class == binding.service_class
         if binding.class_id:
             return True
         if self.children:
@@ -60,6 +101,29 @@ class ConnectorType:
             return self.label
         return self.children[0].field_label()
 
+    def named_cluster_ids(self, encoding):
+        labels = [child.field_label() for child in self.children]
+        if not labels or not all(labels):
+            return None
+        names = [label.decode(encoding) for label in labels]
+        reserved = set(names)
+        used = set()
+        ids = []
+        for index, name in enumerate(names, 1):
+            key = name
+            if key in used:
+                key = f"element{index}"
+                while key in reserved or key in used:
+                    key += "_"
+            used.add(key)
+            ids.append(key)
+        return ids
+
+    def cluster_ids(self, encoding):
+        if self.children and all(not child.field_label() for child in self.children):
+            return [f"element{index}" for index in range(1, len(self.children) + 1)]
+        return self.named_cluster_ids(encoding)
+
     def single_user_event_field(self):
         # LV20 EventReg stores the event signature on each client of the refnum.
         # This form registers a cluster containing exactly one live User Event.
@@ -77,10 +141,19 @@ class ConnectorType:
         return None
 
     def reference_class(self):
+        if self.service_class:
+            return self.service_class
         if self.family != "Refnum":
             return None
         if not self.children:
-            for class_code, name in ((1, "frog.application"), (2, "frog.program"), (8, "frog.control.boolean")):
+            if self.detail == (2, (), ()):
+                return "file"
+            if self.detail == (4, (), ()):
+                return "frog.sync.occurrence"
+            if self.detail == (23, (), (("field0", 0), ("event_clients", ()))):
+                return "frog.events.registration"
+            for class_code, name in ((1, "frog.application"), (2, "frog.program"), (3, "frog.object"),
+                                     (8, "frog.control.boolean"), (36, "frog.gobject")):
                 if self.detail == (8, (), (("ctlflags", class_code), ("hasitem", 0), ("itmident", b"UNKN"))):
                     return name
             return None
@@ -95,10 +168,23 @@ class ConnectorType:
         return None
 
     def value_children(self):
+        if self.service_class:
+            return ()
         # The NI Bool VI Server class implies its Boolean value even when the
         # refnum stores no client TD. Keep the saved representation for matching.
         if not self.children and self.reference_class() == "frog.control.boolean":
             return (ConnectorType("Boolean", None, (), (), (), True),)
+        if not self.children and self.reference_class() == "frog.events.registration":
+            # The saved generic Event Registration Refnum declares no subscription rows.
+            return (ConnectorType("Cluster", None, (), (), (), True),)
+        # The GS Cartesian Set element is an ordered pair named first/second.
+        # Its NI descriptor stores both members in order without labels.
+        if self.family == "Set" and len(self.children) == 1:
+            pair = self.children[0]
+            if (pair.family == "Cluster" and len(pair.children) == 2
+                    and all(child.field_label() is None for child in pair.children)):
+                first, second = pair.children
+                return (replace(pair, children=(replace(first, label=b"first"), replace(second, label=b"second"))),)
         return self.children
 
     def native_type(self, encoding, enums=None, definition=()):
@@ -106,14 +192,28 @@ class ConnectorType:
             return None
         if self.class_id:
             return f'object<"{self.class_id}">'
+        if self.service_class:
+            return f'ref<"{self.service_class}">'
         if self.family in TYPES:
             return TYPES[self.family]
+        if self.family == "NumFloatExt":
+            return "f80"
+        if self.family == "FixedPoint":
+            return "fxp"
+        if self.family in ("NumComplex64", "NumComplex128"):
+            return "c32" if self.family == "NumComplex64" else "c64"
         if self.family in ("LVVariant", "Path"):
             return "variant" if self.family == "LVVariant" else "path"
-        if self.family == "MeasureData" and self.detail == (LVdatatype.MEASURE_DATA_FLAVOR.TimeStamp.value,):
-            return "timestamp"
+        if self.family == "MeasureData":
+            if self.detail == (LVdatatype.MEASURE_DATA_FLAVOR.TimeStamp.value,):
+                return "timestamp"
+            if self.detail == (LVdatatype.MEASURE_DATA_FLAVOR.Float64Waveform.value,):
+                return F64_WAVEFORM_TYPE
+            return None
         if self.family == "TypeDef":
             return self.children[0].native_type(encoding, enums, self.definition)
+        if self.family == "Cluster" and not self.children:
+            return "cluster<>"
         if not self.children and self.reference_class():
             children = self.value_children()
             parameter = "," + children[0].native_type(encoding) if children else ""
@@ -125,21 +225,33 @@ class ConnectorType:
             scalar = "u" + self.family.removeprefix("UnitUInt")
             identity = json.dumps(([part.hex() for part in definition], labels, scalar), ensure_ascii=True)
             domain = "labview.enum." + hashlib.sha256(identity.encode()).hexdigest()[:24]
+            if all(item[1:] == (None, None) for item in self.detail):
+                domain = _NI_ANALYSIS_ENUM_DOMAINS.get(domain, domain)
+                if domain == "variant.analysis.vi_server_type":
+                    # NI indents the VI Server class hierarchy inside its saved labels.
+                    labels = [label.lstrip("\t") for label in labels]
+            if (not definition and self.family == "UnitUInt16" and self.detail == tuple(
+                    (item, None, None) for item in (b"Native", b"Native Command Line", b"UNIX", b"Macintosh", b"DOS"))):
+                domain = "line_ending"
+            if (not definition and self.family == "UnitUInt16" and self.detail == tuple(
+                    (item, None, None) for item in (b"big-endian, network order", b"native, host order", b"little-endian"))):
+                domain = "byte_order"
             dtype = f'enum<"{domain}",{scalar}>'
             if enums is not None:
                 enums[dtype] = (domain, scalar, labels)
             return dtype
-        elements = [child.native_type(encoding, enums) for child in self.children]
+        children = self.value_children() if self.family == "Set" else self.children
+        elements = [child.native_type(encoding, enums) for child in children]
         if not elements or None in elements:
             return None
         if self.family == "Cluster":
-            labels = [child.field_label() for child in self.children]
-            if all(labels) and len(set(labels)) == len(labels):
-                fields = [json.dumps(label.decode(encoding), ensure_ascii=False) + ":" + element
-                          for label, element in zip(labels, elements)]
+            ids = self.cluster_ids(encoding)
+            if ids:
+                fields = [json.dumps(key, ensure_ascii=False) + ":" + element
+                          for key, element in zip(ids, elements)]
                 return "cluster<" + ",".join(fields) + ">"
-        if self.family == "Map":
-            return "map<" + ",".join(elements) + ">"
+        if self.family in ("Set", "Map"):
+            return self.family.lower() + "<" + ",".join(elements) + ">"
         if self.family == "Array" and len(self.detail) in (1, 2) and all(
                 dim == (255, 0xFFFFFF) for dim in self.detail):
             rank = "" if len(self.detail) == 1 else ",rank=2"
@@ -217,11 +329,15 @@ class ExactRead(io.BytesIO):
         return result
 
 
-_CLASS_LINKS = {b"VIPI", b"FPPI", b"DDPI"}
+_CLASS_LINKS = {b"VIPI", b"FPPI", b"DDPI", b"TCPI"}
 _LINK_TABLES = {b"LIvi": b"LVIN", b"LIbd": b"BDHP"}
 _OUTPUT = 0x100
 _SCALARS = {"Void", "Boolean", "BooleanU16", "String"}
-RESOURCE_CLASSES = {18: "frog.sync.queue", 25: "frog.events.user"}
+RESOURCE_CLASSES = {17: "frog.sync.notifier", 18: "frog.sync.queue", 25: "frog.events.user"}
+_LIBRARY_REFNUMS = {
+    (b"Semaphore RefNum",): (b"semaphor.llb", b"semaphore", "frog.sync.semaphore"),
+    (b"Rendezvous RefNum",): (b"rendezvs.llb", b"rendezvous", "frog.sync.rendezvous"),
+}
 
 
 class EmptyMapDefault(LVdatafill.DataFill):
@@ -444,6 +560,29 @@ class InterfaceTypes(Types):
         super().__init__(vi)
         self.class_ids = getattr(vi, "local_class_ids", {})
         self.encoding = vi.textEncoding
+        self.vi = vi
+        self.refnum_declarations = None
+
+    def library_service_class(self, definition, children):
+        entry = _LIBRARY_REFNUMS.get(definition)
+        if not entry or len(children) != 1:
+            return None
+        library, name, native = entry
+        ref = children[0]
+        # NI wraps a generic datalog refnum; only the owning typedef establishes its service.
+        if ref.family != "Refnum" or ref.detail != (1, (), ()) or len(ref.children) != 1:
+            return None
+        tag = ref.children[0]
+        if not tag.complete or tag.family != "UnitUInt16" or tag.detail != ((name, None, None),) or tag.children:
+            return None
+        if self.refnum_declarations is None:
+            self.refnum_declarations = {}
+            for dependency in read_dependencies(self.vi, b"LIvi"):
+                if dependency.kind == b"VICC":
+                    location = (dependency.path_encoding, dependency.path_type, dependency.path_components)
+                    self.refnum_declarations.setdefault(dependency.qualified_name, set()).add(location)
+        canonical = (b"PTH0", 0, (b"<vilib>", b"Utility", library, definition[0]))
+        return native if self.refnum_declarations.get(definition) == {canonical} else None
 
     def _child(self, client):
         return client.nested if client.index == -1 else self.consolidated.getFlatType(client.index)
@@ -485,13 +624,19 @@ class InterfaceTypes(Types):
         class_id = None
         children = tuple(self.describe(self._child(client), location, depth + 1, budget)
                          for client in getattr(td, "clients", ()))
-        if type_code == 0x74:
+        if type_code == 0x73:
+            family = "Set"
+            supported = len(children) == 1
+        elif type_code == 0x74:
             family = "Map"
             children = tuple(self.describe(child, location, depth + 1, budget)
                              for child in self.map_elements(td, location))
         elif family == "TypeDef":
             definition = tuple(td.labels)
             detail = (td.flag1,)
+            service = self.library_service_class(definition, children)
+            if service:
+                return ConnectorType(family, label, definition, detail, children, True, service_class=service)
             supported = bool(definition) and len(children) == 1
         elif family in ("Array", "SubArray"):
             detail = tuple((dimension.flags, dimension.fixedSize) for dimension in td.dimensions)
@@ -499,6 +644,9 @@ class InterfaceTypes(Types):
             supported = family == "Array" and bool(detail) and len(children) == 1
         elif family == "Cluster":
             supported = True
+        elif family == "FixedPoint":
+            detail = fixed_point_format(td) or ()
+            supported = bool(detail) and not children
         elif family.startswith(("Num", "Unit")):
             detail = tuple((value.label, value.intval1, value.intval2) for value in td.values)
         elif family == "Refnum":
@@ -517,7 +665,8 @@ class InterfaceTypes(Types):
             supported = not children
         elif family == "MeasureData":
             detail = (td.flavor,)
-            supported = not children and td.flavor == LVdatatype.MEASURE_DATA_FLAVOR.TimeStamp.value
+            supported = not children and td.flavor in (LVdatatype.MEASURE_DATA_FLAVOR.TimeStamp.value,
+                                                       LVdatatype.MEASURE_DATA_FLAVOR.Float64Waveform.value)
         elif family not in _SCALARS:
             supported = False
         return ConnectorType(family, label, definition, detail, children,

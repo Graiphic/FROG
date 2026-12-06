@@ -108,10 +108,23 @@ void deserializeWaveformGraph(const JsonValue &value, graph::State &state) {
     try {
         checkKeys(value, {"profile", "x_label", "y_label", "autoscale_x", "autoscale_y", "grid_visible", "legend_visible", "legend_rows", "kind_badge_visible",
             "legend_position", "legend_width", "x_min", "x_max", "y_min", "y_max", "x_axis", "y_axis", "plots", "initial_data", "x_title", "y_title", "annotations",
-            "datatype", "datatype_explicit", "typed_initial_data", "cursors"});
+            "datatype", "datatype_explicit", "typed_initial_data", "cursors", "chart"});
         if (text(value, "profile", "") != "WFG-1-linear") throw std::runtime_error("Unsupported Waveform Graph profile.");
         graph::State candidate;
         auto &d = candidate.design;
+        if (const auto *chart = field(value, "chart", JsonValue::Type::Object)) {
+            if (!state.design.chart) throw std::runtime_error("Chart configuration on a Graph.");
+            checkKeys(*chart, {"history_length", "update_mode", "transpose", "stack_plots", "x_scroll", "digital_display"});
+            const double length = number(*chart, "history_length", 1024);
+            const double mode = number(*chart, "update_mode", 0);
+            if (!(length >= 1 && length <= graph::maximumSamples && std::floor(length) == length &&
+                    mode >= 0 && mode <= 2 && std::floor(mode) == mode))
+                throw std::runtime_error("Invalid Waveform Chart history length or update mode.");
+            d.chart = graph::ChartDesign{static_cast<std::uint32_t>(length), static_cast<graph::ChartUpdateMode>(mode),
+                flag(*chart, "transpose", false), flag(*chart, "stack_plots", false), flag(*chart, "x_scroll", false),
+                flag(*chart, "digital_display", false)};
+            d.autoscaleX = false;
+        } else if (state.design.chart) throw std::runtime_error("Missing Waveform Chart configuration.");
         d.xLabel = text(value, "x_label", d.xLabel); d.yLabel = text(value, "y_label", d.yLabel);
         const auto readTitle = [&](std::string_view key, graph::TitleStyle &title) {
             if (const auto *v = field(value, key, JsonValue::Type::Object)) {
@@ -233,14 +246,14 @@ void deserializeWaveformGraph(const JsonValue &value, graph::State &state) {
                 const auto parsed=canonicalObjectReferenceReadType(*declared);
                 if(!parsed)throw std::runtime_error("Invalid complete Waveform Graph datatype schema.");candidate.datatype=*parsed;
             }
-            if(const auto error=graph::validateType(candidate.datatype);!error.empty())throw std::runtime_error(error);
+            if(const auto error=graph::validateInputType(candidate,candidate.datatype);!error.empty())throw std::runtime_error(error);
         } else candidate.datatype=graph::legacyDataType(candidate.initialData);
         candidate.datatypeExplicit=flag(value,"datatype_explicit",declared!=nullptr);
         if(candidate.datatypeExplicit && !declared)throw std::runtime_error("An explicit Waveform Graph datatype is missing.");
         const auto *typed=value.member("typed_initial_data");
         if(typed && !declared)throw std::runtime_error("Typed Waveform Graph initial data requires its declared datatype.");
         auto exact=typed?*typed:graph::initialValueSource(candidate);
-        std::string issue;const auto decoded=graph::decodeTypedValue(candidate.datatype,exact,&issue);
+        std::string issue;const auto decoded=graph::decodeInputValue(candidate,candidate.datatype,exact,&issue);
         if(!decoded)throw std::runtime_error(issue);
         if(value.member("initial_data")) {
             if(!graph::sameSampleProjection(candidate.initialData,*decoded))throw std::runtime_error("Typed and legacy Waveform Graph initial data disagree.");
@@ -258,7 +271,7 @@ void deserializeWaveformGraph(const JsonValue &value, graph::State &state) {
 }
 bool usesExtendedGraphPresentation(const graph::State &state) {
     if (!state.preservedSource) {
-        return state.design.legendWidth.has_value() || !state.design.showKindBadge ||
+        return state.design.chart.has_value() || state.design.legendWidth.has_value() || !state.design.showKindBadge ||
             std::any_of(state.design.plots.begin(), state.design.plots.end(), [](const graph::Plot &plot) {
                 return plot.presentation.has_value() || plot.lineStyle != graph::LineStyle::Solid ||
                     plot.interpolation != graph::Interpolation::Linear || plot.symbol != graph::Symbol::Disc;
@@ -268,7 +281,7 @@ bool usesExtendedGraphPresentation(const graph::State &state) {
     return stored && usesExtendedWaveformGraphSourcePresentation(*stored);
 }
 bool usesExtendedWaveformGraphSourcePresentation(const JsonValue &stored) {
-    if (stored.member("legend_width") || stored.member("kind_badge_visible")) return true;
+    if (stored.member("chart") || stored.member("legend_width") || stored.member("kind_badge_visible")) return true;
     const auto *plots = stored.member("plots");
     return plots && std::any_of(plots->array.begin(), plots->array.end(), [](const JsonValue &plot) {
         return plot.member("presentation") || plot.member("line_style") ||
@@ -282,6 +295,12 @@ std::string serializeWaveformGraph(const graph::State &state) {
     const auto &d = state.design;
     o << "{\"profile\":\"WFG-1-linear\",\"x_label\":"; appendJsonString(o, d.xLabel);
     o << ",\"y_label\":"; appendJsonString(o, d.yLabel);
+    if (const auto &chart = d.chart) {
+        o << ",\"chart\":{\"history_length\":" << chart->historyLength
+          << ",\"update_mode\":" << int(chart->updateMode) << ",\"transpose\":" << chart->transpose
+          << ",\"stack_plots\":" << chart->stackPlots << ",\"x_scroll\":" << chart->xScroll
+          << ",\"digital_display\":" << chart->digitalDisplay << '}';
+    }
     if(state.typedInitialData || state.datatypeExplicit || state.datatype!=binding::TypeRef::array(binding::TypeRef::primitive("f64"))) {
         o << ",\"datatype\":";dump(o,canonicalObjectReferenceWriteType(state.datatype));
         o << ",\"datatype_explicit\":" << state.datatypeExplicit << ",\"typed_initial_data\":";

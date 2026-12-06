@@ -1,6 +1,7 @@
 #pragma once
 
 #include "frog_native_engine/FrogWidgetData.hpp"
+#include "frog_native_engine/LibraryMembership.hpp"
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -18,6 +19,7 @@ struct TypeDefinitionDocument {
     std::string iconSvgText;
     // Tab contents remain scene objects with their own page and terminal identities.
     std::vector<SceneObject> tabChildren;
+    std::optional<LibraryMembership> libraryMembership;
 };
 struct TypeDefinitionDiagnostic {
     std::string code;

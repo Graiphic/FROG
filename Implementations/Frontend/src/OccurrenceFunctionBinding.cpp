@@ -1,3 +1,4 @@
+#include "frog/sdk/catalog_terminal_defaults.hpp"
 #include "frog_native_engine/OccurrenceFunctionBinding.hpp"
 #include "frog_native_engine/FrogDraftData.hpp"
 #include "frog_native_engine/OccurrenceReference.hpp"
@@ -27,8 +28,8 @@ bool isOccurrenceWaitFunction(std::string_view id) noexcept {
 }
 std::optional<std::string> occurrenceOptionalInputDefault(std::string_view operationId,std::string_view port) {
     if(!isOccurrenceWaitFunction(operationId))return {};
-    if(port=="timeout_ms")return "-1";
-    if(port=="ignore_previous")return "true";
+    if (const auto value = sdk::catalogTerminalDefault(operationId, port))
+        return sdk::terminalDefaultText(*value);
     return {};
 }
 OccurrenceTypeResult resolveOccurrenceFunctionPort(std::string_view operationId,std::string_view nodeId,

@@ -1,11 +1,15 @@
+#include "frog/semantics/onnx_numeric_cast.hpp"
 #include "frog_native_engine/CanonicalObjectReferenceDescriptor.hpp"
+#include "frog_native_engine/CanonicalStringNative.hpp"
 #include "frog_native_engine/graph/XYGraphReferenceContract.hpp"
 #include "frog_native_engine/ArrayCapacity.hpp"
 #include "frog_native_engine/SemaphoreReferenceLiteral.hpp"
 #include "frog_native_engine/RendezvousReferenceLiteral.hpp"
 #include "frog_native_engine/OccurrenceReferenceLiteral.hpp"
+#include "frog_native_engine/CanonicalFileNative.hpp"
 #include "frog_native_engine/QueueReferenceLiteral.hpp"
 #include "frog_native_engine/NotifierReferenceLiteral.hpp"
+#include "frog_native_engine/EventReferenceLiteral.hpp"
 #include "frog_native_engine/Sha256.hpp"
 #include "frog_native_engine/ApplicationControlSourceCodec.hpp"
 #include "frog_native_engine/ApplicationControlMemberContract.hpp"
@@ -18,6 +22,10 @@
 #include <stdexcept>
 
 namespace frog::native_engine {
+bool isViServerReference(const binding::TypeRef &type) noexcept {
+    return type.kind==binding::TypeKind::Reference && type.children.empty() &&
+        (type.name=="frog.program" || type.name=="frog.application");
+}
 bool isNullQueueReferenceConfiguration(const source::JsonValue &configuration,const binding::TypeRef &type) {
     if(!isQueueReference(type)||!type.known()||type.children.size()!=1)return false;
     const auto value=application_control_source::readConfiguration(configuration);
@@ -39,7 +47,7 @@ Json configuration(const ApplicationControlNode &cfg) {
     return application_control_source::writeConfiguration(cfg);
 }
 std::optional<ApplicationControlNode> decode(const Json &value,std::string &why) {
-    if(!application_control_source::preflight(value,&why)||!fields(value,{"profile","kind","expected_class","value_schema","target","properties","method_id","parameters"})) {
+    if(!application_control_source::preflight(value,&why)||!fields(value,{"profile","kind","expected_class","declared_reference_class","value_schema","target","properties","method_id","parameters"})) {
         why="The full object-reference configuration exceeds its closed fields or bounded schema.";return {};
     }
     auto cfg=application_control_source::readConfiguration(value,&why);
@@ -56,7 +64,7 @@ bool valueType(const binding::TypeRef &root,bool reference,bool complex=false) {
         if(t.kind==binding::TypeKind::Array){if(t.rank<1||t.rank>16||t.children.size()!=1)return false;work.push_back(&t.children.front());continue;}
         if(t.kind==binding::TypeKind::Map||t.kind==binding::TypeKind::Set){if(t.children.size()!=(t.kind==binding::TypeKind::Map?2u:1u))return false;for(const auto &c:t.children)work.push_back(&c);continue;}
         if(t.kind==binding::TypeKind::Enum){if(t.children.size()!=1||!t.children.front().integer()||t.choices.empty())return false;work.push_back(&t.children.front());continue;}
-        if(t.kind!=binding::TypeKind::Primitive||!(t.name=="bool"||t.name=="i4"||t.name=="u4"||t.name=="i8"||t.name=="u8"||t.name=="i16"||t.name=="u16"||t.name=="i32"||t.name=="u32"||t.name=="i64"||t.name=="u64"||t.name=="f32"||t.name=="f64"||(complex&&(t.name=="c32"||t.name=="c64"))||t.name=="string"||t.name=="path"||t.name=="timestamp"||t.name=="variant"))return false;
+        if(t.kind!=binding::TypeKind::Primitive||!(frog::semantics::numeric_cast::find(t.name)||t.name=="i4"||t.name=="u4"||t.name=="i8"||t.name=="u8"||t.name=="i16"||t.name=="u16"||t.name=="i32"||t.name=="u32"||t.name=="i64"||t.name=="u64"||t.name=="f32"||t.name=="f64"||t.name=="f80"||(complex&&(t.name=="c32"||t.name=="c64"))||t.name=="string"||t.name=="path"||t.name=="timestamp"||t.name=="variant"))return false;
     }
     return true;
 }
@@ -88,18 +96,29 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceDescri
             cfg->target.kind!=ApplicationControlTargetKind::Unbound || !cfg->target.ownerDocumentId.empty() ||
             !cfg->target.widgetId.empty() || !cfg->methodId.empty() || !cfg->properties.empty() || !cfg->parameters.empty()))
             return fail("canonical.object_reference.cast_invalid","The cast requires separate source and model control references and no linked object or member.");
-        if(cfg->kind==ApplicationControlKind::Close&&
+        const bool programClose=cfg->kind==ApplicationControlKind::Close && isViServerReference(type) &&
+            type.name=="frog.program" && cfg->expectedClass==type.name && !cfg->valueType.known() &&
+            cfg->target.kind==ApplicationControlTargetKind::Unbound && cfg->target.ownerDocumentId.empty() &&
+            cfg->target.widgetId.empty();
+        if(cfg->kind==ApplicationControlKind::Close&&!programClose&&
             (type.kind!=binding::TypeKind::Reference||
              (type.name!="frog.object"&&!binding::referenceClassAssignable(type.name,"frog.control"))))
             return fail("canonical.object_reference.close_target_unavailable","Close Reference in this local profile accepts only a borrowed widget reference, never an owned resource.",true);
-        const bool synchronizationNull=(isNullSemaphoreReferenceValue(*cfg)&&isSemaphoreReference(type))||
+        const bool serverNull=isViServerReference(type) && cfg->kind==ApplicationControlKind::Reference &&
+            cfg->expectedClass==type.name && !cfg->valueType.known() && cfg->target.kind==ApplicationControlTargetKind::Unbound &&
+            cfg->target.ownerDocumentId.empty() && cfg->target.widgetId.empty() && cfg->methodId.empty() &&
+            cfg->properties.empty() && cfg->parameters.empty();
+        const bool resourceNull=serverNull||(isFileReference(type)&&isNullFileReferenceValue(*cfg))||
+            (isNullSemaphoreReferenceValue(*cfg)&&isSemaphoreReference(type))||
             (isNullRendezvousReferenceValue(*cfg)&&isRendezvousReference(type))||
             (isNullOccurrenceReferenceValue(*cfg)&&isOccurrenceReference(type))||
+            (isNullEventReferenceValue(*cfg)&&isEventRegistrationCollection(type)&&
+             eventRegistrationSchema(type)&&canonicalObjectReferenceFullTypeEqual(*eventRegistrationSchema(type),cfg->valueType))||
             ((isNullQueueReferenceValue(*cfg)&&isQueueReference(type)||
               isNullNotifierReferenceValue(*cfg)&&isNotifierReference(type))&&type.children.size()==1&&
              canonicalObjectReferenceFullTypeEqual(type.children.front(),cfg->valueType));
-        const bool genericControlView=type.kind==binding::TypeKind::Reference&&type.children.empty()&&
-            applicationControlCastReference(type)&&!cfg->valueType.known();
+        const bool genericControlView=applicationControlCastReference(type)&&type.children.empty()&&
+            !cfg->valueType.known();
         const bool applicationTarget=type.kind==binding::TypeKind::Reference && type.name=="frog.application" &&
             cfg->expectedClass==type.name && type.children.empty() && !cfg->valueType.known();
         const bool applicationQuit=applicationTarget && cfg->kind==ApplicationControlKind::Invoke &&
@@ -119,7 +138,7 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceDescri
                 !cfg->target.ownerDocumentId.empty() || !cfg->target.widgetId.empty())
                 return fail("canonical.object_reference.target_invalid","A panel method requires the owning program or an explicitly wired program reference.");
         }
-        const bool requiresValueSchema=!cast&&!synchronizationNull&&!genericControlView&&!applicationKind&&!applicationQuit&&!panelMethod;
+        const bool requiresValueSchema=!cast&&!resourceNull&&!genericControlView&&!applicationKind&&!applicationQuit&&!panelMethod&&!programClose;
         if(requiresValueSchema&&(type.kind!=binding::TypeKind::Reference||!type.known()||type.children.size()!=1||!valueType(type.children.front(),false)))
             return fail("canonical.object_reference.type_unavailable","The local profile requires a complete exact scalar/String/Record value schema and a typed borrowed reference.",true);
         if(!cast&&!binding::referenceClassAssignable(type.name,cfg->expectedClass))return fail("canonical.object_reference.class_invalid","The actual reference view is not assignable to the configured expected class.");
@@ -151,6 +170,8 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceDescri
                 const bool label=row.memberId=="label.text"&&row.mode==ApplicationControlPropertyMode::Read;
                 const bool controls=row.memberId=="controls"&&row.mode==ApplicationControlPropertyMode::Read&&
                     applicationControlClusterControlsAvailable(type.name);
+                const bool imageCount=row.memberId==kPictureRingImageCountMember&&
+                    row.mode==ApplicationControlPropertyMode::Read&&type.name==binding::kPictureRingReferenceClass;
                 const bool signaling=row.memberId=="value_signaling";
                 const bool colors=row.memberId=="colors"&&applicationControlBooleanColorsAvailable(type.name)&&
                     valueSchema==binding::TypeRef::primitive("bool");
@@ -164,8 +185,8 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceDescri
                 const auto graph=xyTarget?xy_reference::member(row.memberId):std::nullopt;
                 const bool graphProperty=xy_reference::supported(row.memberId) && graph && graph->kind==ApplicationControlMemberKind::Property && graph->runtimeAvailable &&
                     (row.mode==ApplicationControlPropertyMode::Read?graph->readable:graph->writable);
-                if(row.memberId!="value"&&!signaling&&!label&&!graphProperty&&!colors&&!applicationKind&&!appearance&&!controls)return fail("canonical.object_reference.member_unavailable","The declared class has no native executor for this property.",true);
-                const std::string effect=controls?"read_cluster_controls":applicationKind?"read_application_kind":colors?"boolean_colors_presentation":appearance?"widget_appearance":label?"read_declared_label":signaling?"write_value_signaling":graphProperty?"xy_presentation":row.mode==ApplicationControlPropertyMode::Read?"read_value":"write_value_silent";
+                if(row.memberId!="value"&&!signaling&&!label&&!graphProperty&&!colors&&!applicationKind&&!appearance&&!controls&&!imageCount)return fail("canonical.object_reference.member_unavailable","The declared class has no native executor for this property.",true);
+                const std::string effect=imageCount?"read_picture_ring_image_count":controls?"read_cluster_controls":applicationKind?"read_application_kind":colors?"boolean_colors_presentation":appearance?"widget_appearance":label?"read_declared_label":signaling?"write_value_signaling":graphProperty?"xy_presentation":row.mode==ApplicationControlPropertyMode::Read?"read_value":"write_value_silent";
                 if(std::find(result.effects.begin(),result.effects.end(),effect)==result.effects.end())result.effects.push_back(effect);
                 if(signaling&&std::find(result.effects.begin(),result.effects.end(),"publish_value_change")==result.effects.end())
                     result.effects.push_back("publish_value_change");
@@ -197,8 +218,10 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceDescri
             for(const auto &row:cfg->properties) {
                 const auto graph=xyTarget?xy_reference::member(row.memberId):std::nullopt;
                 const auto schema=row.memberId=="colors"?applicationControlBooleanColorsType():
+                    row.memberId==kPictureRingImageCountMember?binding::TypeRef::primitive("u32"):
                     row.memberId=="controls"?binding::TypeRef::array(binding::TypeRef::reference("frog.control")):
                     row.memberId=="interaction.visible"?binding::TypeRef::primitive("bool"):
+                    row.memberId=="interaction.disabled_state"?applicationControlEnabledStateType():
                     row.memberId=="boolean_text.text"?binding::TypeRef::primitive("string"):
                     graph?graph->type:(applicationKind||row.memberId=="label.text")?binding::TypeRef::primitive("string"):valueSchema;
                 port("property:"+row.id,schema,row.mode==ApplicationControlPropertyMode::Write,row.mode==ApplicationControlPropertyMode::Write);
@@ -330,6 +353,20 @@ bool literalValid(const binding::TypeRef &type,const Json &literal,std::size_t &
         for(const auto &[id,value]:attributes->object)if(id.empty()||!literalValid(type,value,nodes,depth+1))return false;
         return true;
     }
+    if(type.name=="f80") {
+        const auto *exponent=literal.member("sign_exponent"), *mantissa=literal.member("significand");
+        if(literal.type!=Json::Type::Object || literal.object.size()!=2 || !exponent || !mantissa) return false;
+        const auto read=[](const Json &word, auto &bits) {
+            if(word.type!=Json::Type::String) return false;
+            const auto end=word.string.data()+word.string.size();
+            const auto result=std::from_chars(word.string.data(),end,bits);
+            return result.ec==std::errc{} && result.ptr==end;
+        };
+        std::uint16_t signExponent=0;
+        std::uint64_t significand=0;
+        return read(*exponent,signExponent) && read(*mantissa,significand) &&
+               (signExponent & 0x7fffU)!=0x7fffU && (((signExponent & 0x7fffU)!=0)==bool(significand >> 63));
+    }
     if(type.name=="timestamp") {
         const auto *seconds=literal.member("seconds"),*fraction=literal.member("fraction");
         if(literal.type!=Json::Type::Object||literal.object.size()!=2||!seconds||!fraction)return false;
@@ -346,19 +383,28 @@ bool literalValid(const binding::TypeRef &type,const Json &literal,std::size_t &
         const auto component=binding::TypeRef::primitive(type.name=="c32"?"f32":"f64");
         return real&&imaginary&&literalValid(component,*real,nodes,depth+1)&&literalValid(component,*imaginary,nodes,depth+1);
     }
+    if (const auto *f=frog::semantics::numeric_cast::find(type.name); f && frog::semantics::numeric_cast::reducedReal(*f)) {
+        if (literal.type!=Json::Type::Number) return false;
+        double number{};
+        const auto end=literal.string.data()+literal.string.size();
+        const auto read=std::from_chars(literal.string.data(),end,number);
+        return read.ec==std::errc{} && read.ptr==end && std::isfinite(number) &&
+               frog::semantics::numeric_cast::exactlyRepresents(*f,number);
+    }
     if(type.name=="f32") {
         if(literal.type!=Json::Type::Number)return false;float number=0;
         const auto parsed=std::from_chars(literal.string.data(),literal.string.data()+literal.string.size(),number);
         return parsed.ec==std::errc{}&&parsed.ptr==literal.string.data()+literal.string.size()&&std::isfinite(number);
     }
-    if(type.name=="string"||type.name=="path")return literal.type==Json::Type::String&&literal.string.size()<=1'000'000;
-    if(type.name=="i4"||type.name=="i8"||type.name=="i16") {
+    if(type.name=="string")return canonicalStringValueByteCount(literal).has_value();
+    if(type.name=="path")return literal.type==Json::Type::String&&literal.string.size()<=1'000'000;
+    if(type.name=="i2"||type.name=="i4"||type.name=="i8"||type.name=="i16") {
         if(literal.type!=Json::Type::Number)return false;std::int32_t value=0;const auto p=std::from_chars(literal.string.data(),literal.string.data()+literal.string.size(),value);
-        return p.ec==std::errc{}&&p.ptr==literal.string.data()+literal.string.size()&&(type.name=="i4"?(value>=-8&&value<=7):type.name=="i8"?(value>=-128&&value<=127):(value>=-32768&&value<=32767));
+        return p.ec==std::errc{}&&p.ptr==literal.string.data()+literal.string.size()&&(type.name=="i2"?(value>=-2&&value<=1):type.name=="i4"?(value>=-8&&value<=7):type.name=="i8"?(value>=-128&&value<=127):(value>=-32768&&value<=32767));
     }
-    if(type.name=="u4"||type.name=="u8"||type.name=="u16") {
+    if(type.name=="u2"||type.name=="u4"||type.name=="u8"||type.name=="u16") {
         if(literal.type!=Json::Type::Number)return false;std::uint32_t value=0;const auto p=std::from_chars(literal.string.data(),literal.string.data()+literal.string.size(),value);
-        return p.ec==std::errc{}&&p.ptr==literal.string.data()+literal.string.size()&&value<=(type.name=="u4"?15u:type.name=="u8"?255u:65535u);
+        return p.ec==std::errc{}&&p.ptr==literal.string.data()+literal.string.size()&&value<=(type.name=="u2"?3u:type.name=="u4"?15u:type.name=="u8"?255u:65535u);
     }
     return typedScalar(literal,type.name);
 }
@@ -366,6 +412,13 @@ void seal(CanonicalObjectReferenceDescriptor &descriptor,const Json &configurati
     descriptor.configurationJson=encode(configuration);descriptor.configurationSha256=hashing::sha256Hex(descriptor.configurationJson);
     auto attrs=canonicalObjectReferenceAttributes(descriptor);attrs.object.erase("configuration_ref");descriptor.semanticKey=encode(attrs);
 }
+}
+bool canonicalObjectReferenceOwnedDataTypeSupported(const binding::TypeRef &type) {
+    return valueType(type, false);
+}
+bool canonicalObjectReferenceOwnedDataLiteralValid(const binding::TypeRef &type, const Json &literal) {
+    std::size_t nodes = 0;
+    return canonicalObjectReferenceOwnedDataTypeSupported(type) && literalValid(type, literal, nodes);
 }
 std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceRecordDescriptor(
     CanonicalObjectReferenceKind kind,const binding::TypeRef &record,

@@ -5,6 +5,7 @@
 import argparse
 import contextlib
 import ctypes
+from datetime import date
 import hashlib
 import io
 import json
@@ -169,7 +170,8 @@ def index_resources(data, source, container, blocks):
         start = entries_start + header.offset
         if ident in vi.blocks or not (sections_start <= start <= info_end - (header.count + 1) * section_size):
             raise Refusal("invalid_directory", f"Invalid or duplicate resource directory entry for {name}.", name)
-        reader = bounded_reader(getattr(blocks, name), blocks) if ident in SEMANTIC_RESOURCES else blocks.Block
+        reader = bounded_reader(getattr(blocks, name), blocks) if ident in SEMANTIC_RESOURCES else (
+            blocks.VINS if ident == b"VINS" else blocks.Block)
         block = reader(vi, vi.po)
         block.initWithRSRCEarly(header)
         vi.blocks[ident] = block
@@ -189,7 +191,36 @@ def index_resources(data, source, container, blocks):
         block.size = byte_count
         state = "opaque_heap" if ident in HEAPS and ident not in SEMANTIC_RESOURCES else "indexed"
         inventory[ident] = {"id": name, "sections": len(block.sections), "stored_bytes": byte_count, "state": state}
+    if b"VINS" in inventory:
+        from functools import partial
+        vi.load_embedded_instance = partial(load_embedded_instance, vi.blocks[b"VINS"], container, blocks)
     return vi, inventory
+
+
+def load_embedded_instance(instances, container, blocks, name):
+    from import_labview_profile import ProfileRefusal, valid_windows_component
+    from pylabview import LVheap
+
+    location = "VINS"
+    try:
+        filename = name.decode(instances.vi.textEncoding)
+        if not valid_windows_component(filename) or not filename.lower().endswith(".vi"):
+            raise ValueError("Invalid instance filename")
+        section = instances.instanceSections()[name]
+        location = f"VINS/{section}"
+        payload = instances.getData(section).read()
+        instance, resources = index_resources(payload, Path(filename), container, blocks)
+        version = instance.blocks[b"LVSR"]
+        version.initWithRSRCLate()
+        if version.getSection(0).name_text != name:
+            raise ValueError("The embedded VI identity disagrees with the saved call")
+        decode_resources(instance, resources, LVheap, {"diagnostics": []})
+        if any(resources.get(k, {}).get("state") != expected for k, expected in
+               ((b"LIvi", "decoded_metadata"), (b"VCTP", "decoded_metadata"), (b"FPHb", "decoded_heap"))):
+            raise ValueError("The embedded VI library link or connector could not be verified")
+        return instance
+    except (Refusal, KeyError, EOFError, OSError, ValueError) as exc:
+        raise ProfileRefusal("embedded_instance", str(exc), location) from exc
 
 
 def validate_heap(block, heap):
@@ -219,7 +250,7 @@ def decode_resources(vi, inventory, heap, report):
     for ident in (b"LVSR", b"vers", b"VCTP", b"DTHP", b"TM80", b"DSTM", b"DFDS", b"BDHb", b"FPHb",
                   b"LIvi", b"LIbd"):
         block = vi.blocks.get(ident)
-        if block is None or (ident == b"vers" and report.get("labview_version")):
+        if block is None:
             continue
         entry = inventory[ident]
         warnings = ReaderMessages()
@@ -232,14 +263,19 @@ def decode_resources(vi, inventory, heap, report):
             if ident == b"DFDS" and b"TM80" in inventory and inventory[b"TM80"]["state"] != "decoded_metadata":
                 raise ValueError("Stored defaults require a decoded primary type map.")
             with contextlib.redirect_stdout(warnings), contextlib.redirect_stderr(warnings):
-                for number in block.sections:
+                # Section 4 describes the application that saved this VI. Other
+                # vers sections describe related versions, not its provenance.
+                sections = block.sections
+                if ident == b"vers":
+                    sections = (4,) if 4 in block.sections else ()
+                for number in sections:
                     if hasattr(block, "setDefaultEncoding"):
                         block.setDefaultEncoding(number)
                 if ident == b"TM80":
                     decoded_bytes = sum(block.declared_decoded_size(number) for number in block.sections)
                     if decoded_bytes > MAX_RESOURCE_BYTES:
                         raise ValueError("Decoded type-map sections together exceed 512 KiB.")
-                for number in block.sections:
+                for number in sections:
                     with lv20_default_reader(vi) if ident == b"DFDS" else contextlib.nullcontext():
                         section = block.getParsedSection(number)
                     if getattr(section, "parse_failed", False):
@@ -252,10 +288,10 @@ def decode_resources(vi, inventory, heap, report):
                 # DFDS consumes the active map, while the other TM80 section
                 # can map auxiliary values with no defaults in this resource.
                 block.setActiveSectionNum(block.defaultSectionNumber())
-                if ident in (b"LVSR", b"vers"):
-                    version = block.getVersion()
+                if ident == b"LVSR" or (ident == b"vers" and sections):
+                    version = block.getVersion(4) if ident == b"vers" else block.getVersion()
                     if version.get("major"):
-                        report["labview_version"] = version
+                        report["labview_version" if ident == b"vers" else "vi_format_version"] = version
             entry["state"] = "decoded_heap" if ident in HEAPS else "decoded_metadata"
             if ident in HEAPS:
                 entry["heap_records"] = sum(len(section.objects) for section in block.sections.values())
@@ -307,6 +343,7 @@ def inspect(data, source, report, *, allow_unread_defaults=False):
         raise Refusal("invalid_rsrc", str(error)) from error
     report.update(container_type=vi.ftype.name, rsrc_format=vi.fmtver, resources=list(inventory.values()))
     decode_resources(vi, inventory, LVheap, report)
+    vi.import_versions = {field: report[field] for field in ("labview_version", "vi_format_version") if field in report}
     report["declared_links"] = declared_links(vi, inventory)
     if vi.ftype.name != "VI":
         raise Refusal("inspection_only", "Control and library containers can be inspected. Conversion requires a VI with an editable diagram.")
@@ -370,12 +407,78 @@ def record_editing_diagnostics(report, mapping):
                 issue["object"] = name
 
 
+def version_text(version):
+    return ".".join(str(version[key]) for key in ("major", "minor", "bugfix")) if version else None
+
+
+def labview_application_version(version):
+    label = version_text(version)
+    if label is None or "build" not in version:
+        return label
+    stage = version.get("stage_text")
+    detail = f"{stage}, " if stage in ("development", "alpha", "beta", "release") else ""
+    return f"{label} ({detail}build {version['build']})"
+
+
+IMPORT_NOTES = {
+    "en": ("Code imported from LabVIEW {version} on {day}", "unknown version"),
+    "fr": ("Code importé de LabVIEW {version} le {day}", "version inconnue"),
+    "de": ("Aus LabVIEW {version} am {day} importierter Code", "unbekannte Version"),
+    "es": ("Código importado de LabVIEW {version} el {day}", "versión desconocida"),
+    "it": ("Codice importato da LabVIEW {version} il {day}", "versione sconosciuta"),
+    "ja": ("LabVIEW {version} から {day} にインポートしたコード", "バージョン不明"),
+    "zh": ("于 {day} 从 LabVIEW {version} 导入的代码", "版本未知"),
+}
+
+
+def version_lines(record):
+    version = labview_application_version(record.get("labview_version"))
+    lines = [f"LabVIEW {version}" if version else "LabVIEW version unknown"]
+    if file_version := version_text(record.get("vi_format_version")):
+        lines.append(f"VI format {file_version}")
+    if imported := record.get("import_date"):
+        lines.append(f"Import date {imported}")
+    return lines
+
+
+def annotate_import(document, vi, source, args):
+    if args.analyze:
+        return
+    record = {**vi.import_versions, "import_date": args.import_date.isoformat()}
+    metadata = document["metadata"]
+    first, _, rest = metadata.get("description", "").partition("\n")
+    original = rest if first.startswith("Source (LabVIEW): ") else metadata.get("description", "")
+    metadata["description"] = "\n".join((f"Source (LabVIEW): {source.resolve()}", *version_lines(record), original)).rstrip()
+    template, unknown = IMPORT_NOTES[args.language]
+    app = labview_application_version(record.get("labview_version")) or unknown
+    day = args.import_date.strftime("%d/%m/%Y") if args.language in ("fr", "es", "it") else record["import_date"]
+    note = template.format(version=app, day=day) + " — " + source.name
+    diagram = document["diagram"]
+    nodes = diagram["nodes"]
+    frames = [node["layout"] for node in nodes if "layout" in node]
+    bends = [bend["y"] for edge in diagram.get("edges", []) for bend in edge.get("bends", [])]
+    top = min([*(frame["y"] for frame in frames), *bends], default=0)
+    bottom = max([0, *(frame["y"] + frame["height"] for frame in frames), *bends])
+    height = 76
+    label_clearance = 48
+    above = top - height - label_clearance
+    y = above if above >= 16 else bottom + label_clearance
+    width = min(780, max(340, len(note) * 12))
+    nodes.append({"id": "lv-import-provenance", "kind": "comment", "text": note, "vertical_arrangement": "none",
+                  "comment_auto_size": False,
+                  "layout": {"x": 24, "y": y, "width": width, "height": height},
+                  "font": {"family": "", "style": "plain", "point_size": 15, "use_default_size": True,
+                           "geometry_initialized": True, "use_theme_text_color": True}})
+
+
 def format_report(report):
     lines = [f"LabVIEW source\n{report['source']}"]
     if "project_members" in report:
         lines += ["LabVIEW XML project · My Computer", f"SHA-256: {report['source_sha256']}"]
         for item in report["project_members"]:
             lines.append(f"  {item['source']} -> {item['output']}")
+            if item["source"].lower().endswith(".vi"):
+                lines.extend(f"    {line}" for line in version_lines(item))
         lines.extend(d["message"] for d in report["diagnostics"])
         if report.get("frontend_validated"):
             lines.append("The FROG Frontend validated every program with its project dependencies.")
@@ -384,9 +487,7 @@ def format_report(report):
         lines.append(f"SHA-256: {report['source_sha256']}")
     if "container_type" in report:
         lines.append(f"{report['container_type']} container (RSRC format {report['rsrc_format']})")
-    version = report.get("labview_version")
-    if version:
-        lines.append(f"LabVIEW {version['major']}.{version['minor']}.{version['bugfix']}")
+    lines.extend(version_lines(report))
     resources = report.get("resources", [])
     counts = report["resource_counts"] = {state: sum(item["state"] == state for item in resources)
                                           for state in ("indexed", "opaque_heap", "decode_failed", "decoded_heap", "decoded_metadata")}
@@ -486,12 +587,12 @@ def projection_size(diagram):
     return {"nodes": nodes, "wires": wires}
 
 
-def validate_frontend(frontend, document, stage, filename, dependencies=None):
+def validate_frontend(frontend, document, stage, filename, dependencies=None, *, source_uri=None):
     model = stage / filename
     diagnostics = stage / "frontend-diagnostics.json"
     write_json(model, document)
     result = subprocess.run([str(frontend.resolve(strict=True)), "validate", "--source", str(model),
-                             "--source-uri", "import:/labview/" + quote(filename), "--document-id", "labview:studio:draft",
+                             "--source-uri", source_uri or "import:/labview/" + quote(filename), "--document-id", "labview:studio:draft",
                              "--fir-document-id", "labview:studio:fir", "--source-format", "frog.document.draft",
                              "--source-version", str(document["draft_revision"]), "--fir-version", "0.1",
                              "--diagnostics-output", str(diagnostics),
@@ -506,6 +607,53 @@ def validate_frontend(frontend, document, stage, filename, dependencies=None):
         raise Refusal("frontend_refused", f"The common FROG Frontend rejected the imported document. {detail}")
 
 
+def validate_library_members(frontend, stage, documents):
+    from import_labview_editable import walk_nodes
+    snapshots = {}
+    for index, (relative, document) in enumerate(documents.items()):
+        is_class = document.get("format") == "frog.class"
+        filename = f"member-{index}" + (".fclass" if is_class else ".frog")
+        write_json(stage / filename, document)
+        reference = relative.as_posix()
+        snapshots[relative] = {"kind": 5 if is_class else 1, "reference": reference,
+                               "source_uri": "import:/labview/" + quote(reference),
+                               "identity": document["id"] if is_class else reference,
+                               "version": str(document["revision" if is_class else "draft_revision"]),
+                               "path": str(stage / filename)}
+    records = []
+    for owner, document in documents.items():
+        if document.get("format") == "frog.class":
+            continue
+        references = {n["call"]["document_path"]: 1 for n in walk_nodes(document["diagram"]) if n["kind"] == "frog_call"}
+        references.update({c["path"]: 5 for c in document.get("classes", ())})
+        for reference, kind in sorted(references.items()):
+            target = snapshots.get(owner.parent / reference)
+            if target is None or target["kind"] != kind:
+                raise Refusal("embedded_instance", f"Missing saved dependency {reference} in {owner}.", "VINS")
+            records.append(dict(target, reference=reference, requesting_source_uri=snapshots[owner]["source_uri"]))
+    lock = None
+    if records:
+        lock = stage / "member-dependencies.json"
+        write_json(lock, {"format": "frog.frontend.dependencies", "version": "1", "dependencies": records})
+    for path, snapshot in snapshots.items():
+        # Object interface carriers must be validated in the real caller's
+        # closure. They cannot be treated as entry controls on the member.
+        if snapshot["kind"] == 1 and not documents[path].get("classes"):
+            validate_frontend(frontend, documents[path], stage, Path(snapshot["path"]).name, lock, source_uri=snapshot["source_uri"])
+    records.extend(snapshots.values())
+    return records
+
+
+def validate_with_library(frontend, document, stage, filename, companions):
+    if not companions:
+        return validate_frontend(frontend, document, stage, filename)
+    with analysis_directory(stage) as scratch:
+        members = validate_library_members(frontend, scratch, companions)
+        lock = scratch / "dependencies.json"
+        write_json(lock, {"format": "frog.frontend.dependencies", "version": "1", "dependencies": members})
+        validate_frontend(frontend, document, stage, filename, lock)
+
+
 def retry_windows_sharing(operation):
     deadline = time.monotonic() + 2
     while True:
@@ -518,6 +666,15 @@ def retry_windows_sharing(operation):
             time.sleep(0.05)
 
 
+@contextlib.contextmanager
+def analysis_directory(parent):
+    scratch = Path(tempfile.mkdtemp(prefix=".labview-analysis-", dir=parent)).resolve()
+    try:
+        yield scratch
+    finally:
+        retry_windows_sharing(lambda: shutil.rmtree(scratch) if scratch.exists() else None)
+
+
 def publication_path(path):
     """Keep source and staging I/O usable beyond Win32 MAX_PATH."""
     absolute = os.path.abspath(path)
@@ -527,7 +684,7 @@ def publication_path(path):
     return Path(absolute)
 
 
-def publish(document, mapping, report, args, documents=None, fingerprints=None):
+def publish(document, mapping, report, args, documents=None, fingerprints=None, *, companions=None):
     from import_labview_profile import vi_document_path
 
     output = publication_path(args.output)
@@ -540,19 +697,19 @@ def publish(document, mapping, report, args, documents=None, fingerprints=None):
             document["title"] = document["metadata"]["name"] = filename.stem
             report["root_document"] = filename.name
         if documents is None:
-            validate_frontend(args.frontend, document, stage, filename.name)
+            validate_with_library(args.frontend, document, stage, filename.name, companions)
             report["frontend_validated"] = True
-        else:
-            for relative, member in documents.items():
-                target = stage / relative
-                if not target.resolve().is_relative_to(stage.resolve()):
-                    raise Refusal("destination_path", "A member would leave the chosen import directory.")
-                target.parent.mkdir(parents=True, exist_ok=True)
-                if isinstance(member, bytes):
-                    target.write_bytes(member)
-                else:
-                    write_json(target, member)
+        for relative, member in (documents or companions or {}).items():
+            target = stage / relative
+            if not target.resolve().is_relative_to(stage.resolve()):
+                raise Refusal("destination_path", "A member would leave the chosen import directory.")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if isinstance(member, bytes):
+                target.write_bytes(member)
+            else:
+                write_json(target, member)
         write_json(stage / "labview-mapping.json", mapping)
+        report["import_date"] = args.import_date.isoformat()
         report["report"] = format_report(report)
         write_json(stage / "import-analysis.json", report)
 
@@ -581,7 +738,9 @@ def main():
     parser.add_argument("--expected-sha256", default="")
     parser.add_argument("--editable-only", action="store_true",
                         help="Preserve the editable source graph and explicitly mark untranslated operations.")
+    parser.add_argument("--language", choices=tuple(IMPORT_NOTES), default="en")
     args = parser.parse_args()
+    args.import_date = date.today()
     if (args.analyze and args.output) or (not args.analyze and (not args.output or not args.frontend or args.report)):
         parser.error("Use --analyze [--report PATH], or --output DIR --frontend PATH for conversion.")
 
@@ -609,9 +768,9 @@ def main():
 
         report["execution_checks"] = "incomplete"
         try:
-            document, mapping = project(vi, args.source, digest)
-            metadata = document["metadata"]
-            metadata["description"] = f"Source (LabVIEW): {args.source.resolve()}\n{metadata['description']}"
+            companions = {}
+            document, mapping = project(vi, args.source, digest, companions=companions)
+            annotate_import(document, vi, args.source, args)
         except ProfileRefusal as error:
             primary = Refusal(error.code, str(error), error.resource).diagnostic
             report["diagnostics"].append(primary)
@@ -650,7 +809,8 @@ def main():
 
                 try:
                     documents, mapping = project_editable(args.source, vi, None if args.analyze else load_member,
-                                                          (member_snapshot, load_control))
+                                                          (member_snapshot, load_control), annotate=None if args.analyze
+                                                          else lambda doc, member, path: annotate_import(doc, member, path, args))
                 except ProfileRefusal as projection_error:
                     report["diagnostics"].append(Refusal(projection_error.code, str(projection_error), projection_error.resource).diagnostic)
                 else:
@@ -670,8 +830,8 @@ def main():
         else:
             if args.analyze and args.frontend:
                 scratch_parent = args.report.parent if args.report else None
-                with tempfile.TemporaryDirectory(prefix=".labview-analysis-", dir=scratch_parent) as scratch:
-                    validate_frontend(args.frontend, document, Path(scratch), vi_document_path(args.source).name)
+                with analysis_directory(scratch_parent) as scratch:
+                    validate_with_library(args.frontend, document, scratch, vi_document_path(args.source).name, companions)
                 report["frontend_validated"] = True
             report.update(compatible=True, editable=True, execution_checks="complete", projection=projection_size(document["diagram"]), profile=mapping["profile"],
                           adaptations=mapping.get("adaptations", []), presentation=mapping["presentation"])
@@ -681,7 +841,7 @@ def main():
                           for entry in mapping.get(records, ()) if "uid" in entry and "id" in entry]
                 for section, records in (("BDHb", "nodes"), ("FPHb", "widgets"))}
             if not args.analyze:
-                publish(document, mapping, report, args)
+                publish(document, mapping, report, args, companions=companions)
                 return 0
     except Refusal as error:
         report["diagnostics"].append(error.diagnostic)

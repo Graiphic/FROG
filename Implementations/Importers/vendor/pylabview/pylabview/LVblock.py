@@ -6073,9 +6073,22 @@ class VINS(Block):
     This section stores list of instances, and the instances
     themselves; the instances are just embedded VI files.
     """
-    def createSection(self):
-        section = super().createSection()
-        return section
+    def instanceSections(self):
+        """Map each stored instance filename to its numbered RSRC section."""
+        directory = self.getData(0).read()
+        if len(directory) < 4:
+            raise ValueError("Incomplete VI instance directory")
+        count = int.from_bytes(directory[:4], "big")
+        if len(directory) != 4 + count * 256 or set(self.sections) != set(range(count + 1)):
+            raise ValueError("VI instance directory disagrees with its sections")
+        names = {}
+        for i in range(count):
+            field = directory[4 + i * 256:4 + (i + 1) * 256]
+            name = field[1:1 + field[0]]
+            if not name or name in names:
+                raise ValueError("Empty or duplicate VI instance filename")
+            names[name] = i + 1
+        return names
 
 
 class VICD(CompleteBlock):

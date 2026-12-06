@@ -1,5 +1,6 @@
 #pragma once
 #include "frog_native_engine/DraftDependency.hpp"
+#include "frog_native_engine/ProjectLibrary.hpp"
 #include "frog_native_engine/FrogDraftData.hpp"
 #include "frog_native_engine/TypeDefinitionSemantics.hpp"
 #include "frog_native_engine/ConditionalDisable.hpp"
@@ -55,6 +56,16 @@ struct DraftSubFrogFrozenSource {
     DraftDependencyResult source;
     std::string typeDefinitionSchemaFingerprint;
 };
+// Verify both halves of a membership against the host's immutable sources.
+// The manifest's file reference must resolve to the actual member location.
+struct DraftLibraryMemberResolution {
+    DraftDependencyResult manifest;
+    std::optional<ProjectLibrary> library;
+    std::string code, message;
+};
+[[nodiscard]] DraftLibraryMemberResolution resolveDraftLibraryMember(
+    const LibraryMembership &, std::string_view sourceUri, LibraryMemberKind,
+    std::string_view targetId, const DraftDependencyResolver &);
 struct DraftSubFrogExecutionIdentity {
     std::string projectedId, sourceUri, sourcePointer, callsiteId, callPath;
     bool generated = false;
@@ -66,6 +77,7 @@ struct DraftSubFrogExecutionInput {
     DraftDependencyResolver resolver;
     ConditionalDisableCompilationContext compilationContext;
     bool rootSourceFieldsValidated = false;
+    std::shared_ptr<const std::string> authoredRoot;
 };
 struct DraftSubFrogExecutionProjection {
     FrogDraftData document;

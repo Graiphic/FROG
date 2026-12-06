@@ -38,6 +38,8 @@ public:
     TypeResolver(std::span<const DiagramNode> nodes, std::span<const DiagramEdge> edges,
         FrogWidgetDataView canvas, LeafResolver leaf = {},const ClassHierarchy *classes=nullptr);
     [[nodiscard]] BindingResult resolve(const DiagramEdgeEndpoint &endpoint);
+    // Schema offered by By Name. Its object rail keeps its nominal wire type.
+    [[nodiscard]] TypeResolution byNameFieldSchema(TypeResolution rail) const;
     // Event Data belongs to the semantic region of the actual wire. A visible
     // editor case is never an input to type resolution.
     [[nodiscard]] BindingResult resolveInRegion(const DiagramEdgeEndpoint &endpoint,

@@ -144,6 +144,9 @@ struct CanonicalIrStructure {
     std::string timedLoopConfigurationJson;
     bool stopIfTrue=false;
     bool clampNegativeCount=false;
+    std::uint32_t parallelIterations=0;
+    std::string parallelInstancesPortId, parallelChunkSizePortId;
+    bool parallelForceSequential=false;
     std::vector<std::string> caseSelectorFieldPath;
     std::string sequenceProfile;
     std::vector<CanonicalIrSequenceTransfer> sequenceTransfers;

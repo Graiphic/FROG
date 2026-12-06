@@ -1,4 +1,7 @@
+#include "frog/semantics/ieee_value_text.hpp"
+#include "frog_native_engine/ProjectLibrary.hpp"
 #include "frog_native_engine/OptimizationBinding.hpp"
+#include "frog_native_engine/CanonicalStringNative.hpp"
 #include "CanonicalJsonSupport.hpp"
 #include "frog_native_engine/ReferenceWidget.hpp"
 #include "frog_native_engine/FrogDraftData.hpp"
@@ -20,6 +23,7 @@
 #include "frog_native_engine/CollectionBinding.hpp"
 #include "frog_native_engine/ClusterFunctionBinding.hpp"
 #include "frog_native_engine/CanonicalNumericAggregate.hpp"
+#include "frog/semantics/numeric_calibration_contracts.hpp"
 #include "FrogDocumentCaseStructureSerialization.hpp"
 #include "FrogDocumentDisabledStructureSerialization.hpp"
 #include "FrogDocumentConditionalDisableSerialization.hpp"
@@ -182,7 +186,7 @@ std::uint32_t storedPayloadStateRevision(std::string_view text) {
         };
         if(classId)if(const auto *props=value->member("props")) {
             const auto *xyGraph = classId->string == "frog.widgets.xy_graph" ? props->member("xy_graph") : nullptr;
-            const auto *waveformGraph = classId->string == "frog.widgets.waveform_graph" ? props->member("waveform_graph") : nullptr;
+            const auto *waveformGraph = graph::isWaveformFamily(classId->string) ? props->member("waveform_graph") : nullptr;
             if ((xyGraph && document_internal::usesExtendedXYGraphSourcePresentation(*xyGraph)) ||
                 (waveformGraph && document_internal::usesExtendedWaveformGraphSourcePresentation(*waveformGraph)))
                 required = (std::max)(required, kFrogExtendedAuthoringDraftRevision);
@@ -254,6 +258,7 @@ bool hasExactWidgetIntegerState(const WidgetInstance &widget) {
 }
 bool hasNumericState(const WidgetInstance &widget) {
     return widget.numericValue.has_value() || hasExactWidgetIntegerState(widget) ||
+        (isNumericWidget(widget) && widget.valueType == "f80" && widget.initialValue.has_value()) ||
         (numericCanonicalValueTypeIsComplex(widget.valueType) && widget.initialValue.has_value());
 }
 
@@ -290,6 +295,7 @@ bool hasWidgetPropertyOverrides(const WidgetInstance &widget) noexcept {
         widget.labelSurfaceFillRgb.has_value() ||
         widget.labelSurfaceStrokeRgb.has_value() ||
         ((isStringWidget(widget) || isPathWidget(widget)) && widget.supportTextValue.has_value()) ||
+        (isPathWidget(widget) && widget.pathNotAPath) ||
         widget.numericBodyFillRgb.has_value() ||
         widget.numericBodyStrokeRgb.has_value() ||
         widget.stringBodyFillRgb.has_value() ||
@@ -700,8 +706,15 @@ void appendDiagramNode(
             node.type == "frog.studio.variant.constant" || node.type == "variant.constant" ||
             node.type.starts_with("frog.studio.array.other_constants.");
         appendJsonField(output, indent + 1, "type", node.type);
+        if (node.numericPhysicalUnit) appendJsonField(output, indent + 1, "physical_unit", *node.numericPhysicalUnit);
+        using runtime::numeric_calibration::rtdCatalogId;
+        using runtime::numeric_calibration::thermocoupleCatalogId;
+        std::string_view numericCatalog=node.type;
+        if(numericCatalog.starts_with("frog.studio."))numericCatalog.remove_prefix(12);
+        if((numericCatalog==rtdCatalogId||numericCatalog==thermocoupleCatalogId)&&node.labViewCalibrationArithmetic)
+            appendJsonField(output,indent+1,"labview_calibration_arithmetic",*node.labViewCalibrationArithmetic);
         if ((primitiveValueConstant || isBooleanArrayToNumber(node.type) ||
-             isQuotientRemainderNodeType(node.type)) && !node.valueType.empty()) {
+             isQuotientRemainderNodeType(node.type) || node.type=="frog.core.tensor.cast.v1") && !node.valueType.empty()) {
             appendJsonField(output, indent + 1, "value_type", node.valueType);
         }
         // Labels are editor metadata for functions and structures too, not
@@ -712,7 +725,16 @@ void appendDiagramNode(
     if (node.type == "frog.studio.array.index" || node.type == "array.index") {
         appendJsonIntegerField(output, indent + 1, "index_array_outputs",
             std::clamp(node.indexArrayOutputs, 1U, 32U));
+        if (node.indexDefaultIfOutOfBounds)
+            appendJsonBooleanField(output, indent + 1, "index_default_if_out_of_bounds", true);
     }
+    if(node.labViewResourceErrorCallChain && isLabViewResourceErrorOperation(node.type))
+        appendJsonField(output, indent + 1, "labview_resource_error_call_chain", *node.labViewResourceErrorCallChain);
+    if (node.searchReplaceLabViewBytes && (node.type == "frog.studio.string.search_replace" || node.type == "string.search_replace"))
+        appendJsonBooleanField(output, indent + 1, "search_replace_labview_bytes", true);
+    if (node.jsonLabViewOrdinalKeys && (node.type == "frog.studio.string.conversion.flatten_to_json" ||
+                                       node.type == "string.conversion.flatten_to_json"))
+        appendJsonBooleanField(output, indent + 1, "json_labview_ordinal_keys", true);
     if (isRetainFirstError(node.type) && node.retainFirstErrorInputs) {
         appendJsonIntegerField(output, indent + 1, "retain_first_error_inputs",errorRetainCount(node));
     }
@@ -724,8 +746,13 @@ void appendDiagramNode(
         appendJsonIntegerField(output, indent + 1, "build_array_inputs", std::clamp(node.buildArrayInputs, 1U, 32U));
         appendJsonBooleanField(output, indent + 1, "build_array_concatenate", node.buildArrayConcatenate);
     }
-    if (node.type == "frog.studio.array.reshape" || node.type == "array.reshape") {
-        appendJsonIntegerField(output, indent + 1, "reshape_array_dimensions", std::clamp(node.reshapeArrayDimensions, 1U, 16U));
+    const auto *tensor = tensorMath(node.type);
+    const auto *geometry = tensor ? geometryRule::find(tensor->catalog) : nullptr;
+    const bool geometryResultRank = geometry &&
+        (geometry->kind == geometryRule::Kind::affineGrid || geometry->kind == geometryRule::Kind::col2im ||
+         geometry->kind == geometryRule::Kind::einsum);
+    if (geometryResultRank || tensorRandomExplicitShape(node.type) || (tensorMath(node.type) && (tensorMath(node.type)->reduction || axisIndex::find(tensorMath(node.type)->catalog) && axisIndex::find(tensorMath(node.type)->catalog)->extreme() || tensorMath(node.type)->catalog=="array.tensor.constant-of-shape" || tensorMath(node.type)->catalog=="array.tensor.gather-nd" || tensorMath(node.type)->catalog=="array.tensor.sequence-at" || tensorMath(node.type)->catalog=="array.tensor.sequence-concat")) || tensorView(node.type) || tensorShapeIdentity(node.type) || node.type == "frog.studio.array.reshape" || node.type == "array.reshape") {
+        appendJsonIntegerField(output, indent + 1, "reshape_array_dimensions", std::clamp(node.reshapeArrayDimensions, (tensorShapeIdentity(node.type) || tensorView(node.type) || tensorMath(node.type)) ? 0U : 1U, 16U));
     }
     if (node.arrayFunctionTerminals) {
         appendJsonIntegerField(output, indent + 1, "array_function_terminals", std::clamp(node.arrayFunctionTerminals,1U,32U));
@@ -761,6 +788,8 @@ void appendDiagramNode(
         if (!node.fileConvertEol) appendJsonBooleanField(output, indent + 1, "file_convert_eol", false);
         if (node.fileDataType != "f64") appendJsonField(output, indent + 1, "file_data_type", node.fileDataType);
         if (node.fileXmlArray) appendJsonBooleanField(output, indent + 1, "file_xml_array", true);
+        if (node.fileXmlLabViewRootName && (node.type == "file.flatten_to_xml" || node.type == "frog.studio.file.flatten_to_xml"))
+            appendJsonField(output, indent + 1, "file_xml_labview_root_name", *node.fileXmlLabViewRootName);
     }
     if (node.numericColorBox && node.valueType == "u32")
         appendJsonBooleanField(output, indent + 1, "numeric_color_box", true);
@@ -788,6 +817,9 @@ void appendDiagramNode(
         appendJsonField(output, indent + 1, "constant_owner_node_id", node.constantOwnerNodeId);
         appendJsonField(output, indent + 1, "constant_field_id", node.constantFieldId);
         appendJsonIntegerField(output, indent + 1, "constant_field_order", node.constantFieldOrder);
+    } else if (!node.constantFieldId.empty()) {
+        // A detached literal can be put back without replacing its nominal field ID.
+        appendJsonField(output, indent + 1, "constant_field_id", node.constantFieldId);
     }
     if (node.type == "frog.studio.cluster.constant" || node.type == "frog.studio.error.constant") {
         appendJsonBooleanField(output, indent + 1, "cluster_constant_collapsed", node.clusterConstantCollapsed);
@@ -1181,6 +1213,16 @@ void appendDiagramNode(
         }
         if (!untranslatedLabView) {
             appendJsonField(output, indent + 2, "document_path", node.callDocumentPath);
+            if (node.libraryMemberCall) {
+                const auto &member = *node.libraryMemberCall;
+                appendIndent(output, indent + 2);
+                output << "\"library_member\": {\n";
+                appendJsonField(output, indent + 3, "library_id", member.libraryId);
+                appendJsonField(output, indent + 3, "member_id", member.memberId);
+                appendJsonField(output, indent + 3, "export_id", member.exportId, false);
+                appendIndent(output, indent + 2);
+                output << "},\n";
+            }
             appendJsonField(output, indent + 2, "document_title", node.callDocumentTitle);
             appendJsonField(output, indent + 2, "icon_svg", node.callIconSvgText);
         }
@@ -1232,6 +1274,22 @@ void appendDiagramNode(
     if (!node.structureAutoGrow) {
         appendIndent(output, indent + 1);
         output << "\"structure_auto_grow\": false,\n";
+    }
+    if (node.structureExcludedFromCleanup) {
+        appendIndent(output, indent + 1);
+        output << "\"structure_exclude_from_cleanup\": true,\n";
+    }
+    if (node.forLoopParallelIterations && node.type == "frog.studio.structures.for_loop") {
+        appendIndent(output, indent + 1);
+        output << "\"for_loop_parallel_iterations\": " << node.forLoopParallelIterations << ",\n";
+        if (node.forLoopParallelManualChunks) {
+            appendIndent(output, indent + 1);
+            output << "\"for_loop_parallel_manual_chunks\": true,\n";
+        }
+        if (node.forLoopParallelForceSequential) {
+            appendIndent(output, indent + 1);
+            output << "\"for_loop_parallel_force_sequential\": true,\n";
+        }
     }
     if (!node.forLoopIterationVisible) {
         appendIndent(output, indent + 1);
@@ -1446,7 +1504,8 @@ void appendDiagramNode(
         return diagram.str();
     };
     if (node.type == diagramStructureNodeType(
-            DiagramStructureFamily::Disabled))
+            DiagramStructureFamily::Disabled) ||
+        node.type == diagramStructureNodeType(DiagramStructureFamily::TypeSpecialization))
         output << document_internal::serializeDisabledStructureProperties(node, serializeRegion, indent + 1);
     if (node.type == diagramStructureNodeType(
             DiagramStructureFamily::ConditionalDisable))
@@ -2106,6 +2165,7 @@ void appendWidgetPropertyOverrides(std::ostringstream &output, const WidgetInsta
                 // repeatedly, even when there is only one edited scalar leaf.
                 const bool complexNumber = element.kind == ArrayElementValueKind::Number &&
                     numericCanonicalValueTypeIsComplex(elementValueType);
+                const bool extendedNumber = element.kind == ArrayElementValueKind::Number && elementValueType == "f80";
                 if (complexNumber) {
                     auto validation = array->elementTemplate ? *array->elementTemplate : WidgetInstance{};
                     validation.classId = elementClassId; validation.valueType = elementValueType;
@@ -2113,13 +2173,17 @@ void appendWidgetPropertyOverrides(std::ostringstream &output, const WidgetInsta
                         throw std::runtime_error("Cannot serialize invalid complex Array cell.");
                     storageMode.requiredStateRevision = (std::max)(storageMode.requiredStateRevision, kFrogComplexStateDraftRevision);
                 }
-                if (complexNumber || element.kind == ArrayElementValueKind::String || storedWidgetNeedsExactString(element)) {
+                const auto ieee=element.kind==ArrayElementValueKind::Number
+                    ? frog::semantics::numeric_cast::specialValue(element.displayValue,elementValueType) : std::nullopt;
+                if (ieee) {
+                    appendJsonString(output, frog::semantics::numeric_cast::specialText(*ieee));
+                } else if (complexNumber || extendedNumber || element.kind == ArrayElementValueKind::String || storedWidgetNeedsExactString(element)) {
                     appendJsonString(output, element.displayValue);
                 } else {
                     output << element.displayValue;
                 }
                 if (element.kind == ArrayElementValueKind::Widget) output << ", \"kind\": \"widget\"";
-                if (complexNumber) output << ", \"kind\": \"number\"";
+                if (ieee || complexNumber || extendedNumber) output << ", \"kind\": \"number\"";
                 if (!element.defined) {
                     output << ", \"defined\": false";
                 }
@@ -2160,6 +2224,7 @@ void appendWidgetPropertyOverrides(std::ostringstream &output, const WidgetInsta
                 record << "], \"value\": ";
                 const bool complexNumber = element.kind == ArrayElementValueKind::Number &&
                     numericCanonicalValueTypeIsComplex(elementValueType);
+                const bool extendedNumber = element.kind == ArrayElementValueKind::Number && elementValueType == "f80";
                 if (complexNumber) {
                     auto validation = array->elementTemplate ? *array->elementTemplate : WidgetInstance{};
                     validation.classId = elementClassId; validation.valueType = elementValueType;
@@ -2167,13 +2232,17 @@ void appendWidgetPropertyOverrides(std::ostringstream &output, const WidgetInsta
                         throw std::runtime_error("Cannot serialize invalid complex Array cell.");
                     storageMode.requiredStateRevision = (std::max)(storageMode.requiredStateRevision, kFrogComplexStateDraftRevision);
                 }
-                if (complexNumber || element.kind == ArrayElementValueKind::String || storedWidgetNeedsExactString(element)) {
+                const auto ieee=element.kind==ArrayElementValueKind::Number
+                    ? frog::semantics::numeric_cast::specialValue(element.displayValue,elementValueType) : std::nullopt;
+                if (ieee) {
+                    appendJsonString(record, frog::semantics::numeric_cast::specialText(*ieee));
+                } else if (complexNumber || extendedNumber || element.kind == ArrayElementValueKind::String || storedWidgetNeedsExactString(element)) {
                     appendJsonString(record, element.displayValue);
                 } else {
                     record << element.displayValue;
                 }
                 if (element.kind == ArrayElementValueKind::Widget) record << ", \"kind\": \"widget\"";
-                if (complexNumber) record << ", \"kind\": \"number\"";
+                if (ieee || complexNumber || extendedNumber) record << ", \"kind\": \"number\"";
                 if (!element.defined) {
                     record << ", \"defined\": false";
                 }
@@ -2379,6 +2448,7 @@ void appendWidgetPropertyOverrides(std::ostringstream &output, const WidgetInsta
         if (widget.numericDisplaySuffix.has_value()) {
             appendString("display.format.suffix", widget.numericDisplaySuffix.value());
         }
+        if (widget.numericPhysicalUnit) appendString("data_type.physical_unit", *widget.numericPhysicalUnit);
         if (widget.numericRadixShowPrefix.has_value()) {
             appendBool("display.format.radix.show_prefix", widget.numericRadixShowPrefix.value());
         }
@@ -2414,7 +2484,11 @@ void appendWidgetPropertyOverrides(std::ostringstream &output, const WidgetInsta
             appendRingItems();
         }
         if (widget.supportTextValue.has_value()) {
-            appendString("text.value", widgetStringValue(widget));
+            appendCommaIfNeeded();
+            appendIndent(output, indent + 1);
+            appendJsonString(output, "text.value");
+            output << ": ";
+            document_internal::appendJsonValue(output, canonicalStringValueToJson(widgetStringValue(widget)));
         }
         appendString("display.string.style", stringDisplayStyle(widget));
         if (!isStringDropdownWidget(widget))
@@ -2428,7 +2502,9 @@ void appendWidgetPropertyOverrides(std::ostringstream &output, const WidgetInsta
         appendBool("layout.size_to_text", stringSizeToText(widget));
     }
     if (isPathWidget(widget)) {
-        if (widget.supportTextValue.has_value()) {
+        if (widget.pathNotAPath) {
+            appendBool("path.not_a_path", true);
+        } else if (widget.supportTextValue.has_value()) {
             appendString("text.value", widgetPathValue(widget));
         }
         appendBool("display.path.scrollbar_visible", pathScrollbarVisible(widget));
@@ -2461,6 +2537,8 @@ void appendWidgetPropertyOverrides(std::ostringstream &output, const WidgetInsta
             appendBool("picture_ring", true);
             if (widget.pictureRingDropdownArrowHidden)
                 appendBool("picture_ring.dropdown_arrow_hidden", true);
+            if (widget.pictureRingFitImage)
+                appendBool("picture_ring.fit_image", true);
         }
         if (isEnumWidget(widget)) {
             appendString("data_type.representation", enumRepresentationValueType(widget));
@@ -2481,7 +2559,10 @@ void appendWidgetPropertyOverrides(std::ostringstream &output, const WidgetInsta
             appendUnsigned("value.selected_index", static_cast<std::uint32_t>(ringSelectedItemIndex(widget)));
             appendString("value.selected_label", ringSelectedItemLabel(widget));
         }
-        if (!widget.ringItems.empty()) {
+        // An explicitly empty Picture Ring catalog is still an authored field.
+        // Keeping it in the opening projection lets lossless Save replace it
+        // when the first image is added.
+        if (widget.pictureRing || !widget.ringItems.empty()) {
             appendBool("items.sequential_values", ringItemsAreSequential());
             appendRingItems();
         }
@@ -2611,7 +2692,11 @@ void appendWidgetState(std::ostringstream &output, const WidgetInstance &widget,
         appendIndent(output, indent + 1);
         output << "\"value\": " << (widget.booleanValue.value() ? "true" : "false");
     }
-    if (isNumericWidget(widget) && numericCanonicalValueTypeIsComplex(widget.valueType) && widget.initialValue) {
+    if (isNumericWidget(widget) && widget.valueType == "f80" && widget.initialValue) {
+        appendCommaIfNeeded();
+        appendIndent(output, indent + 1);
+        output << "\"initial_value\": "; appendJsonString(output, *widget.initialValue);
+    } else if (isNumericWidget(widget) && numericCanonicalValueTypeIsComplex(widget.valueType) && widget.initialValue) {
         const auto lexical = widgetNumericComplexValueLexeme(widget);
         if (!lexical) throw std::runtime_error("Cannot serialize invalid private complex Numeric state.");
         appendCommaIfNeeded();
@@ -2665,6 +2750,11 @@ void appendWidgetState(std::ostringstream &output, const WidgetInstance &widget,
         } else {
             output << "\"value\": " << formatNumber(widget.numericValue.value());
         }
+    }
+    if (isNumericWidget(widget) && widget.valueType == "fxp" && widget.numericFixedPointOverflow) {
+        appendCommaIfNeeded();
+        appendIndent(output, indent + 1);
+        output << "\"fixed_point.overflow\": " << (*widget.numericFixedPointOverflow ? "true" : "false");
     }
     if (wroteField) {
         output << '\n';
@@ -3020,6 +3110,9 @@ void appendProgramMetadata(
     appendJsonField(output, 2, "program_version", normalizeFrogProgramVersion(metadata.programVersion));
     if(versions.createdBy)appendJsonField(output,2,"created_by",*versions.createdBy);
     if(versions.savedBy)appendJsonField(output,2,"saved_by",*versions.savedBy);
+    if (metadata.libraryMembership)
+        output << "    \"library_membership\": "
+               << canonical_json::encode(libraryMembershipJson(*metadata.libraryMembership)) << ",\n";
     output << "    \"tags\": [";
     for (std::size_t index = 0; index < metadata.tags.size(); ++index) {
         if (index > 0U) {
@@ -3109,6 +3202,7 @@ std::string serializeArrayElementValueWidget(const WidgetInstance &value,const W
             const auto [left,right]=pending.back();pending.pop_back();
             if(left->initialValue!=right->initialValue || left->numericValue!=right->numericValue ||
                 left->booleanValue!=right->booleanValue || left->supportTextValue!=right->supportTextValue ||
+                left->pathNotAPath!=right->pathNotAPath ||
                 left->referenceValue!=right->referenceValue || bool(left->collection)!=bool(right->collection) ||
                 (left->collection&&*left->collection!=*right->collection))return false;
             // Display text normalizes both zero signs to "0"; a compact

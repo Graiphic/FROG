@@ -80,6 +80,7 @@ inline std::vector<ErrorPalettePort> errorPaletteUnalignedPorts(const DiagramNod
 }
 inline double errorPaletteHeight(const DiagramNode &node) {
     if(isRetainFirstError(node.type)) return RetainFirstErrorVisualLayout(errorRetainCount(node)).height();
+    if(errorPaletteId(node.type)=="error.clear_cluster") return 48;
     double height=48;
     for(const auto &p:errorPaletteUnalignedPorts(node,true)) height=(std::max)(height,p.y+18);
     return height;
@@ -94,6 +95,8 @@ inline constexpr ErrorPaletteContact kReviewedErrorContacts[] = {
     {"error.build_cluster","make_warning",0.62029288702928864,0.018828451882845192},
     {"error.build_cluster","error_in",0.018828451882845192,0.86087866108786615},
     {"error.build_cluster","error_out",0.9811715481171549,0.86087866108786615},
+    {"error.clear_cluster","specific_code",0.018828451882845192,0.13912133891213393},
+    {"error.clear_cluster","specific_cleared",0.9811715481171549,0.13912133891213393},
     {"error.clear_cluster","error_in",0.018828451882845192,0.86087866108786615},
     {"error.clear_cluster","error_out",0.9811715481171549,0.86087866108786615},
     {"error.display","type_of_dialog",0.018828451882845192,0.62029288702928864},

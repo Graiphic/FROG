@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "frog_native_engine/ClassDefinition.hpp"
+#include "frog_native_engine/ProjectLibrary.hpp"
 
 #include "CanonicalJsonSupport.hpp"
 #include "frog_native_engine/CanonicalRecordConstant.hpp"
@@ -17,6 +18,7 @@ constexpr std::size_t maxMembers = 64;
 constexpr std::size_t maxPorts = 32;
 constexpr std::size_t maxBytes = 4U * 1024 * 1024;
 constexpr double maxFieldLayoutCoordinate = 10'000'000.0;
+constexpr std::uint32_t maxWireColor = 0xffffff;
 
 struct InvalidClass : std::runtime_error { using std::runtime_error::runtime_error; };
 void require(bool condition, std::string_view path, std::string_view message) {
@@ -41,17 +43,32 @@ void keys(const Json &object, std::initializer_list<std::string_view> expected, 
         path, "Unexpected class declaration fields.");
 }
 
+void keys(const Json &object, std::initializer_list<std::string_view> required,
+    std::initializer_list<std::string_view> optional, const std::string &path) {
+    require(object.type == J::Object &&
+        std::all_of(required.begin(), required.end(), [&](auto key) { return object.member(key); }) &&
+        std::all_of(object.object.begin(), object.object.end(), [&](const auto &member) {
+            return std::find(required.begin(), required.end(), member.first) != required.end() ||
+                std::find(optional.begin(), optional.end(), member.first) != optional.end();
+        }), path, "Unexpected class declaration fields.");
+}
+
 std::string str(const Json &object, std::string_view key, const std::string &path) {
     return get(object, key, J::String, path).string;
 }
 
-std::uint32_t revision(const Json &object, std::string_view key, const std::string &path) {
+std::uint32_t unsignedNumber(const Json &object, std::string_view key, const std::string &path,
+    std::string_view message) {
     const auto &lexeme = get(object, key, J::Number, path).string;
     std::uint32_t result = 0;
     const auto parsed = std::from_chars(lexeme.data(), lexeme.data() + lexeme.size(), result);
     require(parsed.ec == std::errc{} && parsed.ptr == lexeme.data() + lexeme.size(),
-        cj::pointer(path, key), "Expected a uint32 revision.");
+        cj::pointer(path, key), message);
     return result;
+}
+
+std::uint32_t revision(const Json &object, std::string_view key, const std::string &path) {
+    return unsignedNumber(object, key, path, "Expected a uint32 revision.");
 }
 
 Json number(std::uint32_t value) {
@@ -59,6 +76,34 @@ Json number(std::uint32_t value) {
     result.type = J::Number;
     result.string = std::to_string(value);
     return result;
+}
+
+constexpr std::string_view wirePatterns[]{"solid", "dashed", "dotted"};
+
+void validateWireStyle(const ClassWireStyle &style) {
+    require(style.foreground <= maxWireColor && style.background <= maxWireColor && style.border <= maxWireColor,
+        "/wire_style", "Expected 24-bit RGB colors.");
+    require(style.centerWidth >= 1 && style.centerWidth <= style.totalWidth &&
+        style.totalWidth <= kMaximumClassWireWidth,
+        "/wire_style", "The center width must be within the total width, from 1 to 12.");
+    require(static_cast<std::size_t>(style.pattern) < std::size(wirePatterns),
+        "/wire_style/pattern", "Unknown wire pattern.");
+}
+
+ClassWireStyle readWireStyle(const Json &object) {
+    const std::string path = "/wire_style";
+    keys(object, {"mode", "foreground", "background", "border", "total_width", "center_width", "pattern"}, path);
+    const auto value = [&](std::string_view field) {
+        return unsignedNumber(object, field, path, "Expected an unsigned integer.");
+    };
+    ClassWireStyle style{value("foreground"), value("background"), value("border"),
+        value("total_width"), value("center_width")};
+    const auto pattern = str(object, "pattern", path);
+    const auto found = std::find(std::begin(wirePatterns), std::end(wirePatterns), pattern);
+    require(found != std::end(wirePatterns), "/wire_style/pattern", "Unknown wire pattern.");
+    style.pattern = static_cast<ClassWirePattern>(found - std::begin(wirePatterns));
+    validateWireStyle(style);
+    return style;
 }
 
 double readLayoutCoordinate(const Json &object, std::string_view key, const std::string &path) {
@@ -153,31 +198,67 @@ std::string_view visibilityName(ClassVisibility visibility) {
     case ClassVisibility::Public: return "public";
     case ClassVisibility::Protected: return "protected";
     case ClassVisibility::Private: return "private";
+    case ClassVisibility::Community: return "community";
     }
     return {};
 }
 
-binding::TypeRef dataType(std::string_view name, const std::string &path) {
-    // Validate the shared Record grammar's size/depth before recursive parsing;
-    // wrapping a leaf in a Record also restricts it to the admitted value types.
+std::optional<binding::TypeRef> legacyDataType(std::string_view name) {
     const auto wrapped = "cluster<\"value\":" + std::string(name) + ">";
-    const auto schema = canonicalRecordTransportType(wrapped);
-    require(schema && schema->children.size() == 1, path,
-        "Expected an exact canonical immutable Record value type.");
-    return schema->children.front();
+    auto schema = canonicalRecordTransportType(wrapped);
+    if (!schema || schema->children.size() != 1) return {};
+    return std::move(schema->children.front());
+}
+
+bool fitsRecordShape(const binding::TypeRef &type, unsigned depth = 0) {
+    if (depth > 31 || (type.kind == binding::TypeKind::Cluster && type.children.size() > maxMembers)) return false;
+    return std::all_of(type.children.begin(), type.children.end(), [&](const auto &child) {
+        return fitsRecordShape(child, depth + 1);
+    });
 }
 
 bool supportedType(const binding::TypeRef &type) {
-    const auto record = binding::TypeRef::cluster({"value"}, {type});
-    const auto validated = canonicalRecordTransportType(record.canonical());
-    return validated && validated->children.size() == 1 && validated->children.front() == type;
+    if (!fitsRecordShape(type)) return false;
+    const auto spelling = type.canonical();
+    const auto legacy = legacyDataType(spelling);
+    return (legacy && *legacy == type) || (spelling.size() < 65536 &&
+        canonicalObjectReferenceOwnedDataTypeSupported(type));
+}
+
+binding::TypeRef dataType(const Json &entry, const std::string &path) {
+    const auto spelling = str(entry, "type", path);
+    if (const auto *schema = entry.member("type_schema")) {
+        auto type = canonicalObjectReferenceReadType(*schema);
+        require(type && type->canonical() == spelling && supportedType(*type), path + "/type_schema",
+            "Expected an exact owned Record type matching the declared type.");
+        return std::move(*type);
+    }
+    auto legacy = legacyDataType(spelling);
+    require(legacy.has_value(), path + "/type", "This field requires its exact type schema.");
+    return std::move(*legacy);
+}
+
+void writeTypeSchema(Json &entry, const binding::TypeRef &type) {
+    const auto legacy = legacyDataType(type.canonical());
+    if (!legacy || !binding::fullTypeEqual(*legacy, type))
+        entry.object.emplace("type_schema", canonicalObjectReferenceWriteType(type));
+}
+
+void separatePresentation(binding::TypeRef &type) {
+    type.fieldNames.clear();
+    if (type.kind != binding::TypeKind::Enum) {
+        type.choiceKind = binding::ChoiceKind::None;
+        type.choices.clear();
+    }
+    for (auto &child : type.children) separatePresentation(child);
 }
 
 bool validDefault(const ClassField &field) {
     const auto record = binding::TypeRef::cluster({"value"}, {field.type});
     auto value = cj::object();
     value.object["value"] = field.defaultValue;
-    return canonicalRecordLiteralValid(record, value);
+    return canonicalRecordLiteralValid(record, value) ||
+        canonicalObjectReferenceOwnedDataLiteralValid(field.type, field.defaultValue);
 }
 
 std::string atIndex(std::string_view section, std::size_t index) {
@@ -222,40 +303,75 @@ std::optional<ClassDefinition> readClassDefinition(std::string_view bytes, std::
         std::string parseError;
         const auto root = source::parseJson(bytes, &parseError, source::JsonNumberPolicy::PreserveLexeme);
         require(root.has_value(), "/", parseError);
-        keys(*root, {"format", "version", "id", "name", "revision", "parent", "fields", "methods"}, "");
+        keys(*root, {"format", "version", "id", "name", "revision", "parent", "fields", "methods"},
+            {"description", "documentation_url", "wire_color", "wire_style", "friends", "properties", "library_membership"}, "");
         require(str(*root, "format", "") == kClassDefinitionFormat && revision(*root, "version", "") == 1,
             "/version", "Unsupported class definition format/version.");
         ClassDefinition result;
+        if (!readLibraryMembership(*root, result.libraryMembership, &parseError))
+            require(false, "/library_membership", parseError);
         result.id = str(*root, "id", "");
         result.name = str(*root, "name", "");
         result.revision = revision(*root, "revision", "");
+        if (root->member("description")) result.description = str(*root, "description", "");
+        if (root->member("documentation_url")) result.documentationUrl = str(*root, "documentation_url", "");
+        if (root->member("wire_color")) {
+            const auto color = unsignedNumber(*root, "wire_color", "", "Expected a packed RGB color.");
+            require(color <= maxWireColor, "/wire_color", "Expected a 24-bit RGB color.");
+            result.wireColor = color;
+        }
+        if (const auto *wire = root->member("wire_style")) {
+            require(wire->type == J::Object && !result.wireColor, "/wire_style", "Conflicting or invalid wire styles.");
+            const auto mode = str(*wire, "mode", "/wire_style");
+            require(mode == "studio" || mode == "custom", "/wire_style/mode", "Unknown wire style mode.");
+            if (mode == "custom") result.wireStyle = readWireStyle(*wire);
+            else {
+                keys(*wire, {"mode"}, "/wire_style");
+                result.studioWireStyle = true;
+            }
+        }
         const auto &parent = any(*root, "parent", "");
         if (parent.type != J::Null) result.parent = readDependency(parent, "/parent");
+        if (root->member("friends")) {
+            const auto &friends = get(*root, "friends", J::Array, "").array;
+            require(friends.size() <= maxMembers, "/friends", "Too many friend classes.");
+            for (const auto &entry : friends)
+                result.friends.push_back(readDependency(entry, atIndex("/friends", result.friends.size())));
+        }
         const auto &fields = get(*root, "fields", J::Array, "");
         require(fields.array.size() <= maxMembers, "/fields", "Too many fields.");
         for (const auto &entry : fields.array) {
             const auto path = atIndex("/fields", result.fields.size());
             const auto *layout = entry.member("layout");
-            if (layout)
-                keys(entry, {"id", "label", "type", "default", "layout"}, path);
-            else
-                keys(entry, {"id", "label", "type", "default"}, path);
+            keys(entry, {"id", "label", "type", "default"}, {"layout", "type_schema", "presentation"}, path);
+            const auto *presentation = entry.member("presentation");
+            require(!presentation || presentation->type == J::Object, path + "/presentation",
+                "Expected an authored widget object.");
             result.fields.push_back({str(entry, "id", path), str(entry, "label", path),
-                dataType(str(entry, "type", path), path + "/type"), any(entry, "default", path),
-                layout ? std::optional<Rect>{readFieldLayout(*layout, path + "/layout")} : std::nullopt});
+                dataType(entry, path), any(entry, "default", path),
+                layout ? std::optional<Rect>{readFieldLayout(*layout, path + "/layout")} : std::nullopt,
+                presentation ? std::optional<Json>{*presentation} : std::nullopt});
         }
         const auto &methods = get(*root, "methods", J::Array, "");
         require(methods.array.size() <= maxMembers, "/methods", "Too many methods.");
         for (const auto &entry : methods.array) {
             const auto path = atIndex("/methods", result.methods.size());
-            keys(entry, {"id", "name", "implementation", "visibility", "dispatch", "overrides", "ports"}, path);
+            keys(entry, {"id", "name", "implementation", "visibility", "dispatch", "overrides", "ports"},
+                {"override_policy"}, path);
             ClassMethod method;
+            if (const auto *policy = entry.member("override_policy")) {
+                const auto p = path + "/override_policy";
+                keys(*policy, {"descendants_must_override", "overrides_must_call_parent"}, p);
+                method.descendantsMustOverride = get(*policy, "descendants_must_override", J::Boolean, p).boolean;
+                method.overridesMustCallParent = get(*policy, "overrides_must_call_parent", J::Boolean, p).boolean;
+            }
             method.id = str(entry, "id", path);
             method.name = str(entry, "name", path);
             method.implementation = readDependency(get(entry, "implementation", J::Object, path), path + "/implementation");
             const auto visibility = str(entry, "visibility", path);
             if (visibility == "public") method.visibility = ClassVisibility::Public;
             else if (visibility == "protected") method.visibility = ClassVisibility::Protected;
+            else if (visibility == "community") method.visibility = ClassVisibility::Community;
             else require(visibility == "private", path + "/visibility", "Unknown method visibility.");
             const auto dispatch = str(entry, "dispatch", path);
             if (dispatch == "dynamic") method.dispatch = ClassDispatch::Dynamic;
@@ -270,7 +386,7 @@ std::optional<ClassDefinition> readClassDefinition(std::string_view bytes, std::
             require(ports.array.size() <= maxPorts, path + "/ports", "Too many connector slots.");
             for (const auto &port : ports.array) {
                 const auto p = atIndex(path + "/ports", method.ports.size());
-                keys(port, {"slot", "port_id", "direction", "kind", "type"}, p);
+                keys(port, {"slot", "port_id", "direction", "kind", "type"}, {"type_schema"}, p);
                 ClassPort value;
                 value.slot = str(port, "slot", p);
                 value.publicPortId = str(port, "port_id", p);
@@ -282,10 +398,23 @@ std::optional<ClassDefinition> readClassDefinition(std::string_view bytes, std::
                 if (kind == "object") {
                     value.kind = ClassPortKind::Object;
                     (void)get(port, "type", J::Null, p);
-                } else value.dataType = dataType(str(port, "type", p), p + "/type");
+                    require(!port.member("type_schema"), p + "/type_schema", "An object port uses its declaring class.");
+                } else value.dataType = dataType(port, p);
                 method.ports.push_back(std::move(value));
             }
             result.methods.push_back(std::move(method));
+        }
+        if (root->member("properties")) {
+            const auto &properties = get(*root, "properties", J::Array, "").array;
+            require(properties.size() <= maxMembers, "/properties", "Too many properties.");
+            for (const auto &entry : properties) {
+                const auto path = atIndex("/properties", result.properties.size());
+                keys(entry, {"id", "label"}, {"read_method_id", "write_method_id"}, path);
+                ClassProperty property{str(entry, "id", path), str(entry, "label", path)};
+                if (entry.member("read_method_id")) property.readMethodId = str(entry, "read_method_id", path);
+                if (entry.member("write_method_id")) property.writeMethodId = str(entry, "write_method_id", path);
+                result.properties.push_back(std::move(property));
+            }
         }
         return result;
     } catch (const InvalidClass &e) {
@@ -299,12 +428,42 @@ std::string writeClassDefinition(const ClassDefinition &definition) {
     root.object = {{"format", cj::string(std::string(kClassDefinitionFormat))}, {"version", number(1)},
         {"id", cj::string(definition.id)}, {"name", cj::string(definition.name)}, {"revision", number(definition.revision)},
         {"parent", definition.parent ? writeDependency(*definition.parent) : Json{}}};
+    if (definition.libraryMembership) root.object.emplace("library_membership", libraryMembershipJson(*definition.libraryMembership));
+    if (!definition.description.empty()) root.object.emplace("description", cj::string(definition.description));
+    if (!definition.documentationUrl.empty()) root.object.emplace("documentation_url", cj::string(definition.documentationUrl));
+    if (definition.wireColor) {
+        require(*definition.wireColor <= maxWireColor, "/wire_color", "Expected a 24-bit RGB color.");
+        root.object.emplace("wire_color", number(*definition.wireColor));
+    }
+    if (definition.wireStyle || definition.studioWireStyle) {
+        require(!definition.wireColor && !(definition.wireStyle && definition.studioWireStyle),
+            "/wire_style", "Conflicting wire style modes.");
+        auto wire = cj::object();
+        if (const auto &style = definition.wireStyle) {
+            validateWireStyle(*style);
+            wire.object = {{"mode", cj::string("custom")}, {"pattern", cj::string(std::string(wirePatterns[static_cast<std::size_t>(style->pattern)]))},
+                {"foreground", number(style->foreground)}, {"background", number(style->background)},
+                {"border", number(style->border)}, {"total_width", number(style->totalWidth)}, {"center_width", number(style->centerWidth)}};
+        } else wire.object.emplace("mode", cj::string("studio"));
+        root.object.emplace("wire_style", std::move(wire));
+    }
+    if (!definition.friends.empty()) {
+        auto friends = cj::array();
+        require(definition.friends.size() <= maxMembers, "/friends", "Too many friend classes.");
+        for (const auto &entry : definition.friends) friends.array.push_back(writeDependency(entry));
+        root.object.emplace("friends", std::move(friends));
+    }
     auto fields = cj::array();
     for (const auto &field : definition.fields) {
         auto entry = cj::object();
         entry.object = {{"id", cj::string(field.id)}, {"label", cj::string(field.label)},
             {"type", cj::string(field.type.canonical())}, {"default", field.defaultValue}};
+        writeTypeSchema(entry, field.type);
         if (field.layout) entry.object.emplace("layout", writeFieldLayout(*field.layout));
+        if (field.presentation) {
+            require(field.presentation->type == J::Object, "/fields/presentation", "Expected an authored widget object.");
+            entry.object.emplace("presentation", *field.presentation);
+        }
         fields.array.push_back(std::move(entry));
     }
     auto methods = cj::array();
@@ -323,6 +482,7 @@ std::string writeClassDefinition(const ClassDefinition &definition) {
                 {"direction", cj::string(port.input ? "input" : "output")},
                 {"kind", cj::string(port.kind == ClassPortKind::Object ? "object" : "data")},
                 {"type", port.kind == ClassPortKind::Object ? Json{} : cj::string(port.dataType.canonical())}};
+            if (port.kind == ClassPortKind::Data) writeTypeSchema(value, port.dataType);
             ports.array.push_back(std::move(value));
         }
         entry.object = {{"id", cj::string(method.id)}, {"name", cj::string(method.name)},
@@ -330,24 +490,59 @@ std::string writeClassDefinition(const ClassDefinition &definition) {
             {"visibility", cj::string(std::string(visibilityName(method.visibility)))},
             {"dispatch", cj::string(method.dispatch == ClassDispatch::Dynamic ? "dynamic" : "static")},
             {"overrides", std::move(overrides)}, {"ports", std::move(ports)}};
+        if (method.descendantsMustOverride || method.overridesMustCallParent) {
+            auto policy = cj::object();
+            policy.object = {{"descendants_must_override", cj::boolean(method.descendantsMustOverride)},
+                {"overrides_must_call_parent", cj::boolean(method.overridesMustCallParent)}};
+            entry.object.emplace("override_policy", std::move(policy));
+        }
         methods.array.push_back(std::move(entry));
     }
     root.object["fields"] = std::move(fields);
     root.object["methods"] = std::move(methods);
-    return cj::encode(root) + '\n';
+    if (!definition.properties.empty()) {
+        require(definition.properties.size() <= maxMembers, "/properties", "Too many properties.");
+        auto properties = cj::array();
+        for (const auto &property : definition.properties) {
+            auto entry = cj::object();
+            entry.object = {{"id", cj::string(property.id)}, {"label", cj::string(property.label)}};
+            if (property.readMethodId) entry.object.emplace("read_method_id", cj::string(*property.readMethodId));
+            if (property.writeMethodId) entry.object.emplace("write_method_id", cj::string(*property.writeMethodId));
+            properties.array.push_back(std::move(entry));
+        }
+        root.object.emplace("properties", std::move(properties));
+    }
+    auto encoded = cj::encode(root);
+    require(encoded.size() < maxBytes, "/", "Class definition exceeds 4 MiB.");
+    return encoded + '\n';
 }
 
 std::optional<ClassField> prepareClassField(std::string id, std::string label,
     std::string_view canonicalType, std::string_view defaultJson, std::string *error) {
     if (error) error->clear();
     try {
-        require(identity(id), "/id", "Invalid field identity.");
-        require(displayName(label), "/label", "Invalid field label.");
         require(canonicalType.size() < 65536 && defaultJson.size() <= maxBytes, "/default", "Field exceeds its input budget.");
         std::string parseError;
         const auto initial = source::parseJson(defaultJson, &parseError, source::JsonNumberPolicy::PreserveLexeme);
         require(initial.has_value(), "/default", parseError);
-        ClassField field{std::move(id), std::move(label), dataType(canonicalType, "/type"), *initial, std::nullopt};
+        auto type = legacyDataType(canonicalType);
+        require(type.has_value(), "/type", "This field requires its exact type schema.");
+        return prepareClassField(std::move(id), std::move(label), std::move(*type), *initial, error);
+    } catch (const InvalidClass &e) {
+        if (error) *error = e.what();
+        return {};
+    }
+}
+
+std::optional<ClassField> prepareClassField(std::string id, std::string label,
+    binding::TypeRef type, const source::JsonValue &defaultValue, std::string *error) {
+    if (error) error->clear();
+    try {
+        require(identity(id), "/id", "Invalid field identity.");
+        require(displayName(label), "/label", "Invalid field label.");
+        require(supportedType(type), "/type", "The class has no owned Record carrier for this type.");
+        separatePresentation(type);
+        ClassField field{std::move(id), std::move(label), std::move(type), defaultValue, {}, {}};
         require(validDefault(field), "/default", "The default does not match the exact admitted field type.");
         return field;
     } catch (const InvalidClass &e) {
@@ -384,6 +579,26 @@ std::vector<ClassIssue> validateClassImplementation(const ClassDefinition &defin
             report("class.method_connector", "/ports/" + std::to_string(i), "Member public port identity, direction or type differs from the declaration.");
     }
     return issues;
+}
+
+namespace {
+std::optional<ClassPropertyAccessor> propertySignature(const ClassDefinition &owner, const ClassMethod &method, bool write) {
+    if (method.overrides) return {};
+    ClassPropertyAccessor result{{owner.id, method.id}, &method};
+    for (const auto &port : method.ports) {
+        const ClassPort **slot = &result.value;
+        if (port.kind == ClassPortKind::Object) slot = port.input ? &result.receiver : &result.updated;
+        else if (port.slot == "error_in" || port.slot == "error_out") {
+            if (port.input != (port.slot == "error_in") || !binding::isErrorCluster(port.dataType)) return {};
+            slot = port.input ? &result.errorIn : &result.errorOut;
+        } else if (port.input != write) return {};
+        if (*slot) return {};
+        *slot = &port;
+    }
+    if (!result.receiver || !result.value || (write && !result.updated) ||
+        (bool(result.errorIn) != bool(result.errorOut))) return {};
+    return result;
+}
 }
 
 std::optional<ClassHierarchy> ClassHierarchy::validate(ClassDefinitions definitions, std::vector<ClassIssue> &issues) {
@@ -423,6 +638,18 @@ std::optional<ClassHierarchy> ClassHierarchy::validate(ClassDefinitions definiti
             report("class.member_limit", id, "", "Class definition exceeds the field or method limit.");
             continue;
         }
+        if (value.friends.size() > maxMembers)
+            report("class.friend_limit", id, "/friends", "Too many friend classes.");
+        else {
+            std::set<std::string_view> friends;
+            for (std::size_t i = 0; i < value.friends.size(); ++i) {
+                const auto &entry = value.friends[i];
+                const auto *target = hierarchy.findClass(entry.id);
+                if (!dependency(entry, kClassDefinitionExtension) || !target || target->revision != entry.revision ||
+                    entry.id == id || !friends.insert(entry.id).second)
+                    report("class.friend_dependency", id, atIndex("/friends", i), "Invalid, missing or duplicate friend class.");
+            }
+        }
         std::set<std::string> fields, methods;
         for (std::size_t i = 0; i < value.fields.size(); ++i) {
             const auto &field = value.fields[i];
@@ -444,6 +671,10 @@ std::optional<ClassHierarchy> ClassHierarchy::validate(ClassDefinitions definiti
                 report("class.method_dependency", id, path + "/implementation", "The member FROG dependency needs a valid, unique identity and revision.");
             if (method.dispatch == ClassDispatch::Dynamic && method.visibility == ClassVisibility::Private)
                 report("class.private_dispatch", id, path + "/visibility", "A dynamic method cannot be private.");
+            if (method.dispatch == ClassDispatch::Dynamic && method.visibility == ClassVisibility::Community)
+                report("class.community_dispatch", id, path + "/visibility", "A dynamic method requires public or protected scope.");
+            if (method.dispatch == ClassDispatch::Static && (method.descendantsMustOverride || method.overridesMustCallParent))
+                report("class.static_override_policy", id, path + "/override_policy", "Override policies require a dynamic method.");
             std::set<std::string> slots, ports;
             unsigned objectInputs = 0, objectOutputs = 0;
             if (method.ports.size() > maxPorts)
@@ -463,11 +694,53 @@ std::optional<ClassHierarchy> ClassHierarchy::validate(ClassDefinitions definiti
                 const ClassCallTarget target{method.overrides->classId, method.overrides->methodId};
                 const auto *base = hierarchy.findMethod(target);
                 // Overrides always name the original slot, even through an intermediate override.
-                if (target.classId == id || !hierarchy.assignable(id, target.classId) || !base || base->overrides ||
+                if (base && base->dispatch == ClassDispatch::Static)
+                    report("class.static_override", id, path + "/overrides", "A static method cannot be overridden: " + base->name);
+                else if (target.classId == id || !hierarchy.assignable(id, target.classId) || !base || base->overrides ||
                     !compatibleOverride(*base, method) || !overrideSlots.emplace(target.classId, target.methodId).second)
                     report("class.override_signature", id, path + "/overrides",
                         "An override must match a unique ancestor dynamic slot, including visibility, port directions and data types.");
             }
+        }
+        std::set<std::string_view> propertyIds;
+        if (value.properties.size() > maxMembers)
+            report("class.property_limit", id, "/properties", "Too many properties.");
+        else for (std::size_t i = 0; i < value.properties.size(); ++i) {
+            const auto &property = value.properties[i];
+            const auto path = atIndex("/properties", i);
+            if (!identity(property.id) || !propertyIds.insert(property.id).second)
+                report("class.property_identity", id, path + "/id", "Property identity must be valid and unique in its declaring class.");
+            auto parent = value.parent;
+            for (std::size_t depth = 1; parent && depth < kMaximumClassDepth; ++depth) {
+                const auto *ancestor = hierarchy.findClass(parent->id);
+                if (!ancestor) break;
+                if (std::any_of(ancestor->properties.begin(), ancestor->properties.end(),
+                    [&](const auto &inherited) { return inherited.id == property.id; })) {
+                    report("class.property_identity", id, path + "/id", "An inherited property already owns this identity.");
+                    break;
+                }
+                parent = ancestor->parent;
+            }
+            if (!displayName(property.label)) report("class.property_label", id, path + "/label", "Invalid property label.");
+            if (!property.readMethodId && !property.writeMethodId)
+                report("class.property_mode", id, path, "A published property requires a read or a write accessor.");
+            const auto check = [&](const std::optional<std::string> &methodId, bool write) -> std::optional<ClassPropertyAccessor> {
+                if (!methodId) return {};
+                const auto slot = path + (write ? "/write_method_id" : "/read_method_id");
+                const auto *method = hierarchy.findMethod({id, *methodId});
+                if (!method) {
+                    report("class.property_accessor_missing", id, slot, "The declaring class has no accessor with method identity '" + *methodId + "'.");
+                    return {};
+                }
+                auto accessor = propertySignature(value, *method, write);
+                if (!accessor) report("class.property_accessor_signature", id, slot,
+                    "Accessor '" + method->id + "' does not have the connector required by this property mode.");
+                return accessor;
+            };
+            const auto read = check(property.readMethodId, false);
+            const auto write = check(property.writeMethodId, true);
+            if (read && write && !binding::fullTypeEqual(read->value->dataType, write->value->dataType))
+                report("class.property_type_mismatch", id, path, "Property '" + property.id + "' declares different read and write value types.");
         }
     }
     if (!issues.empty()) return {};
@@ -485,6 +758,76 @@ const ClassMethod *ClassHierarchy::findMethod(const ClassCallTarget &target) con
     const auto found = std::find_if(owner->methods.begin(), owner->methods.end(),
         [&](const auto &method) { return method.id == target.methodId; });
     return found != owner->methods.end() ? &*found : nullptr;
+}
+
+std::optional<ClassPropertyAccessor> ClassHierarchy::propertyAccessor(std::string_view wireClass,
+    std::string_view propertyId, bool write, ClassIssue *issue) const {
+    for (auto *owner = findClass(wireClass); owner; owner = owner->parent ? findClass(owner->parent->id) : nullptr) {
+        const auto found = std::find_if(owner->properties.begin(), owner->properties.end(),
+            [&](const auto &property) { return property.id == propertyId; });
+        if (found == owner->properties.end()) continue;
+        const auto &methodId = write ? found->writeMethodId : found->readMethodId;
+        if (methodId) {
+            if (const auto *method = findMethod({owner->id, *methodId})) return propertySignature(*owner, *method, write);
+        }
+        if (issue) *issue = {"class.property_mode", owner->id, {}, "Property '" + std::string(propertyId) +
+            "' has no " + (write ? "write" : "read") + " accessor.", {}};
+        return {};
+    }
+    if (issue) *issue = {"class.property_missing", std::string(wireClass), {},
+        "The wired class does not publish property '" + std::string(propertyId) + "'.", {}};
+    return {};
+}
+
+std::optional<std::uint32_t> ClassHierarchy::effectiveWireColor(std::string_view id) const {
+    if (const auto *owner = wireStyleOwner(id))
+        return owner->wireStyle ? std::optional{owner->wireStyle->foreground} : owner->wireColor;
+    return {};
+}
+
+const ClassDefinition *ClassHierarchy::wireStyleOwner(std::string_view id) const {
+    for (auto *owner = findClass(id); owner; owner = owner->parent ? findClass(owner->parent->id) : nullptr)
+        if (owner->wireStyle || owner->wireColor || owner->studioWireStyle) return owner;
+    return nullptr;
+}
+
+std::optional<ClassCallTarget> ClassHierarchy::parentImplementation(const ClassCallTarget &caller) const {
+    const auto *owner = findClass(caller.classId);
+    const auto *method = findMethod(caller);
+    if (!owner || !owner->parent || !method || !method->overrides) return {};
+    const ClassCallTarget slot{method->overrides->classId, method->overrides->methodId};
+    for (auto *ancestor = findClass(owner->parent->id); ancestor;
+         ancestor = ancestor->parent ? findClass(ancestor->parent->id) : nullptr) {
+        if (ancestor->id == slot.classId) return slot;
+        for (const auto &candidate : ancestor->methods)
+            if (candidate.overrides == method->overrides) return ClassCallTarget{ancestor->id, candidate.id};
+    }
+    return {};
+}
+
+bool ClassHierarchy::requiresParentCall(const ClassCallTarget &caller) const {
+    for (auto ancestor = parentImplementation(caller); ancestor; ancestor = parentImplementation(*ancestor))
+        if (findMethod(*ancestor)->overridesMustCallParent) return true;
+    return false;
+}
+
+std::vector<ClassIssue> ClassHierarchy::missingRequiredOverrides() const {
+    std::vector<ClassIssue> issues;
+    for (const auto &[id, child] : definitions_) {
+        for (const auto *ancestor = child.parent ? findClass(child.parent->id) : nullptr; ancestor;
+             ancestor = ancestor->parent ? findClass(ancestor->parent->id) : nullptr) {
+            for (const auto &method : ancestor->methods) {
+                if (!method.descendantsMustOverride) continue;
+                const auto slot = method.overrides.value_or(ClassOverride{ancestor->id, method.id});
+                if (std::none_of(child.methods.begin(), child.methods.end(), [&](const auto &m) { return m.overrides == slot; })) {
+                    issues.push_back({"class.override_required", id, "/methods",
+                        child.name + " must override " + ancestor->name + "." + method.name});
+                    if (issues.size() == 256) return issues;
+                }
+            }
+        }
+    }
+    return issues;
 }
 
 bool ClassHierarchy::assignable(std::string_view from, std::string_view to) const {
@@ -519,6 +862,11 @@ bool ClassHierarchy::canAccess(const std::optional<ClassCallTarget> &caller, con
     if (!method) return false;
     if (method->visibility == ClassVisibility::Public) return true;
     if (!caller || !findMethod(*caller)) return false;
+    if (method->visibility == ClassVisibility::Community) {
+        const auto &friends = findClass(target.classId)->friends;
+        return caller->classId == target.classId ||
+            std::any_of(friends.begin(), friends.end(), [&](const auto &entry) { return entry.id == caller->classId; });
+    }
     return method->visibility == ClassVisibility::Private ? caller->classId == target.classId :
         assignable(caller->classId, target.classId);
 }
@@ -551,7 +899,7 @@ std::optional<ClassRecordLayout> ClassHierarchy::recordLayout(std::string_view w
     }
     result.schema = binding::TypeRef::cluster(std::move(fields), std::move(types));
     CanonicalRecordDiagnostic diagnostic;
-    if (!canonicalRecordTransportType(result.schema.canonical(), &diagnostic)) {
+    if (!canonicalRecordTransportType(result.schema.canonical(), &diagnostic) && !supportedType(result.schema)) {
         if (issue) *issue = {"class.transport_limit", root->id, "/fields", std::move(diagnostic.message), {}};
         return {};
     }
@@ -570,7 +918,8 @@ std::optional<source::JsonValue> ClassHierarchy::defaultRecord(std::string_view 
         for (const auto &field : findClass(id)->fields)
             value.object.emplace(fieldSlot(id, field.id), field.defaultValue);
     }
-    if (!canonicalRecordLiteralValid(layout.schema, value)) return {};
+    if (!canonicalRecordLiteralValid(layout.schema, value) &&
+        !canonicalObjectReferenceOwnedDataLiteralValid(layout.schema, value)) return {};
     return value;
 }
 
@@ -715,6 +1064,8 @@ CapturedClassHierarchy captureClassHierarchy(std::span<const ClassDependencyRoot
         captured.identity = parsed->id;
         captured.version = std::to_string(parsed->revision);
         if (parsed->parent) pending.push_back({captured.canonicalUri, "/parent", *parsed->parent});
+        for (std::size_t f = 0; f < parsed->friends.size(); ++f)
+            pending.push_back({captured.canonicalUri, atIndex("/friends", f), parsed->friends[f]});
         bytes += captured.bytes->size();
         locations.emplace(captured.canonicalUri, result.definitions.size());
         result.definitions.push_back(std::move(captured));

@@ -12,6 +12,7 @@
 #include "frog_native_engine/SemaphoreReferenceLiteral.hpp"
 #include "frog_native_engine/RendezvousReferenceLiteral.hpp"
 #include "frog_native_engine/OccurrenceReferenceLiteral.hpp"
+#include "frog_native_engine/CanonicalFileNative.hpp"
 #include "frog_native_engine/EventReferenceLiteral.hpp"
 #include "frog_native_engine/DiagramLiteralSchema.hpp"
 #include "frog_native_engine/ClusterFunctionBinding.hpp"
@@ -71,7 +72,8 @@ std::vector<std::string> applicationControlReferenceClasses() {
 }
 static bool applicationControlClassKnown(std::string_view classId) {
     const auto native=binding::nativeObjectReferenceClasses();
-    return classId=="file" || std::find(native.begin(),native.end(),classId)!=native.end() ||
+    return classId=="file" || classId==binding::kPictureRingReferenceClass || binding::controlReferenceFamily(classId) ||
+        std::find(native.begin(),native.end(),classId)!=native.end() ||
         findWidgetDefinitionByClassId(classId)!=nullptr;
 }
 static std::vector<ApplicationControlMemberDescriptor> baseApplicationControlMembers(std::string_view classId,
@@ -156,12 +158,10 @@ static std::vector<ApplicationControlMemberDescriptor> baseApplicationControlMem
     property("interaction.visible","Visible","Appearance",primitive("bool"),true,true);
     property("interaction.enabled","Enabled","Appearance",primitive("bool"),true,true,!definition || cap(WidgetCapability::EnabledState),
         !definition || cap(WidgetCapability::EnabledState)?"":"The widget has no enabled-state provider.");
-    auto enabledType=TypeRef::enumeration("frog.widget.enabled_state",primitive("u8"));
-    enabledType.choiceKind=binding::ChoiceKind::Enum;
-    enabledType.choices={{"enabled","Enabled",0,false,true},{"disabled","Disabled",1,false,true},
-        {"grayed","Disabled and Grayed",2,false,true}};
-    property("interaction.disabled_state","Disabled","Appearance",std::move(enabledType),true,true,
+    property("interaction.disabled_state","Disabled","Appearance",applicationControlEnabledStateType(),true,true,
         !definition || cap(WidgetCapability::EnabledState),!definition || cap(WidgetCapability::EnabledState)?"":"The widget has no enabled-state provider.");
+    if(!result.empty() && result.back().id=="interaction.disabled_state")
+        result.back().runtimeAvailable=applicationControlWidgetAppearanceMember(classId,"interaction.disabled_state");
     property("description","Description","Help",primitive("string"),true,true);
     property("tip_strip","Tip Strip","Help",primitive("string"),true,true);
     property("bounds","Bounds","Layout",rectType());
@@ -291,6 +291,13 @@ static std::vector<ApplicationControlMemberDescriptor> baseApplicationControlMem
                 storedValues?"":"The current RingItem model stores nonnegative U32 item values; signed and floating item storage is unavailable.");
         }
     }
+    if (classId == binding::kPictureRingReferenceClass) {
+        property(std::string(kPictureRingImageCountMember), "Image Count", "Images", primitive("u32"));
+        if (!result.empty() && result.back().id == kPictureRingImageCountMember) {
+            result.back().runtimeAvailable = true;
+            result.back().help = "Number of Ring entries that have an image.";
+        }
+    }
     if(cap(WidgetCapability::ClusterContainer)) {
         property("controls","Controls[]","References",TypeRef::array(TypeRef::reference("frog.control")));
         if(!result.empty() && result.back().id=="controls") {
@@ -320,6 +327,7 @@ std::string applicationControlReferenceClass(const WidgetInstance &widget) {
     if(widget.classId=="frog.studio.widgets.collection")return "frog.control";
     if(isNumericColorBox(widget))return "frog.control.color_box";
     if(isStringDropdownWidget(widget))return "frog.control.dropdown_string";
+    if (widget.pictureRing && isRingWidget(widget)) return std::string(binding::kPictureRingReferenceClass);
     const auto type=binding::widgetType(widget);
     if(type.valid() && type.type.kind==binding::TypeKind::Primitive && type.type.name=="timestamp")
         return "frog.control.timestamp";
@@ -647,6 +655,7 @@ std::vector<Descriptor> referenceCatalogue(std::string_view classId,const TypeRe
     }
     place("items.strings","Strings[]",{},4,1200,"frog.control.named_numeric");
     place("items.strings_and_values","Strings And Values[]",{},4,1201,"frog.control.ring");
+    place(kPictureRingImageCountMember,"Image Count",{"Images"},4,1202,std::string(binding::kPictureRingReferenceClass));
     place("dropdown.strings_and_values","Strings And Values[]",{},4,1201,"frog.control.dropdown_string");
     place("array_element","Reference",{"Array Element"},3,1300,"frog.control.array");
     place("array.index_values","Index Values[]",{},3,1310,"frog.control.array");
@@ -949,10 +958,15 @@ const ApplicationControlMemberDescriptor *ApplicationControlMemberLookup::find(s
     return found==byId_.end()?nullptr:found->second;
 }
 std::string applicationControlClassLabel(std::string_view classId,const TypeRef &value) {
+    if(classId==kEventRegistrationReferenceClass)return "Event Registration";
+    if(classId==kUserEventReferenceClass)return "User Event";
+    if(classId=="frog.gobject")return "Graphical Object";
     if(classId==kOccurrenceReferenceClass)return "Occurrence";
     if(classId==kRendezvousReferenceClass)return "Rendezvous";
     if(classId==kReferenceWidgetClass)return "Reference";
     if(classId==kTabControlWidgetClass || classId==kTabIndicatorWidgetClass)return "Tab";
+    if(classId=="frog.control.tab")return "Tab";
+    if(classId==binding::kPictureRingReferenceClass)return "Picture Ring";
     if(classId=="frog.control.color_box")return "Color Box";
     if(classId=="frog.control.dropdown_string")return "Dropdown String";
     if(binding::isErrorCluster(value))return "Error";
@@ -969,7 +983,7 @@ std::string applicationControlClassLabel(std::string_view classId,const TypeRef 
         case WidgetFamily::Ring:return "Ring";
         default:break;
         }
-        if(const auto *entry=findWidgetCatalogEntryByClassId(classId)) {
+        if(const auto *entry=findWidgetCatalogEntryByClassId(applicationControlReferenceWidgetBase(classId))) {
             std::string label(entry->displayName);
             for(const auto suffix:{std::string_view{" Control"},std::string_view{" Indicator"}})
                 if(label.ends_with(suffix))label.resize(label.size()-suffix.size());
@@ -1056,10 +1070,10 @@ std::vector<ApplicationControlDiagnostic> validateApplicationControlNode(const A
     if(isNullSemaphoreReferenceValue(node) && isSemaphoreReference(ref))return result;
     if(isNullRendezvousReferenceValue(node) && isRendezvousReference(ref))return result;
     if(isNullOccurrenceReferenceValue(node) && isOccurrenceReference(ref))return result;
+    if(isFileReference(ref) && isNullFileReferenceValue(node))return result;
     if(isNullEventReferenceValue(node) && (isUserEventReference(ref) || isEventRegistrationReference(ref)) &&
         ref.children.size()==1 && ref.children.front()==node.valueType)return result;
-    const auto classes=applicationControlReferenceClasses();
-    if(std::find(classes.begin(),classes.end(),ref.name)==classes.end() && !findWidgetDefinitionByClassId(ref.name))
+    if(!applicationControlClassKnown(ref.name))
         error("application_control.class",{},"Unknown reference class.");
     if(node.target.kind==ApplicationControlTargetKind::Widget && node.target.widgetId.empty() &&
         (node.kind==ApplicationControlKind::Reference || wired.kind==binding::TypeKind::Unknown))

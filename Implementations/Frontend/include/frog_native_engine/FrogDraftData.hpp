@@ -13,6 +13,7 @@
 #include "frog_native_engine/FrogJson.hpp"
 #include "frog_native_engine/FrogDraftInterface.hpp"
 #include "frog_native_engine/PolymorphicFrog.hpp"
+#include "frog_native_engine/LibraryMembership.hpp"
 #include "frog_native_engine/HeapOptional.hpp"
 #include "frog_native_engine/ContainedWidgetPath.hpp"
 #include "frog_native_engine/ApplicationControlTypes.hpp"
@@ -73,6 +74,11 @@ struct DiagramCallPort {
     double normalizedX = 0.0;
     double normalizedY = 0.5;
     bool operator==(const DiagramCallPort &) const = default;
+};
+
+struct LibraryMemberCall {
+    std::string libraryId, memberId, exportId;
+    bool operator==(const LibraryMemberCall &) const = default;
 };
 
 // A Case Structure tunnel is a typed, movable passage through the structure
@@ -173,6 +179,9 @@ struct DiagramEventCase {
     // inherit the historical structure-wide position without materialization.
     std::optional<double> eventDataNodeNormalizedY;
     bool eventDataNodeVisible = true;
+    // Refresh the stored row list on an explicit event edit while it still
+    // represents the authoring default. Legacy lists have no such marker.
+    bool eventDataFieldsFollowSchema = false;
     bool operator==(const DiagramEventCase &) const = default;
 };
 
@@ -291,6 +300,13 @@ struct DiagramNode {
     // Older Build Array nodes had two fixed inputs; palette placement uses one.
     std::uint32_t buildArrayInputs = 2U;
     bool buildArrayConcatenate = false;
+    // Imported LabVIEW Index Array returns the element type's intrinsic default outside the array.
+    bool indexDefaultIfOutOfBounds = false;
+    bool searchReplaceLabViewBytes = false;
+    bool jsonLabViewOrdinalKeys = false;
+    // Empty on an imported node. Preparation fills the actual VI call chain on its execution copy.
+    std::optional<std::string> labViewResourceErrorCallChain;
+    std::optional<std::string> labViewCalibrationArithmetic;
     // Comparison palette: element-wise by default, scalar aggregate result
     // when explicitly selected. This is authoring configuration, not runtime.
     bool comparisonAggregates = false;
@@ -303,6 +319,8 @@ struct DiagramNode {
     bool fileConvertEol = true;
     std::string fileDataType = "f64";
     bool fileXmlArray = false;
+    // Presence carries the source wire's XML name and the LabVIEW XML layout.
+    std::optional<std::string> fileXmlLabViewRootName;
     BooleanArraySignExtensionMode booleanArraySignExtensionMode =
         BooleanArraySignExtensionMode::IfOutputIsSigned;
     // Durable count of size terminals: determines Reshape Array output rank.
@@ -372,6 +390,7 @@ struct DiagramNode {
     std::optional<std::string> numericLocale;
     std::optional<std::string> numericDisplayPrefix;
     std::optional<std::string> numericDisplaySuffix;
+    std::optional<std::string> numericPhysicalUnit;
     std::optional<bool> numericRadixShowPrefix;
     std::optional<bool> numericRadixUppercase;
     std::optional<int> numericRadixGroupSize;
@@ -469,6 +488,10 @@ struct DiagramNode {
     bool forLoopConditionalTerminal = false;
     // Authoring policy; does not change the structure's execution semantics.
     bool structureAutoGrow = true;
+    bool structureExcludedFromCleanup = false;
+    std::uint32_t forLoopParallelIterations = 0;
+    bool forLoopParallelManualChunks = false;
+    bool forLoopParallelForceSequential = false;
     // The subdiagram label is an authoring-only text surface fixed to the
     // inner top wall. It follows and resizes with the structure; unlike the
     // ordinary element label it has no independent position or drag state.
@@ -536,7 +559,7 @@ struct DiagramNode {
     // Each Event Case owns a durable region id and event descriptor. The Studio
     // data/response shelves store private presentation alongside that identity;
     // these selections and coordinates are not executable occurrence semantics.
-    std::vector<DiagramEventCase> eventStructureCases{ DiagramEventCase{} };
+    std::vector<DiagramEventCase> eventStructureCases{ DiagramEventCase{.eventDataFieldsFollowSchema = true} };
     std::size_t eventStructureVisibleCaseIndex = 0U;
     // Historical fallback for cases without an authored regional position.
     double eventStructureDataNodeNormalizedY = 0.5;
@@ -571,6 +594,7 @@ struct DiagramNode {
     std::optional<std::uint32_t> conditionalDisableVeilRgb;
     int conditionalDisableVeilOpacityPercent = 30;
     std::string callDocumentPath;
+    HeapOptional<LibraryMemberCall> libraryMemberCall;
     std::optional<ClassSourceOperation> classOperation;
     std::optional<PolymorphicFrogSelection> polymorphicFrogSelection;
     // Derived presentation for the native editor. The reader and writer
@@ -656,9 +680,124 @@ struct DiagramNode {
 
 };
 
+inline constexpr char kForParallelInstancesPort[] = "parallel_instances";
+inline constexpr char kForParallelChunkSizePort[] = "parallel_chunk_size";
+
+inline bool isForParallelInput(std::string_view port) noexcept {
+    return port == kForParallelInstancesPort || port == kForParallelChunkSizePort;
+}
+
+inline bool forParallelInputEnabled(const DiagramNode &node, std::string_view port) noexcept {
+    return node.type == "frog.studio.structures.for_loop" && node.forLoopParallelIterations &&
+        (port == kForParallelInstancesPort || (port == kForParallelChunkSizePort && node.forLoopParallelManualChunks));
+}
+
 inline constexpr char kUntranslatedLabViewNodeType[] = "frog.studio.import.labview.untranslated";
 inline constexpr char kUntranslatedLabViewNodeDiagnostic[] = "labview_import.untranslated_node";
 inline constexpr char kLabViewInvalidMessageNodeType[] = "frog.studio.error.invalid_message";
+inline constexpr char kCallChainNodeType[] = "frog.studio.structures.call_chain";
+
+inline bool needsCallContextProjection(const DiagramNode &node) noexcept {
+    return node.kind == "frog_call" || node.type == kCallChainNodeType || node.type == kLabViewInvalidMessageNodeType ||
+           node.labViewResourceErrorCallChain.has_value();
+}
+
+struct LabViewResourceErrorSite {
+    std::string_view origin;
+    bool appendLibraryChain = false;
+    std::string_view libraryCaller{};
+};
+
+inline LabViewResourceErrorSite labViewResourceErrorSite(std::string_view type) {
+    constexpr std::string_view prefix = "frog.studio.";
+    if (type.starts_with(prefix)) type.remove_prefix(prefix.size());
+    // The draft carries the catalog ID, while FIR carries the realized operation ID.
+    if (type.starts_with("variant.data_type_analysis.") && type.ends_with(".v1"))
+        type.remove_suffix(3);
+    if (type.starts_with("variant.labview.") && type.ends_with(".v1"))
+        type.remove_suffix(3);
+    if (type.starts_with("file.") && type.ends_with(".windows.v1"))
+        type.remove_suffix(std::string_view(".windows.v1").size());
+    if (type == "string.conversion.unflatten_from_string.binary.v1")
+        type.remove_suffix(std::string_view(".binary.v1").size());
+    if (type == "string.conversion.unflatten_from_json.data.v1")
+        type.remove_suffix(std::string_view(".data.v1").size());
+    struct Entry { std::string_view operation; LabViewResourceErrorSite site; };
+    static constexpr Entry sites[] = {
+        {"application_control.close_reference", {"Close Reference in "}},
+        {"object_reference.close_borrowed.v1", {"Close Reference in "}},
+        {"application_control.property_node", {"Property Node in "}},
+        {"object_reference.property.v1", {"Property Node in "}},
+        {"application_control.to_more_specific_class", {"To More Specific Class in "}},
+        {"object_reference.to_more_specific_class.v1", {"To More Specific Class in "}},
+        {"file.text_read", {"Read from Text File in "}},
+        {"file.text_write", {"Write to Text File in "}},
+        {"file.flush", {"Flush File in "}},
+        {"file.get_position", {"Get File Position in "}},
+        {"file.set_position", {"Set File Position in "}},
+        {"file.deny_access", {"Deny Access in "}},
+        {"file.binary_read_preallocated", {"Preallocated Read from Binary File in "}},
+        {"file.get_size", {"Get File Size in "}},
+        {"file.set_size", {"Set File Size in "}},
+        {"file.create_folder", {"Create Folder in "}},
+        {"file.info", {"File/Directory Info in "}},
+        {"file.list_folder", {"List Folder in "}},
+        {"file.create_incrementing", {"Create File with Incrementing Suffix.vi", true}},
+        {"file.spreadsheet_read", {"Read Delimited Spreadsheet (DBL).vi->"}},
+        {"file.labview_spreadsheet_write", {"Open/Create/Replace File in Write Spreadsheet String.vi->Write Delimited Spreadsheet (DBL).vi->"}},
+        {"file.labview_recursive_list", {"Recursive File List.vi->"}},
+        {"file.labview_show_in_file_system", {"Show in File System.vi", true}},
+        {"file.copy", {"Copy in "}},
+        {"file.move", {"Move in "}},
+        {"file.delete", {"Delete in "}},
+        {"file.get_permissions", {"Get Permissions in "}},
+        {"file.set_permissions", {"Set Permissions in "}},
+        {"file.get_type_creator", {"Get Type and Creator in "}},
+        {"file.set_type_creator", {"Set Type and Creator in "}},
+        {"file.volume_info", {"Get Volume Info in "}},
+        {"file.unflatten_from_xml", {"Unflatten From XML in "}},
+        {"string.conversion.unflatten_from_string", {"Unflatten From String in "}},
+        {"string.conversion.unflatten_from_json", {"Unflatten From JSON in "}},
+        {"string.conversion.format_into_string", {"Format Into String in "}},
+        {"string.conversion.format_into_string.labview.v1", {"Format Into String in "}},
+        {"string.conversion.scan_from_string", {"Scan From String in "}},
+        {"string.conversion.scan_from_string.labview.v1", {"Scan From String in "}},
+        {"dialog.events.generate_user_event", {"Generate User Event in "}},
+        {"dialog.events.unregister_for_events", {"Unregister For Events in "}},
+        {"dialog.events.flush_event_queue", {"Flush Event Queue in "}},
+        {"synchronization.notifier.obtain", {"Obtain Notifier in "}},
+        {"synchronization.notifier.send", {"Send Notification in "}},
+        {"synchronization.notifier.cancel", {"Cancel Notification in "}},
+        {"synchronization.notifier.status", {"Get Notifier Status in "}},
+        {"synchronization.notifier.release", {"Release Notifier in "}},
+        {"synchronization.notifier.wait", {"Wait on Notification in "}},
+        {"synchronization.notifier.wait_history", {"Wait on Notification with Notifier History in "}},
+        {"synchronization.notifier.wait_multiple", {"Wait on Notification from Multiple in "}},
+        {"synchronization.notifier.wait_multiple_history", {"Wait on Notification from Multiple with Notifier History in "}},
+        {"synchronization.semaphore.status", {"Get Queue Status in Get Semaphore Status.vi->"}},
+        {"synchronization.semaphore.release", {"Release Semaphore.vi", true}},
+        {"synchronization.semaphore.release_reference", {"Release Semaphore Reference.vi", true}},
+        {"synchronization.rendezvous.status", {"Get Rendezvous Status.vi", true}},
+        {"synchronization.rendezvous.resize", {"Resize Rendezvous.vi", true}},
+        {"synchronization.rendezvous.destroy", {"Destroy Rendezvous.vi", true}},
+        {"variant.labview.from_flattened_string", {"Flattened String To Variant in "}},
+        {"variant.data_type_analysis.get_cluster_info", {"NI_Data Type.lvlib:Get Cluster Information.vi", true}},
+        {"variant.data_type_analysis.get_numeric_info", {"NI_Data Type.lvlib:Get Numeric Information.vi", true}},
+        {"variant.data_type_analysis.get_array_info", {"NI_Data Type.lvlib:Get Array Information.vi", true}},
+        {"variant.data_type_analysis.get_refnum_info", {"NI_Data Type.lvlib:GetRefnumInfoInternal.vi", true,
+                                                       "NI_Data Type.lvlib:Get Refnum Information.vi"}},
+        {"variant.data_type_analysis.get_fixed_point_info", {"NI_Data Type.lvlib:Get Fixed-Point Information.vi", true}},
+        {"variant.data_type_analysis.get_waveform_info", {"NI_Data Type.lvlib:Get Waveform Information.vi", true}},
+        {"variant.data_type_analysis.get_user_defined_refnum_info", {"NI_Data Type.lvlib:Get User-Defined Refnum Information.vi", true}},
+    };
+    for (const auto &entry : sites) {
+        if (entry.operation == type) return entry.site;
+    }
+    return {};
+}
+inline bool isLabViewResourceErrorOperation(std::string_view type) {
+    return !labViewResourceErrorSite(type).origin.empty();
+}
 
 [[nodiscard]] inline bool isUntranslatedLabViewNode(const DiagramNode &node) noexcept {
     return node.kind == "primitive" && node.type == kUntranslatedLabViewNodeType;
@@ -821,6 +960,7 @@ struct FrogMetadataProperties {
     std::string programVersion = "0.0.0.0";
     std::vector<std::string> tags;
     std::string documentationUri;
+    std::optional<LibraryMembership> libraryMembership;
 
     [[nodiscard]] bool operator==(const FrogMetadataProperties &) const noexcept = default;
 };

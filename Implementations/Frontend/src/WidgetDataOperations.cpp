@@ -1,3 +1,4 @@
+#include "frog/semantics/ieee_value_text.hpp"
 // SPDX-License-Identifier: Apache-2.0
 #include "frog_native_engine/WidgetDataOperations.hpp"
 #include "frog_native_engine/HorizontalSlider.hpp"
@@ -6,6 +7,7 @@
 #include "frog_native_engine/FrogDraftData.hpp"
 #include "frog_native_engine/FrogDocumentWidgetValues.hpp"
 #include "frog_native_engine/WidgetFamilyEngine.hpp"
+#include "frog_native_engine/WidgetNumericData.hpp"
 #include "frog_native_engine/PreparedWidgetValueAssignment.hpp"
 #include "frog_native_engine/ContainedWidgetValue.hpp"
 #include "FrogJsonInternal.hpp"
@@ -154,6 +156,16 @@ void intrinsic(WidgetInstance &widget) {
 
 bool materialize(WidgetInstance &widget, const ArrayElementValue *value) {
     if (!value || !value->defined) return true;
+    if (value->kind==ArrayElementValueKind::Number && isNumericWidget(widget)) {
+        if (auto real=frog::semantics::numeric_cast::specialValue(value->displayValue,widget.valueType)) {
+            widget.numericValue=*real;
+            widget.initialValue=std::string(frog::semantics::numeric_cast::specialText(*real));
+            return true;
+        }
+    }
+    if (widget.valueType == "f80" && value->kind != ArrayElementValueKind::Widget)
+        return (value->kind == ArrayElementValueKind::Number || value->kind == ArrayElementValueKind::String) &&
+            setWidgetNumericExtendedValueLexeme(widget, value->displayValue);
     if(value->kind==ArrayElementValueKind::Number && isNumericWidget(widget) &&
         numericCanonicalValueTypeIsIntegral(widget.valueType))
         return setWidgetNumericIntegerValueLexeme(widget,value->displayValue);

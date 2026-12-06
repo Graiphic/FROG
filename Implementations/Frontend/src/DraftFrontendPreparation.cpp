@@ -9,6 +9,7 @@
 #include "frog_native_engine/NativeCallScalarContract.hpp"
 #include "frog_native_engine/DraftRequiredInputs.hpp"
 #include "frog_native_engine/DraftConditionalDisableSpecialization.hpp"
+#include "frog_native_engine/DisabledStructureData.hpp"
 #include "frog_native_engine/SequenceFramePassageProjection.hpp"
 #include "frog_native_engine/BindingType.hpp"
 #include "frog_native_engine/Sha256.hpp"
@@ -323,7 +324,8 @@ DraftFrontendPreparation prepareDraftFrontend(std::string_view bytes,std::string
     }
     // Retain the original source identities, including nodes in inactive regions.
     std::optional<IdentityPathIndex> untranslatedPaths;
-    for (const auto &node : document->diagramNodes) if (isUntranslatedLabViewNode(node)) {
+    for (const auto &node : document->diagramNodes) if (isUntranslatedLabViewNode(node) &&
+            !isInsideTypeSpecialization(document->diagramNodes, node)) {
         poll();
         if (!untranslatedPaths) untranslatedPaths.emplace(*raw);
         error(kUntranslatedLabViewNodeDiagnostic, untranslatedLabViewNodeMessage(node),
@@ -347,6 +349,14 @@ DraftFrontendPreparation prepareDraftFrontend(std::string_view bytes,std::string
         }
         return out;
     }
+    std::optional<FrogDraftData> verifiedTypeOwners;
+    if(definitions.linked) {
+        verifiedTypeOwners=std::move(document);
+        readDiagnostic={};document=readFrogDraftData(definitions.sourceUtf8,&why,&readDiagnostic);
+        if(!document){readFailure(readDiagnostic);return out;}
+    }
+    poll();const auto passages=projectSequenceFramePassagesForExecution(*document);
+    if(!passages.error.empty()){error("sequence.passage_provenance_invalid",passages.error,"/diagram");return out;}
     auto selected=specializeConditionalDisableData(*document,context);
     if(!selected.diagnostics.empty()) {
         for(const auto &issue:selected.diagnostics) {
@@ -359,32 +369,21 @@ DraftFrontendPreparation prepareDraftFrontend(std::string_view bytes,std::string
     // Schema protection precedes semantic admission even when another error
     // prevents FIR. Historical widgets use the same codec-bound normalization
     // as ordinary/composed migration; unknown fields are never discarded.
-    for(const auto &issue:validateCanonicalSubFrogProjectionSource(*normalized,selected.document,definitions.linked))if(issue.blocking) {
+    for(const auto &issue:validateCanonicalSubFrogProjectionSource(*normalized,selected.document,
+            verifiedTypeOwners?&*verifiedTypeOwners:nullptr))if(issue.blocking) {
         error(issue.code,issue.message,issue.path,issue.domain,
             issue.domain==DocumentDiagnosticDomain::Semantics?DocumentDiagnosticStage::Validation:DocumentDiagnosticStage::Adaptation);
         attributeDraftSourceDiagnostic(out.diagnostics.back(),*document,*raw);
     }
     if(!out.diagnostics.empty())return out;
     out.typeDefinitionSchemaFingerprint=definitions.resolution.schemaFingerprint;
-    if(definitions.linked) {
-        readDiagnostic={};document=readFrogDraftData(definitions.sourceUtf8,&why,&readDiagnostic);
-        if(!document){readFailure(readDiagnostic);return out;}
-    }
-    poll();const auto passages=projectSequenceFramePassagesForExecution(*document);
-    if(!passages.error.empty()){error("sequence.passage_provenance_invalid",passages.error,"/diagram");return out;}
     std::set<std::string> generated;
     const bool conditional=std::any_of(document->diagramNodes.begin(),document->diagramNodes.end(),[](const auto &node){return
-        node.type=="frog.studio.structures.disabled_structure"||node.type=="frog.studio.structures.conditional_disable_structure";});
+        node.type=="frog.studio.structures.disabled_structure"||node.type=="frog.studio.structures.conditional_disable_structure"||
+        isTypeSpecializationStructure(node);});
     if(conditional) {
         std::set<std::string> original;for(const auto &node:document->diagramNodes)original.insert(node.id);
-        auto projected=specializeConditionalDisableData(*document,context);
-        for(const auto &issue:projected.diagnostics) {
-            error(issue.code,issue.message,{},issue.incomplete?DocumentDiagnosticDomain::Control:DocumentDiagnosticDomain::Semantics);
-            out.diagnostics.back().subjectId=issue.subjectId;
-            attributeDraftSourceDiagnostic(out.diagnostics.back(),*document,*raw);
-        }
-        if(!out.diagnostics.empty())return out;
-        document=std::move(projected.document);
+        document=std::move(selected.document);
         for(auto &node:document->diagramNodes)if(!original.contains(node.id)) {
             generated.insert(node.id);if(node.kind!="conditional_default")continue;
             const auto type=binding::parseType(node.valueType);
@@ -440,10 +439,9 @@ DraftFrontendPreparation prepareDraftFrontend(std::string_view bytes,std::string
     const bool rewroteRoot=definitions.linked||passages.changed||conditional;
     std::string projected=rewroteRoot?serializeFrogDraftData(*document):*normalized;
     poll();
-    if(hasClasses||std::any_of(document->diagramNodes.begin(),document->diagramNodes.end(),[](const auto &node){
-        return node.kind=="frog_call"||node.type==kLabViewInvalidMessageNodeType;
-    })) {
-        auto calls=projectPreparedSubFrogExecution({std::make_shared<const FrogDraftData>(*document),projected,std::string(uri),resolver,context,true},rewroteRoot?nullptr:&*raw);
+    if(hasClasses||std::any_of(document->diagramNodes.begin(),document->diagramNodes.end(),needsCallContextProjection)) {
+        auto calls=projectPreparedSubFrogExecution({std::make_shared<const FrogDraftData>(*document),projected,
+            std::string(uri),resolver,context,true,out.originalDraft},rewroteRoot?nullptr:&*raw);
         for(const auto &issue:calls.diagnostics){error(issue.code,issue.message,issue.sourcePath,issue.domain);out.diagnostics.back().sourceUri=issue.sourceUri;out.diagnostics.back().subjectId=issue.callsiteId;out.diagnostics.back().callsiteId=issue.callsiteId;if(!issue.callsiteId.empty()){out.diagnostics.back().relatedSourceUri=uri;out.diagnostics.back().relatedSourcePath=identityPath(*raw,issue.callsiteId);}}
         if(!out.diagnostics.empty())return out;
         out.subprogramDependencyFingerprint=std::move(calls.dependencyFingerprint);out.dependencies=std::move(calls.frozenSources);

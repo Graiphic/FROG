@@ -105,6 +105,10 @@ std::string formatDiagramNumericValue(const DiagramNode &node) {
     formatting.numericRadixGroupSize = node.numericRadixGroupSize;
     formatting.numericRadixInterpretation = node.numericRadixInterpretation;
     formatting.numericCustomFormatString = node.numericCustomFormatString;
+    if (formatting.valueType == "f80") {
+        formatting.initialValue = rawText;
+        return formatNumericValue(formatting);
+    }
     if (numericCanonicalValueTypeIsComplex(formatting.valueType)) {
         formatting.classId = "frog.widgets.numeric_control";
         if (!setWidgetNumericComplexValueLexeme(formatting, rawText)) return rawText;

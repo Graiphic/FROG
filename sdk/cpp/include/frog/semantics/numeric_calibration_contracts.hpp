@@ -31,18 +31,35 @@ inline constexpr auto rtdInputs=names(rtdMetadata);
 inline constexpr auto thermistorInputs=names(thermistorMetadata);
 inline constexpr auto strainInputs=names(strainMetadata);
 inline constexpr auto thermocoupleInputs=names(thermocoupleMetadata);
+inline constexpr std::string_view rtdCatalogId="numeric.scaling.convert_rtd_reading";
+inline constexpr std::string_view thermocoupleCatalogId="numeric.scaling.convert_thermocouple_reading";
 inline constexpr std::array<Contract,4> definitions{{
-    {"numeric.scaling.convert_rtd_reading","frog.studio.numeric.scaling.convert_rtd_reading.cvd-quadratic.v1",rtdInputs,"temperature",rtdMetadata},
+    {rtdCatalogId,"frog.studio.numeric.scaling.convert_rtd_reading.cvd-quadratic.v1",rtdInputs,"temperature",rtdMetadata},
     {"numeric.scaling.convert_thermistor_reading","frog.studio.numeric.scaling.convert_thermistor_reading.scxi-steinhart-hart.v1",thermistorInputs,"temperature",thermistorMetadata},
     {"numeric.scaling.convert_strain_gauge_reading","frog.studio.numeric.scaling.convert_strain_gauge_reading.seven-bridges.v1",strainInputs,"strain",strainMetadata},
-    {"numeric.scaling.convert_thermocouple_reading","frog.studio.numeric.scaling.convert_thermocouple_reading.nist-its90-cjc.v1",thermocoupleInputs,"temperature",thermocoupleMetadata}
+    {thermocoupleCatalogId,"frog.studio.numeric.scaling.convert_thermocouple_reading.nist-its90-cjc.v1",thermocoupleInputs,"temperature",thermocoupleMetadata}
 }};
+inline constexpr Contract rtdLabViewContract{
+    rtdCatalogId,"frog.studio.numeric.scaling.convert_rtd_reading.labview-cvd.v1",
+    rtdInputs,"temperature",rtdMetadata};
+// Execution profile for the imported scalar and 1D SGL specializations.
+// The provider ABI stays F64, with the original precision restored internally.
+inline constexpr Contract thermocoupleSglContract{
+    thermocoupleCatalogId,"frog.studio.numeric.scaling.convert_thermocouple_reading.labview-sgl-cjc.v1",
+    thermocoupleInputs,"temperature",thermocoupleMetadata};
+inline constexpr Contract thermocoupleWaveformContract{
+    thermocoupleCatalogId,"frog.studio.numeric.scaling.convert_thermocouple_reading.labview-waveform-cjc.v1",
+    thermocoupleInputs,"temperature",thermocoupleMetadata};
 inline std::span<const Contract> contracts()noexcept{return definitions;}
 inline const Contract *contract(std::string_view id)noexcept{
+    if(id==rtdLabViewContract.operationId)return &rtdLabViewContract;
+    if(id==thermocoupleSglContract.operationId)return &thermocoupleSglContract;
+    if(id==thermocoupleWaveformContract.operationId)return &thermocoupleWaveformContract;
     for(const auto &entry:definitions)if(id==entry.catalogId||id==entry.operationId)return &entry;return nullptr;
 }
 inline bool operationSupported(std::string_view id)noexcept{
-    for(const auto &entry:definitions)if(id==entry.operationId)return true;return false;
+    const auto *entry=contract(id);
+    return entry&&entry->operationId==id;
 }
 // This describes the exact mathematical leaf ABI, after the provider's
 // explicit numeric promotion of an admitted voltage leaf to F64.

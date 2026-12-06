@@ -9,6 +9,12 @@ inline bool canonicalNumericConversionTreeSignatureValid(std::string_view operat
     const auto reject=[&](std::string_view why,std::string_view port={}){if(message)*message=why;if(at)*at=port;return false;};
     try {
         const auto target=canonicalNumericConversionTarget(operation);if(target.empty()||ports.size()!=2||ports[0].id!="value"||!ports[0].input||!ports[0].connected||ports[1].id!="result"||ports[1].input)return reject("Explicit Numeric conversion requires its actual value/result connectors.");
+        if (target == "f80") {
+            if (!binding::fullTypeEqual(ports[0].type, binding::TypeRef::primitive("f64")))
+                return reject("Extended widening requires an exact DBL scalar input.", "value");
+            return binding::fullTypeEqual(ports[1].type, binding::TypeRef::primitive("f80")) ||
+                reject("Extended widening requires an exact EXT scalar result.", "result");
+        }
         bool complexProjectionUnqualified=false,ringMetadataInvalid=false;std::size_t nodes=0;std::function<std::optional<binding::TypeRef>(const binding::TypeRef&,unsigned)> convert;
         convert=[&](const binding::TypeRef &type,unsigned depth)->std::optional<binding::TypeRef>{
             if(depth>32||++nodes>4096||!type.known())return {};

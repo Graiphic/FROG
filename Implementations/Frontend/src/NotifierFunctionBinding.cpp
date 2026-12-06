@@ -1,3 +1,4 @@
+#include "frog/sdk/catalog_terminal_defaults.hpp"
 #include "frog_native_engine/NotifierFunctionBinding.hpp"
 #include "frog_native_engine/FrogDraftData.hpp"
 #include "frog_native_engine/NotifierReference.hpp"
@@ -43,10 +44,8 @@ std::optional<std::string> notifierOptionalInputDefault(std::string_view operati
     const auto *definition=findFunctionBindingDefinition(identity(operationId));
     const auto *descriptor=definition?findFunctionBindingPort(*definition,port):nullptr;
     if(!descriptor||descriptor->direction!=FunctionPortDirection::Input||descriptor->requirement==FunctionPortRequirement::Required)return {};
-    if(port=="timeout_ms")return "-1";
-    if(port=="create_if_not_found")return "true";
-    if(port=="force_destroy"||port=="ignore_previous")return "false";
-    if(port=="name")return std::string{};
+    if (const auto value = sdk::catalogTerminalDefault(operationId, port))
+        return sdk::terminalDefaultText(*value);
     return {};
 }
 NotifierTypeResult resolveNotifierFunctionPort(std::string_view operationId,std::string_view nodeId,

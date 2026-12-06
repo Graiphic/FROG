@@ -104,7 +104,7 @@ python Import-QmhWin32Panel.py --source calculator.c --clang clang-cl.exe --fron
   functions/training/configurations and other operators are explicitly refused.
   Bounds: 1 MiB source, 24 nodes, 8 inputs/outputs, 64 declarations.
   Original IR/opsets/bytes are retained; no version renumbering is performed.
-  Open `model.frog`. Its mapping and the captured input accompany it.
+  Open the `.frog` named after the source ONNX file. The mapping and captured input accompany it. `import-analysis.json` records the generated filename in `root_document`.
 - The bounded QMH profile admits the exact `checked` and `fail` AST, including
   the sibling header. Open `checked-editable.frog` for Studio editing.
   The directory also contains the established Source and its Frontend receipts.

@@ -453,20 +453,36 @@ def prepareVariableSizeFieldU124(val):
     pass
 
 def readQuadFloat(bldata):
-    """ Read quad precision float value (aka FloatExt)
+    """Decode an IEEE binary128 RSRC value exactly, including signed zero and NaN payloads."""
+    from decimal import Decimal
+    raw = bldata.read(16)
+    if len(raw) != 16:
+        raise EOFError("Incomplete binary128 value")
+    bits = int.from_bytes(raw, "big")
+    sign = bits >> 127
+    exponent = (bits >> 112) & 0x7fff
+    fraction = bits & ((1 << 112) - 1)
+    if exponent == 0x7fff:
+        if not fraction:
+            return Decimal("-Infinity" if sign else "Infinity")
+        payload = fraction & ((1 << 111) - 1)
+        marker = "n" if fraction >> 111 else "N"
+        return Decimal((sign, Decimal(payload).as_tuple().digits, marker))
+    if not exponent and not fraction:
+        return Decimal("-0" if sign else "0")
+    significand = fraction | ((1 << 112) if exponent else 0)
+    shift = max(exponent, 1) - 16383 - 112
+    # Remove powers of two before generating the exact terminating decimal.
+    if shift < 0:
+        cancel = min(-shift, (significand & -significand).bit_length() - 1)
+        significand >>= cancel
+        shift += cancel
+    if shift >= 0:
+        result = Decimal(significand << shift)
+        return result.copy_negate() if sign else result
+    digits = Decimal(significand * 5 ** -shift).as_tuple().digits
+    return Decimal((sign, digits, shift))
 
-    Uses Decimal module to achieve precision independent of local platform.
-    """
-    asint = int.from_bytes(bldata.read(16), byteorder='big', signed=False)
-    sign = (-1) ** (asint >> 127)  # For some reason, having the value in brackets is very important
-    exponent = ((asint >> 112) & 0x7FFF) - 16383
-    significand = (asint & ((1 << 112) - 1)) | (1 << 112)
-    from decimal import Decimal, localcontext
-    with localcontext() as ctx:
-        # quad float has up to 36 digits precision, plus few for partial and sci notation margin
-        ctx.prec = 39
-        val = Decimal(sign) * Decimal(significand) * Decimal(2) ** (exponent - 112)
-    return val
 
 def frexpQuadFloat(d, e_largest=16384):
     """Implementation of 'frexp' for arbitrary precision decimals
@@ -511,25 +527,48 @@ def frexpQuadFloat(d, e_largest=16384):
         return d, e_dec
 
 def prepareQuadFloat(val):
-    """ Build quad precision float value (aka FloatExt)
+    """Encode a Decimal as binary128 with round-to-nearest, ties-to-even."""
+    from decimal import Decimal
+    value = Decimal(val)
+    sign = int(value.is_signed()) << 127
+    infinity = 0x7fff << 112
+    if value.is_nan():
+        digits = value.as_tuple().digits
+        if len(digits) > 34:
+            raise ValueError("NaN payload exceeds binary128")
+        payload = int("".join(map(str, digits)) or "0")
+        if payload >= 1 << 111:
+            raise ValueError("NaN payload exceeds binary128")
+        fraction = max(1, payload) if value.is_snan() else (1 << 111) | payload
+        return (sign | infinity | fraction).to_bytes(16, "big")
+    if value.is_zero():
+        return sign.to_bytes(16, "big")
+    if value.is_infinite() or value.adjusted() > 5000:
+        return (sign | infinity).to_bytes(16, "big")
+    if value.adjusted() < -5000:
+        return sign.to_bytes(16, "big")
 
-    Uses Decimal module to achieve precision independent of local platform.
-    """
-    from decimal import localcontext
-    with localcontext() as ctx:
-        # quad float has up to 36 digits precision, plus few for partial and sci notation margin
-        ctx.prec = 39
-        mantissa, exponent = frexpQuadFloat(val)
-        sign = -1 if mantissa < 0 else 1
-        # Properly handle exponent on zero value
-        if mantissa == 0: exponent = -16382  # noqa: E701
-        # Shift by one bit - because we remove the highest one from QuadFloat representation
+    numerator, denominator = value.copy_abs().as_integer_ratio()
+    exponent = numerator.bit_length() - denominator.bit_length()
+    if numerator << max(0, -exponent) < denominator << max(0, exponent):
         exponent -= 1
-        significand = int(abs(mantissa) * (2 ** 113))
-    asint = ((1 << 127) if sign < 0 else 0) |\
-        (((exponent + 16383) & 0x7FFF) << 112) |\
-        significand & ((1 << 112) - 1)
-    return int(asint).to_bytes(16, byteorder='big', signed=False)
+    exponent = max(exponent, -16382)
+    shift = 112 - exponent
+    numerator <<= max(0, shift)
+    denominator <<= max(0, -shift)
+    significand, remainder = divmod(numerator, denominator)
+    if remainder * 2 > denominator or (remainder * 2 == denominator and significand & 1):
+        significand += 1
+    if significand == 1 << 113:
+        significand >>= 1
+        exponent += 1
+    if exponent > 16383:
+        bits = infinity
+    elif significand < 1 << 112:
+        bits = significand
+    else:
+        bits = ((exponent + 16383) << 112) | (significand - (1 << 112))
+    return (sign | bits).to_bytes(16, "big")
 
 def readQualifiedName(bldata, po):
     count = int.from_bytes(bldata.read(4), byteorder='big', signed=False)

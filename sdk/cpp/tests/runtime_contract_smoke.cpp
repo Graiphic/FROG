@@ -21,6 +21,47 @@ int main() {
     require(!runtimeValueRepresentable(RuntimeValue{0.1},valueTypeFromCanonicalName("f32")),"Finite F64 was silently narrowed to F32");
     require(!runtimeValueRepresentable(RuntimeValue{nan},valueTypeFromCanonicalName("i64")),"An IEEE real impersonated an integer");
     const RuntimeValueOwner ieeeOwner{"xy-ieee",std::string(64,'a'),1,2,3};
+    {
+        const auto type = valueTypeFromCanonicalName("f80");
+        const auto h = makeRuntimeFloat80(0x3f90, UINT64_C(0xdc305ef011888998));
+        const auto adjacent = makeRuntimeFloat80(0x3f90, UINT64_C(0xdc305ef011888999));
+        require(h && adjacent && runtimeValueValidForOwner(*h, type, ieeeOwner), "Expected native F80 payload");
+        require(!runtimeValuesEqual(*h, *adjacent), "Distinct F80 low bits compared equal");
+        require(!runtimeValueRepresentable(RuntimeValue{1.0}, type), "Double impersonated F80");
+        require(!runtimeValueRepresentable(*h, valueTypeFromCanonicalName("f64")), "F80 impersonated Double");
+        require(!makeRuntimeFloat80(0, UINT64_C(1) << 63) && !makeRuntimeFloat80(1, 0), "Noncanonical x87 form accepted");
+        codec_detail::Writer writer(true);
+        writer.runtimeValue(*h);
+        const auto bytes = std::move(writer).finish();
+        codec_detail::Reader reader(bytes);
+        RuntimeValue roundtrip;
+        require(reader.typed(true) && reader.runtimeValue(roundtrip) && reader.finished() &&
+                runtimeValuesEqual(roundtrip, *h), "Typed F80 transport lost a bit");
+        codec_detail::Reader legacy(bytes);
+        require(!legacy.runtimeValue(roundtrip), "Legacy reader accepted typed F80");
+
+        const auto arrayType = valueTypeFromCanonicalName("array<f80>");
+        require(arrayType.category == ValueCategory::Array && arrayType.rank == 1 && arrayType.elementType == "f80",
+            "The owned F80 Array lost its structural descriptor");
+        require(!structural_detail::TypeSyntax("cluster<\"x\":f80>").transport(),
+            "An owned F80 leaf widened the legacy transport grammar");
+        const auto empty = makeRuntimeArray(type,{0},{},ieeeOwner);
+        const auto populated = makeRuntimeArray(type,{2},{*h,*adjacent},ieeeOwner);
+        require(empty && populated && runtimeValueValidForOwner(*empty,arrayType,ieeeOwner) &&
+            runtimeValueValidForOwner(*populated,arrayType,ieeeOwner), "F80 Array construction lost its shape or owner");
+        require(!makeRuntimeArray(type,{1},{RuntimeValue{1.0}},ieeeOwner), "Double impersonated an F80 Array cell");
+        codec_detail::Writer arrayWriter(true,false,&ieeeOwner);
+        arrayWriter.runtimeValue(*populated);
+        const auto arrayBytes = std::move(arrayWriter).finish();
+        codec_detail::Reader arrayReader(arrayBytes);
+        require(arrayReader.typed(true), "F80 Array typed reader unavailable");
+        arrayReader.arrayOwner(ieeeOwner);
+        require(arrayReader.runtimeValue(roundtrip) && arrayReader.finished(), "F80 Array did not survive its SDK transport");
+        const auto values = runtimeArray(roundtrip);
+        require(values && values->shape().size() == 1 && values->shape()[0] == 2 && values->elements().size() == 2 &&
+            runtimeValuesEqual(values->elements()[0],*h) && runtimeValuesEqual(values->elements()[1],*adjacent),
+            "F80 Array transport lost cell bits or dimensions");
+    }
     const auto array=makeRuntimeArray(valueTypeFromCanonicalName("f64"),{3},{RuntimeValue{nan},RuntimeValue{inf},RuntimeValue{-inf}},ieeeOwner);
     const auto arrayType=valueTypeFromCanonicalName("array<f64>");
     require(array && runtimeValueValidForOwner(*array,arrayType,ieeeOwner),"Owned XY IEEE Array was rejected");
@@ -326,6 +367,30 @@ int main() {
     assert(decoded.artifact->nodes == artifact.nodes);
     assert(decoded.artifact->edges == artifact.edges);
     assert(decoded.artifact->uiBindings == artifact.uiBindings);
+
+    {
+        auto paths = artifact;
+        paths.schemaVersion = kTypedArtifactSchemaVersion;
+        paths.valueOwner = ieeeOwner;
+        const auto pathType = valueTypeFromCanonicalName("path");
+        const auto invalid = makeRuntimeNotAPath();
+        require(runtimeValueValidForOwner(invalid,pathType,ieeeOwner), "Valid owner rejected Not A Path");
+        require(!runtimeValueRepresentable(invalid,valueTypeFromCanonicalName("string")), "Not A Path became a String");
+        require(!runtimeValuesEqual(invalid,std::string{}), "Not A Path became the empty absolute Path");
+        require(!runtimeValuesEqual(invalid,std::string{"<Not A Path>"}), "Display text acquired the Path marker");
+        for (auto &node : paths.nodes) node.ports.front().valueType = pathType;
+        for (auto &binding : paths.uiBindings) binding.valueType = pathType;
+        paths.uiBindings.front().initialValue = invalid;
+        paths.uiBindings.back().initialValue = std::string{};
+        const auto read = decodeProgramArtifact(encodeProgramArtifact(paths));
+        require(read.artifact && runtimeIsNotAPath(read.artifact->uiBindings.front().initialValue),
+            "Typed artifact round-trip lost Not A Path");
+        require(std::get<std::string>(read.artifact->uiBindings.back().initialValue).empty(),
+            "Typed artifact round-trip lost the ordinary empty Path");
+        codec_detail::Writer untyped;
+        untyped.runtimeValue(invalid);
+        require(std::move(untyped).finish().empty(), "Untyped transport accepted Not A Path");
+    }
 
     auto nullArtifact=artifact;nullArtifact.schemaVersion=kTypedArtifactSchemaVersion;nullArtifact.valueOwner=ieeeOwner;
     const auto nullType=valueTypeFromCanonicalName("ref<\"frog.sync.queue\",string>");

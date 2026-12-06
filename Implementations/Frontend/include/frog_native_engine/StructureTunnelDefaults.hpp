@@ -11,7 +11,7 @@ inline bool diagramStructureSupportsLinkedInputTunnels(const DiagramNode &node) 
     using Family = DiagramStructureFamily;
     const auto family = diagramStructureFamilyForNodeType(node.type);
     return family == Family::Conditional || family == Family::Event ||
-        family == Family::Disabled || family == Family::ConditionalDisable ||
+        family == Family::Disabled || family == Family::ConditionalDisable || family == Family::TypeSpecialization ||
         node.type == "case";
 }
 
@@ -36,7 +36,7 @@ inline std::vector<std::string> diagramOutputTunnelRegionIds(const DiagramNode &
     } else if (family == Family::Sequence) {
         // A Sequence output belongs to one frame, not to every frame.
         ids.push_back(tunnel.sequenceFrameId);
-    } else if (family == Family::Disabled) {
+    } else if (family == Family::Disabled || family == Family::TypeSpecialization) {
         for (const auto &r : node.disabledStructureRegions) ids.push_back(r.id);
         if (ids.empty()) ids = {std::string(kDisabledStructureEnabledRegionId), std::string(kDisabledStructureDisabledRegionId)};
     } else if (family == Family::ConditionalDisable) {

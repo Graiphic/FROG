@@ -29,6 +29,8 @@ struct Scalar {
     std::optional<std::size_t> collectionEnvelope;
     // A complete typed XY value owned by the private-document adapter.
     std::optional<std::size_t> xyEnvelope;
+    bool pathNotAPath = false;
+    std::optional<bool> fixedPointOverflow;
 };
 struct GraphValue {
     std::shared_ptr<const graph::Dataset> samples;

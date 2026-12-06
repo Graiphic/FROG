@@ -33,6 +33,7 @@ std::string_view canonicalErrorHandlingMigrationIdentity(std::string_view id) no
     if(id=="error.clear"||id=="error.clear_cluster")return "frog.studio.error.clear.v1";
     if(id=="error.display")return "frog.studio.error.display.v1";
     if(id=="error.simple_handler")return "frog.studio.error.simple_handler.v1";
+    if(id=="error.labview_simple_handler")return "frog.studio.error.labview_simple_handler.v1";
     if(id=="error.retain_first")return "frog.studio.error.retain_first.v1";
     for(const auto &[catalog,operation]:operations)if(catalog==id)return operation;return {};
 }

@@ -6,10 +6,10 @@ import math
 import struct
 
 from pylabview import LVdatafill, LVdatatype, LVheap, LVmisc, LVparts
-from import_labview_interfaces import ExactRead, InterfaceTypes
+from import_labview_interfaces import ExactRead, InterfaceTypes, fixed_point_format
 from import_labview_profile import (
     TYPES, ProfileRefusal, children, constant_value, decode_constant_value, field, heap_root, identity, initial_value, items,
-    kind, number, one_section, require, text,
+    kind, number, one_section, primitive_code, require, tag, text,
 )
 
 
@@ -22,6 +22,8 @@ class Widget:
     bounds: tuple[int, int, int, int]
     value: object
     waveform: dict | None = None
+    panel_declaration: dict | None = None
+    cluster_fields: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -39,6 +41,7 @@ class Terminal:
     binding_flags: int
     parameter: int | None
     override: int | None
+    cluster_fields: tuple = ()
 
     @property
     def source(self):
@@ -58,6 +61,8 @@ class Node:
     flags: int
     operand_bindings: tuple[int, ...]
     result_binding: int | None
+    cluster_field_types: tuple[str, ...]
+    expression: str | None = None
 
 
 @dataclass(frozen=True)
@@ -80,6 +85,12 @@ class Signal:
     targets: tuple[int, ...]
 
 
+def positional_cluster_wire(origin, target):
+    """Only field names may differ between two ordered, scalar-field NI clusters."""
+    return bool(origin.cluster_fields and target.cluster_fields and
+                tuple(f[2] for f in origin.cluster_fields) == tuple(f[2] for f in target.cluster_fields))
+
+
 @dataclass(frozen=True)
 class Diagram:
     uid: int
@@ -100,9 +111,13 @@ class Graph:
 
 
 STRUCTURES = {"flatSequence", "sequenceFrame", "forLoop", "select", "whileLoop"}
+FORMAT_NODES = {"printf", "scanf"}
+EXPANDABLE_NODES = frozenset({"aBuild", "aIndx", "aReplace", "mux", "demux", "nMux", "subset", "concat", "Class0189", "Class018B",
+                              "aInit", "aReshape", "aDelete", "aInsert", "decimate", "interLeave", "cpdArith"})
 BOUNDARIES = {"seqTun", "flatSeqTun", "lMax", "lCnt", "lSR", "rSR", "lpTun", "lTst", "caseSel", "selTun"}
 TERM_BINDINGS = BOUNDARIES | {"fPDCO", "bDConstDCO", "parm", "overridableParm", "aBuildDCO",
-                              "mxDCO", "dmxDCO", "aIDCO", "aRepDCO", "subsetDCO", "concatDCO", "Class018A"}
+                              "mxDCO", "dmxDCO", "nmxDCO", "aIDCO", "aRepDCO", "subsetDCO", "concatDCO", "Class018A", "Class018C",
+                              "aInitDCO", "aReshapeDCO", "aDelDCO", "aInsDCO", "decimateDCO", "interLeaveDCO", "cpdArithDCO"}
 
 
 def members(node, name, location, optional=False):
@@ -130,38 +145,48 @@ def rect(node, name, location, optional=False):
 
 
 class HeapTypes(InterfaceTypes):
+    def scalar_cluster_fields(self, td, location):
+        if td.fullType() != LVdatatype.TD_FULL_TYPE.Cluster:
+            return ()
+        schema = self.describe(td, location)
+        if not schema.complete or not schema.children or any(child.family not in TYPES for child in schema.children):
+            return ()
+        # Match descriptor(): a partly labelled aggregate uses positional IDs.
+        ids = schema.cluster_ids(self.encoding) or [f"element{i}" for i in range(1, len(schema.children) + 1)]
+        return tuple((key, (child.field_label() or b"").decode(self.encoding), TYPES[child.family])
+                     for key, child in zip(ids, schema.children, strict=True))
+
     def set_element(self, dtype, location):
-        stream = ExactRead(dtype.raw_data)
-        try:
-            code, flags, size = LVdatatype.TDObject.parseRSRCDataHeader(stream)
-            require(code == 0x73 and size == len(dtype.raw_data), "set_type",
-                    "Invalid LabVIEW Set descriptor.", location)
-            index = LVmisc.readVariableSizeFieldU2p2(stream)
-            if flags & LVdatatype.TYPEDESC_FLAGS.HasLabel.value:
-                label = stream.read(stream.read(1)[0])
-                require(label == dtype.label, "set_type", "Inconsistent Set label.", location)
-            require(stream.read() in (b"", b"\x00"), "set_type", "Unknown Set descriptor suffix.", location)
-            return self.consolidated.getFlatType(index)
-        except (EOFError, IndexError) as exc:
-            raise ProfileRefusal("set_type", "Invalid Set element type or truncated descriptor.", location) from exc
+        require(isinstance(dtype, LVdatatype.TDObjectSet) and len(dtype.clients) == 1,
+                "set_type", "The LabVIEW Set has no decoded element descriptor.", location)
+        return self._child(dtype.clients[0])
 
     def descriptor(self, dtype, location, ancestry=()):
         require(dtype is not None and id(dtype) not in ancestry and len(ancestry)<16, "type_reference",
                 "Missing, cyclic or excessively nested value type.", location)
         family = getattr(dtype.fullType(), "name", "unknown")
+        if dtype.fullType() == 0x74:
+            native = self.describe(dtype, location).native_type(self.encoding)
+            require(native and native.startswith("map<"), "map_type",
+                    "The Map key and element types must both have a native representation.", location)
+            return native
         if dtype.fullType() == 0x73:
+            native = self.describe(dtype, location).native_type(self.encoding)
+            if native:
+                return native
             element = self.descriptor(self.set_element(dtype, location), location, (*ancestry, id(dtype)))
             if element.startswith("array:"):
                 element = f"array<{element[6:]}>"
             return f"set<{element}>"
-        if family in ("Path", "LVVariant", "Refnum"):
+        if family in ("Path", "LVVariant", "Refnum", "TypeDef", "UnitUInt8", "UnitUInt16", "UnitUInt32",
+                       "MeasureData", "NumFloatExt", "NumComplex64", "NumComplex128"):
             native = self.describe(dtype, location).native_type(self.encoding)
             require(native, "unsupported_type", f"Unsupported {family} descriptor.", location)
             return native
         if family == "Cluster":
             require(0 < len(dtype.clients) <= 32, "cluster_type", "The positional Cluster has no supported arity.", location)
             named = self.describe(dtype, location).native_type(self.encoding)
-            if named == 'cluster<"status":bool,"code":i32,"source":string>':
+            if named and named.startswith("cluster<"):
                 return named
             fields = []
             for index, client in enumerate(dtype.clients, 1):
@@ -172,13 +197,17 @@ class HeapTypes(InterfaceTypes):
                 fields.append(f'"element{index}":{element}')
             return "cluster<" + ",".join(fields) + ">"
         if family in ("Array", "SubArray"):
-            require(len(dtype.dimensions) == 1 and len(dtype.clients) == 1 and
-                    dtype.dimensions[0].flags == 255 and dtype.dimensions[0].fixedSize == 0xFFFFFF,
-                    "array_type", "The source array is not a dynamic rank-one array.", location)
-            item = self.consolidated.getFlatType(dtype.clients[0].index)
-            family = item.fullType().name if item is not None else "unknown"
-            require(family in TYPES, "array_type", f"Unsupported array element type '{family}'.", location)
-            return "array:" + TYPES[family]
+            rank = len(dtype.dimensions)
+            require(rank in (1, 2) and len(dtype.clients) == 1 and all(
+                dim.flags == 255 and dim.fixedSize == 0xFFFFFF for dim in dtype.dimensions),
+                "array_type", "The array must declare a dynamic rank-one or rank-two shape.", location)
+            item = self._child(dtype.clients[0])
+            require(item is not None, "array_type", "The array has no resolved element type.", location)
+            element = self.describe(item, location).native_type(self.encoding)
+            require(element, "array_type", "The array element has no supported native representation.", location)
+            if rank == 1 and element in TYPES.values():
+                return "array:" + element
+            return f"array<{element},rank=2>" if rank == 2 else f"array<{element}>"
         require(family in TYPES, "unsupported_type", f"Unsupported source type '{family}'.", location)
         return TYPES[family]
 
@@ -189,7 +218,7 @@ class HeapTypes(InterfaceTypes):
 
 
 def implicit_value(dtype):
-    return [] if dtype.startswith("array:") else initial_value(dtype)
+    return [] if dtype.startswith(("array:", "set<")) else initial_value(dtype)
 
 
 def empty_numeric_array_element(types, descriptor, display, location):
@@ -252,7 +281,7 @@ def waveform_display(body, dtype, role, location, encoding):
     return settings
 
 
-def data_value(data, dtype, types, location):
+def data_value(data, dtype, types, location, *, widget_string=False):
     require(types.descriptor(data.td, location) == dtype, "default_type",
             "The stored default type disagrees with the panel type.", location)
     if dtype.startswith("array:"):
@@ -260,6 +289,13 @@ def data_value(data, dtype, types, location):
                 "The stored array default is not available as scalar cells.", location)
         return [data_value(item, dtype[6:], types, location) for item in data.value]
     if dtype == "string":
+        if widget_string:
+            require(isinstance(data.value, bytes) and len(data.value) <= 1_000_000, "default_payload",
+                    "The saved String exceeds the widget byte limit or has no byte payload.", location)
+            try:
+                return data.value.decode("utf-8")
+            except UnicodeDecodeError:
+                return {"bytes_hex": data.value.hex()}
         return text(data.value, location)
     if dtype == "bool":
         require(data.value in (0, 1), "default_payload", "Invalid Boolean default.", location)
@@ -288,11 +324,16 @@ def panel_defaults(vi, types, order):
     require(len(candidates) == 1, "default_table", "The data-space initialization table is not unique.", "DFDS")
     ds_init = candidates[0]
     init = ds_init.value
+    count = init[LVparts.DSINIT.nDCOs].value
+    table_reference = init[LVparts.DSINIT.fpdcoTableTMI].value
+    if count == 0 and table_reference in (-1, 0xFFFFFFFF):
+        # The panel heap can contain objects even when DFDS stores no panel defaults.
+        return {}
 
     def top_index(value):
         ordinal = value & 0xFFFFFF
         if (value >> 24) & 0xFF == 0x40:
-            require(vi.getFileVersion()["major"] == 20 and ordinal != 0xFFFFFF,
+            require(vi.getFileVersion()["major"] in (20, 26) and ordinal != 0xFFFFFF,
                     "default_table", "Unsupported relative data-space type reference.", "DFDS")
             resolved = ds_init.index - 1 + ordinal
             require(index <= resolved < index + len(primary.content), "default_table",
@@ -300,9 +341,9 @@ def panel_defaults(vi, types, order):
             return resolved
         return index + ordinal
 
-    table = by_index.get(top_index(init[LVparts.DSINIT.fpdcoTableTMI].value))
+    table = by_index.get(top_index(table_reference))
     require(table is not None and table.tdType.name == "RepeatedBlock" and
-            init[LVparts.DSINIT.nDCOs].value == len(table.value) == len(order),
+            count == len(table.value) == len(order),
             "default_table", "The data-space panel table does not match the panel object list.", "DFDS")
     columns = {name: i for i, (name, _) in enumerate(LVparts.DCO._fields_)}
     result = {}
@@ -323,17 +364,43 @@ def inline_panel_default(vi, obj, descriptor, location):
     if raw is None:
         return None
     family = descriptor.fullType().name
-    require(family in TYPES and isinstance(raw.content, bytes), "panel_default",
+    waveform = family == "MeasureData" and descriptor.flavor == LVdatatype.MEASURE_DATA_FLAVOR.Float64Waveform.value
+    fixed = fixed_point_format(descriptor) if family == "FixedPoint" else None
+    require(isinstance(raw.content, bytes) and (waveform or fixed or family in TYPES or
+            family in ("Array", "NumFloatExt", "UnitFloat64", "NumComplex64", "NumComplex128")), "panel_default",
             f"No verified inline panel default reader for {family}.", location)
-    stream = ExactRead(raw.content)
+    payload = raw.content
+    if family == "UnitFloat64":
+        require(len(payload) == 8, "panel_default", "The saved Double with units requires exactly eight bytes.", location)
+    if fixed:
+        value_bytes = 8 + int(fixed[2])
+        # FPHb also stores the tested signed 32.16 word with a status byte in
+        # a sixteen-byte native slot. Only the first nine bytes form the value.
+        # DFDS and other formats still follow their exact existing reader.
+        padded = fixed == (32, 16, True) and len(payload) == 16
+        require(len(payload) == value_bytes or padded, "panel_fixed_point_default",
+                "The saved fixed-point default has an unqualified byte layout.", location)
+        payload = payload[:value_bytes]
+    if family == "Array":
+        dtype = HeapTypes(vi).descriptor(descriptor, location)
+        widths = {"bool": 1, "i8": 1, "u8": 1, "i16": 2, "u16": 2, "i32": 4, "u32": 4,
+                  "i64": 8, "u64": 8, "f32": 4, "f64": 8}
+        width = 16 if dtype == "array<f80>" else widths.get(dtype.removeprefix("array:"))
+        count = int.from_bytes(raw.content[:4], "big")
+        require((dtype.startswith("array:") or dtype == "array<f80>") and width is not None and count <= vi.po.array_data_limit
+                and len(raw.content) == 4 + count * width, "panel_default",
+                "The inline array must contain a complete rank-one scalar payload.", location)
+    stream = ExactRead(payload)
     record = LVdatafill.newDataFillObjectWithTD(vi, (b"FPHb", 0), -1, 0, descriptor, vi.po)
     record.initWithRSRC(stream)
-    require(stream.tell() == len(raw.content), "panel_default",
+    require(stream.tell() == len(payload), "panel_default",
             "The inline panel default contains unread bytes.", location)
     return record
 
 
 def read_widgets(vi, types):
+    from import_labview_panel import panel_widget
+
     root = field(heap_root(vi, b"FPHb"), "root", "FPHb")
     pane = field(root, "paneHierarchy", "FPHb")
     require(kind(pane) == "pane", "panel_pane", "The profile requires one panel pane.", "FPHb")
@@ -347,11 +414,35 @@ def read_widgets(vi, types):
                 "The panel contains an unsupported object or duplicate UID.", location)
         body = field(item, "ddo", location)
         dtype = types.of(item, location)
+        role = "indicator" if flags(item, location) & 1 else "control"
+        if dtype in ("variant", "path", "timestamp", "f80", "fxp", "c32", "c64") or dtype.startswith(("cluster<", "ref<", "map<", "enum<", "array<")):
+            descriptor = types.heap(item, "typeDesc", location)
+            require(types.of(body, location) == dtype, "panel_type",
+                    "The panel and diagram-facing type descriptors disagree.", location)
+            if defaults:
+                require(uid in defaults and defaults[uid][2] == role and
+                        types.describe(defaults[uid][0], location).representation() ==
+                        types.describe(descriptor, location).representation(),
+                        "default_type", "The stored default belongs to another role or type.", location)
+                stored = defaults[uid][1]
+            else:
+                stored = inline_panel_default(vi, item, descriptor, location)
+            native = panel_widget(uid, body, descriptor, stored, role, types, vi.textEncoding)
+            if native["valueType"].startswith("cluster:"):
+                require(types.describe(descriptor, location).native_type(vi.textEncoding) == dtype,
+                        "panel_type", "The cluster display needs an unambiguous ordered field schema.", location)
+            else:
+                from import_labview_bundle import panel_terminal_type
+                require(panel_terminal_type(native) == dtype, "panel_type", "The widget lost its source type.", location)
+            widgets[uid] = Widget(uid, native["label"], dtype, role, rect(body, "bounds", location),
+                                  None, panel_declaration=native, cluster_fields=types.scalar_cluster_fields(descriptor, location))
+            continue
         family = {"string": "stdString", "bool": "stdBool"}.get(dtype, "stdNum")
         if dtype.startswith("array:"):
             family = "indArr"
+        elif dtype.startswith("set<"):
+            family = "Class0185"
         waveform = None
-        role = "indicator" if flags(item, location) & 1 else "control"
         if kind(body) == "stdGraph":
             waveform = waveform_display(body, dtype, role, location, vi.textEncoding)
         else:
@@ -371,12 +462,12 @@ def read_widgets(vi, types):
             require(types.descriptor(descriptor, location) == dtype and default_role == role,
                     "default_type", "The data-space role or type disagrees with the panel heap.", location)
             if data is not None:
-                value = data_value(data, dtype, types, location)
+                value = data_value(data, dtype, types, location, widget_string=True)
         else:
             descriptor = types.heap(item, "typeDesc", location)
             stored = inline_panel_default(vi, item, descriptor, location)
             if stored is not None:
-                value = data_value(stored, dtype, types, location)
+                value = data_value(stored, dtype, types, location, widget_string=True)
         widgets[uid] = Widget(uid, name, dtype, role, rect(body, "bounds", location), value, waveform)
     require(len(order) == len(widgets) and set(order) == widgets.keys(), "panel_coverage",
             "Panel references and objects do not match.", "FPHb/ddoList")
@@ -385,6 +476,7 @@ def read_widgets(vi, types):
 
 class DiagramReader:
     def __init__(self, vi, types, widgets):
+        self.major_version = vi.getFileVersion()["major"]
         self.types = types
         self.widgets = widgets
         self.definitions = {}
@@ -424,17 +516,23 @@ class DiagramReader:
             require(bool(terminal_flags & 0x8000) == (widget.role == "indicator"), "panel_direction",
                     "The panel and diagram directions differ.", location)
             term = Terminal(uid, kind(item), diagram, owner, terminal_flags, widget.dtype, "fPDCO",
-                            binding_uid, rect(item, "bounds", location), None, 0, None, None)
+                            binding_uid, rect(item, "bounds", location), None, 0, None, None, widget.cluster_fields)
         else:
             descriptor = self.resolve(binding, location)
             binding_kind = kind(descriptor)
-            require(binding_kind in TERM_BINDINGS, "terminal_descriptor",
+            require(binding_kind in TERM_BINDINGS or (owner_kind == "exprNode" and binding_kind == "bDDCO")
+                    or (owner_kind in FORMAT_NODES and binding_kind == owner_kind + "Arg"), "terminal_descriptor",
                     f"Unsupported terminal descriptor '{binding_kind}'.", location)
             dtype = self.types.of(descriptor, location)
             if binding_kind == "lpTun" and flags(descriptor, location) & 0x01000000 and owner_kind == "sRN":
-                require(dtype.startswith("array:"), "loop_tunnel_type",
-                        "An indexing tunnel must connect a rank-one Array to its element.", location)
-                dtype = dtype[6:]
+                if dtype.startswith("array:"):
+                    dtype = dtype[6:]
+                else:
+                    # HeapTypes.descriptor emits rank-one arrays of structured values in canonical form.
+                    require(dtype.startswith("array<") and dtype.endswith(">")
+                            and not dtype.endswith(",rank=2>"), "loop_tunnel_type",
+                            "An indexing tunnel must connect a rank-one Array to its element.", location)
+                    dtype = dtype[len("array<"):-1]
             value = None
             position = rect(descriptor, "termBounds", location, optional=True)
             if binding_kind == "bDConstDCO":
@@ -443,31 +541,65 @@ class DiagramReader:
                     require(empty_numeric_array_element(self.types, descriptor, display, location),
                             "constant_type", "Only a decoded empty rank-one numeric array literal is supported.", location)
                     value = []
+                elif dtype.startswith("enum<"):
+                    from import_labview_editable import saved_enum_literal
+                    from import_labview_source_diagram import _zero_ring_item_table
+                    enums = {}
+                    schema = self.types.describe(self.types.heap(descriptor, "typeDesc", location), location)
+                    require(schema.native_type(self.types.encoding, enums) == dtype and dtype in enums,
+                            "constant_type", "The Enum literal has no exact source domain.", location)
+                    raw = field(descriptor, "ConstValue", location).content
+                    value = saved_enum_literal(uid, enums[dtype], raw, _zero_ring_item_table(display, location),
+                                               self.types.encoding, location)
+                    require(value is not None, "constant_type", "The Enum literal is outside its domain.", location)
                 elif dtype.startswith("cluster<"):
                     td = self.types.heap(descriptor, "typeDesc", location)
+                    require(td.fullType().name == "Cluster", "cluster_literal",
+                            "This Cluster literal requires its underlying saved field layout.", location)
                     raw = field(descriptor, "ConstValue", location).content
                     require(isinstance(raw,bytes), "cluster_literal", "Missing Cluster literal payload.", location)
                     stream = ExactRead(raw)
                     value = []
-                    for index, client in enumerate(td.clients,1):
+                    schema = self.types.describe(td, location)
+                    encoding = self.types.encoding
+                    field_ids = schema.cluster_ids(encoding)
+                    require(field_ids is not None and schema.native_type(encoding) == dtype,
+                            "cluster_literal", "The saved Cluster fields do not match the decoded type.", location)
+                    for client, member, field_id in zip(td.clients, schema.children, field_ids, strict=True):
                         member_type = self.types._child(client)
                         member_dtype = self.types.descriptor(member_type, location)
-                        require(member_dtype in TYPES.values() and member_dtype not in ("string","bool"), "cluster_literal",
-                                "The positional literal requires fixed-width numeric fields.", location)
-                        label = getattr(member_type,"label",None)
-                        value.append((label.decode(self.types.encoding) if label else f"Element {index}", member_dtype,
-                                      decode_constant_value(stream.read(int(member_dtype[1:])//8),member_dtype,location)))
-                    require(stream.tell()==len(raw), "cluster_literal", "Unread bytes in Cluster literal.", location)
+                        require(member_dtype in TYPES.values(), "cluster_literal",
+                                "The saved Cluster literal requires a scalar field codec.", location)
+                        if member_dtype == "string":
+                            length = stream.read(4)
+                            count = int.from_bytes(length, "big")
+                            require(count <= len(raw) - stream.tell(), "cluster_literal",
+                                    "The string field exceeds the saved Cluster literal.", location)
+                            encoded = length + stream.read(count)
+                        else:
+                            encoded = stream.read(1 if member_dtype == "bool" else int(member_dtype[1:])//8)
+                        label = member.field_label()
+                        name = label.decode(encoding) if label else ""
+                        value.append((field_id, name, member_dtype, decode_constant_value(encoded, member_dtype, location)))
+                    tail = stream.read()
+                    if tail:
+                        display_td = self.types.heap(display, "typeDesc", location)
+                        require(self.major_version == 20 and kind(display) == "stdClust" and tail == b"\x00"
+                                and not any(raw) and display_td.fullType() == td.fullType()
+                                and [c.index for c in td.clients] == [c.index for c in display_td.clients],
+                                "cluster_literal", "Unread bytes in Cluster literal.", location)
                 else:
                     require(dtype in TYPES.values(), "constant_type", f"Unsupported literal type '{dtype}'.", location)
                     value = constant_value(descriptor, dtype, location)
                 position = rect(display, "bounds", location)
             if binding_kind in BOUNDARIES:
                 self.boundary_descriptors[binding_uid] = descriptor
+            cluster_fields = (self.types.scalar_cluster_fields(self.types.heap(descriptor, "typeDesc", location), location)
+                              if dtype.startswith("cluster<") else ())
             term = Terminal(uid, kind(item), diagram, owner, terminal_flags, dtype, binding_kind,
                             binding_uid, position, value, flags(descriptor, location),
                             optional_number(descriptor, "parmIndex", location),
-                            optional_number(descriptor, "override", location))
+                            optional_number(descriptor, "override", location), cluster_fields)
         self.terms[uid] = term
         return uid
 
@@ -475,7 +607,7 @@ class DiagramReader:
         uid = identity(item, "BDHb")
         location = f"BDHb/uid:{uid}"
         category = kind(item)
-        require(uid not in self.nodes and category in STRUCTURES | {"sRN", "prim", "aBuild", "aIndx", "aReplace", "mux", "demux", "subset", "concat", "Class0189"},
+        require(uid not in self.nodes and category in STRUCTURES | EXPANDABLE_NODES | FORMAT_NODES | {"sRN", "prim", "exprNode"},
                 "diagram_node", f"Unsupported or repeated diagram node '{category}'.", location)
         self.nodes[uid] = None
         terms = tuple(self.read_terminal(self.resolve(term, location), diagram, uid, category, location)
@@ -488,24 +620,42 @@ class DiagramReader:
         frames = tuple(self.read_node(frame, diagram, depth) for frame in frame_nodes)
         regions = tuple(self.read_diagram(self.resolve(region, location), depth + 1)
                         for region in members(item, "diagramList", location, optional=category not in {"sequenceFrame", "forLoop", "select", "whileLoop"}))
-        require(len(regions) == (2 if category == "select" else int(category in {"sequenceFrame", "forLoop", "whileLoop"})),
+        valid_regions = (len(regions) in {2, 3} if category == "select" else
+                         len(regions) == int(category in {"sequenceFrame", "forLoop", "whileLoop"}))
+        require(valid_regions,
                 "diagram_regions", "The diagram regions do not match their structure.", location)
         primitive = None
         if category == "prim":
-            primitive = (number(item, "primResID", location), number(item, "primIndex", location))
+            primitive = primitive_code(item, location)
         operands = ()
         result = None
-        if category in {"aBuild", "aIndx", "aReplace", "mux", "demux", "subset", "concat", "Class0189"}:
+        cluster_fields = ()
+        if category == "cpdArith":
+            fields = {tag(k) for k in item.childs if k.getScopeInfo() != LVheap.NODE_SCOPE.TagClose}
+            require(fields <= {"objFlags", "termList", "bounds", "shortCount", "clumpNum", "dcoList", "dcoAgg"},
+                    "compound_mode", "Unqualified saved configuration on Compound Arithmetic.", location)
+        if category in EXPANDABLE_NODES:
             operands = tuple(identity(operand, location) for operand in members(item, "dcoList", location))
-            result = identity(field(item, "dcoAgg", location), location)
+            aggregate = field(item, "dcoAgg", location)
+            result = identity(aggregate, location)
+            if category in {"mux", "demux"}:
+                td = self.types.heap(self.resolve(aggregate, location), "typeDesc", location)
+                require(td.fullType().name == "Cluster", "cluster_type",
+                        "The aggregate terminal must have a Cluster descriptor.", location)
+                cluster_fields = tuple(self.types.descriptor(self.types._child(child), location) for child in td.clients)
         if category == "aBuild":
             incoming = [self.terms[term].binding_uid for term in terms if not self.terms[term].source]
             outgoing = [self.terms[term].binding_uid for term in terms if self.terms[term].source]
             require(len(operands) == len(set(operands)) == len(incoming) and set(operands) == set(incoming)
                     and outgoing == [result], "array_bindings",
                     "The array operand order or aggregate does not match the declared terminals.", location)
+        expression = None
+        if category == "exprNode":
+            label = field(item, "textNodeLabel", location)
+            record = field(label, "textRec", location)
+            expression = text(field(record, "text", location).content, location)
         self.nodes[uid] = Node(uid, category, diagram, rect(item, "bounds", location), terms,
-                               regions, frames, primitive, flags(item, location), operands, result)
+                               regions, frames, primitive, flags(item, location), operands, result, cluster_fields, expression)
         return uid
 
     def read_signal(self, signal, diagram, used_inputs):
@@ -524,12 +674,24 @@ class DiagramReader:
         # Admit the flag only on the decoded operation, direction and representation.
         coerced_divide = any(term.flags & 0x40000 and term.dtype == "i32" and term.binding_kind == "parm"
                              and self.nodes[term.owner].primitive == (1053, 106) for term in targets)
-        require(state in (1, 33) or state in (17, 49) and coerced_divide, "signal_state",
+        boolean_count = (
+            self.major_version == 20 and len(sources) == 1 and len(targets) == 1
+            and sources[0].binding_kind == targets[0].binding_kind == "parm"
+            and sources[0].dtype == targets[0].dtype == "i16"
+            and targets[0].flags & 0x40000
+            and self.nodes[sources[0].owner].primitive == (1167, 69)
+            and self.nodes[targets[0].owner].primitive == (1050, 103)
+        )
+        require(state in (1, 33) or state in (17, 49) and (coerced_divide or boolean_count), "signal_state",
                 "The saved wire state is outside the verified profile.", location)
         target_ids = tuple(term.uid for term in targets)
-        require(len(sources) == 1 and targets and all(term.dtype == sources[0].dtype for term in targets)
-                and len(set(target_ids)) == len(target_ids) and not used_inputs.intersection(target_ids),
-                "signal_topology", "The signal is ambiguous or requires an unsupported conversion.", location)
+        require(len(sources) == 1 and targets and len(set(target_ids)) == len(target_ids)
+                and not used_inputs.intersection(target_ids),
+                "signal_topology", "The signal requires one producer and distinct, unclaimed consumers.", location)
+        for target in targets:
+            require(sources[0].dtype == target.dtype or positional_cluster_wire(sources[0], target),
+                    "signal_type", f"Terminal {sources[0].uid} ({sources[0].dtype}) is incompatible with "
+                    f"terminal {target.uid} ({target.dtype}).", location)
         used_inputs.update(target_ids)
         return Signal(uid, sources[0].uid, target_ids)
 
@@ -614,19 +776,31 @@ def decode_graph(vi):
     boundaries = reader.read_boundaries()
     owners = {}
     resources = {}
-    from import_labview_editable import BindingTypes, _RESOURCE_PRIMITIVES, resource_primitive
-    if any(n.kind in {"select", "whileLoop"} or n.primitive in _RESOURCE_PRIMITIVES for n in reader.nodes.values()):
+    from import_labview_editable import (BindingTypes, _RESOURCE_PRIMITIVES, _VALUE_PRIMITIVES,
+                                         formatted_string, named_cluster_operation, resource_primitive)
+    mapped_primitives = _RESOURCE_PRIMITIVES.keys() | _VALUE_PRIMITIVES.keys()
+    if any(n.kind in {"select", "whileLoop", "nMux"} | FORMAT_NODES or n.primitive in mapped_primitives
+           for n in reader.nodes.values()):
         from import_labview_source_diagram import decode_source_diagram
         from import_labview_regions import project_region_owner, loop_tunnel_modes
         decoded = decode_source_diagram(vi)
         binding_types = BindingTypes(vi)
         modes = loop_tunnel_modes(decoded, binding_types)
         for n in decoded.nodes.values():
-            if reader.nodes[n.uid].primitive in _RESOURCE_PRIMITIVES:
+            if n.kind == "nMux":
+                named = named_cluster_operation(n, decoded, binding_types)
+                require(named is not None, "cluster_fields", "The saved named rows do not resolve to unique typed fields.",
+                        f"BDHb/uid:{n.uid}")
+                resources[n.uid] = named
+            primitive = reader.nodes[n.uid].primitive
+            if n.kind in FORMAT_NODES or primitive in mapped_primitives:
                 wired = {tid for sid in decoded.diagrams[n.diagram].signals for tid in decoded.signals[sid].endpoints}
-                translated = resource_primitive(n, decoded, binding_types, wired)
-                require(translated, "resource_signature", "Unverified resource operation or element type.", f"BDHb/uid:{n.uid}")
-                resources[n.uid] = translated
+                translated = (formatted_string if n.kind in FORMAT_NODES else resource_primitive)(
+                    n, decoded, binding_types, wired)
+                if translated:
+                    resources[n.uid] = translated
+                elif n.kind in FORMAT_NODES or primitive in _RESOURCE_PRIMITIVES:
+                    raise ProfileRefusal("resource_signature", "Unverified resource operation or element type.", f"BDHb/uid:{n.uid}")
             if n.kind in {"select","whileLoop"}:
                 target, endpoints, notes = project_region_owner(decoded, n, dict.fromkeys(n.regions), binding_types, loop_modes=modes)
                 owners[n.uid] = (target, endpoints, notes)

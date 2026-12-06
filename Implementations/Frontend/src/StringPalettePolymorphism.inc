@@ -80,6 +80,8 @@
         return result(value,std::move(converted));
     }
     if (isStringFormat(id)) {
+        // Imported formats can fail at runtime. The saved DCOs define the rows.
+        if (node.labViewResourceErrorCallChain) formatLiteral.reset();
         const auto fields=formatLiteral?stringFormatFields(*formatLiteral):std::optional<std::vector<StringFormatField>>{};
         if(formatLiteral && !fields) return invalid("Unsupported or incomplete format specifier.");
         const auto count=fields?stringFormatArgumentCount(*fields):std::clamp(node.stringFunctionTerminals,1U,32U);
@@ -110,6 +112,10 @@
         return declared->direction==FunctionPortDirection::Input ? input(port) : known(parseType(declared->defaultValueType).type);
     }
     if (isStringScan(id)) {
+        if (node.labViewResourceErrorCallChain) {
+            formatLiteral.reset();
+            if (port == "offset_past_scan") return known(TypeRef::primitive("u32"));
+        }
         const auto fields=formatLiteral?stringFormatFields(*formatLiteral):std::optional<std::vector<StringFormatField>>{};
         if(formatLiteral && !fields) return invalid("Unsupported or incomplete scan format specifier.");
         const auto count=fields?stringFormatArgumentCount(*fields):std::clamp(node.stringFunctionTerminals,1U,32U);

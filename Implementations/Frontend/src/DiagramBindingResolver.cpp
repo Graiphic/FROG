@@ -1,6 +1,7 @@
 #include "frog_native_engine/CalculusNodeBinding.hpp"
 #include "frog_native_engine/CanonicalNumericFixedConstants.hpp"
 #include "frog_native_engine/CanonicalNumericAggregate.hpp"
+#include "frog_native_engine/CanonicalVariantAnalysisNative.hpp"
 #include "frog_native_engine/DiagramBindingResolver.hpp"
 #include "frog_native_engine/ClassDefinition.hpp"
 #include "frog_native_engine/DiagramTunnelIdentity.hpp"
@@ -71,6 +72,7 @@ namespace {
 bool waveformCanInferType(const WidgetInstance &widget) {
     const auto empty = [](const graph::State &state) {
         if (state.preservedSource) return false;
+        if (state.design.chart) return true;
         if (std::any_of(state.initialData.series.begin(), state.initialData.series.end(),
                 [](const auto &series) { return !series.y.empty(); })) return false;
         try {
@@ -79,7 +81,7 @@ bool waveformCanInferType(const WidgetInstance &widget) {
                 [](const auto &series) { return !series.y.empty(); });
         } catch (const std::exception &) { return false; }
     };
-    if (widget.classId != graph::classId || !widget.waveformGraph || widget.role != "indicator" ||
+    if (!isWaveformGraphWidget(widget) || !widget.waveformGraph || widget.role != "indicator" ||
         widget.waveformGraph->datatypeExplicit || widget.typeDefinition || !empty(*widget.waveformGraph)) return false;
     if (!widget.defaultData) return true;
     const auto defaults = data_operations::decode(*widget.defaultData);
@@ -114,6 +116,10 @@ bool containsEmptyCluster(const TypeRef &type) {
         // their cardinality. Their validated zero-field Records are values,
         // not the unconfigured ordinary Cluster widget's empty prototype.
         if (current->kind == TypeKind::Map || current->kind == TypeKind::Set) continue;
+        // A registration with no declared sources still has a complete
+        // nominal reference type. Its empty schema is not a Cluster value.
+        if (const auto *schema=eventRegistrationSchema(*current);
+            schema && schema->kind==TypeKind::Cluster && schema->children.empty()) continue;
         if (current->kind == TypeKind::Cluster && current->children.empty()) return true;
         for (const auto &child : current->children) pending.push_back(&child);
     }
@@ -159,11 +165,13 @@ const FunctionPortBinding *functionPort(const FunctionBindingDefinition &definit
 // navigation and formatting parameters have a fixed receiver representation.
 // Keep that target separate from the actual producer's complete type; FIR then
 // derives the existing NumericImplicit conversion from their real authored edge.
-std::optional<TypeRef> fixedStringNumericParameterType(std::string_view catalog,
+std::optional<TypeRef> fixedStringNumericParameterType(const DiagramNode &node, std::string_view catalog,
     const FunctionPortBinding &port) {
     if (!catalog.starts_with("string.") || port.direction != FunctionPortDirection::Input ||
         port.connectionPolicy != FunctionPortConnectionPolicy::NumericImplicit) return std::nullopt;
     const auto id = std::string_view(port.portId);
+    if (node.labViewResourceErrorCallChain && isStringScan(catalog) && id == "initial_scan_location")
+        return TypeRef::primitive("u32");
     if (id != "offset" && id != "length" && id != "location" && id != "start_index" &&
         id != "line_index" && id != "width" && id != "precision" &&
         id != "initial_scan_location") return std::nullopt;
@@ -961,7 +969,8 @@ BindingResult TypeResolver::tunnelPort(const DiagramNode &node,
 BindingResult TypeResolver::paletteFunction(const DiagramNode &node, std::string_view port) {
     const auto *entry = findFunctionCatalogEntryByDiagramNodeType(node.type);
     if(entry) port=canonicalFunctionBindingPortId(entry->catalogId,port);
-    const auto *definition = entry ? findFunctionBindingDefinition(entry->catalogId) : nullptr;
+    const auto *definition = entry && ((tensorMath(entry->catalogId) && tensorMath(entry->catalogId)->variadic) || entry->catalogId=="array.tensor.split" || entry->catalogId=="array.tensor.concat")
+        ? functionBindingDefinitionForNode(node) : entry ? findFunctionBindingDefinition(entry->catalogId) : nullptr;
     const auto *binding = definition ? functionPort(*definition, port) : nullptr;
     if (!binding) return fromParsed({{}, "Unknown palette port.", false});
     const auto unresolved = []() { return fromParsed(parseType("unknown")); };
@@ -988,7 +997,8 @@ BindingResult TypeResolver::paletteFunction(const DiagramNode &node, std::string
                 entry->family==FunctionFamily::Timestamp ||
                 entry->catalogId.starts_with("string.") ||
                 ((fixedFormula || fixedOptimization) && declared->connectionPolicy==FunctionPortConnectionPolicy::Exact))) {
-            auto defaultType=fromParsed(parseType(declared->defaultValueType));
+            const auto target=fixedStringNumericParameterType(node, entry->catalogId, *declared);
+            auto defaultType=fromParsed(parseType(target ? target->canonical() : declared->defaultValueType));
             // String/Path/Error/Timestamp panes have declared editor representations, including
             // unwired polymorphic conversions. This is type evidence only:
             // a required input is still incomplete, never a runtime value.
@@ -1003,7 +1013,7 @@ BindingResult TypeResolver::paletteFunction(const DiagramNode &node, std::string
             if (!expr.valid()) return invalid(expr.error);
             value.resolution = constrain(value.resolution.type, expr.expression);
             if (value.resolution.accepted())
-                if (const auto target = fixedStringNumericParameterType(entry->catalogId, *declared))
+                if (const auto target = fixedStringNumericParameterType(node, entry->catalogId, *declared))
                     value.resolution = connect(value.resolution.type, *target, ConnectionPolicy::NumericImplicit);
             value.complete = value.complete && value.resolution.accepted();
         }
@@ -1042,9 +1052,10 @@ BindingResult TypeResolver::paletteFunction(const DiagramNode &node, std::string
         };
         std::optional<std::string_view> formatLiteral;
         unsigned formatSourceCount=0;
+        const bool lossOp = frog::semantics::onnx_loss::find(entry->catalogId) != nullptr;
         const bool commonFormat=entry->catalogId.ends_with("array_to_spreadsheet_string") || entry->catalogId.ends_with("spreadsheet_string_to_array");
-        const std::string_view formatPort=commonFormat?"format":"format_string";
-        if(isStringScan(node.type) || isStringFormat(node.type) || entry->catalogId=="string.conversion.format_value" || commonFormat) for(const auto *edge:incomingEdges(node.id))
+        const std::string_view formatPort=lossOp ? "reduction" : commonFormat ? "format" : "format_string";
+        if(isStringScan(node.type) || isStringFormat(node.type) || entry->catalogId=="string.conversion.format_value" || commonFormat || lossOp) for(const auto *edge:incomingEdges(node.id))
             if(canonicalFunctionBindingPortId(entry->catalogId,edge->to.portId)==formatPort) {
                 if(++formatSourceCount>1) return invalid("A format input has more than one source.");
                 if(direction(edge->from)!=FunctionPortDirection::Output)
@@ -1052,9 +1063,145 @@ BindingResult TypeResolver::paletteFunction(const DiagramNode &node, std::string
                 const auto it=nodesById_.find(edge->from.nodeId);
                 if(it!=nodesById_.end()) formatLiteral=stringConstantLiteral(it->second);
             }
+        if (port=="result" && entry->catalogId=="array.tensor.gather-nd") {
+            std::optional<unsigned> width, batches=0;
+            for (const auto* edge:incomingEdges(node.id)) {
+                if (edge->to.portId!="batch_dims" && edge->to.portId!="indices") continue;
+                const auto it=nodesById_.find(edge->from.nodeId);
+                const auto* src=it==nodesById_.end()?nullptr:it->second;
+                if (edge->to.portId=="batch_dims") {
+                    batches.reset();
+                    if (src && src->kind=="primitive" && src->type.find("constant")!=std::string::npos && edge->from.portId=="value") {
+                        unsigned b{};auto end=src->text.data()+src->text.size();
+                        auto [ptr,err]=std::from_chars(src->text.data(),end,b);
+                        if(err==std::errc{} && ptr==end) batches=b;
+                    }
+                } else if (src && edge->from.portId=="value") {
+                    if (src->kind=="primitive" && !src->numericArrayShape.empty()) width=src->numericArrayShape.back();
+                    if (src->kind=="widget_value") {
+                        const auto* o=canvas_.objectById(src->widgetId);
+                        if (o && o->widget && o->widget->arrayContainer && !o->widget->arrayContainer->shape.empty())
+                            width=o->widget->arrayContainer->shape.back();
+                    }
+                }
+            }
+            if(width && batches && *width) {
+                auto data=preparedInput("data"), ix=preparedInput("indices");
+                if(data.resolution.accepted() && ix.resolution.accepted()) {
+                    auto& d=data.resolution.type;const auto& i=ix.resolution.type;
+                    if(castLeaf(i)!="i64" || !i.rank || *batches>=i.rank || *batches>=d.rank || *width>d.rank-*batches)
+                        return invalid("GatherND index tuples or batch dimensions do not fit the data.");
+                    unsigned rank=d.rank+i.rank-1-*batches-*width;
+                    auto output=tensorShapeResultType(d,rank);
+                    if(!output) return invalid("GatherND result rank exceeds the carrier limit.");
+                    d=*output;return data;
+                }
+            }
+        }
+        // A wired literal exposes its rank or axis count even on a freshly placed tile.
+        // Dynamic parameters still use the authored result rank recorded in the document.
+        if (port=="result" && (entry->catalogId=="array.tensor.expand" || entry->catalogId=="array.tensor.squeeze")) {
+            const bool expand=entry->catalogId=="array.tensor.expand";
+            const DiagramNode *parameter=nullptr,*literalData=nullptr;
+            bool hasAxes=false;
+            for (const auto *edge:incomingEdges(node.id)) {
+                if (edge->to.portId=="axes") hasAxes=true;
+                auto it=nodesById_.find(edge->from.nodeId);
+                if (it==nodesById_.end()) continue;
+                const auto *from=it->second;
+                if (from->kind!="primitive" || from->type.find("constant")==std::string::npos ||
+                    edge->from.portId!="value" || from->numericArrayShape.empty()) continue;
+                if (edge->to.portId==(expand?"shape":"axes")) parameter=from;
+                else if (edge->to.portId=="data") literalData=from;
+            }
+            const auto data=preparedInput("data");
+            if (data.resolution.accepted()) {
+                auto rank=std::optional<unsigned>{};
+                auto inputRank=unsigned(data.resolution.type.rank);
+                if (parameter && parameter->numericArrayShape.size()==1) {
+                    const auto typed=preparedInput(expand?"shape":"axes");
+                    if (!typed.resolution.accepted() || typed.resolution.type.canonical()!="array<i64>") return invalid("Tensor dimensions or axes require a vector of I64.");
+                    const auto n=parameter->numericArrayShape.front();
+                    if (expand) rank=(std::max)(inputRank,n);
+                    else if (n<=inputRank) rank=inputRank-n;
+                } else if (!expand && !hasAxes && literalData) {
+                    rank=unsigned(std::count_if(literalData->numericArrayShape.begin(),literalData->numericArrayShape.end(),[](auto n){return n!=1;}));
+                }
+                if (rank) {
+                    const auto type=tensorShapeResultType(data.resolution.type,*rank);
+                    if (!type) return invalid("Tensor result rank exceeds the carrier limit.");
+                    auto value=data;value.resolution.type=*type;return value;
+                }
+            }
+        }
+        if (const auto* spec=axisIndex::find(entry->catalogId);spec && spec->extreme() && port=="result") {
+            std::optional<bool> keep=true;
+            for (const auto* edge:incomingEdges(node.id)) {
+                if (edge->to.portId!="keepdims") continue;
+                keep.reset();
+                const auto it=nodesById_.find(edge->from.nodeId);
+                if (it==nodesById_.end() || edge->from.portId!="value") break;
+                const auto& literal=*it->second;
+                if (literal.kind=="primitive") {
+                    if (literal.type=="frog.studio.boolean.true_constant") keep=true;
+                    if (literal.type=="frog.studio.boolean.false_constant") keep=false;
+                }
+                break;
+            }
+            if (keep) {
+                auto source=preparedInput("data");
+                if (!source.resolution.accepted()) return source;
+                const auto& t=source.resolution.type;
+                if (!spec->accepts(castLeaf(t),t.rank)) return invalid("Unsupported operand for the index reduction.");
+                source.resolution.type=textResultType("i64",t.rank-(*keep?0:1));
+                return source;
+            }
+        }
+        if (port=="result" && tensorMath(entry->catalogId) && tensorMath(entry->catalogId)->reduction) {
+            std::optional<bool> keep=true,noop=false;
+            std::optional<unsigned> axesCount=0;
+            for (const auto *edge:incomingEdges(node.id)) {
+                const auto &parameter=edge->to.portId;
+                if (parameter!="keepdims" && parameter!="axes" && parameter!="noop_with_empty_axes") continue;
+                auto it=nodesById_.find(edge->from.nodeId);
+                const auto *from=it==nodesById_.end()?nullptr:it->second;
+                const bool literal=from && from->kind=="primitive" && from->type.find("constant")!=std::string::npos && edge->from.portId=="value";
+                if (parameter=="axes") {
+                    axesCount=literal && from->numericArrayShape.size()==1 ? std::optional<unsigned>(from->numericArrayShape.front()) : std::nullopt;
+                    if (!axesCount && from && from->kind=="widget_value" && edge->from.portId=="value") {
+                        const auto *object=canvas_.objectById(from->widgetId);
+                        if (object && object->widget && object->widget->arrayContainer) {
+                            const auto &array=*object->widget->arrayContainer;
+                            if (!array.allowResize && array.shape.size()==1) axesCount=array.shape.front();
+                        }
+                    }
+                } else {
+                    auto &flag=parameter=="keepdims"?keep:noop;
+                    if (literal && (from->text=="0" || from->text=="1")) flag=from->text=="1";
+                    else flag.reset();
+                }
+            }
+            const auto data=preparedInput("data");
+            if (keep && data.resolution.accepted()) {
+                const auto rank=unsigned(data.resolution.type.rank);
+                std::optional<unsigned> count;
+                if (*keep) count=rank;
+                else if (axesCount && *axesCount && *axesCount<=rank) count=rank-*axesCount;
+                else if (axesCount && !*axesCount && noop) count=*noop?rank:0;
+                if (count) {
+                    auto type=tensorShapeResultType(data.resolution.type,*count);
+                    if (type) {auto value=data;value.resolution.type=*type;return value;}
+                }
+            }
+        }
         return resolvePolymorphicFunction(node, *definition, port, preparedInput, wired, formatLiteral);
     }
     if (binding->direction == FunctionPortDirection::Input) return source(port);
+    if (node.labViewResourceErrorCallChain && entry->catalogId == "variant.data_type_analysis.get_array_info" &&
+        port == "array_lengths") {
+        const auto type = canonicalVariantAnalysisInternalPortType(entry->catalogId, port, false, true);
+        if (type) return fromParsed({*type, {}, false});
+    }
     const auto expr = parseTypeExpr(binding->typeExpression);
     if (expr.valid() && expr.expression.kind == ConstraintKind::SameAs)
         return source(expr.expression.variable);
@@ -1124,13 +1271,9 @@ BindingResult TypeResolver::paletteFunction(const DiagramNode &node, std::string
             if (parsed.ec != std::errc{} || parsed.ptr != node.text.data()+node.text.size() ||
                 arity == 0U || arity > 256U) return invalid("Cluster size must be between 1 and 256.");
         }
-        std::vector<std::string> names;
-        std::vector<TypeRef> fields;
-        for (std::size_t i=0; i<arity; ++i) {
-            names.push_back("element"+std::to_string(i+1));
-            fields.push_back(array.children.front());
-        }
-        return fromParsed({TypeRef::cluster(std::move(names), std::move(fields)), {}, false});
+        auto cluster=positionalClusterOutput(node,std::vector<TypeRef>(arity,array.children.front()),false);
+        cluster.complete=cluster.complete && value.complete;
+        return cluster;
     }
     std::map<std::size_t, TypeRef> operands;
     bool complete = true;
@@ -1173,15 +1316,61 @@ BindingResult TypeResolver::paletteFunction(const DiagramNode &node, std::string
     } else if (id == "cluster.build_array") {
         const auto common = unify(fields);
         if (!common.accepted()) return {common, false, {}};
-        result = TypeRef::array(TypeRef::cluster({"element1"}, {common.type}));
+        auto cluster=positionalClusterOutput(node,{common.type},false);
+        if(!cluster.resolution.accepted())return cluster;
+        result=TypeRef::array(std::move(cluster.resolution.type));
+    } else if(id=="cluster.index_build_array") {
+        auto cluster=positionalClusterOutput(node,std::move(fields),false);
+        if(!cluster.resolution.accepted())return cluster;
+        result=TypeRef::array(std::move(cluster.resolution.type));
     } else {
         result = TypeRef::cluster(std::move(names), std::move(fields));
-        if (id == "cluster.index_build_array") result = TypeRef::array(std::move(result));
     }
     return {{ResolutionStatus::Compatible, std::move(result), {}, {}}, complete, {}};
 }
 
+TypeResolution TypeResolver::byNameFieldSchema(TypeResolution rail) const {
+    if(!rail.accepted() || rail.type.kind!=TypeKind::Object)return rail;
+    const auto *member=canvas_.qualifiedClassMember();
+    const auto *owner=member && classes_ ? classes_->findClass(member->classId) : nullptr;
+    if(!owner || !classes_->findMethod(*member) || !classes_->assignable(rail.type.name,owner->id))
+        return {ResolutionStatus::Incompatible,{},"class.object_operation_required",
+                "Only a method of the declaring class can select its private fields."};
+    auto schema=TypeRef::cluster({},{});
+    for(const auto &field:owner->fields) {
+        schema.fieldIds.push_back(field.id);
+        schema.fieldNames.push_back(field.label);
+        schema.children.push_back(field.type);
+    }
+    rail.type=std::move(schema);
+    return rail;
+}
+
 BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_view port) {
+    if(isClusterByName(node.type)) {
+        auto rail=input(node,"cluster");
+        if(rail.resolution.type.kind==TypeKind::Object) {
+            const auto schema=byNameFieldSchema(rail.resolution);
+            if(!schema.accepted())return {schema,false,{}};
+            if(port=="cluster")return rail;
+            const bool update=isClusterBundleFunction(node.type);
+            const auto requested=clusterFunctionRow(port);
+            for(unsigned row=0;row<clusterFunctionCount(node);++row) {
+                if(requested && *requested!=row)continue;
+                const auto *field=clusterSelectedField(node,schema.type,row);
+                if(requested) {
+                    if(field)return {{ResolutionStatus::Compatible,*field,{},{}},rail.complete,{}};
+                    return {{ResolutionStatus::Incompatible,{},"class.field_missing","Select an existing private field for this row."},false,{}};
+                }
+                if(update && port=="result") {
+                    const auto value=input(node,clusterFunctionRowId(row));
+                    rail.complete=rail.complete && field && value.complete && value.resolution.accepted() &&
+                        connectValue(value.resolution.type,*field,ConnectionPolicy::NumericImplicit).accepted();
+                }
+            }
+            if(update && port=="result")return rail;
+        }
+    }
     if(classes_&&node.type=="frog.studio.structures.select") {
         if(port=="select")return fromParsed(parseType("bool"));
         if(port=="true"||port=="false"||port=="result") {
@@ -1262,9 +1451,9 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         bool upstreamComplete=true;
         for(const auto *edge:incomingEdges(node.id)) {
             const auto source=resolveSource(*edge);
-            if(!source.resolution.accepted())return source;
-            upstreamComplete=upstreamComplete && source.complete;
-            evidence.push_back({edge->to.portId,source.resolution.type});
+            const bool accepted=source.resolution.accepted();
+            upstreamComplete=upstreamComplete && accepted && source.complete;
+            evidence.push_back({edge->to.portId,accepted?source.resolution.type:TypeRef{}});
         }
         auto result=resolveQueueFunctionPort(node,port,evidence);
         return {std::move(result.resolution),result.complete && upstreamComplete,{}};
@@ -1621,6 +1810,28 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
             if (!source.resolution.accepted()) return source;
             upstreamComplete=source.complete;
             wired=std::move(source.resolution.type);
+            if (configuration.kind == ApplicationControlKind::Property && wired.kind == TypeKind::Object) {
+                if (port == "reference_in" || port == "reference_out")
+                    return {{ResolutionStatus::Compatible, wired, {}, {}}, upstreamComplete, {}};
+                if (port == "error_in" || port == "error_out")
+                    return {{ResolutionStatus::Compatible, TypeRef::cluster({"status", "code", "source"},
+                        {TypeRef::primitive("bool"), TypeRef::primitive("i32"), TypeRef::primitive("string")}), {}, {}},
+                        upstreamComplete, {}};
+                const auto row = std::find_if(configuration.properties.begin(), configuration.properties.end(),
+                    [&](const auto &candidate) { return applicationControlPropertyPortId(candidate.id) == port; });
+                if (row == configuration.properties.end())
+                    return {{ResolutionStatus::Incompatible, {}, "binding.application_control_missing_port", "Unknown property terminal."}, false, {}};
+                if (!classes_)
+                    return {{ResolutionStatus::Unresolved, {}, "class.property_class_required", "The wired class definition is required to resolve the property."}, false, {}};
+                const bool write = row->mode == ApplicationControlPropertyMode::Write;
+                ClassIssue issue;
+                const auto accessor = classes_->propertyAccessor(wired.name, row->memberId, write, &issue);
+                if (!accessor)
+                    return {{ResolutionStatus::Incompatible, {}, issue.code, issue.message}, false, {}};
+                const auto &edges = incomingEdges(node.id);
+                return {{ResolutionStatus::Compatible, accessor->value->dataType, {}, {}}, upstreamComplete &&
+                    (!write || std::any_of(edges.begin(), edges.end(), [&](const auto *edge) { return edge->to.portId == port; })), {}};
+            }
             if (wired.known() && wired.kind!=TypeKind::Reference)
                 return {{ResolutionStatus::Incompatible, {}, "binding.reference_required", "This operation requires an object reference, not an ordinary value."}, false, {}};
         } else if (configuration.target.kind == ApplicationControlTargetKind::Widget &&
@@ -1635,9 +1846,11 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
                 return {{ResolutionStatus::Incompatible, {}, "binding.reference_target_missing", "The reference target was removed."}, false, {}};
             const bool genericView=!configuration.valueType.known()&&
                 (configuration.expectedClass=="frog.control"||configuration.expectedClass=="frog.object");
-            if(genericView) {
+            if(genericView || configuration.declaredReferenceClass) {
                 if(!referenceClassAssignable(record->classId,configuration.expectedClass))
-                    return {{ResolutionStatus::Incompatible,{},"binding.reference_class","The actual target is not assignable to its declared generic reference class."},false,{}};
+                    return {{ResolutionStatus::Incompatible,{},"binding.reference_class","The actual target is not assignable to its declared reference class."},false,{}};
+                if(configuration.valueType.known() && !fullTypeEqual(record->valueType,configuration.valueType))
+                    return {{ResolutionStatus::Incompatible,{},"binding.reference_schema","The target does not have the declared reference value schema."},false,{}};
             }else {
                 configuration.expectedClass=record->classId;
                 configuration.valueType=record->valueType;
@@ -1746,6 +1959,19 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         return {{ResolutionStatus::Incompatible,{},"binding.for_count_type",
             "For count requires an exact primitive integer or a supported real scalar coerced to I64."},false,{}};
     }
+    if (node.type == "frog.studio.structures.for_loop" && isForParallelInput(port)) {
+        if (!forParallelInputEnabled(node, port)) return fromParsed({{}, {}, false});
+        const auto incoming = incomingEdges(node.id);
+        if (std::none_of(incoming.begin(), incoming.end(), [&](const auto *edge) { return edge->to.portId == port; }))
+            return fromParsed(parseType("i64"));
+        auto result = input(node, port);
+        const auto &type = result.resolution.type;
+        if (!result.resolution.accepted() || !type.known() || type.integer() ||
+            (port == kForParallelChunkSizePort && type.kind == TypeKind::Array && type.rank == 1 &&
+             type.children.size() == 1 && type.children.front().integer())) return result;
+        return {{ResolutionStatus::Incompatible, {}, "binding.for_schedule_type",
+            "P requires an integer. C requires an integer or a rank-one array of integers."}, false, {}};
+    }
     if (node.type == "frog.studio.structures.for_loop" && port == "condition") {
         return node.forLoopConditionalTerminal ? fromParsed(parseType("bool")) : fromParsed({{}, {}, false});
     }
@@ -1763,7 +1989,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
     if(!frog::native_engine::canonicalNumericIeeeConstantMigrationIdentity(node.type).empty() && port=="value")
         return fromParsed(parseType("f64"));
     // Constants carry a concrete instance type; legacy syntax is normalized here.
-    if (port == "value" && (node.type.find("constant") != std::string::npos ||
+    if (port == "value" && !tensorMath(node.type) && (node.type.find("constant") != std::string::npos ||
         node.type == "bool" || node.type == "string" || node.type == "numeric")) {
         std::string valueType = node.valueType;
         const bool arrayPreset = node.type.starts_with("frog.studio.array.other_constants.");
@@ -1991,8 +2217,9 @@ std::optional<FunctionPortDirection> TypeResolver::direction(const DiagramEdgeEn
             if (!record) return std::nullopt;
             const bool genericView=!configuration.valueType.known()&&
                 (configuration.expectedClass=="frog.control"||configuration.expectedClass=="frog.object");
-            if(genericView) {
+            if(genericView || configuration.declaredReferenceClass) {
                 if(!referenceClassAssignable(record->classId,configuration.expectedClass))return std::nullopt;
+                if(configuration.valueType.known() && !fullTypeEqual(record->valueType,configuration.valueType))return std::nullopt;
             }else {
                 configuration.expectedClass=record->classId;
                 configuration.valueType=record->valueType;
@@ -2053,6 +2280,8 @@ std::optional<FunctionPortDirection> TypeResolver::direction(const DiagramEdgeEn
     if(node.kind=="fitting_model_reference"&&nativeNumericalModelReference(node.type)&&endpoint.portId=="reference")return FunctionPortDirection::Output;
     if (!frog::native_engine::canonicalNumericIeeeConstantMigrationIdentity(node.type).empty() && endpoint.portId=="value")return FunctionPortDirection::Output;
     if (node.kind == "conditional_default" && endpoint.portId == "value") return FunctionPortDirection::Output;
+    if (node.type == "frog.studio.structures.for_loop" && isForParallelInput(endpoint.portId))
+        return forParallelInputEnabled(node, endpoint.portId) ? std::optional{FunctionPortDirection::Input} : std::nullopt;
     if (node.type == "frog.studio.structures.for_loop" && endpoint.portId == "condition")
         return node.forLoopConditionalTerminal ? std::optional{FunctionPortDirection::Input} : std::nullopt;
     if (node.kind == "widget_value" && endpoint.portId == "value") {
@@ -2098,6 +2327,21 @@ TypeResolution TypeResolver::connectionInRegion(const DiagramEdgeEndpoint &sourc
     const DiagramEdgeEndpoint &target,std::string_view ownerStructureId,std::string_view regionId) {
     if (direction(source) != FunctionPortDirection::Output || direction(target) != FunctionPortDirection::Input)
         return {ResolutionStatus::Incompatible, {}, "binding.direction", "A binding connects an existing output to an existing input."};
+    // A loop publishes its outer results only after it has consumed its
+    // inputs. Diagnose this exterior edge independently of its typed siblings.
+    if (source.nodeId==target.nodeId) {
+        const auto &node=*nodesById_.at(source.nodeId);
+        const auto family=diagramStructureFamilyForNodeType(node.type);
+        if (family==DiagramStructureFamily::WhileLoop || family==DiagramStructureFamily::ForLoop ||
+            family==DiagramStructureFamily::TimedLoop) {
+            const auto *out=findTunnel(node,source.portId);
+            const auto *in=findTunnel(node,target.portId);
+            if (out && out->outputFromStructure && in && !in->outputFromStructure &&
+                target.portId==tunnelInputId(in->id))
+                return {ResolutionStatus::Incompatible, {}, "diagram.combinational_cycle",
+                    "This wire feeds a loop output back into an input of the same loop."};
+        }
+    }
     const auto sourceResult = resolveInRegion(source,ownerStructureId,regionId);
     if (sourceResult.resolution.status == ResolutionStatus::Incompatible) return sourceResult.resolution;
     // A Variant receiver boxes the source. Other receivers use this diagram's
@@ -2109,6 +2353,22 @@ TypeResolution TypeResolver::connectionInRegion(const DiagramEdgeEndpoint &sourc
             : connect(value, receiver, policy);
     };
     const auto found = nodesById_.find(target.nodeId);
+    if(found!=nodesById_.end() && isClusterByName(found->second->type)) {
+        if(target.portId=="cluster" && sourceResult.resolution.type.kind==TypeKind::Object) {
+            const auto schema=byNameFieldSchema(sourceResult.resolution);
+            return schema.accepted()?sourceResult.resolution:schema;
+        }
+        if(const auto row=clusterFunctionRow(target.portId);row && isClusterBundleFunction(found->second->type)) {
+            const auto rail=input(*found->second,"cluster");
+            if(rail.resolution.type.kind==TypeKind::Object) {
+                const auto schema=byNameFieldSchema(rail.resolution);
+                if(!schema.accepted())return schema;
+                const auto *field=clusterSelectedField(*found->second,schema.type,*row);
+                if(!field)return {ResolutionStatus::Incompatible,{},"class.field_missing","Select an existing private field for this row."};
+                return connectReceiver(*field,ConnectionPolicy::NumericImplicit);
+            }
+        }
+    }
     if(classes_&&found!=nodesById_.end()&&found->second->type=="frog.studio.structures.select"&&target.portId=="select")
         return connect(sourceResult.resolution.type,TypeRef::primitive("bool"),ConnectionPolicy::Exact);
     if(classes_&&found!=nodesById_.end()&&found->second->type=="frog.studio.structures.select"&&
@@ -2127,7 +2387,7 @@ TypeResolution TypeResolver::connectionInRegion(const DiagramEdgeEndpoint &sourc
             return connectValue(sourceResult.resolution.type, widgetType(*object->widget).type);
         if (object && object->widget && waveformCanInferType(*object->widget)) {
             if (!sourceResult.complete) return sourceResult.resolution;
-            const auto error = graph::validateType(sourceResult.resolution.type);
+            const auto error = graph::validateInputType(*object->widget->waveformGraph, sourceResult.resolution.type);
             if (!error.empty()) return {ResolutionStatus::Incompatible, {}, "wfg.adapter_required", error};
             // Candidate inspection is pure. The authoring boundary commits the
             // same exact source schema after the wire has actually been added.
@@ -2240,8 +2500,7 @@ TypeResolution TypeResolver::connectionInRegion(const DiagramEdgeEndpoint &sourc
         std::vector<QueueTypeEvidence> evidence{{target.portId,sourceResult.resolution.type}};
         for(const auto *edge:incomingEdges(found->second->id))if(edge->to.portId!=target.portId) {
             const auto previous=resolveSource(*edge);
-            if(!previous.resolution.accepted())return previous.resolution;
-            evidence.push_back({edge->to.portId,previous.resolution.type});
+            evidence.push_back({edge->to.portId,previous.resolution.accepted()?previous.resolution.type:TypeRef{}});
         }
         return resolveQueueFunctionPort(*found->second,target.portId,evidence).resolution;
     }
@@ -2433,6 +2692,9 @@ TypeResolution TypeResolver::connectionInRegion(const DiagramEdgeEndpoint &sourc
                 "A linked Property Node has no reference input; disconnect its target before connecting an explicit reference."};
         // Connecting the explicit source adapts the operation's effective
         // class. A stale unconnected palette default is not a runtime cast.
+        if (found->second->applicationControl->kind == ApplicationControlKind::Property &&
+            sourceResult.resolution.type.kind == TypeKind::Object)
+            return sourceResult.resolution;
         if (sourceResult.resolution.type.kind!=TypeKind::Reference)
             return {ResolutionStatus::Incompatible,{},"binding.reference_required","An object operation requires a reference input."};
         if(!referenceClassAssignable(sourceResult.resolution.type.name,"frog.object") &&
@@ -2454,6 +2716,16 @@ TypeResolution TypeResolver::connectionInRegion(const DiagramEdgeEndpoint &sourc
         if(loop.type=="frog.studio.structures.while_loop" || loop.type=="frog.studio.structures.timed_loop" ||
            (loop.type=="frog.studio.structures.for_loop" && loop.forLoopConditionalTerminal))
             return sourceResult.resolution;
+    }
+    if (found != nodesById_.end() && found->second->type == "frog.studio.structures.for_loop" && isForParallelInput(target.portId)) {
+        if (!forParallelInputEnabled(*found->second, target.portId))
+            return {ResolutionStatus::Incompatible, {}, "binding.for_schedule_inactive", "Enable the corresponding For scheduling terminal before wiring it."};
+        const auto &type = sourceResult.resolution.type;
+        if (!type.known() || type.integer() ||
+            (target.portId == kForParallelChunkSizePort && type.kind == TypeKind::Array && type.rank == 1 &&
+             type.children.size() == 1 && type.children.front().integer())) return sourceResult.resolution;
+        return {ResolutionStatus::Incompatible, {}, "binding.for_schedule_type",
+            "P requires an integer. C requires an integer or a rank-one array of integers."};
     }
     if (found != nodesById_.end() && found->second->type=="frog.studio.structures.for_loop" && target.portId=="count") {
         // Candidate admission follows the same Studio count receiver as the
@@ -2549,9 +2821,10 @@ TypeResolution TypeResolver::connectionInRegion(const DiagramEdgeEndpoint &sourc
                     if (canonicalFunctionBindingPortId(entry->catalogId,edge->to.portId) != targetPort)
                         wired.emplace_back(canonicalFunctionBindingPortId(entry->catalogId,edge->to.portId));
                 std::optional<std::string_view> formatLiteral;
-                const bool commonFormat=entry->catalogId.ends_with("array_to_spreadsheet_string") || entry->catalogId.ends_with("spreadsheet_string_to_array");
-                if(isStringScan(found->second->type) || isStringFormat(found->second->type) || entry->catalogId=="string.conversion.format_value" || commonFormat) {
-                    const std::string_view formatPort=commonFormat?"format":"format_string";
+                const bool lossOp = frog::semantics::onnx_loss::find(entry->catalogId) != nullptr;
+        const bool commonFormat=entry->catalogId.ends_with("array_to_spreadsheet_string") || entry->catalogId.ends_with("spreadsheet_string_to_array");
+                if(isStringScan(found->second->type) || isStringFormat(found->second->type) || entry->catalogId=="string.conversion.format_value" || commonFormat || lossOp) {
+                    const std::string_view formatPort=lossOp ? "reduction" : commonFormat ? "format" : "format_string";
                     const DiagramNode *literalNode=nullptr;
                     if(targetPort==formatPort) {
                         const auto it=nodesById_.find(source.nodeId); if(it!=nodesById_.end()) literalNode=it->second;
@@ -2590,10 +2863,11 @@ TypeResolution TypeResolver::connectionInRegion(const DiagramEdgeEndpoint &sourc
                     catalog=="array.search_1d" ? dataPort=="value" :
                     catalog.starts_with("array.matrix.set_") &&
                         (dataPort=="elements" || dataPort=="diagonal_values" || dataPort=="subset");
-                if(arrayData && candidate.resolution.accepted())
+                if((arrayData || (catalog=="numeric.conversion.coerce_to_type" && targetPort=="data_in")) &&
+                    candidate.resolution.accepted())
                     return connect(sourceResult.resolution.type,candidate.resolution.type,ConnectionPolicy::NumericImplicit);
             }
-            if (const auto expected = entry?fixedStringNumericParameterType(entry->catalogId, *port):std::nullopt)
+            if (const auto expected = entry?fixedStringNumericParameterType(*found->second, entry->catalogId, *port):std::nullopt)
                 return connect(sourceResult.resolution.type, *expected, ConnectionPolicy::NumericImplicit);
             return sourceResult.resolution;
         }
@@ -2680,7 +2954,7 @@ bool synchronizeClusterFieldSelections(std::vector<DiagramNode> &nodes,
             continue;
         }
         if(!isClusterByName(node.type)) continue;
-        const auto schema=resolver.resolve({node.id,"cluster"}).resolution;
+        const auto schema=resolver.byNameFieldSchema(resolver.resolve({node.id,"cluster"}).resolution);
         if(!schema.accepted() || schema.type.kind!=TypeKind::Cluster) continue;
         const auto choices=clusterFieldChoices(schema.type);
         for(std::size_t row=0;row<clusterFunctionCount(node);++row) {

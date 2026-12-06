@@ -72,7 +72,6 @@
         TypeRef common;
         bool complete=true;
         std::vector<TypeRef> fields;
-        std::vector<std::string> names;
         for(unsigned i=0;i<clusterFunctionCount(node);++i) {
             auto value=input(clusterFunctionRowId(i));
             complete=complete && wired(clusterFunctionRowId(i)) && value.complete;
@@ -81,7 +80,6 @@
             if(zip) {
                 if(type.known() && (type.kind!=TypeKind::Array || type.rank!=1)) return invalid("Index & Bundle Cluster Array requires 1D Arrays.");
                 fields.push_back(type.kind==TypeKind::Array?type.children.front():TypeRef{});
-                names.push_back(clusterFunctionRowId(i));
             } else if(type.known()) {
                 if(!common.known()) common=type;
                 else {
@@ -97,8 +95,14 @@
                 if(!type.known()) type=TypeRef::primitive("f64");
                 auto value=known(TypeRef::array(std::move(type)));value.complete=complete;return value;
             }
-            auto value=known(TypeRef::array(TypeRef::cluster(std::move(names),std::move(fields))));value.complete=complete;return value;
+        } else {
+            if(!common.known())common=TypeRef::primitive("f64");
+            if(!current->output){auto value=known(common);value.complete=complete;return value;}
+            fields.push_back(common);
         }
-        if(!common.known()) common=TypeRef::primitive("f64"); // Authoring default, never an implicit runtime value.
-        auto value=known(current->output?TypeRef::array(TypeRef::cluster({"element1"},{common})):common);value.complete=complete;return value;
+        auto value=positionalClusterOutput(node,std::move(fields),false);
+        if(!value.resolution.accepted())return value;
+        value.resolution.type=TypeRef::array(std::move(value.resolution.type));
+        value.complete=complete;
+        return value;
     }

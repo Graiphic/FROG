@@ -89,6 +89,13 @@ struct TypeParseResult {
 // Native object classes shared by reference providers and authoring catalogues.
 // A declared class is not evidence that a host can create a live object of it.
 [[nodiscard]] std::span<const std::string_view> nativeObjectReferenceClasses() noexcept;
+struct ControlReferenceFamily {
+    std::string_view id;
+    std::string_view controlClass;
+    std::string_view indicatorClass;
+};
+[[nodiscard]] const ControlReferenceFamily *controlReferenceFamily(std::string_view classId) noexcept;
+inline constexpr std::string_view kPictureRingReferenceClass = "frog.control.picture_ring";
 
 enum class ConstraintKind { Concrete, Any, Numeric, Integer, Cluster, CaseSelector, SameAs,
     NumericTree, NumericConvertibleTree, LogicalTree, StringTree, PathTree,

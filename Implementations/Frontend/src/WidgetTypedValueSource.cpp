@@ -1,4 +1,8 @@
+#include "frog/semantics/ieee_value_text.hpp"
+#include "frog/semantics/onnx_numeric_cast.hpp"
 #include "frog_native_engine/WidgetTypedValueSource.hpp"
+#include "frog_native_engine/CanonicalStringNative.hpp"
+#include "frog_native_engine/Float80Text.hpp"
 #include "frog_native_engine/ListboxWidget.hpp"
 #include "frog_native_engine/graph/XYGraph.hpp"
 #include "frog_native_engine/graph/WaveformGraph.hpp"
@@ -165,7 +169,7 @@ struct Projection {
     if (!canonical)
       throw std::runtime_error("The widget integer does not fit its exact "
                                "signed/unsigned representation.");
-    const unsigned bits = type.name=="i4" || type.name=="u4" ? 4
+    const unsigned bits = (type.name=="i2" || type.name=="u2") ? 2 : type.name=="i4" || type.name=="u4" ? 4
                           : type.name.ends_with("8")    ? 8
                           : type.name.ends_with("16") ? 16
                           : type.name.ends_with("32") ? 32
@@ -228,7 +232,7 @@ struct Projection {
         throw std::runtime_error("Waveform Graph lost its supported exact structural Source schema.");
       std::string why;
       const auto source=graph::initialValueSource(*widget.waveformGraph);
-      if(!graph::decodeTypedValue(type,source,&why))
+      if(!graph::decodeInputValue(*widget.waveformGraph,type,source,&why))
         throw std::runtime_error("Waveform Graph Source value: "+why);
       auto projected=xySource(type,source,depth);
       addBytes(encode(projected).size());
@@ -351,11 +355,17 @@ struct Projection {
           !collectionTypesEqual(referenceWidgetType(widget), type))
         throw std::runtime_error("The reference widget has no matching "
                                  "symbolic Source configuration.");
+      auto configuration = application_control_source::writeConfiguration(*widget.referenceValue);
+      std::string why;
+      if (!application_control_source::preflight(configuration, &why))
+        throw std::runtime_error(why);
+      // This is one value. The shared configuration codec bounds its schema
+      // by type and choice entries, independently of their JSON expansion.
+      constexpr std::string_view referenceKey = "frog_studio_object_reference";
+      addBytes(referenceKey.size());
+      addBytes(encode(configuration).size());
       auto output = object();
-      output.object.emplace("frog_studio_object_reference",
-                            application_control_source::writeConfiguration(
-                                *widget.referenceValue));
-      jsonBudget(output, depth);
+      output.object.emplace(referenceKey, std::move(configuration));
       return output;
     }
     const Type *physical = &type;
@@ -400,10 +410,15 @@ struct Projection {
     if (physical->name == "bool")
       return boolean(widgetBooleanValue(widget));
     if (physical->name == "string" || physical->name == "path") {
+      if (physical->name == "path" && widget.pathNotAPath) {
+        auto result = object();
+        result.object.emplace("not_a_path", boolean(true));
+        return result;
+      }
       const auto text = physical->name == "path" ? widgetPathValue(widget)
                                                  : widgetStringValue(widget);
       addBytes(text.size());
-      return string(std::string(text));
+      return physical->name == "string" ? canonicalStringValueToJson(text) : string(std::string(text));
     }
     if(physical->name=="c32"||physical->name=="c64") {
       const auto lexical=widgetNumericComplexValueLexeme(widget);
@@ -420,6 +435,37 @@ struct Projection {
       auto result=object();result.object={{"real",component(parts->real)},{"imaginary",component(parts->imaginary)}};
       jsonBudget(result,depth);return result;
     }
+    if (physical->name=="f80") {
+      const auto result=widget.initialValue?float80SourceValue(*widget.initialValue):std::nullopt;
+      if(!result)throw std::runtime_error("The extended Numeric requires an exact finite decimal value.");
+      addBytes(10);
+      return *result;
+    }
+    if (physical->name == "fxp") {
+      const auto configuration = fixedPointConfiguration(widget);
+      const int width = configuration.wordLength;
+      // The editor stores a binary64 display value. Only use it when the
+      // entire word can be reconstructed exactly from that representation.
+      if (!widget.numericValue || configuration.complex || width < 1 || width > 53)
+        throw std::runtime_error("This widget has no exact scalar fixed-point Source value.");
+      const auto coefficient = std::ldexp(*widget.numericValue, width - configuration.integerWordLength);
+      const auto magnitude = std::ldexp(1.0, width - (configuration.signedEncoding ? 1 : 0));
+      const auto minimum = configuration.signedEncoding ? -magnitude : 0.0;
+      if (!std::isfinite(coefficient) || std::trunc(coefficient) != coefficient ||
+          coefficient < minimum || coefficient >= magnitude)
+        throw std::runtime_error("A fixed-point widget value must fit its declared unrounded word.");
+      const auto mask = (std::uint64_t{1} << width) - 1;
+      const auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(coefficient)) & mask;
+      auto result = object();
+      result.object = {{"bits", string(std::to_string(bits))},
+                       {"word_bits", numeric(std::to_string(width))},
+                       {"integer_bits", numeric(std::to_string(configuration.integerWordLength))},
+                       {"signed", boolean(configuration.signedEncoding)}};
+      if (widget.numericFixedPointOverflow)
+        result.object.emplace("overflow", boolean(*widget.numericFixedPointOverflow));
+      jsonBudget(result, depth);
+      return result;
+    }
     if (physical->name=="timestamp") {
       std::optional<source::JsonValue> projected;
       if(widget.numericValue)projected=timestamp_source::json(*widget.numericValue);
@@ -429,7 +475,8 @@ struct Projection {
     }
     if (physical->integer())
       return numeric(integerToken(widget, *physical));
-    if (physical->name == "f32" || physical->name == "f64") {
+    const auto *format=frog::semantics::numeric_cast::find(physical->name);
+    if (format && format->real()) {
       double number = 0.;
       if (widget.numericValue)
         number = *widget.numericValue;
@@ -444,11 +491,15 @@ struct Projection {
       } else
         throw std::runtime_error(
             "The real widget has no represented numeric value.");
-      if (!std::isfinite(number))
-        throw std::runtime_error("A non-finite widget value has no finite "
-                                 "Source literal projection.");
+      if (!std::isfinite(number)) {
+        if (!frog::semantics::numeric_cast::exactlyRepresents(*format,number)) throw std::runtime_error("Special value is outside the declared real type.");
+        return string(std::string(frog::semantics::numeric_cast::specialText(number)));
+      }
       std::array<char, 128> buffer{};
       std::to_chars_result result;
+      if (frog::semantics::numeric_cast::reducedReal(*format) &&
+          !frog::semantics::numeric_cast::exactlyRepresents(*format,number))
+        throw std::runtime_error("Widget value does not fit its compact floating-point representation.");
       if (physical->name == "f32") {
         const auto f = static_cast<float>(number);
         if (isRingWidget(widget) && static_cast<double>(f) != number)
@@ -473,6 +524,14 @@ struct Projection {
   }
 };
 } // namespace
+std::optional<source::JsonValue> float80SourceValue(std::string_view lexical) {
+    const auto bits=float80::parse(lexical);
+    if(!bits)return {};
+    auto result=canonical_json::object();
+    result.object={{"sign_exponent",canonical_json::string(std::to_string(bits->signExponent))},
+                   {"significand",canonical_json::string(std::to_string(bits->significand))}};
+    return result;
+}
 std::optional<source::JsonValue>
 typedWidgetSourceValue(const WidgetInstance &widget, std::string *error) {
   try {

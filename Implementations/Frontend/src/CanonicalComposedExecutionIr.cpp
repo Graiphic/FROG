@@ -1,4 +1,5 @@
 #include "frog_native_engine/CanonicalFrontendMetrics.hpp"
+#include "frog_native_engine/FrogDraftData.hpp"
 #include "frog_native_engine/ContextPathIdentity.hpp"
 #include "CanonicalComposedExecutionIr.hpp"
 #include "frog_native_engine/CanonicalFileNative.hpp"
@@ -21,11 +22,13 @@
 #include "frog_native_engine/CanonicalNumericAccumulate.hpp"
 #include "frog_native_engine/CanonicalNumericBooleanConversion.hpp"
 #include "frog_native_engine/CanonicalNumericCalibration.hpp"
+#include "frog_native_engine/CanonicalNumericFixedPoint.hpp"
 #include "frog_native_engine/CanonicalNumericBitReinterpretation.hpp"
 #include "frog_native_engine/CanonicalNumericText.hpp"
 #include "frog_native_engine/CanonicalNumericComplex.hpp"
 #include "frog_native_engine/CanonicalScalarNative.hpp"
 #include "frog_native_engine/CollectionAuthoringState.hpp"
+#include "frog_native_engine/CollectionBinding.hpp"
 #include "frog_native_engine/IndexedTunnelType.hpp"
 #include "frog_native_engine/StructureTunnelMode.hpp"
 #include "frog_native_engine/NotifierFunctionBinding.hpp"
@@ -46,6 +49,11 @@
 #include "frog_native_engine/GeometryNodeBinding.hpp"
 #include "frog_native_engine/CanonicalScalePowerTwo.hpp"
 #include "frog_native_engine/ExponentialFunctionIdentity.hpp"
+#include "frog_native_engine/ExponentialBinding.hpp"
+#include "frog_native_engine/ErrorFunctionsBinding.hpp"
+#include "frog_native_engine/ExponentialIntegralsBinding.hpp"
+#include "frog_native_engine/EllipticBinding.hpp"
+#include "frog_native_engine/HypergeometricBinding.hpp"
 #include "frog_native_engine/FunctionPortIdentities.hpp"
 #include "frog_native_engine/CanonicalArrayNative.hpp"
 #include "frog_native_engine/LinearAlgebraBinding.hpp"
@@ -270,11 +278,54 @@ struct Builder {
         // Other structure boundaries and Feedback retain their own exact
         // contracts; only the declared scalar state faces above may adapt.
         if(target.family!="primitive"||target.feedback)return false;
+        if(collectionInsertionAllowsNumericCoercion(target.authoredKind,pid,sourceType,targetType))return true;
         if(isQuotientRemainderNodeType(target.authoredKind)&&(pid=="x"||pid=="y")&&!target.configurationJson.empty()) {
             const auto configuration=parse(target.configurationJson);
             if(const auto *type=configuration.member("numeric_representation"))
                 return binding::fullTypeEqual(targetType,binding::TypeRef::primitive(type->string))&&
                     canonicalNumericScalarCoercionSupported(sourceType,targetType);
+        }
+        auto acceptsPromotedInputs = [&]<class Evidence>(auto resolve) {
+            std::vector<Evidence> inputs;
+            for (const auto &p : target.ports) {
+                if (!p.input) continue;
+                if (p.id == pid) inputs.push_back({p.id, sourceType});
+                else {
+                    const auto type = canonicalObjectReferenceReadType(parse(p.fullTypeJson));
+                    if (!type) return false;
+                    inputs.push_back({p.id, *type});
+                }
+            }
+            const auto signature = resolve(target.kind, pid, inputs);
+            if (!signature.complete || signature.resolution.status != binding::ResolutionStatus::Coercion ||
+                !binding::fullTypeEqual(targetType, signature.resolution.type)) return false;
+            if (declaredNumericArray) *declaredNumericArray = plainNumericArray(sourceType) && plainNumericArray(targetType);
+            return true;
+        };
+        if (isEllipticFunction(target.kind))
+            return acceptsPromotedInputs.template operator()<EllipticTypeEvidence>(resolveEllipticPort);
+        if (isHypergeometricFunction(target.kind))
+            return acceptsPromotedInputs.template operator()<HypergeometricTypeEvidence>(resolveHypergeometricPort);
+        if(isExponentialIntegralsFunction(target.kind) && pid=="x") {
+            std::vector<ExponentialIntegralsTypeEvidence> inputs{{"x",sourceType}};
+            for(const auto &p:target.ports) if(p.input && p.id=="n") {
+                const auto type=canonicalObjectReferenceReadType(parse(p.fullTypeJson));
+                if(!type)return false;
+                inputs.push_back({"n",*type});
+            }
+            const auto signature=resolveExponentialIntegralsPort(target.kind,pid,inputs);
+            if(!signature.complete || signature.resolution.status!=binding::ResolutionStatus::Coercion ||
+               !binding::fullTypeEqual(targetType,signature.resolution.type))return false;
+            if(declaredNumericArray)*declaredNumericArray=plainNumericArray(sourceType)&&plainNumericArray(targetType);
+            return true;
+        }
+        if(isErrorFunctionsFunction(target.kind) && pid=="x") {
+            const std::array<ErrorFunctionsTypeEvidence,1> input{{{"x",sourceType}}};
+            const auto signature=resolveErrorFunctionsPort(target.kind,pid,input);
+            if(!signature.complete || signature.resolution.status!=binding::ResolutionStatus::Coercion ||
+               !binding::fullTypeEqual(targetType,signature.resolution.type))return false;
+            if(declaredNumericArray)*declaredNumericArray=plainNumericArray(sourceType)&&plainNumericArray(targetType);
+            return true;
         }
         if(const auto *exponential=canonicalExponentialContract(target.kind))
             return (pid=="x"||(exponential->binary&&pid=="y"))&&exponentialReal64LosslessInput(sourceType.name)&&
@@ -382,12 +433,17 @@ struct Builder {
     void nodes() {
         for(const auto &[sid,raw]:rawNodes) {
             const auto &v=*raw.raw;const auto &p=raw.path;CanonicalIrNode n;
-            fields(v,{"id","kind","type","value","constant_profile","studio_type_schema","studio_ports","studio_authored_type","studio_configuration","studio_event","studio_in_place","studio_timed_loop","studio_sequence","studio_collection","studio_feedback","widget","value_type","layout","structure_type","boundary","structure_terminals","structure_tunnels","regions","case_profile","for_loop_count_profile","doc","tags","native_call_profile","native_call_configuration","selected_fields_version","selected_fields",canonicalObjectReferenceAttribute},p);
+            fields(v,{"id","kind","type","value","constant_profile","studio_type_schema","studio_ports","studio_authored_type","studio_configuration","studio_event","studio_in_place","studio_timed_loop","studio_sequence","studio_collection","studio_feedback","widget","value_type","layout","structure_type","boundary","structure_terminals","structure_tunnels","regions","case_profile","for_loop_count_profile","for_loop_parallel_iterations","for_loop_parallel_manual_chunks","for_loop_parallel_force_sequential","doc","tags","native_call_profile","native_call_configuration","selected_fields_version","selected_fields",canonicalObjectReferenceAttribute},p);
             n.sourceNodeId=sid;n.id=encodedId("node",sid);n.regionId=raw.region;n.family=text(v.member("kind"),p);
             if(const auto *profile=v.member("for_loop_count_profile");profile&&
                 (n.family!="structure"||text(v.member("structure_type"),p)!="for_loop"||
                  text(profile,p)!=canonicalStudioForCountProfile))
                 fail("IR_FOR_COUNT_PROFILE","Unknown or misplaced Studio For count profile.",p+"/for_loop_count_profile",true);
+            for (const auto *key : {"for_loop_parallel_manual_chunks", "for_loop_parallel_force_sequential"})
+                if (const auto *option = v.member(key); option &&
+                    (n.family != "structure" || text(v.member("structure_type"),p) != "for_loop" ||
+                     !v.member("for_loop_parallel_iterations") || option->type != Json::Type::Boolean))
+                    fail("IR_FOR_PARALLEL_OPTIONS", "A For scheduling option requires enabled parallelism and a Boolean value.", p + "/" + key);
             if(v.member("studio_sequence")&&(n.family!="structure"||!v.member("structure_type")||v.member("structure_type")->string!="sequence_structure"))fail("IR_SEQUENCE_OWNER","Sequence semantics belong only to an actual Sequence structure.",p);
             if(v.member("studio_collection")&&n.family!="primitive")fail("IR_COLLECTION_OWNER","Collection operation configuration belongs only to primitive Collection operations.",p);
             if(v.member("studio_feedback")&&n.family!="primitive")fail("IR_FEEDBACK_OWNER","Feedback state configuration belongs only to a primitive Feedback Node.",p);
@@ -398,7 +454,17 @@ struct Builder {
                 (n.family!="primitive"||!v.member("type")||v.member("type")->string!="frog.core.unbundle.by_name"))
                 fail("IR_RECORD_SELECTION_OWNER","Selected fields belong only to their declared immutable Record selector.",p);
             if(const auto *type=v.member("studio_authored_type"))n.authoredKind=text(type,p);
-            if(const auto *config=v.member("studio_configuration"))n.configurationJson=encode(*config);
+            if(const auto *config=v.member("studio_configuration")) {
+                if(const auto *chain=config->member("labview_resource_error_call_chain")) {
+                    const auto *operation=v.member("type");
+                    if(n.family!="primitive" || !operation || !isLabViewResourceErrorOperation(operation->string) ||
+                       chain->type!=Json::Type::String || chain->string.size()>65535 ||
+                       chain->string.find('\r')!=std::string::npos || chain->string.starts_with('\n') ||
+                       chain->string.ends_with('\n') || chain->string.find("\n\n")!=std::string::npos)
+                        fail("IR_LABVIEW_RESOURCE_ERROR_SOURCE","Invalid imported synchronization Error call chain.",p+"/studio_configuration/labview_resource_error_call_chain");
+                }
+                n.configurationJson=encode(*config);
+            }
             if(const auto *schema=v.member("studio_type_schema"))n.fullTypeJson=encode(*schema);
             std::set<std::tuple<std::string,bool,std::string>> unique;
             std::set<std::string> regionalOutputs,globalOutputs;
@@ -453,6 +519,17 @@ struct Builder {
                 map(encodedId("map-widget",n.widgetId),"widget_instance",widgetPaths.at(n.widgetId),n.id);
             } else if(n.family=="primitive") {
                 n.kind=text(v.member("type"),p);
+                if(tensorMath(n.kind) || tensorView(n.kind) || axisNormalization(n.kind) || tensorPadBatch(n.kind) || elementwiseDefinition(n.kind) || tensorPool(n.kind) || isTensorConv(n.kind) || tensorShapeIdentity(n.kind) || !tensorBinaryIdentity(n.kind).empty()) {
+                    std::vector<CanonicalNumericAggregatePort> signature;
+                    for(const auto &actual : n.ports) {
+                        const auto type = canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        if(!type) fail("IR_TENSOR_BINARY_SCHEMA","Missing tensor operand or result type.",p);
+                        signature.push_back({actual.id,*type,actual.input,true});
+                    }
+                    std::string why, terminal;
+                    if(!canonicalNumericAggregateSignatureValid(n.kind,signature,&why,&terminal))
+                        fail("IR_TENSOR_BINARY_SIGNATURE",why,p+"/"+terminal);
+                }
                 if(n.kind==canonicalNumericCoercionId)fail("IR_COERCION_OWNER","Numeric connector coercion is derived from a real admitted edge, not an authored substitute node.",p);
                 if(!canonicalNumericIeeeConstantMigrationIdentity(n.kind).empty()) {
                     std::vector<CanonicalNumericAggregatePort> signature;for(const auto &actual:n.ports){const auto type=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));if(!type)fail("IR_FIXED_CONSTANT_SCHEMA","An IEEE constant lost its exact Source type.",p);signature.push_back({actual.id,*type,actual.input,true});}
@@ -490,6 +567,18 @@ struct Builder {
                 if(!canonicalNumericBitReinterpretationMigrationIdentity(n.kind).empty()) {
                     std::vector<CanonicalNumericAggregatePort> signature;for(const auto &actual:n.ports){const auto type=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));if(!type)fail("IR_NUMERIC_BIT_REINTERPRETATION_SCHEMA","Bit reinterpretation lost its complete Source type.",p);signature.push_back({actual.id,*type,actual.input,true});}
                     std::string why,terminal;if(!canonicalNumericBitReinterpretationSignatureValid(n.kind,signature,&why,&terminal))fail("IR_NUMERIC_BIT_REINTERPRETATION_SIGNATURE",why,p+"/"+terminal);
+                }
+                if (!canonicalNumericFixedPointIdentity(n.kind).empty()) {
+                    std::vector<CanonicalNumericAggregatePort> signature;
+                    for (const auto &actual : n.ports) {
+                        const auto type = canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        if (!type) fail("IR_FIXED_POINT_SCHEMA", "Fixed-point connector lost its exact type.", p);
+                        signature.push_back({actual.id, *type, actual.input, true});
+                    }
+                    std::string terminal;
+                    if (!canonicalNumericFixedPointSignatureValid(n.kind, signature, &terminal))
+                        fail("IR_FIXED_POINT_SIGNATURE", "Fixed-point operations need every exact named scalar connector.",
+                            p + (terminal.empty() ? "" : "/" + terminal));
                 }
                 if(!canonicalNumericCalibrationMigrationIdentity(n.kind).empty()) {
                     std::vector<CanonicalNumericAggregatePort> signature;for(const auto &actual:n.ports){const auto type=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));if(!type)fail("IR_NUMERIC_CALIBRATION_SCHEMA","Calibration lost its complete Source type.",p);signature.push_back({actual.id,*type,actual.input,true});}
@@ -791,13 +880,21 @@ struct Builder {
                         std::vector<std::pair<std::string,bool>>{{"y",true},{"x",true},{"result",false}}:
                         std::vector<std::pair<std::string,bool>>{{"x",true},{"result",false}};
                     if(n.ports.size()!=signature.size())
-                        fail("IR_EXPONENTIAL_SIGNATURE","The composed Exponential profile has its exact existing scalar signature.",p);
+                        fail("IR_EXPONENTIAL_SIGNATURE","Exponential requires its declared calculation terminals.",p);
+                    std::vector<ExponentialTypeEvidence> inputs;
                     for(std::size_t i=0;i<signature.size();++i) {
-                        const auto &[id,input]=signature[i];const auto &actual=port(n,id,input,p);
+                        const auto &[id,input]=signature[i];
+                        const auto &actual=n.ports[i];
                         const auto schema=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
-                        if(n.ports[i].id!=id||n.ports[i].input!=input||actual.typeRef!="f64"||!schema||
-                           !canonicalObjectReferenceFullTypeEqual(*schema,binding::TypeRef::primitive("f64")))
-                            fail("IR_EXPONENTIAL_SIGNATURE","The composed Exponential profile requires ordered plain F64 connectors without promotion.",p);
+                        if(actual.id!=id||actual.input!=input||!schema)
+                            fail("IR_EXPONENTIAL_SIGNATURE","Exponential requires ordered, fully typed connectors.",p);
+                        if(input)inputs.push_back({actual.id,*schema});
+                        else {
+                            const auto resolved=resolveExponentialPort(exponential->catalogId,id,inputs);
+                            if(!resolved.complete||!resolved.resolution.accepted()||
+                               !canonicalObjectReferenceFullTypeEqual(resolved.resolution.type,*schema))
+                                fail("IR_EXPONENTIAL_SIGNATURE","The result differs from the resolved Exponential operand types.",p);
+                        }
                     }
                 }
                 if(n.kind==canonicalArrayBuildOwnedId||n.kind==canonicalArrayConcatenateOwnedId) {
@@ -1057,17 +1154,22 @@ struct Builder {
             const bool receiver=!same&&typeA&&typeB&&numericImplicitReceiver(nb,bp,*typeA,*typeB,e,&declaredNumericArray)&&
                 binding::connect(*typeA,*typeB,binding::ConnectionPolicy::NumericImplicit).status==binding::ResolutionStatus::Coercion;
             const bool scalarCoercion=receiver&&canonicalNumericScalarCoercionSupported(*typeA,*typeB);
-            // Reuse the existing finite typed conversion operators only for
-            // Array contracts which actually require this receiver schema.
-            // Public/Core, aggregate state, Enum and reference rules stay exact.
             const bool arrayReceiver=(nb.family=="primitive"&&(nb.authoredKind.starts_with("frog.studio.array.")||nb.authoredKind.starts_with("array.")))||
                 (declaredNumericArray&&typeA&&typeB&&plainNumericArray(*typeA)&&plainNumericArray(*typeB));
-            const auto treeCoercion=receiver&&!scalarCoercion&&arrayReceiver?canonicalNumericTreeCoercionRecipe(*typeA,*typeB):std::nullopt;
+            // Coerce To Type explicitly requests the conversion selected by the model.
+            // The explicit numeric operations also handle infinity at integer limits.
+            const bool modelConversion=scalarCoercion && bp=="data_in" && nb.family=="primitive" &&
+                (nb.authoredKind=="frog.studio.numeric.conversion.coerce_to_type" || nb.authoredKind=="numeric.conversion.coerce_to_type") &&
+                nb.kind==canonicalNumericBitReinterpretationMigrationIdentity(nb.authoredKind);
+            const auto conversion=receiver && (modelConversion || (!scalarCoercion && arrayReceiver))
+                ? canonicalNumericTreeCoercionRecipe(*typeA,*typeB) : std::nullopt;
+            if(modelConversion && !conversion)
+                fail("IR_NUMERIC_COERCION_SIGNATURE","No explicit numeric conversion matches the wired type model.",e.path);
             const bool boxVariant=!same&&typeA&&typeB&&binding::requiresVariantBoxing(*typeA,*typeB);
             const bool loopStatus=typeA&&typeB&&scalarErrorRoles(*typeA)&&*typeB==binding::TypeRef::primitive("bool")&&
                 nb.family=="structure"&&(nb.kind=="for_loop"||nb.kind=="while_loop"||nb.kind=="timed_loop")&&
                 bp=="condition"&&sink==e.owner;
-            const bool coerce=scalarCoercion||treeCoercion.has_value()||boxVariant||loopStatus;
+            const bool coerce=scalarCoercion||conversion.has_value()||boxVariant||loopStatus;
             const bool errorBridge=!same&&typeA&&typeB&&scalarErrorRoles(*typeA)&&scalarErrorRoles(*typeB)&&
                 binding::connect(*typeA,*typeB,binding::ConnectionPolicy::Exact).accepted();
             if(!same&&!coerce&&!errorBridge)fail("IR_EDGE_TYPE","Connection loses its semantic type or declared representation; the receiver does not admit this conversion.",e.path);
@@ -1106,8 +1208,8 @@ struct Builder {
                     cast.kind=canonicalVariantPrimitiveMigrationIdentity("variant.to_variant");
                     castInput="data";castOutput="variant";
                 } else {
-                    cast.kind=treeCoercion?std::string(treeCoercion->operationId):std::string(canonicalNumericCoercionId);
-                    castInput=treeCoercion?std::string(treeCoercion->inputPort):std::string("in");castOutput="result";
+                    cast.kind=conversion?std::string(conversion->operationId):std::string(canonicalNumericCoercionId);
+                    castInput=conversion?std::string(conversion->inputPort):std::string("in");castOutput="result";
                     auto configuration=object();configuration.object={{"profile",string(std::string(canonicalNumericCoercionProfile))},
                         {"source_edge_id",string(id)},{"source_type",string(ca.typeRef)},{"target_type",string(cb.typeRef)},
                         {"receiver_node_id",string(sink)},{"receiver_port_id",string(bp)}};
@@ -1151,8 +1253,9 @@ struct Builder {
                 const auto &endpoint=input?e.to:e.from;return endpoint.objectId==n.id&&endpoint.portId==name;
             });};
             const bool exists=n.kind=="frog.studio.file.exists.windows.v1",read=n.kind=="frog.studio.file.text_read.windows.v1";
-            if(cfg->fileConnected!=wired(exists?"path":"file",true)||
-                cfg->countConnected!=(read&&wired("count",true))||cfg->retainReference!=(!exists&&wired("file_ref",false)))
+            const auto filePorts=canonicalFileWiringPorts(n.kind);
+            if(cfg->fileConnected!=wired(filePorts.operand,true)||
+                cfg->countConnected!=(read&&wired("count",true))||cfg->retainReference!=(!filePorts.referenceOutput.empty()&&wired(filePorts.referenceOutput,false)))
                 fail("IR_FILE_WIRING","File recipe differs from its actual Source connections; defaults are not authored drivers.",at+"/studio_configuration");
             if((!read&&cfg->readLines)||(exists&&!cfg->convertEol))
                 fail("IR_FILE_CONFIGURATION","File recipe contains an option unavailable for this operation.",at+"/studio_configuration");
@@ -1333,6 +1436,25 @@ void Builder::structures() {
             if(s.regionIds.size()!=1)fail("IR_LOOP_REGION","A For has exactly one explicit body.",p);
             s.iterationPortId=terminal("index",true);s.countPortId=terminal("count",false);s.countValuePortId=terminal("count",true);
             s.clampNegativeCount=v.member("for_loop_count_profile")!=nullptr;
+            if (const auto *parallel = v.member("for_loop_parallel_iterations")) {
+                unsigned limit{};
+                const auto &number = parallel->string;
+                const auto parsed = std::from_chars(number.data(), number.data() + number.size(), limit);
+                if (parallel->type != Json::Type::Number || parsed.ec != std::errc{} ||
+                    parsed.ptr != number.data() + number.size() || limit < 1 || limit > 64)
+                    fail("IR_FOR_PARALLEL_LIMIT","Maximum simultaneous For iterations must be an integer from 1 to 64.",p+"/for_loop_parallel_iterations");
+                s.parallelForceSequential = flag(v.member("for_loop_parallel_force_sequential"));
+                if (!s.parallelForceSequential && terminals.member("condition"))
+                    fail("IR_FOR_PARALLEL_CONDITION","A parallel For cannot stop early. Disable parallelism or remove the conditional terminal.",p);
+                s.parallelIterations=limit;
+                for (const auto &connector : n.ports) {
+                    if (!connector.input || !isForParallelInput(connector.id)) continue;
+                    if (connector.id == kForParallelChunkSizePort && !flag(v.member("for_loop_parallel_manual_chunks")))
+                        fail("IR_FOR_PARALLEL_OPTIONS", "C is available only in manual partitioning mode.", p);
+                    auto &id = connector.id == kForParallelInstancesPort ? s.parallelInstancesPortId : s.parallelChunkSizePortId;
+                    id = connector.id;
+                }
+            }
             if(const auto *condition=terminals.member("condition")) {
                 s.conditionPortId=terminal("condition",true);
                 const auto role=text(condition->member("role"),p);
@@ -1597,6 +1719,12 @@ void Builder::write() {
             // normalized transfer identities used by downstream consumers.
             auto semantics=object();semantics.object={{"terminals",*raw.raw->member("structure_terminals")},{"boundary",*raw.raw->member("boundary")},{"stop_if_true",boolean(s->stopIfTrue)}};
             if(s->clampNegativeCount)semantics.object["for_loop_count_profile"]=string(std::string(canonicalStudioForCountProfile));
+            if(s->parallelIterations) {
+                Json limit;limit.type=Json::Type::Number;limit.string=std::to_string(s->parallelIterations);
+                semantics.object["for_loop_parallel_iterations"]=std::move(limit);
+                if (!s->parallelChunkSizePortId.empty()) semantics.object["for_loop_parallel_manual_chunks"]=boolean(true);
+                if (s->parallelForceSequential) semantics.object["for_loop_parallel_force_sequential"]=boolean(true);
+            }
             auto tunnels=array();
             for(const auto &t:s->tunnels) {
                 auto value=object(),writers=array();

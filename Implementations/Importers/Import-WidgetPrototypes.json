@@ -618,5 +618,79 @@
       "inheritanceVersion": 1
     },
     "valueType": "cluster:bool|i32|string"
+  },
+  "string_control": {
+    "id": "source",
+    "classId": "frog.widgets.string_control",
+    "role": "control",
+    "valueType": "string",
+    "label": "source",
+    "bounds": {
+      "x": 12,
+      "y": 164,
+      "width": 231,
+      "height": 88
+    },
+    "props": {
+      "layout.aura_band_px": 4,
+      "text.value": "",
+      "display.string.style": "normal",
+      "text.horizontal_alignment": "left",
+      "display.string.style_selector_visible": false,
+      "interaction.text.single_line": false,
+      "interaction.text.wrap_at_word_breaks": true,
+      "interaction.text.update_while_typing": false,
+      "display.vertical_scrollbar_visible": false,
+      "display.horizontal_scrollbar_visible": false,
+      "layout.size_to_text": false
+    },
+    "runtime": {
+      "sourceExample": "Examples/07_string_value_roundtrip/main.frog",
+      "wfrog": "Examples/07_string_value_roundtrip/ui/string_panel.wfrog",
+      "realization": "Libraries/Realizations/Default/string.default.wfrog",
+      "asset": "asset:string_rectangular_svg",
+      "defaultSvg": "Libraries/Realizations/Default/assets/string/templates/string_rectangular.svg"
+    },
+    "typography": {
+      "inheritanceVersion": 1,
+      "resolvedPointSize": 15
+    }
+  },
+  "string_indicator": {
+    "id": "source",
+    "classId": "frog.widgets.string_indicator",
+    "role": "indicator",
+    "valueType": "string",
+    "label": "source",
+    "bounds": {
+      "x": 12,
+      "y": 164,
+      "width": 231,
+      "height": 88
+    },
+    "props": {
+      "layout.aura_band_px": 4,
+      "text.value": "",
+      "display.string.style": "normal",
+      "text.horizontal_alignment": "left",
+      "display.string.style_selector_visible": false,
+      "interaction.text.single_line": false,
+      "interaction.text.wrap_at_word_breaks": true,
+      "interaction.text.update_while_typing": false,
+      "display.vertical_scrollbar_visible": false,
+      "display.horizontal_scrollbar_visible": false,
+      "layout.size_to_text": false
+    },
+    "runtime": {
+      "sourceExample": "Examples/07_string_value_roundtrip/main.frog",
+      "wfrog": "Examples/07_string_value_roundtrip/ui/string_panel.wfrog",
+      "realization": "Libraries/Realizations/Default/string.default.wfrog",
+      "asset": "asset:string_rectangular_svg",
+      "defaultSvg": "Libraries/Realizations/Default/assets/string/templates/string_rectangular.svg"
+    },
+    "typography": {
+      "inheritanceVersion": 1,
+      "resolvedPointSize": 15
+    }
   }
 }

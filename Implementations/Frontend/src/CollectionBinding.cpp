@@ -1,4 +1,5 @@
 #include "frog_native_engine/CollectionBinding.hpp"
+#include "frog_native_engine/CanonicalNumericAggregate.hpp"
 #include <algorithm>
 #include <array>
 
@@ -71,8 +72,8 @@ Signature describe(const DiagramNode &node,const CollectionInputResolver &resolv
         if(op=="collection.map.insert") {
             const auto actualValue=input("value");
             if(value.known()&&actualValue.known()&&!collectionTypesEqual(value,actualValue)&&
-                !binding::requiresVariantBoxing(actualValue,value))
-                s.fail("The Map value connector requires the exact complete V schema.");
+                !binding::requiresVariantBoxing(actualValue,value)&&!collectionInsertionAllowsNumericCoercion(op,"value",actualValue,value))
+                s.fail("Insert Into Map requires the Map value type or a supported numeric coercion to it.");
             s.add("value",value,true);s.add("map_out",map,false);s.add("key_already_included",boolean,false);s.add("value_unchanged",boolean,false);
         }else if(op=="collection.map.remove") {s.add("map_out",map,false);s.add("key_not_found",boolean,false);s.add("value",value,false);}
         else if(op=="collection.map.look") {
@@ -113,7 +114,10 @@ Signature describe(const DiagramNode &node,const CollectionInputResolver &resolv
             s.add("set",result,false);return s;
         }
         if(op=="collection.set.extrema") {s.add("max",element,false);s.add("min",element,false);return s;}
-        const auto actualElement=input("element");if(element.known()&&actualElement.known()&&!collectionTypesEqual(element,actualElement))s.fail("The Set element connector requires the exact complete T schema.");
+        const auto actualElement=input("element");
+        if(element.known()&&actualElement.known()&&!collectionTypesEqual(element,actualElement)&&
+            !collectionInsertionAllowsNumericCoercion(op,"element",actualElement,element))
+            s.fail("The Set element connector requires the exact complete T schema.");
         s.add("element",element,true);
         if(op=="collection.set.insert") {s.add("set_out",set,false);s.add("already_included",boolean,false);}
         else if(op=="collection.set.remove") {s.add("set_out",set,false);s.add("not_included",boolean,false);}
@@ -127,6 +131,12 @@ std::string_view collectionFunctionId(std::string_view id)noexcept {
 }
 bool isCollectionFunction(std::string_view id)noexcept {
     id=collectionFunctionId(id);return std::find(operations.begin(),operations.end(),id)!=operations.end();
+}
+bool collectionInsertionAllowsNumericCoercion(std::string_view operation,std::string_view port,const Type &source,const Type &target) {
+    operation=collectionFunctionId(operation);
+    return ((operation=="collection.map.insert" && port=="value") ||
+            (operation=="collection.set.insert" && port=="element")) &&
+        canonicalNumericScalarCoercionSupported(source,target);
 }
 std::vector<CollectionPort> collectionPorts(const DiagramNode &node,const CollectionInputResolver &resolve) {
     if(!isCollectionFunction(node.type))return {};return describe(node,resolve).ports;
@@ -151,6 +161,8 @@ binding::TypeResolution checkCollectionConnection(const DiagramNode &node,std::s
     if(actual.resolution.status==Status::Incompatible)return actual.resolution;
     if(!source.known()||!actual.resolution.type.known())return {Status::Unresolved,{},"binding.collection_unresolved","The Collection connector has not acquired its complete type."};
     if(binding::requiresVariantBoxing(source,actual.resolution.type))return binding::connectValue(source,actual.resolution.type);
+    if(collectionInsertionAllowsNumericCoercion(node.type,port,source,actual.resolution.type))
+        return binding::connect(source,actual.resolution.type,binding::ConnectionPolicy::NumericImplicit);
     if(!collectionTypesEqual(source,actual.resolution.type))return {Status::Incompatible,actual.resolution.type,"binding.collection_exact","Collection connectors preserve their complete invariant schemas; no implicit numeric or nominal conversion is performed."};
     return {Status::Compatible,actual.resolution.type,{},{}};
 }

@@ -1,5 +1,6 @@
 #include "frog_native_engine/FileBinding.hpp"
 #include "frog_native_engine/FunctionBindingCatalog.hpp"
+#include "frog/sdk/catalog_terminal_defaults.hpp"
 
 #include <algorithm>
 #include <array>
@@ -25,6 +26,20 @@ bool spreadsheetType(const TypeRef &type) {
 bool binaryType(const TypeRef &type) {
     return binding::constrain(type,binding::parseTypeExpr("T:binary_array").expression).accepted();
 }
+bool isFileOrdinal(std::string_view operation, std::string_view port, const TypeRef &type) {
+    if (type.kind != TypeKind::Enum || type.children.size() != 1 ||
+        type.children.front() != TypeRef::primitive("u16")) return false;
+    constexpr std::array<std::string_view, 3> origins{"start", "end", "current"};
+    constexpr std::array<std::string_view, 3> denyModes{"deny read/write", "deny write-only", "deny none"};
+    constexpr std::array<std::string_view, 3> byteOrders{"big-endian, network order", "native, host order", "little-endian"};
+    const auto *choices = operation == "file.set_position" && port == "origin" ? &origins :
+        operation == "file.deny_access" && port == "mode" ? &denyModes :
+        operation == "file.binary_read_preallocated" && port == "byte_order" ? &byteOrders : nullptr;
+    if (!choices || type.choices.size() != choices->size()) return false;
+    for (std::size_t index = 0; index < choices->size(); ++index)
+        if (type.choices[index].value != index || type.choices[index].label != (*choices)[index]) return false;
+    return true;
+}
 bool xmlType(const TypeRef &type, unsigned depth = 0) {
     if (depth > 128 || !type.known()) return false;
     if (type.kind == TypeKind::Array || type.kind == TypeKind::Cluster || type.kind == TypeKind::Enum)
@@ -45,13 +60,11 @@ bool isFileFunction(std::string_view id) noexcept {
 std::optional<std::string> fileOptionalInputDefault(const DiagramNode &node, std::string_view port,
     std::span<const std::string> connectedInputPorts) {
     const auto id = identity(node.type);
-    if (id == "file.set_position" && port == "origin") return
-        std::find(connectedInputPorts.begin(), connectedInputPorts.end(), "offset") == connectedInputPorts.end() ? "2" : "0";
-    if (id == "file.text_read" && port == "count" && node.fileReadLines) return "1";
-    if ((id == "file.spreadsheet_write" || id == "file.spreadsheet_read") && port == "format") {
-        if (node.fileDataType == "i64") return "%d";
-        if (node.fileDataType == "string") return "%s";
-    }
+    if (id == "file.set_position" && port == "origin") return std::to_string(sdk::filePositionOrigin(
+        std::find(connectedInputPorts.begin(), connectedInputPorts.end(), "offset") != connectedInputPorts.end()));
+    if (id == "file.text_read" && port == "count") return std::to_string(sdk::fileTextReadCount(node.fileReadLines));
+    if (const auto value = sdk::catalogTerminalDefault(id, port, node.fileDataType))
+        return sdk::terminalDefaultText(*value);
     struct Default { std::string_view function; std::string_view port; std::string_view value; };
     static constexpr Default defaults[]{
 #define FILE_DEFAULT(function, port, value) {function, port, value},
@@ -87,7 +100,8 @@ FileTypeResult resolveFilePort(const DiagramNode &node, std::string_view request
         if (!type->known()) return {{ResolutionStatus::Unresolved, {}, "binding.file_unknown_type",
             "A connected File input has no established type."}, false};
         bool accepts = false;
-        if (input.typeExpression == "T:path_or_file")
+        if (isFileOrdinal(id, input.portId, *type)) accepts = true;
+        else if (input.typeExpression == "T:path_or_file")
             accepts = *type == TypeRef::primitive("path") || *type == TypeRef::reference("file");
         else if (input.typeExpression == "T:text") accepts = textType(*type);
         else if (input.typeExpression == "T:spreadsheet") accepts = spreadsheetType(*type) &&
@@ -96,14 +110,17 @@ FileTypeResult resolveFilePort(const DiagramNode &node, std::string_view request
         else if (input.typeExpression == "T:any") accepts = xmlType(*type);
         else {
             const auto expected = binding::parseType(input.typeExpression).type;
+            const bool recordType = id == "file.list_folder" && input.portId == "datalog_type";
             accepts = binding::connect(*type, expected,
-                expected.numeric() ? binding::ConnectionPolicy::NumericImplicit : binding::ConnectionPolicy::Exact).accepted();
+                expected.numeric() && !recordType ? binding::ConnectionPolicy::NumericImplicit : binding::ConnectionPolicy::Exact).accepted();
         }
         if (!accepts) return rejected("binding.file_input_type", "Node " + node.id +
             ", terminal " + input.portId + ": type " + type->canonical() +
             " is incompatible with " + input.typeExpression + ".");
     }
     TypeRef resolved = binding::parseType(port->defaultValueType).type;
+    if (const auto *value = supplied(requested); value && isFileOrdinal(id, requested, *value))
+        resolved = *value;
     if (port->typeExpression == "T:path_or_file") {
         if (const auto *type = supplied(port->portId)) resolved = *type;
     } else if (port->typeExpression == "T:any") {

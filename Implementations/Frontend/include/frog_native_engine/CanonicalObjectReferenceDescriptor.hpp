@@ -39,10 +39,13 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceRecord
     std::vector<CanonicalObjectReferencePort>,std::vector<std::vector<std::string>> fieldPaths,
     const source::JsonValue *literal,std::string_view configurationSourcePointer,
     CanonicalObjectReferenceDiagnostic *diagnostic=nullptr);
+[[nodiscard]] bool canonicalObjectReferenceOwnedDataTypeSupported(const binding::TypeRef &);
+[[nodiscard]] bool canonicalObjectReferenceOwnedDataLiteralValid(const binding::TypeRef &, const source::JsonValue &);
 std::optional<binding::TypeRef> canonicalObjectReferenceReadType(const source::JsonValue &,
     CanonicalObjectReferenceDiagnostic *diagnostic=nullptr);
 source::JsonValue canonicalObjectReferenceWriteType(const binding::TypeRef &);
 bool canonicalObjectReferenceFullTypeEqual(const binding::TypeRef &,const binding::TypeRef &);
+bool isViServerReference(const binding::TypeRef &) noexcept;
 // Private physical carrier mapping only. Complete Enum domain/choices/labels
 // remain in the descriptor schema; no public SDK Enum contract is implied.
 binding::TypeRef canonicalObjectReferencePhysicalType(const binding::TypeRef &);

@@ -92,6 +92,82 @@ FrogDraftData scalar(std::string type) {
     wire(document,"left-wire","left","value","add","a");wire(document,"right-wire","right","value","add","b");
     indicator(document,type,"add","result");return document;
 }
+void extendedIndicatorState(Context &context) {
+    FrogDraftData draft;
+    draft.title="Exact extended indicator";
+    draft.diagramNodes={literal("speed","f80","299792458")};
+    draft.diagramNodes.front().numericPhysicalUnit="s^-1 m";
+    indicator(draft,"f80","speed","value");
+    auto *widget=draft.widgets.widgetById("result");
+    need(widget!=nullptr,"The extended state fixture has no Numeric indicator");
+    widget->numericPhysicalUnit="s^-1 m";
+    widget->initialValue="9007199254740993";
+    widget->numericValue.reset();
+
+    const auto snapshot=deserializeArrayElementWidget(serializeArrayElementWidget(*widget));
+    need(snapshot && snapshot->initialValue==widget->initialValue && !snapshot->numericValue &&
+        snapshot->numericPhysicalUnit==widget->numericPhysicalUnit,
+        "The private codec lost a lexical-only F80 state or its unit");
+    const auto bytes=serializeFrogDraftData(draft);
+    const auto parsed=json(bytes);
+    const auto &state=parsed.object.at("frontPanel").object.at("widgets").array.front().object.at("state");
+    need(state.object.at("initial_value").string==*widget->initialValue&&!state.member("value"),
+        "The document writer dropped or narrowed a lexical-only F80 state");
+    const auto prepared=qualify(context,draft);
+    need(prepared.fir.find("f80")!=std::string::npos,"The extended indicator lost its F80 type during preparation");
+}
+void extendedArrayState(Context &context) {
+    const auto *arrayClass = findWidgetCatalogEntryByClassId("frog.widgets.array_control");
+    const auto *numberClass = findWidgetCatalogEntryByClassId("frog.widgets.numeric_control");
+    need(arrayClass && numberClass, "Array or Numeric control is unavailable");
+    auto array = makeWidgetData("array", *arrayClass, {0, 0, 150, 80});
+    auto cell = makeWidgetData("cell", *numberClass, {0, 0, 75, 26});
+    const std::string adjacent = "1.000000000000000000108420217248550443400745280086994171142578125";
+    cell.valueType = "f80";
+    cell.initialValue = "0";
+    cell.numericValue.reset();
+    array.valueType = "array<f80>";
+    array.arrayContainer.emplace();
+    auto &state = *array.arrayContainer;
+    state.shape = {2};
+    state.elementTemplate = std::make_shared<WidgetInstance>(cell);
+
+    const ArrayElementValue stored{{1}, adjacent};
+    materializeArrayScalarElementValue(cell, &stored);
+    const auto prepared = prepareArrayScalarElementValue(array, {1}, cell);
+    need(prepared && *prepared == stored && !cell.numericValue,
+        "F80 Array materialization or cell preparation rounded the stored number");
+    state.elements = {ArrayElementValue{{0}, "1"}, *prepared};
+    array.defaultData = serializeArrayElementWidget(array);
+    need(array.defaultData && !array.defaultData->empty(), "Could not store the two authored F80 defaults");
+
+    FrogDraftData draft;
+    draft.title = "Exact extended Array cells";
+    DiagramNode terminal;
+    terminal.id = "array-terminal";
+    terminal.kind = "widget_value";
+    terminal.widgetId = array.instanceId;
+    terminal.type = diagramTerminalValueType(array);
+    draft.widgets.addObject({array.instanceId, array.bounds, std::move(array)}, true);
+    draft.diagramNodes = {std::move(terminal), operation("empty", "comparison.empty_array")};
+    wire(draft, "array-wire", "array-terminal", "value", "empty", "x");
+
+    const auto reopened = readFrogDraftData(serializeFrogDraftData(draft));
+    need(bool(reopened), "The F80 Array could not reopen");
+    const auto result = qualify(context, *reopened);
+    need(result.fir.find("array<f80>") != std::string::npos &&
+        result.fir.find("9223372036854775808") != std::string::npos &&
+        result.fir.find("9223372036854775809") != std::string::npos,
+        "The canonical FIR changed the Array schema or collapsed the adjacent significands");
+
+    auto *bad = draft.widgets.widgetById("array");
+    need(bad && bad->arrayContainer, "The F80 Array fixture lost its identity");
+    bad->arrayContainer->elements.replaceAt(1, ArrayElementValue{{1}, "not-a-float80"});
+    const auto invalid = serializeFrogDraftData(draft);
+    const auto refused = call(context, invalid, revision(invalid), "{}", true);
+    need(refused.outcome != FROG_FRONTEND_SUCCESS && refused.fir.empty(),
+        "An invalid F80 Array cell silently became the default value");
+}
 void studioForAndFixedQuotient(Context &context) {
     FrogDraftData draft;draft.title="Studio For with fixed I32 Quotient & Remainder";
     auto loop=operation("loop","structures.for_loop");
@@ -807,12 +883,15 @@ void wireRouteIntentPresentation(Context &context) {
 
     document.diagramEdges[0].routeIntent = DiagramWireRouteIntent::Automatic;
     document.diagramEdges[1].routeIntent = DiagramWireRouteIntent::Manual;
+    document.diagramNodes[3].documentationSummary = "Saved LabVIEW library dependency.";
     const auto saved = serializeFrogDraftData(document);
     const auto reopened = readFrogDraftData(saved);
     need(reopened && reopened->diagramEdges.size() == document.diagramEdges.size() &&
          reopened->diagramEdges[0].routeIntent == DiagramWireRouteIntent::Automatic &&
          reopened->diagramEdges[1].routeIntent == DiagramWireRouteIntent::Manual,
          "Save and Open did not retain the automatic and manual routing policies");
+    need(reopened->diagramNodes[3].documentationSummary == document.diagramNodes[3].documentationSummary,
+         "Save and Open lost the operation's documentation.");
     const auto prepared = prepareDraftFrontend(saved, "memory:/route-intent.frog", {}, {});
     need(prepared.accepted() && prepared.originalDraft && *prepared.originalDraft == saved,
          "Saved wire policies blocked preparation or lost their authoring source");
@@ -822,6 +901,21 @@ void wireRouteIntentPresentation(Context &context) {
     need(canonical_json::exact(*baselineFir.member("unit")->member("connections"),
                                *routedFir.member("unit")->member("connections")),
          "Private wire editing policies changed executable connections");
+    auto imported = json(saved);
+    auto &authored = imported.object.at("diagram").object.at("nodes").array.at(3).object;
+    need(authored.contains("doc"), "The draft writer lost the documentation object.");
+    auto documentation = std::move(authored.at("doc"));
+    authored.erase("doc");
+    authored.emplace("documentation", std::move(documentation));
+    const auto importedBytes = canonical_json::encode(imported);
+    const auto importedPreparation = prepareDraftFrontend(importedBytes, "memory:/route-intent.frog", {}, {});
+    need(importedPreparation.accepted() && importedPreparation.originalDraft &&
+         *importedPreparation.originalDraft == importedBytes &&
+         canonical_json::exact(baselineDiagram, *importedPreparation.source->root().member("diagram")),
+         "Imported documentation blocked preparation or changed the composed Source.");
+    const auto importedDraft = readFrogDraftData(importedBytes);
+    need(importedDraft && importedDraft->diagramNodes[3].documentationSummary ==
+         document.diagramNodes[3].documentationSummary, "The imported documentation alias did not reopen.");
     std::cout << "WIRE_ROUTE_INTENT_FRONTEND_PASS saved_and_reopened=1 composed_source=1 same_fir_connections=1\n";
 }
 void independentStructureDiagnostics(Context &context) {
@@ -896,6 +990,8 @@ int main() {
     try {
         Context context;
         rootSourceBudget(context);
+        extendedIndicatorState(context);
+        extendedArrayState(context);
         studioForAndFixedQuotient(context);
         runtimePropertyCatalogue();
         pictureRingRevision();

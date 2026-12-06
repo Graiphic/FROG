@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "frog_native_engine/WidgetInstance.hpp"
+#include "frog_native_engine/Float80Text.hpp"
 #include "frog_native_engine/WidgetNumericData.hpp"
 #include "frog_native_engine/NumericTextFormatting.hpp"
 #include "frog_native_engine/NumericRadixFormat.hpp"
@@ -20,7 +21,7 @@ namespace frog::native_engine {
 namespace widget_numeric_detail {
 
 
-constexpr std::array<NumericRepresentationMapping, 28> kNumericRepresentationMappings{{
+constexpr std::array<NumericRepresentationMapping, 35> kNumericRepresentationMappings{{
     // Timestamp retains the historical numeric storage representation for file
     // compatibility; the UI uses its dedicated date/time renderer and editor.
     { "timestamp", "timestamp", "Timestamp" },
@@ -40,6 +41,13 @@ constexpr std::array<NumericRepresentationMapping, 28> kNumericRepresentationMap
     { "complex_float64", "c64", "Complex<Float64>" },
     { "fixed_point", "fxp", "FixedPoint<signed,totalBits,fractionalBits,roundingMode,overflowMode>" },
     { "decimal", "decimal", "Decimal<precision,scale>" },
+    { "int2", "i2", "Int2" },
+    { "uint2", "u2", "UInt2" },
+    { "float8_e4m3fn", "f8e4m3fn", "Float8E4M3FN" },
+    { "float8_e4m3fnuz", "f8e4m3fnuz", "Float8E4M3FNUZ" },
+    { "float8_e5m2fnuz", "f8e5m2fnuz", "Float8E5M2FNUZ" },
+    { "float8_e8m0", "f8e8m0", "Float8E8M0" },
+    { "float4_e2m1", "f4e2m1", "Float4E2M1" },
     { "int4", "i4", "Int4" },
     { "uint4", "u4", "UInt4" },
     { "float8_e4m3", "f8e4m3", "Float8E4M3" },
@@ -161,15 +169,16 @@ double widgetNumericValue(const WidgetInstance &widget) noexcept {
 }
 
 bool numericCanonicalValueTypeIsIntegral(std::string_view valueType) noexcept {
-    return valueType == "i4" || valueType == "i8" || valueType == "i16" ||
+    return valueType == "i2" || valueType == "i4" || valueType == "i8" || valueType == "i16" ||
         valueType == "i32" || valueType == "i64" || valueType == "i128" ||
-        valueType == "u4" || valueType == "u8" || valueType == "u16" ||
+        valueType == "u2" || valueType == "u4" || valueType == "u8" || valueType == "u16" ||
         valueType == "u32" || valueType == "u64" || valueType == "u128" ||
         valueType == "bigint" || valueType == "biguint";
 }
 
 double numericMinimumForValueType(std::string_view valueType) noexcept {
-    if (valueType == "u4" || valueType == "u8" || valueType == "u16" ||
+    if (valueType=="i2") return -2.;
+    if (valueType == "u2" || valueType == "u4" || valueType == "u8" || valueType == "u16" ||
         valueType == "u32" || valueType == "u64" || valueType == "u128" ||
         valueType == "biguint") {
         return 0.0;
@@ -205,6 +214,8 @@ double numericMinimumForValueType(std::string_view valueType) noexcept {
 }
 
 double numericMaximumForValueType(std::string_view valueType) noexcept {
+    if (valueType=="i2") return 1.;
+    if (valueType=="u2") return 3.;
     if (valueType == "u4") {
         return 15.0;
     }
@@ -530,7 +541,7 @@ bool setNumericRepresentationKind(WidgetInstance &widget, std::string_view repre
     const bool nextFixedPoint = widget.numericRepresentationKind == "fixed_point";
     if (nextFixedPoint) {
         widget.numericFixedPointConfiguration = fixedPointConfiguration(widget);
-    }
+    } else widget.numericFixedPointOverflow.reset();
     const auto nextFixedLimits = nextFixedPoint
         ? fixedPointLimits(fixedPointConfiguration(widget))
         : FixedPointLimits{};
@@ -757,6 +768,15 @@ bool setWidgetNumericIntegerValueLexeme(WidgetInstance &widget,std::string_view 
     // authoritative even when the optional display cache cannot represent it.
     std::string lexical{text};
     widget.initialValue=std::move(lexical);widget.numericValue=*projection;
+    return true;
+}
+
+bool setWidgetNumericExtendedValueLexeme(WidgetInstance &widget, std::string_view text) {
+    if (!isNumericWidget(widget) || widget.valueType != "f80" || !float80::parse(text)) {
+        return false;
+    }
+    widget.initialValue = std::string(text);
+    widget.numericValue.reset();
     return true;
 }
 
@@ -1438,6 +1458,10 @@ std::string formatNumericValue(const WidgetInstance &widget, double value) {
 }
 
 std::string formatNumericValue(const WidgetInstance &widget) {
+    if (widget.valueType == "f80" && widget.initialValue)
+        return widget.numericDisplayPrefix.value_or("") +
+               float80::significantDigits(*widget.initialValue, (std::max)(1,widget.numericDisplayDigits.value_or(6))) +
+               widget.numericDisplaySuffix.value_or("");
     const auto value = widgetNumericValue(widget);
     if (widget.valueType == "i128" || widget.valueType == "u128") {
         if (const auto text = widgetNumericIntegerValueLexeme(widget))

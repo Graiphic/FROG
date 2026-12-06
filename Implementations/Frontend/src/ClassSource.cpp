@@ -9,7 +9,7 @@ namespace frog::native_engine {
 namespace {
 using Json=source::JsonValue;
 namespace cj=canonical_json;
-constexpr std::array<std::string_view,5> kinds{"default","read_field","write_field","static_call","dynamic_call"};
+constexpr std::array<std::string_view,6> kinds{"default","read_field","write_field","static_call","dynamic_call","parent_call"};
 Json revision(std::uint32_t n){Json v;v.type=Json::Type::Number;v.string=std::to_string(n);return v;}
 Json dependency(const ClassDependency &d){auto v=cj::object();v.object={{"id",cj::string(d.id)},
     {"path",cj::string(d.path)},{"revision",revision(d.revision)}};return v;}

@@ -13,7 +13,7 @@ struct ClassSourceDeclaration {
     std::optional<ClassMemberIdentity> member;
     bool operator==(const ClassSourceDeclaration &) const = default;
 };
-enum class ClassOperationKind { Default,ReadField,WriteField,StaticCall,DynamicCall };
+enum class ClassOperationKind { Default,ReadField,WriteField,StaticCall,DynamicCall,ParentCall };
 struct ClassSourceOperation {
     ClassOperationKind kind=ClassOperationKind::Default;
     ClassDependency owner;

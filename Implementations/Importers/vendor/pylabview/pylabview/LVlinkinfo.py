@@ -4293,6 +4293,12 @@ def newLinkObject(vi, blockref, list_ident, ident, po):
         ctor = LinkObjDDODefaultDataToUDClassAPILink
     elif ident in (b'VRPI',):
         ctor = LinkObjHeapObjToUDClassAPILink
+    elif ident == b'TCPI' and list_ident == b'BDHP':
+        version = vi.getFileVersion()
+        if (version['major'], version['minor'], version['bugfix'], version['stage']) != (20, 0, 0, 4):
+            raise AttributeError("TCPI block-diagram layout is only verified for LabVIEW 20.0.0 release")
+        # LV20 saves this class constraint using the heap object's class API link layout.
+        ctor = LinkObjHeapObjToUDClassAPILink
     elif ident in (b'VIPI',):
         ctor = LinkObjVIToUDClassAPILink
     elif ident in (b'RVPI',):

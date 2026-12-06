@@ -6,6 +6,7 @@
 #include "FrogDocumentArrayStorage.hpp"
 #include "frog_native_engine/CanonicalObjectReferenceDescriptor.hpp"
 #include "frog_native_engine/DraftConditionalDisableSpecialization.hpp"
+#include "frog_native_engine/DisabledStructureData.hpp"
 #include "frog_native_engine/DiagramBindingResolver.hpp"
 #include "frog_native_engine/DiagramTunnelIdentity.hpp"
 #include "frog_native_engine/DraftInterfaceInspection.hpp"
@@ -26,6 +27,54 @@
 #include <stdexcept>
 
 namespace frog::native_engine {
+DraftLibraryMemberResolution resolveDraftLibraryMember(const LibraryMembership &owner,
+    std::string_view sourceUri, LibraryMemberKind kind, std::string_view targetId,
+    const DraftDependencyResolver &resolver) {
+    DraftLibraryMemberResolution result;
+    const auto fail = [&](std::string code, std::string detail) {
+        result.code = std::move(code);
+        result.message = "Library '" + owner.libraryPath + "', member '" + owner.memberId + "' at '" +
+            std::string(sourceUri) + "': " + detail;
+    };
+    result.manifest = resolveDraftDependency({DraftDependencyKind::Source, std::string(sourceUri),
+        owner.libraryPath, "/metadata/library_membership/library_path"}, resolver);
+    if (result.manifest.state != DraftDependencyState::Present) {
+        fail("library.owner_unavailable", result.manifest.message.empty() ?
+            "The owning library cannot be opened." : result.manifest.message);
+        return result;
+    }
+    std::string error;
+    auto library = readProjectLibrary(*result.manifest.bytes, &error);
+    if (!library || library->id != owner.libraryId) {
+        fail("library.owner_identity", library ? "The owning library identity has changed." : error);
+        return result;
+    }
+    const auto *member = findLibraryMember(*library, owner.memberId);
+    if (!member || member->kind != kind || member->targetId != targetId) {
+        fail("library.member_identity", "The declaration is absent or identifies a different member.");
+        return result;
+    }
+    const auto memberKind = kind == LibraryMemberKind::Class ? DraftDependencyKind::ClassDefinition : DraftDependencyKind::Source;
+    const auto memberPointer = "/members/" + std::to_string(member - library->members.data()) + "/path";
+    auto actual = resolveDraftDependency({memberKind, result.manifest.canonicalUri, member->path, memberPointer}, resolver);
+    if (actual.state != DraftDependencyState::Present) {
+        fail("library.member_unavailable", "The declared file '" + member->path + "' is unavailable.");
+        return result;
+    }
+    if (actual.canonicalUri != sourceUri) {
+        // The root may use file:///… while a host returns a native path for
+        // dependencies. Ask that same host to canonicalize the root location.
+        auto self = resolveDraftDependency({memberKind, std::string(sourceUri),
+            std::string(sourceUri), "/metadata/library_membership"}, resolver);
+        if (self.state != DraftDependencyState::Present || self.canonicalUri != actual.canonicalUri) {
+            fail("library.member_location", "The manifest identifies a different file at '" + member->path + "'.");
+            return result;
+        }
+    }
+    result.library = std::move(library);
+    return result;
+}
+
 namespace {
 using Json=source::JsonValue;
 namespace cj=canonical_json;
@@ -126,10 +175,95 @@ struct Projection {
     std::map<std::string,Frozen> frozen;
     std::map<std::string,DraftSubFrogFrozenSource> frozenTypes;
     std::map<std::string,DraftSubFrogFrozenSource> frozenFamilies;
+    std::map<std::string,DraftSubFrogFrozenSource> frozenLibraries;
     std::optional<CapturedClassProgram> classes;
     std::size_t bytes=0,invocations=0;
     std::set<std::string> reserved;
     std::string rootKey;
+
+    DraftLibraryMemberResolution verifiedLibraryMember(const LibraryMembership &owner,
+        const std::string &memberUri, LibraryMemberKind kind, std::string_view targetId,
+        const std::string &callerUri, const std::string &pointer, const std::string &callsite) {
+        auto verified = resolveDraftLibraryMember(owner, memberUri, kind, targetId, input.resolver);
+        if (!verified.library)
+            refuse(verified.code, callerUri, pointer, verified.message, callsite, false, DocumentDiagnosticDomain::Dependency);
+        const auto &manifest = verified.manifest;
+        if (const auto previous = frozenLibraries.find(manifest.canonicalUri); previous != frozenLibraries.end()) {
+            if (previous->second.source.sha256 != manifest.sha256)
+                refuse("library.owner_changed", callerUri, pointer, "The library changed while resolving the program.", callsite);
+        } else {
+            if (frozen.size() + frozenFamilies.size() + frozenLibraries.size() >= maximumPrograms ||
+                manifest.bytes->size() > maximumClosureBytes - bytes)
+                refuse("subfrog.dependency.limit", callerUri, pointer, "The library exceeds the dependency budget.", callsite);
+            bytes += manifest.bytes->size();
+            frozenLibraries.emplace(manifest.canonicalUri, DraftSubFrogFrozenSource{manifest, {}});
+        }
+        return verified;
+    }
+
+    struct MembershipSource {
+        LibraryMembership owner;
+        std::string uri, targetId;
+        LibraryMemberKind kind;
+    };
+    std::optional<MembershipSource> classMembership(std::string_view classId) const {
+        const auto *declaration = classes->classes.hierarchy->findClass(classId);
+        if (!declaration || !declaration->libraryMembership) return {};
+        const auto &defs = classes->classes.definitions;
+        const auto origin = std::find_if(defs.begin(), defs.end(), [&](const auto &d){return d.identity == classId;});
+        if (origin == defs.end()) return {};
+        return MembershipSource{*declaration->libraryMembership, origin->canonicalUri, declaration->id, LibraryMemberKind::Class};
+    }
+    std::optional<MembershipSource> sourceMembership(const FrogDraftData &doc, const DraftDependencyResult &source) const {
+        if (const auto &owner = doc.properties.metadata.libraryMembership)
+            return MembershipSource{*owner, source.canonicalUri, owner->memberId, LibraryMemberKind::Frog};
+        if (classes) if (const auto actual = classes->attributeMember(source.canonicalUri,source.sha256))
+            return classMembership(actual->classId);
+        return {};
+    }
+    void checkLibraryAccess(const MembershipSource &subject, const FrogDraftData &caller,
+        const DraftDependencyResult &source, const std::string &pointer, const std::string &callId,
+        const LibraryMemberCall *expected = nullptr) {
+        const auto &uri=source.canonicalUri;
+        auto target = verifiedLibraryMember(subject.owner, subject.uri, subject.kind, subject.targetId, uri, pointer, callId);
+        auto *member = findLibraryMember(*target.library, subject.owner.memberId);
+        if (expected && expected->exportId != member->exportId)
+            refuse("library.export_identity", uri, pointer, "The declared export differs from the original call.", callId);
+        std::optional<DraftLibraryMemberResolution> callerOwner;
+        if (const auto identity = sourceMembership(caller,source))
+            callerOwner = verifiedLibraryMember(identity->owner, identity->uri, identity->kind, identity->targetId, uri, pointer, callId);
+        std::set<std::string> visited;
+        for (;;) {
+            if (!visited.insert(target.manifest.canonicalUri).second || visited.size() > maximumDepth)
+                refuse("library.owner_cycle", uri, pointer, "Library ownership is cyclic or exceeds the nesting limit.", callId);
+            if (callerOwner && callerOwner->manifest.canonicalUri == target.manifest.canonicalUri) return;
+            const std::string_view callerId = callerOwner && callerOwner->library->id != target.library->id ?
+                std::string_view(callerOwner->library->id) : std::string_view{};
+            if (!libraryAllowsCall(*target.library, *member, callerId)) {
+                const auto effective = libraryEffectiveScope(*target.library, *member);
+                const auto *folder = findLibraryMember(*target.library, effective.folderId);
+                refuse("library.access_denied", uri, pointer, target.library->name + "/" + member->name +
+                    " has " + std::string(libraryScopeName(effective.scope)) + " access" +
+                    (folder ? " from folder '" + folder->name + "'" : "") + ".", callId);
+            }
+            if (!target.library->owner) return;
+            const auto parent = *target.library->owner;
+            target = verifiedLibraryMember(parent, target.manifest.canonicalUri, LibraryMemberKind::Library,
+                target.library->id, uri, pointer, callId);
+            member = findLibraryMember(*target.library, parent.memberId);
+        }
+    }
+    void checkLibraryCall(const Frozen &caller, const Frozen &callee, const DiagramNode &call,
+        const std::string &pointer) {
+        const auto membership = sourceMembership(callee.active,callee.source.source);
+        const auto &expected = call.libraryMemberCall;
+        if (expected && (!membership || membership->kind != LibraryMemberKind::Frog ||
+            expected->libraryId != membership->owner.libraryId || expected->memberId != membership->owner.memberId))
+            refuse("library.member_identity", caller.source.source.canonicalUri, pointer, "Expected member '" +
+                expected->memberId + "' of library '" + expected->libraryId + "' at '" + call.callDocumentPath + "'.",
+                call.id, false, DocumentDiagnosticDomain::Dependency);
+        if (membership) checkLibraryAccess(*membership,caller.active,caller.source.source,pointer,call.id,expected ? &*expected : nullptr);
+    }
 
     std::string fresh(std::string_view callPath,std::string_view role,std::string_view sourceId) {
         std::string seed;frame(seed,callPath);frame(seed,role);frame(seed,sourceId);
@@ -147,7 +281,7 @@ struct Projection {
         }
         if(source.state!=DraftDependencyState::Present||!source.bytes)
             refuse("subfrog.source.unavailable",uri,"/diagram",source.message.empty()?"The referenced source is unavailable.":source.message,{},false,DocumentDiagnosticDomain::Dependency);
-        if(frozen.size()+frozenFamilies.size()>=maximumPrograms||source.bytes->size()>maximumClosureBytes-bytes)
+        if(frozen.size()+frozenFamilies.size()+frozenLibraries.size()>=maximumPrograms||source.bytes->size()>maximumClosureBytes-bytes)
             refuse("subfrog.dependency.limit",uri,"/diagram","The frozen dependency closure exceeds1024 programs or64MiB.");
         if(source.bytes->empty())refuse("subfrog.source.invalid",uri,"/","A frozen source requires its exact current bytes.");
         bytes+=source.bytes->size();
@@ -159,7 +293,7 @@ struct Projection {
         if(root && normalizedRoot) {
             parsed=*normalizedRoot;
         } else {
-            storage=prepareExecutionStorageSource(*source.bytes,&error);
+            storage=prepareExecutionStorageSource(root ? input.sourceUtf8 : *source.bytes,&error);
             if(!storage)refuse("subfrog.source.invalid",uri,"/storage",error);
             normalized=*storage;
             parsed=readFrogDraftJson(normalized,&error);
@@ -170,7 +304,9 @@ struct Projection {
         }
         const auto &authority=root?*input.rootDocument:*owner;
         const auto untranslated = std::find_if(authority.diagramNodes.begin(), authority.diagramNodes.end(),
-            isUntranslatedLabViewNode);
+            [&](const auto &node) {
+                return isUntranslatedLabViewNode(node) && !isInsideTypeSpecialization(authority.diagramNodes, node);
+            });
         if (untranslated != authority.diagramNodes.end()) {
             SourceIndex index;
             if (const auto *diagram = parsed->member("diagram")) indexSource(*diagram, "/diagram", index);
@@ -179,10 +315,6 @@ struct Projection {
                 path == index.nodes.end() ? "/diagram" : path->second,
                 untranslatedLabViewNodeMessage(*untranslated));
         }
-        auto selected=specializeConditionalDisableData(authority,input.compilationContext);
-        if(!selected.diagnostics.empty()) {
-            const auto &issue=selected.diagnostics.front();refuse(issue.code,uri,"/diagram",issue.message,{},false,issue.incomplete?DocumentDiagnosticDomain::Control:DocumentDiagnosticDomain::Semantics);
-        }
         DraftResolvedTypeDefinitionSource typeDefinitions;
         if(draftHasTypeDefinitionLinks(authority)) {
             typeDefinitions=prepareDraftTypeDefinitionSource(normalized,uri,input.resolver,false,false);
@@ -190,24 +322,26 @@ struct Projection {
                 const auto &issue=typeDefinitions.resolution.diagnostics.front();refuse(issue.code,uri,issue.fieldPath,issue.message,{},false,DocumentDiagnosticDomain::Dependency);
             }
         }
+        std::optional<FrogDraftData> resolvedTypes;
+        if(typeDefinitions.linked) {
+            resolvedTypes=readFrogDraftData(typeDefinitions.sourceUtf8,&error);
+            if(!resolvedTypes)refuse("subfrog.source.invalid",uri,"/",error);
+        }
+        auto selected=specializeConditionalDisableData(resolvedTypes ? *resolvedTypes : authority,input.compilationContext);
+        if(!selected.diagnostics.empty()) {
+            const auto &issue=selected.diagnostics.front();refuse(issue.code,uri,"/diagram",issue.message,{},false,issue.incomplete?DocumentDiagnosticDomain::Control:DocumentDiagnosticDomain::Semantics);
+        }
         if(!(root&&input.rootSourceFieldsValidated)) {
             const bool reusable=!root && source.bytes->size()<=128U*1024U && !typeDefinitions.linked &&
                 !draftHasClasses(authority) && std::none_of(authority.diagramNodes.begin(),authority.diagramNodes.end(),[](const auto &node) {
-                    return node.type=="frog.studio.structures.conditional_disable_structure" || node.type=="frog.studio.structures.disabled_structure";
+                    return node.type=="frog.studio.structures.conditional_disable_structure" || node.type=="frog.studio.structures.disabled_structure" ||
+                        isTypeSpecializationStructure(node);
                 });
             if(!reusable || !validatedCalleeFields().contains(*source.bytes)) {
                 for(const auto &issue:validateCanonicalSubFrogProjectionSource(normalized,selected.document,
-                    typeDefinitions.accepted()&&typeDefinitions.linked))if(issue.blocking)
+                    typeDefinitions.accepted()&&typeDefinitions.linked?&authority:nullptr))if(issue.blocking)
                     refuse(issue.code,uri,issue.path,issue.message,{},issue.domain==DocumentDiagnosticDomain::FrontendCapability,issue.domain);
                 if(reusable)validatedCalleeFields().remember(source.bytes);
-            }
-        }
-        if(typeDefinitions.linked) {
-            auto execution=readFrogDraftData(typeDefinitions.sourceUtf8,&error);
-            if(!execution)refuse("subfrog.source.invalid",uri,"/",error);
-            selected=specializeConditionalDisableData(*execution,input.compilationContext);
-            if(!selected.diagnostics.empty()) {
-                const auto &issue=selected.diagnostics.front();refuse(issue.code,uri,"/diagram",issue.message,{},false,issue.incomplete?DocumentDiagnosticDomain::Control:DocumentDiagnosticDomain::Semantics);
             }
         }
         std::map<std::string,std::string,std::less<>> classOrigins;
@@ -217,6 +351,11 @@ struct Projection {
         if(draftHasClasses(selected.document)) {
             if(!classes)refuse("class.closure_required",uri,"/classes","The root program must explicitly capture its class closure.");
             if(const auto *diagram=parsed->member("diagram"))indexSource(*diagram,"/diagram",originalIndex);
+            for (const auto &n : selected.document.diagramNodes) if (n.classOperation) {
+                if (const auto owner = classMembership(n.classOperation->owner.id))
+                    checkLibraryAccess(*owner,selected.document,source,
+                        originalIndex.nodes.at(n.id)+"/call/class_operation",n.id);
+            }
             if(selected.document.declaredInterface) {
                 const auto signature=inspectFrogDraftInterface(*selected.document.declaredInterface);
                 for(const auto &p:signature.ports)if(clusterContainsClassValue(p.parsedType.type))
@@ -315,7 +454,7 @@ struct Projection {
             (declaredType&&(declaredType->type!=Json::Type::String||declaredType->string!="frog.studio.frog_call")))
             refuse("subfrog.interface.invalid",source.source.source.canonicalUri,atNode,"The authored call owner differs from its actual model.",callsite);
         const auto &payload=object(node.member("call"),source.source.source.canonicalUri,atNode+"/call",callsite);
-        fields(payload,{"document_path","document_title","icon_svg","ports","polymorphic"},source.source.source.canonicalUri,atNode+"/call",callsite);
+        fields(payload,{"document_path","document_title","icon_svg","ports","polymorphic","library_member"},source.source.source.canonicalUri,atNode+"/call",callsite);
         if ((payload.member("polymorphic") != nullptr) != call.polymorphicFrogSelection.has_value())
             refuse("polymorphic.selection.invalid",source.source.source.canonicalUri,atNode+"/call/polymorphic","The authored polymorphic selection differs from the call.",callsite);
         if(text(payload.member("document_path"))!=call.callDocumentPath)
@@ -348,7 +487,7 @@ struct Projection {
             if (old->second.source.sha256!=source.sha256)
                 refuse("subfrog.source.changed",familyUri,"/","The family changed during dependency capture.",call.id,false,DocumentDiagnosticDomain::Dependency);
         } else {
-            if (frozenFamilies.size()+frozen.size()>=maximumPrograms || source.bytes->size()>maximumClosureBytes-bytes)
+            if (frozenFamilies.size()+frozen.size()+frozenLibraries.size()>=maximumPrograms || source.bytes->size()>maximumClosureBytes-bytes)
                 refuse("subfrog.dependency.limit",familyUri,"/","The family exceeds the frozen dependency budget.",call.id);
             bytes+=source.bytes->size();
             frozenFamilies.emplace(familyUri,DraftSubFrogFrozenSource{source,{}});
@@ -448,9 +587,13 @@ struct Projection {
             // The normal required-input and type checks below validate that wire.
             // An implicit or explicitly named target still needs the callee's owner.
             const auto &control=node.applicationControl;
-            const bool propertyViaReference=control&&control->kind==ApplicationControlKind::Property&&
+            const bool unbound=control&&
                 control->target.kind==ApplicationControlTargetKind::Unbound&&
                 control->target.ownerDocumentId.empty()&&control->target.widgetId.empty();
+            const bool throughReference=unbound&&(control->kind==ApplicationControlKind::Property||
+                control->kind==ApplicationControlKind::ToMoreSpecificClass);
+            const bool referenceConstant=unbound&&control->kind==ApplicationControlKind::Reference&&
+                control->methodId.empty()&&control->parameters.empty()&&control->properties.empty();
             // A call shares the application instance. A child panel or widget still
             // requires its own document identity when projected into its caller.
             const bool sameApplication=control && control->expectedClass=="frog.application" &&
@@ -461,7 +604,7 @@ struct Projection {
                   std::all_of(control->properties.begin(),control->properties.end(),[](const auto &row){
                       return row.memberId=="kind" && row.mode==ApplicationControlPropertyMode::Read;
                   })));
-            if((control&&!propertyViaReference&&!sameApplication)||t=="frog.studio.structures.event_structure"||
+            if((control&&!throughReference&&!referenceConstant&&!sameApplication)||t=="frog.studio.structures.event_structure"||
                 t=="frog.studio.error.build_cluster"||t=="frog.studio.error.translate_code"||t=="frog.studio.error.write_current_call_chain"||
                 t=="frog.studio.path.current_frog_path"||t=="frog.studio.path.default_directory"||
                 t=="frog.studio.path.temporary_directory"||t=="frog.studio.path.application_directory"||
@@ -496,8 +639,51 @@ struct Projection {
             result.edges.emplace(edge.id,DraftSubFrogExecutionIdentity{edge.id,source.source.source.canonicalUri,
                 found==source.index.edges.end()?"/diagram":found->second,{},callPath,found==source.index.edges.end()});
         }
-        for(const auto &node:source.active.diagramNodes) {
-            if(node.type!=kLabViewInvalidMessageNodeType)continue;
+        for(std::size_t index=0;index<source.active.diagramNodes.size();++index) {
+            const auto &node=source.active.diagramNodes[index];
+            const bool readsCallChain=node.type==kCallChainNodeType;
+            if(!readsCallChain && !node.labViewResourceErrorCallChain && node.type!=kLabViewInvalidMessageNodeType)continue;
+            std::vector<std::string> names;
+            std::string callChain;
+            for(auto caller=callers.rbegin();caller!=callers.rend();++caller) {
+                auto name=*caller;
+                if(name.ends_with(".frog"))name.remove_suffix(5);
+                if(name.empty()||name.find_first_of("\r\n")!=name.npos)
+                    refuse(readsCallChain?"structures.call_chain.invalid_name":
+                        node.labViewResourceErrorCallChain?"labview_import.resource_call_chain":"labview_import.invalid_message_call_chain",
+                        source.source.source.canonicalUri,at(source,node),"The active VI has no printable document name.");
+                std::string viName(name);
+                if(!name.ends_with(".vi"))viName+=".vi";
+                if(readsCallChain)names.push_back(std::move(viName));
+                else {
+                    if(!callChain.empty())callChain+='\n';
+                    callChain+=viName;
+                }
+            }
+            if(readsCallChain) {
+                // This is the execution copy for this particular call site.
+                // Keep the authored node and its port in the editable source.
+                auto &literal=result.document.diagramNodes[index];
+                literal.type="frog.studio.string.string_array_constant";
+                literal.paletteCatalogId="array.constant";
+                literal.valueType="string";
+                literal.numericArrayRank=1;
+                literal.numericArrayShape={static_cast<std::uint32_t>(names.size())};
+                literal.numericArrayValues=std::move(names);
+                for(auto &edge:result.document.diagramEdges) {
+                    if(edge.from.nodeId==node.id && edge.from.portId=="call_chain")
+                        edge.from.portId="value";
+                }
+                out.changed=true;
+                continue;
+            }
+            if(node.labViewResourceErrorCallChain) {
+                if(callChain.size()>65535)refuse("labview_import.resource_call_chain",source.source.source.canonicalUri,
+                    at(source,node),"The VI call chain exceeds the synchronization Error source limit.");
+                result.document.diagramNodes[index].labViewResourceErrorCallChain=std::move(callChain);
+                out.changed=true;
+                continue;
+            }
             const auto authoredDriver=std::any_of(source.active.diagramEdges.begin(),source.active.diagramEdges.end(),[&](const auto &edge){
                 return edge.to.nodeId==node.id&&edge.to.portId=="call_chain";
             });
@@ -514,16 +700,7 @@ struct Projection {
             chain.layout=node.layout;
             chain.diagramOwnerStructureId=node.diagramOwnerStructureId;
             chain.diagramOwnerRegionId=node.diagramOwnerRegionId;
-            for(auto caller=callers.rbegin();caller!=callers.rend();++caller) {
-                auto name=*caller;
-                if(name.ends_with(".frog"))name.remove_suffix(5);
-                if(name.empty()||name.find_first_of("\r\n")!=name.npos)
-                    refuse("labview_import.invalid_message_call_chain",source.source.source.canonicalUri,at(source,node),
-                        "The active call has no printable document name for the imported Error Ring.");
-                if(!chain.text.empty())chain.text+='\n';
-                chain.text+=name;
-                if(!name.ends_with(".vi"))chain.text+=".vi";
-            }
+            chain.text=std::move(callChain);
             DiagramEdge wire;
             wire.id=fresh(callPath,"labview_error_chain_wire",node.id);
             wire.from={chain.id,"value"};wire.to={node.id,"call_chain"};
@@ -582,6 +759,7 @@ struct Projection {
                 resolveFamilyCall(call,result.document,source,pointer,ancestry):
                 resolve(call.callDocumentPath,source.source.source.canonicalUri,source.source.source.canonicalUri,pointer+"/call/document_path",callId);
             auto &callee=load(resolution);
+            checkLibraryCall(source,callee,call,pointer+"/call");
             const auto nominal=source.nominalCalls.find(call.id);
             if(nominal==source.nominalCalls.end() ? !callee.nominalPorts.empty() : nominal->second!=callee.nominalPorts)
                 refuse("subfrog.interface.type_mismatch",source.source.source.canonicalUri,pointer+"/call/ports",
@@ -604,8 +782,14 @@ struct Projection {
                 refuse("subfrog.interface.invalid",source.source.source.canonicalUri,pointer+"/call/ports","The callee has no independently declared source interface; widget names or positions cannot create one.",callId,true);
             const auto &rawInterface=object(callee.raw.member("interface"),callee.source.source.canonicalUri,"/interface",callId);
             fields(rawInterface,{"inputs","outputs","map"},callee.source.source.canonicalUri,"/interface",callId);
+            std::map<std::string,std::string> bindingOrigins;
             for(const auto side:{"inputs","outputs"})if(const auto *entries=rawInterface.member(side);entries&&entries->type==Json::Type::Array)
-                for(std::size_t i=0;i<entries->array.size();++i)fields(entries->array[i],{"id","type","name","label","connection"},callee.source.source.canonicalUri,std::string("/interface/")+side+"/"+std::to_string(i),callId);
+                for(std::size_t i=0;i<entries->array.size();++i) {
+                    const auto &port=entries->array[i];
+                    fields(port,{"id","type","name","label","connection","binding_origin"},callee.source.source.canonicalUri,std::string("/interface/")+side+"/"+std::to_string(i),callId);
+                    if(const auto *origin=port.member("binding_origin"))
+                        bindingOrigins.emplace(text(port.member("id")),text(origin));
+                }
             const auto declaration=inspectFrogDraftInterface(*callee.active.declaredInterface);
             if(!declaration.inspectable||!declaration.contractValid)
                 refuse("subfrog.interface.invalid",callee.source.source.canonicalUri,"/interface","The callee interface declaration is malformed or ambiguous.",callId);
@@ -637,6 +821,9 @@ struct Projection {
                     }
                 }
                 if(!b.widget)refuse("subfrog.interface.binding_missing",callee.source.source.canonicalUri,declared.sourcePath,"No explicit widget binding implements this declared port.",callId,true);
+                if(const auto origin=bindingOrigins.find(declared.id);origin!=bindingOrigins.end() && origin->second!="widget."+b.widget->instanceId+".value")
+                    refuse("subfrog.interface.invalid",callee.source.source.canonicalUri,declared.sourcePath+"/binding_origin",
+                        "The declared binding origin does not name this port's bound widget.",callId);
                 const auto schema=binding::widgetType(*b.widget);
                 if(!schema.valid()||!schema.type.known()||schema.type.canonical()!=declared.parsedType.type.canonical())
                     refuse("subfrog.interface.type_mismatch",callee.source.source.canonicalUri,declared.sourcePath,"The bound widget's complete type contradicts its declaration.",callId);
@@ -919,12 +1106,35 @@ DraftSubFrogExecutionProjection projectPreparedSubFrogExecution(const DraftSubFr
         out.document=*input.rootDocument;
         // An unchanged root without calls needs no disk reference, closure or
         // extra dialect admission. Ordinary preparation remains its owner.
-        if(!draftHasClasses(out.document)&&std::none_of(out.document.diagramNodes.begin(),out.document.diagramNodes.end(),[](const auto &n){
-            return n.kind=="frog_call"||n.type==kLabViewInvalidMessageNodeType;
-        }))return out;
+        if(!draftHasClasses(out.document)&&std::none_of(out.document.diagramNodes.begin(),out.document.diagramNodes.end(),needsCallContextProjection))return out;
         Projection projection{input,out,normalizedRoot};
+        const auto rootBytes = input.authoredRoot ? input.authoredRoot :
+            std::make_shared<const std::string>(input.sourceUtf8);
+        const auto rootDigest = hashing::sha256Hex(*rootBytes);
         if(draftHasClasses(out.document)) {
-            projection.classes=captureDraftClassProgram(out.document,input.sourceUri,input.resolver);
+            // A declared member can be the root of Studio's current Run. The
+            // class resolver attests the location and the member capture checks
+            // the identity and connector against the owning .fclass.
+            std::optional<DraftDependencyResult> rootLocation;
+            const auto classResolver = [&](const DraftDependencyRequest &request) {
+                auto result = input.resolver ? input.resolver(request) : DraftDependencyResult{};
+                if (!out.document.properties.classSource.member || request.kind != DraftDependencyKind::Source ||
+                    result.state != DraftDependencyState::Present) return result;
+                if (result.canonicalUri != input.sourceUri) {
+                    if (!rootLocation)
+                        rootLocation = resolveDraftDependency({DraftDependencyKind::Source, input.sourceUri,
+                            input.sourceUri, "/class_member"}, input.resolver);
+                    if (rootLocation->state != DraftDependencyState::Present ||
+                        result.canonicalUri != rootLocation->canonicalUri) return result;
+                }
+                result.canonicalUri = input.sourceUri;
+                if (result.version == "sha256:" + result.sha256)
+                    result.version = "sha256:" + rootDigest;
+                result.bytes = rootBytes;
+                result.sha256 = rootDigest;
+                return result;
+            };
+            projection.classes=captureDraftClassProgram(out.document,input.sourceUri,classResolver);
             if(!projection.classes->accepted()) {
                 const auto &issues=projection.classes->classes.issues.empty()?projection.classes->issues:projection.classes->classes.issues;
                 if(issues.empty())refuse("class.capture_incomplete",input.sourceUri,"/classes","The class/member capture did not establish a complete closure.");
@@ -932,8 +1142,7 @@ DraftSubFrogExecutionProjection projectPreparedSubFrogExecution(const DraftSubFr
             }
         }
         projection.rootKey=input.sourceUri;
-        DraftDependencyResult rootSource{DraftDependencyState::Present,input.sourceUri,{}, {},
-            hashing::sha256Hex(input.sourceUtf8),std::make_shared<const std::string>(input.sourceUtf8),{}};
+        DraftDependencyResult rootSource{DraftDependencyState::Present,input.sourceUri,{}, {},rootDigest,rootBytes,{}};
         auto &root=projection.retain(std::move(rootSource),true);
         for(const auto &node:root.active.diagramNodes)projection.reserved.insert(node.id);
         for(const auto &edge:root.active.diagramEdges)projection.reserved.insert(edge.id);
@@ -956,6 +1165,12 @@ DraftSubFrogExecutionProjection projectPreparedSubFrogExecution(const DraftSubFr
         }
         for(const auto &[key,entry]:projection.frozenFamilies) {
             out.frozenSources.push_back(entry);frame(digest,key);frame(digest,entry.source.sha256);frame(digest,entry.source.identity);frame(digest,entry.source.version);
+        }
+        for (const auto &[key, entry] : projection.frozenLibraries) {
+            out.frozenSources.push_back(entry);
+            frame(digest, "project-library");
+            frame(digest, key);
+            frame(digest, entry.source.sha256);
         }
         if(projection.classes) {
             std::map<std::string,DraftDependencyResult,std::less<>> closure;

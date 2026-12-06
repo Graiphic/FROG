@@ -21,6 +21,9 @@ constexpr std::array ownedContracts{
     std::pair<std::string_view,std::string_view>{"array.reshape","frog.studio.array.reshape.owned.v1"},
     std::pair<std::string_view,std::string_view>{"array.sort_1d","frog.studio.array.sort_1d.owned.v1"},
     std::pair<std::string_view,std::string_view>{"array.reverse_1d","frog.studio.array.reverse_1d.owned.v1"},
+    std::pair<std::string_view,std::string_view>{"array.labview_shuffle","frog.studio.array.labview_shuffle.owned.v1"},
+    std::pair<std::string_view,std::string_view>{"array.labview_remove_duplicates_1d","frog.studio.array.labview_remove_duplicates_1d.owned.v1"},
+    std::pair<std::string_view,std::string_view>{"array.labview_sort_2d","frog.studio.array.labview_sort_2d.owned.v1"},
     std::pair<std::string_view,std::string_view>{"array.search_1d","frog.studio.array.search_1d.owned.v1"},
     std::pair<std::string_view,std::string_view>{"array.split_1d","frog.studio.array.split_1d.owned.v1"},
     std::pair<std::string_view,std::string_view>{"array.rotate_1d","frog.studio.array.rotate_1d.owned.v1"},
@@ -41,6 +44,8 @@ constexpr std::array ownedContracts{
     std::pair<std::string_view,std::string_view>{"array.matrix.set_subset","frog.studio.array.matrix.set_subset.owned.v1"},
     std::pair<std::string_view,std::string_view>{"array.conversion.spreadsheet_string_to_array","frog.studio.array.conversion.spreadsheet_string_to_array.owned.v1"},
     std::pair<std::string_view,std::string_view>{"array.conversion.array_to_spreadsheet_string","frog.studio.array.conversion.array_to_spreadsheet_string.owned.v1"},
+    std::pair<std::string_view,std::string_view>{"cluster.build_array","frog.studio.cluster.build_array.owned.v1"},
+    std::pair<std::string_view,std::string_view>{"cluster.index_build_array","frog.studio.cluster.index_build_array.owned.v1"},
     std::pair<std::string_view,std::string_view>{"array.conversion.array_to_cluster","frog.studio.array.conversion.array_to_cluster.owned.v1"},
     std::pair<std::string_view,std::string_view>{"array.conversion.cluster_to_array","frog.studio.array.conversion.cluster_to_array.owned.v1"}};
 constexpr auto ownedIds=[] {std::array<std::string_view,ownedContracts.size()+4> ids{};for(std::size_t i=0;i<ownedContracts.size();++i)ids[i]=ownedContracts[i].second;ids[ownedContracts.size()]=canonicalArrayBuildOwnedId;ids[ownedContracts.size()+1]=canonicalArrayConcatenateOwnedId;ids[ownedContracts.size()+2]=canonicalArrayIndexExtendedId;ids[ownedContracts.size()+3]=canonicalMatrixBuildRowsId;return ids;}();

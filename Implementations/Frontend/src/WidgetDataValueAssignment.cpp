@@ -94,6 +94,8 @@ std::optional<values::Tree> project(const WidgetInstance &root,bool incoming,Pre
         values::Node node;node.type=parsed.type;
         node.graphFamily=isWaveformGraphWidget(widget);
         node.scalar={widget.initialValue,widget.numericValue,widget.booleanValue,widget.supportTextValue};
+        node.scalar.pathNotAPath=widget.pathNotAPath;
+        node.scalar.fixedPointOverflow=widget.numericFixedPointOverflow;
         if(widget.referenceValue) {
             node.scalar.referenceEnvelope=preparation.referenceEnvelopes.size();
             preparation.referenceEnvelopes.push_back(*widget.referenceValue);
@@ -227,6 +229,9 @@ bool apply(WidgetInstance &target,const values::Tree &tree,std::size_t index,con
         }
         target.initialValue=value.scalar.initialValue;target.numericValue=value.scalar.numericValue;
         target.booleanValue=value.scalar.booleanValue;target.supportTextValue=value.scalar.supportTextValue;
+        target.pathNotAPath=value.scalar.pathNotAPath;
+        if (target.numericFixedPointOverflow.has_value())
+            target.numericFixedPointOverflow=value.scalar.fixedPointOverflow.value_or(false);
         if(target.classId==kReferenceWidgetClass) {
             if(value.scalar.referenceEnvelope) {
                 if(*value.scalar.referenceEnvelope>=preparation.referenceEnvelopes.size())return false;

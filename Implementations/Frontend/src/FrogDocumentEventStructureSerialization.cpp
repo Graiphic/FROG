@@ -137,6 +137,10 @@ std::string serializeEventStructureProperties(
             output << "\"studio_event_vkey_encoding\": \"enum-v1\",\n";
             appendIndent(output, indent + 2);
         }
+        if (eventCase.eventDataFieldsFollowSchema) {
+            output << "\"studio_event_selected_fields_version\": \"schema-v1\",\n";
+            appendIndent(output, indent + 2);
+        }
         output << "\"event_data_fields\": [";
         for (std::size_t field = 0U; field < eventCase.eventDataFields.size(); ++field) {
             if (field > 0U) output << ", ";

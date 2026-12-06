@@ -1,4 +1,5 @@
 #include "frog_native_engine/TypeDefinitionSemantics.hpp"
+#include "frog_native_engine/ProjectLibrary.hpp"
 #include "frog_native_engine/FrogDraftData.hpp"
 #include "frog_native_engine/ContainedWidgetSchemaMetadata.hpp"
 #include "frog_native_engine/WidgetBindingType.hpp"
@@ -608,6 +609,10 @@ std::string serializeTypeDefinition(const TypeDefinitionDocument &document,std::
     std::ostringstream out;out<<"{\n";stringField(out,"format",kTypeDefinitionFormat);out<<"  \"draft_revision\": "<<(hasChildren?2:1)<<",\n";
     stringField(out,"id",document.id);stringField(out,"name",document.name);out<<"  \"revision\": "<<document.revision<<",\n";
     stringField(out,"icon_svg",document.iconSvgText);
+    if (document.libraryMembership) {
+        try { out << "  \"library_membership\": " << jsonText(libraryMembershipJson(*document.libraryMembership)) << ",\n"; }
+        catch (const std::invalid_argument &e) { errorText(error,e.what()); return {}; }
+    }
     if(hasChildren)stringField(out,"tab_root_id",root.instanceId);
     out<<(hasChildren?"  \"tab_panel\": ":"  \"root\": ")<<payload<<"\n}\n";
     if(out.tellp()>static_cast<std::streamoff>(kMaximumFrogDocumentBytes)) {
@@ -622,6 +627,7 @@ std::optional<TypeDefinitionDocument> deserializeTypeDefinition(std::string_view
         errorText(error,"Unsupported Type Definition document format or revision.");return {};
     }
     TypeDefinitionDocument document;document.id=stringValue(*json,"id");document.name=stringValue(*json,"name");document.iconSvgText=stringValue(*json,"icon_svg");
+    if (!readLibraryMembership(*json,document.libraryMembership,error)) return {};
     const auto revision=revisionValue(*json,"revision");
     const auto *stored=json->member(format==2?"tab_panel":"root");
     if(!stored || stored->type!=JsonValue::Type::Object){errorText(error,"Missing Type Definition widget payload.");return {};}

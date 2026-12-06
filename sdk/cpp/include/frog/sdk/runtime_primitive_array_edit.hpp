@@ -57,6 +57,33 @@ class RuntimePrimitiveArrayEdit final {
     std::uint32_t length_=0;
     RuntimePrimitiveArrayEdit()=default;
 public:
+    static std::optional<std::size_t> budgetBytes(const ValueType &type,std::size_t count) noexcept {
+        const auto width=compound_detail::packedNumericWidth(storageKind(type.elementType));
+        if(type.category!=ValueCategory::Array||!width)return {};
+        const auto overhead=64+3*type.canonicalName.size();
+        const auto genericCells=type.elementType=="bool" ?
+            RuntimeIpeValue::booleanGenericCapacity(count) : count;
+        if(genericCells>(SIZE_MAX-overhead)/sizeof(RuntimeValue))return {};
+        const auto genericBytes=genericCells*sizeof(RuntimeValue);
+        if(count>(SIZE_MAX-overhead-genericBytes)/width)return {};
+        return overhead+genericBytes+count*width;
+    }
+
+    // A substantial immutable prefix can share the input's lease. A small
+    // result gets a fresh allocation so it cannot pin an oversized backing.
+    static std::optional<RuntimeValue> sharedIntegerPrefix(const RuntimeIpeValue &source,
+        const ValueType &type,const RuntimeValueOwner &owner,std::uint32_t count,std::size_t budget) {
+        if (!source.sealedArrayFor(type,&owner) || !source.packedCells() || source.shape().size()!=1 ||
+            (type.elementType!="i32" && type.elementType!="i16") || !count || count>source.elementCount()) return {};
+        const auto capacity=source.arrayStorageCapacity();
+        const auto overhead=budgetBytes(type,0);
+        if (count<capacity/4+std::size_t(capacity%4!=0) || !overhead || *overhead>budget ||
+            source.arrayStorageBudgetBytes()>budget-*overhead) return {};
+        const std::array shape{count};
+        return RuntimeValue{std::shared_ptr<const CompoundRuntimeValue>{new RuntimeIpeValue(
+            source.appendMetadata_,source.appendStorage_,shape,count,0,0)}};
+    }
+
     FROG_ARRAY_EDIT_NOINLINE static std::unique_ptr<RuntimePrimitiveArrayEdit> begin(const RuntimeIpeValue &source,
         const ValueType &type,const RuntimeValueOwner &owner,std::size_t availableBytes,RuntimePrimitiveArrayPool &pool) {
         if(!runtimeValueOwnerValid(owner)||!source.sealedArrayFor(type,&owner)||!source.packedCells())return {};
@@ -68,7 +95,7 @@ public:
         using K=compound_detail::PackedNumericKind;
         if(outputType.category!=ValueCategory::Array||outputShape.empty()||outputShape.size()>16||
             outputType.rank!=outputShape.size()||!runtimeValueOwnerValid(owner))return {};
-        const auto kind=compound_detail::packedNumericKind(outputType.elementType);
+        const auto kind=storageKind(outputType.elementType);
         const auto n=array_detail::elementCount(outputShape);
         if(kind==K::None||!n)return {};
         const auto element=valueTypeFromCanonicalName(outputType.elementType);
@@ -79,8 +106,13 @@ public:
         return beginDraft(std::move(metadata),outputShape,*n,kind,availableBytes,pool);
     }
     template<class T> std::span<T> numeric()noexcept {
-        auto *cells=draft_?std::get_if<std::vector<T>>(&draft_->numeric):nullptr;
+        auto *cells=draft_&&metadata_->element.category!=ValueCategory::Boolean?
+            std::get_if<std::vector<T>>(&draft_->numeric):nullptr;
         return cells?std::span<T>(*cells):std::span<T>{};
+    }
+    std::span<std::uint8_t> boolean() noexcept {
+        if(!draft_ || metadata_->element.category!=ValueCategory::Boolean)return {};
+        return std::get<std::vector<std::uint8_t>>(draft_->numeric);
     }
     std::span<float> f32()noexcept{return numeric<float>();}
     std::span<double> f64()noexcept{return numeric<double>();}
@@ -91,22 +123,27 @@ public:
         std::uint32_t invalid32=0;std::uint64_t invalid64=0;
         for(const auto x:f32())invalid32|=(std::bit_cast<std::uint32_t>(x)&UINT32_C(0x7f800000))==UINT32_C(0x7f800000);
         for(const auto x:f64())invalid64|=(std::bit_cast<std::uint64_t>(x)&UINT64_C(0x7ff0000000000000))==UINT64_C(0x7ff0000000000000);
-        if(invalid32||invalid64)return {};
+        if(invalid32||invalid64||std::ranges::any_of(boolean(),[](std::uint8_t cell){return cell>1;}))return {};
         return sealWrittenFinite();
     }
 private:
+    static auto storageKind(std::string_view type) noexcept -> compound_detail::PackedNumericKind {
+        return type=="bool" ? compound_detail::PackedNumericKind::U8 : compound_detail::packedNumericKind(type);
+    }
     static std::unique_ptr<RuntimePrimitiveArrayEdit> beginDraft(
         std::shared_ptr<const RuntimeIpeValue::AppendMetadata> metadata,std::span<const std::uint32_t> shape,
         std::size_t n,compound_detail::PackedNumericKind kind,std::size_t availableBytes,RuntimePrimitiveArrayPool &pool) {
-        const auto overhead=64+metadata->type.size()*3;
-        if(overhead>availableBytes||n>(availableBytes-overhead)/64)return {};
+        const auto reservation=budgetBytes(metadata->physical,n);
+        if(!reservation||*reservation>availableBytes)return {};
         auto edit=std::unique_ptr<RuntimePrimitiveArrayEdit>(new RuntimePrimitiveArrayEdit);
         edit->pool_=pool.state_;edit->metadata_=std::move(metadata);edit->length_=static_cast<std::uint32_t>(n);
         std::copy(shape.begin(),shape.end(),edit->shape_.begin());
         edit->rank_=shape.size();
         {std::lock_guard lock(edit->pool_->mutex);
             auto &free=edit->pool_->free;
-            const auto found=std::find_if(free.begin(),free.end(),[&](const auto &s){return s->capacity()==n&&s->kind==kind;});
+            const auto found=std::find_if(free.begin(),free.end(),[&](const auto &s){return s->capacity()==n&&s->kind==kind &&
+                (edit->metadata_->element.category!=ValueCategory::Boolean ||
+                 !s->genericReady.load(std::memory_order_relaxed) || RuntimeIpeValue::booleanGenericCapacity(n));});
             if(found!=free.end()){edit->draft_=std::move(*found);free.erase(found);edit->pool_->cachedBytes.fetch_sub(RuntimePrimitiveArrayPool::State::bytes(*edit->draft_),std::memory_order_relaxed);++edit->pool_->reuses;}
             else {
                 // Retire one obsolete size/representation rather than leaving
@@ -114,7 +151,7 @@ private:
                 if(free.size()==2){edit->pool_->cachedBytes.fetch_sub(RuntimePrimitiveArrayPool::State::bytes(*free.back()),std::memory_order_relaxed);free.pop_back();}
                 edit->draft_=std::make_unique<Storage>(n,kind);++edit->pool_->allocations;
             }
-            if(edit->pool_->cachedBytes.load(std::memory_order_relaxed)>availableBytes-overhead-n*64){free.clear();edit->pool_->cachedBytes.store(0,std::memory_order_relaxed);}
+            if(edit->pool_->cachedBytes.load(std::memory_order_relaxed)>availableBytes-*reservation){free.clear();edit->pool_->cachedBytes.store(0,std::memory_order_relaxed);}
         }
         // No reader remains when a recycled allocation is acquired. Invalidate
         // its optional compatibility projection before publishing a new value.

@@ -295,7 +295,10 @@ inline double reshapeArrayHeight(unsigned count) noexcept { return ReshapeArrayV
 inline double reshapeArrayDimensionY(unsigned dimension) noexcept { return ReshapeArrayVisualLayout::dimensionY(dimension); }
 
 enum class ArrayPaletteKind { None, Initialize, Interleave, Decimate, BuildMatrix,
-    GetDiagonal, GetElements, GetSubset, SetDiagonal, SetElements, SetSubset };
+    GetDiagonal, GetElements, GetSubset, SetDiagonal, SetElements, SetSubset, Einsum };
+inline bool isMatrixArrayPalette(ArrayPaletteKind kind) {
+    return kind >= ArrayPaletteKind::BuildMatrix && kind <= ArrayPaletteKind::SetSubset;
+}
 
 inline std::string_view arrayPaletteId(std::string_view id) {
     if(id.starts_with("frog.studio.")) id.remove_prefix(12);
@@ -307,6 +310,7 @@ inline ArrayPaletteKind arrayPaletteKind(std::string_view id) {
     if(id=="array.initialize") return ArrayPaletteKind::Initialize;
     if(id=="array.interleave_1d") return ArrayPaletteKind::Interleave;
     if(id=="array.decimate_1d") return ArrayPaletteKind::Decimate;
+    if(id=="array.tensor.einsum" || id=="frog.core.tensor.einsum.v1") return ArrayPaletteKind::Einsum;
     if(id=="array.matrix.build") return ArrayPaletteKind::BuildMatrix;
     if(id=="array.matrix.get_diagonal") return ArrayPaletteKind::GetDiagonal;
     if(id=="array.matrix.get_elements") return ArrayPaletteKind::GetElements;
@@ -516,7 +520,9 @@ inline unsigned arrayPaletteGroupRows(ArrayPaletteKind k) {
     }
 }
 
-inline bool arrayPaletteGrouped(ArrayPaletteKind k) { return k>=ArrayPaletteKind::GetDiagonal; }
+inline bool arrayPaletteGrouped(ArrayPaletteKind k) {
+    return k>=ArrayPaletteKind::GetDiagonal && isMatrixArrayPalette(k);
+}
 
 inline bool arrayPaletteStrip(ArrayPaletteKind k) { return k==ArrayPaletteKind::Interleave || k==ArrayPaletteKind::Decimate; }
 
@@ -566,6 +572,7 @@ inline double arrayPalettePitch(std::string_view type) {
 
 inline double arrayPaletteHeight(std::string_view type,unsigned terminals) {
     const auto k=arrayPaletteKind(type);
+    if(k==ArrayPaletteKind::Einsum) return 34.0+18.0*arrayPaletteCount(type,terminals);
     if(k==ArrayPaletteKind::BuildMatrix) return BuildMatrixVisualLayout::height(arrayPaletteCount(type,terminals));
     if(k==ArrayPaletteKind::GetDiagonal || k==ArrayPaletteKind::GetElements)
         return GetMatrixDiagonalVisualLayout::height(arrayPaletteCount(type,terminals));
@@ -590,7 +597,12 @@ inline std::vector<ArrayPalettePort> arrayPalettePorts(std::string_view type,uns
         ports.push_back({id.empty()?arrayPaletteGroupId(base,group):std::move(id),base,output,group,y});
     };
     if(k==ArrayPaletteKind::None) return ports;
-    if(k==ArrayPaletteKind::Initialize) {
+    if(k==ArrayPaletteKind::Einsum) {
+        add("equation",false,0,15);
+        for(unsigned i=0;i<count;++i)
+            add("data",false,i,33+18*i,i?"data_"+std::to_string(i+1):"data");
+        add("result",true,0,arrayPaletteHeight(type,terminals)/2);
+    } else if(k==ArrayPaletteKind::Initialize) {
         add("element",false,0,InitializeArrayVisualLayout::elementY); add("result",true,0,InitializeArrayVisualLayout::resultY);
         for(unsigned i=0;i<count;++i) add("size",false,i,InitializeArrayVisualLayout::sizeY(i),i?"input_"+std::to_string(i+2):"size");
     } else if(k==ArrayPaletteKind::BuildMatrix) {
@@ -694,6 +706,13 @@ inline std::optional<ArrayPalettePort> arrayPaletteDeclaredPort(std::string_view
         if(p.ec!=std::errc{} || p.ptr!=suffix.data()+suffix.size() || n<3 || n>limit) return {};
         return n;
     };
+    if(k==ArrayPaletteKind::Einsum) {
+        if(id=="equation" || id=="result") return make(id,id=="result");
+        if(id=="data") return make("data",false,0,33);
+        if(id=="data_2") return make("data",false,1,51);
+        if(const auto n=ordinal("data_",32)) return make("data",false,*n-1,33+18*(*n-1));
+        return {};
+    }
     if(k==ArrayPaletteKind::Initialize) {
         if(id=="element" || id=="result") return make(id,id=="result",0,
             id=="element"?InitializeArrayVisualLayout::elementY:InitializeArrayVisualLayout::resultY);

@@ -820,7 +820,7 @@ struct Migration {
                 key!="structure_type"&&key!="boundary"&&key!="structure_terminals"&&key!="structure_tunnels"&&key!="regions"&&key!="palette_catalog_id"&&
                 !(nativeCall&&nativeCallDraft7&&key=="studio_native_call")&&!(objectDraft&&key=="studio_application_control")&&
                 !(key=="comparison_aggregates"&&comparisonElements)&&key!="hidden"&&key!="locked"&&key!="group"&&key!="font"&&key!="display_format"&&key!="constant_text_bounds_automatic"&&key!="binding_profile"&&key!="case_profile"&&
-                key!="structure_auto_grow"&&key!="structure_subdiagram_label_border_rgb"&&
+                key!="structure_auto_grow"&&key!="structure_exclude_from_cleanup"&&key!="structure_subdiagram_label_border_rgb"&&
                 !(owned&&(key=="constant_owner_node_id"||key=="constant_field_id"||key=="constant_field_order"))&&
                 !((owned||authoredTextLiteral(n)=="string")&&!authoredTextLiteral(n).empty()&&key=="string_constant")&&
                 !(canonicalStringMigrationIdentity(n.member("type")&&n.member("type")->type==Json::Type::String?n.member("type")->string:"").size()&&key=="string_function_terminals")&&

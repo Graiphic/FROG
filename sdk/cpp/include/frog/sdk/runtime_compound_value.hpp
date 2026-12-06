@@ -13,6 +13,7 @@
 #include <mutex>
 #include <atomic>
 #include <type_traits>
+#include <stdexcept>
 
 namespace frog::sdk::runtime {
 
@@ -149,13 +150,23 @@ public:
     bool packedF32()const noexcept{return appendStorage_&&appendStorage_->kind==compound_detail::PackedNumericKind::F32;}
     bool packedNumeric()const noexcept{return packedF64()||packedF32();}
     bool packedI32()const noexcept{return appendStorage_&&appendStorage_->kind==compound_detail::PackedNumericKind::I32;}
-    bool packedCells()const noexcept{return appendStorage_&&appendStorage_->kind!=compound_detail::PackedNumericKind::None;}
+    bool packedBoolean()const noexcept {
+        return appendStorage_ && appendStorage_->kind==compound_detail::PackedNumericKind::U8 &&
+            appendMetadata_->element.category==ValueCategory::Boolean;
+    }
+    bool packedCells()const noexcept{return hasPackedStorage()&&!packedBoolean();}
+    std::span<const std::uint8_t> booleanElements()const noexcept {
+        if(!packedBoolean())return {};
+        const auto &cells=std::get<std::vector<std::uint8_t>>(appendStorage_->numeric);
+        return {cells.data(),prefixSize_};
+    }
     template<class T> std::span<const T> numericElements()const noexcept {
-        const auto *cells=appendStorage_?std::get_if<std::vector<T>>(&appendStorage_->numeric):nullptr;
+        const auto *cells=packedCells()?std::get_if<std::vector<T>>(&appendStorage_->numeric):nullptr;
         return cells?std::span<const T>(cells->data(),prefixSize_):std::span<const T>{};
     }
     RuntimeValue numericElement(std::size_t index)const {
         if(index>=elementCount())return {};
+        if(packedBoolean())return booleanElements()[index]!=0;
         if(!packedCells())return elementView_[index];
         return compound_detail::visitPackedNumericKind(appendStorage_->kind,[&]<class T>() -> RuntimeValue {
             if constexpr(std::is_void_v<T>)return {};
@@ -171,7 +182,11 @@ public:
     // Every returned prefix stays immutable; failures propagate to the checked
     // operation boundary rather than returning a fabricated empty Array.
     std::span<const RuntimeValue> elements()const {
-        if(!packedCells())return elementView_;
+        if(!hasPackedStorage())return elementView_;
+        // The large contiguous Bool carrier never reserves or creates a
+        // full variant-cell mirror. Consumers of those values use typed spans.
+        if(packedBoolean() && appendStorage_->capacity() && !booleanGenericCapacity(appendStorage_->capacity()))
+            throw std::length_error("The packed Boolean Array exceeds its generic projection budget.");
         std::lock_guard lock(appendStorage_->mutex);
         if(!appendStorage_->genericReady.load(std::memory_order_relaxed)) {
             std::vector<RuntimeValue> slots(appendStorage_->capacity());
@@ -179,7 +194,11 @@ public:
             appendStorage_->genericReady.store(true,std::memory_order_release);
             if(validation_metrics::active)++validation_metrics::active->materializations;
         }
-        compound_detail::visitPackedNumericKind(appendStorage_->kind,[&]<class T>() {
+        if(packedBoolean()) {
+            const auto cells=booleanElements();
+            for(auto i=appendStorage_->genericUsed;i<prefixSize_;++i)
+                appendStorage_->slots[i]=cells[i]!=0;
+        }else compound_detail::visitPackedNumericKind(appendStorage_->kind,[&]<class T>() {
             if constexpr(!std::is_void_v<T>) {
                 const auto cells=numericElements<T>();
                 for(auto i=appendStorage_->genericUsed;i<prefixSize_;++i)
@@ -201,7 +220,7 @@ public:
     std::size_t arrayStorageCapacity()const noexcept{return appendStorage_?appendStorage_->capacity():values_.capacity();}
     std::size_t arrayStorageBytes()const noexcept {
         if(!appendStorage_)return values_.capacity()*sizeof(RuntimeValue);
-        const auto genericCapacity=!packedCells()||appendStorage_->genericReady.load(std::memory_order_acquire)?
+        const auto genericCapacity=!hasPackedStorage()||appendStorage_->genericReady.load(std::memory_order_acquire)?
             appendStorage_->slots.capacity():0;
         return appendStorage_->physicalBytes()+genericCapacity*sizeof(RuntimeValue);
     }
@@ -210,6 +229,8 @@ public:
     // charge. This remains distinct from currently allocated physical bytes.
     std::size_t arrayStorageBudgetBytes()const noexcept {
         if(!appendStorage_)return values_.capacity()*sizeof(RuntimeValue);
+        if(packedBoolean())
+            return appendStorage_->physicalBytes()+booleanGenericCapacity(appendStorage_->capacity())*sizeof(RuntimeValue);
         const auto genericCapacity=packedCells()?
             (std::max)(appendStorage_->capacity(),appendStorage_->genericReady.load(std::memory_order_acquire)?
                 appendStorage_->slots.capacity():0):appendStorage_->slots.capacity();
@@ -222,7 +243,15 @@ public:
     std::span<const std::pair<RuntimeValue,RuntimeValue>> entries()const noexcept{return entries_;}
     std::int64_t seconds()const noexcept{return seconds_;}
     std::uint64_t fraction()const noexcept{return fraction_;}
+    // Generic consumers historically had a separate 16 MB staging limit.
+    // The reservation is fixed before publication and cannot grow later.
+    static std::size_t booleanGenericCapacity(std::size_t count) noexcept {
+        return count<=16'000'000/64 ? count : 0;
+    }
 private:
+    bool hasPackedStorage()const noexcept {
+        return appendStorage_ && appendStorage_->kind!=compound_detail::PackedNumericKind::None;
+    }
     struct AppendStorage {
         explicit AppendStorage(std::size_t capacity,compound_detail::PackedNumericKind kind)
             :kind(kind),fixedCapacity(capacity),slots(kind==compound_detail::PackedNumericKind::None?capacity:0) {
@@ -263,7 +292,7 @@ private:
         std::span<const std::uint32_t> shape,std::uint32_t length,std::size_t copies,std::size_t allocations)
         :kind_(Kind::Array),seconds_(0),fraction_(0),appendStorage_(std::move(storage)),appendMetadata_(std::move(metadata)),prefixRank_(shape.size()),
         prefixSize_(length),prefixCopies_(copies),storageAllocations_(allocations),
-        elementView_(packedCells()?std::span<const RuntimeValue>{}:std::span<const RuntimeValue>(appendStorage_->slots.data(),length)) {
+        elementView_(hasPackedStorage()?std::span<const RuntimeValue>{}:std::span<const RuntimeValue>(appendStorage_->slots.data(),length)) {
         std::copy(shape.begin(),shape.end(),prefixShape_.begin());
     }
     const Kind kind_;const std::string type_;const RuntimeValueOwner owner_;
@@ -412,6 +441,20 @@ inline bool validate(const RuntimeValue &value, const ValueType &type, const Run
     }
     if (const auto *carrier = std::get_if<std::shared_ptr<const CompoundRuntimeValue>>(&value)) {
         if (!*carrier || (*carrier)->canonicalType() != type.canonicalName) return false;
+        if (const auto *extended = runtimeFloat80(value)) {
+            if (!extended->valid() || (owner && !extended->validForOwner(*owner)) || bytes > 16'000'000 - 10)
+                return false;
+            bytes += 10;
+            return true;
+        }
+        if (const auto *fixed = runtimeFixedPoint(value)) {
+            if (!fixed->valid() || (owner && !fixed->validForOwner(*owner)) || bytes > 16'000'000 - 14)
+                return false;
+            bytes += 14;
+            return true;
+        }
+        if (type.category == ValueCategory::Path)
+            return runtimeIsNotAPath(value) && (!owner || (*carrier)->validForOwner(*owner));
         if (const auto *record = dynamic_cast<const ImmutableRecord *>(carrier->get())) {
             if (type.category != ValueCategory::Cluster) return false;
             for (const auto &field : record->fields())
@@ -433,14 +476,19 @@ inline bool validate(const RuntimeValue &value, const ValueType &type, const Run
     if (!runtimeValueMatches(value, type)) return false;
     if (const auto *number = std::get_if<std::int64_t>(&value)) {
         if (type.bitWidth == 64) return true;
-        if (type.bitWidth != 4 && type.bitWidth != 8 && type.bitWidth != 16 && type.bitWidth != 32) return false;
+        if (type.bitWidth != 2 && type.bitWidth != 4 && type.bitWidth != 8 && type.bitWidth != 16 && type.bitWidth != 32) return false;
         const auto limit = std::int64_t{1} << (type.bitWidth - 1);
         return *number >= -limit && *number < limit;
     }
     if (const auto *number = std::get_if<std::uint64_t>(&value)) {
         if (type.bitWidth == 64) return true;
-        return (type.bitWidth == 4 || type.bitWidth == 8 || type.bitWidth == 16 || type.bitWidth == 32) &&
+        return (type.bitWidth == 2 || type.bitWidth == 4 || type.bitWidth == 8 || type.bitWidth == 16 || type.bitWidth == 32) &&
             *number < (std::uint64_t{1} << type.bitWidth);
+    }
+    if (const auto *number = std::get_if<double>(&value); number && type.bitWidth<32) {
+        const auto *format=frog::semantics::numeric_cast::find(type.canonicalName);
+        return format && frog::semantics::numeric_cast::reducedReal(*format) &&
+            frog::semantics::numeric_cast::exactlyRepresents(*format,*number);
     }
     if (const auto *number = std::get_if<double>(&value))
         // IEEE specials are physical f32/f64 values. Semantic/literal profiles
@@ -449,7 +497,9 @@ inline bool validate(const RuntimeValue &value, const ValueType &type, const Run
         return type.bitWidth == 64 || (type.bitWidth == 32 &&
             (std::isnan(*number) || static_cast<double>(static_cast<float>(*number)) == *number));
     if (const auto *text = std::get_if<std::string>(&value)) {
-        if (text->size() > 1'000'000 || text->size() > 16'000'000 - bytes) return false;
+        // In-memory Strings share the compound payload allowance. The artifact
+        // codec applies its own independent per-String limit when encoding.
+        if (bytes > 16'000'000 || text->size() > 16'000'000 - bytes) return false;
         bytes += text->size();
     }
     return true;
@@ -858,6 +908,15 @@ inline std::string_view runtimeWidgetReferenceSymbol(const RuntimeValue &value) 
     if (left.index() != 6) return left == right;
     const auto &a = std::get<6>(left), &b = std::get<6>(right);
     if (!a || !b || a->canonicalType() != b->canonicalType() || !a->valid() || !b->valid()) return false;
+    if (a->canonicalType() == "path") return runtimeIsNotAPath(left) && runtimeIsNotAPath(right);
+    if (a->canonicalType() == "f80") {
+        const auto *x = runtimeFloat80(left), *y = runtimeFloat80(right);
+        return x && y && x->signExponent() == y->signExponent() && x->significand() == y->significand();
+    }
+    if (a->canonicalType() == "fxp") {
+        const auto *x = runtimeFixedPoint(left), *y = runtimeFixedPoint(right);
+        return x && y && x->format() == y->format() && x->bits() == y->bits() && x->overflow() == y->overflow();
+    }
     if (a->isReference() || b->isReference()) {
         if(a==b)return true;
         const auto *x=runtimeNullReferenceOwner(left),*y=runtimeNullReferenceOwner(right);
@@ -871,6 +930,13 @@ inline std::string_view runtimeWidgetReferenceSymbol(const RuntimeValue &value) 
             !std::equal(ia->shape().begin(),ia->shape().end(),ib->shape().begin(),ib->shape().end())||
             ia->elementCount()!=ib->elementCount()||ia->entries().size()!=ib->entries().size()||
             ia->seconds()!=ib->seconds()||ia->fraction()!=ib->fraction()||ia->payloadSchemaJson()!=ib->payloadSchemaJson())return false;
+        if(ia->packedBoolean() || ib->packedBoolean()) {
+            if(ia->packedBoolean() && ib->packedBoolean())
+                return std::ranges::equal(ia->booleanElements(),ib->booleanElements());
+            for(std::size_t i=0;i<ia->elementCount();++i)
+                if(ia->numericElement(i)!=ib->numericElement(i))return false;
+            return true;
+        }
         if(ia->packedCells()||ib->packedCells()) {
             // Equality is noexcept and never needs a generic allocation.
             // Ordinary IEEE == preserves the existing NaN/signed-zero rule.

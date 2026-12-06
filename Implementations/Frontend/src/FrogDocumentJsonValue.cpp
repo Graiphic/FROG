@@ -6,6 +6,7 @@
 #include "FrogDocumentConditionalDisable.hpp"
 
 #include "frog_native_engine/DiagramStructureCatalog.hpp"
+#include "frog_native_engine/DisabledStructureData.hpp"
 #include "frog_native_engine/DiagramStructureShelfCatalog.hpp"
 #include "frog_native_engine/InPlaceStructure.hpp"
 #include "PortableText.hpp"
@@ -66,6 +67,7 @@ void collectCanonicalDiagramScope(
                  structureType == "timed_loop" ||
                  structureType == "event_structure" ||
                  structureType == "disabled_structure" ||
+                 structureType == "type_specialization_structure" ||
                  structureType == "conditional_disable_structure" ||
                  structureType == "sequence_structure" || structureType == "in_place_element_structure");
             nodes.push_back(node);
@@ -508,6 +510,7 @@ void deserializeStructureProperties(
         node.type != "frog.studio.structures.timed_loop" &&
         node.type != "frog.studio.structures.event_structure" &&
         node.type != "frog.studio.structures.disabled_structure" &&
+        !isTypeSpecializationStructure(node) &&
         node.type != "frog.studio.structures.sequence_structure" &&
         node.type != "frog.studio.structures.in_place_element_structure" &&
         node.type !=
@@ -986,6 +989,8 @@ void deserializeStructureProperties(
                             : "user";
                 }
                 eventCase.virtualKeyEnum = jsonStringField(region, "studio_event_vkey_encoding").value_or("") == "enum-v1";
+                eventCase.eventDataFieldsFollowSchema = jsonStringField(
+                    region, "studio_event_selected_fields_version").value_or("") == "schema-v1";
                 eventCase.eventDataFields = jsonStringArrayField(
                     region, "event_data_fields");
                 if (eventCase.eventDataFields.empty()) {
@@ -1011,7 +1016,8 @@ void deserializeStructureProperties(
             node.eventStructureCases.size() - 1U);
         return;
     }
-    if (node.type == "frog.studio.structures.disabled_structure") {
+    if (node.type == "frog.studio.structures.disabled_structure" || isTypeSpecializationStructure(node)) {
+        const bool specializesTypes = isTypeSpecializationStructure(node);
         node.structureSubdiagramLabelVisible = jsonBooleanField(
             nodeValue, "structure_subdiagram_label_visible").value_or(false);
         node.structureSubdiagramLabelHeight = clampStructureSubdiagramLabelHeight(jsonNumberField(
@@ -1022,14 +1028,14 @@ void deserializeStructureProperties(
             nodeValue, "disabled_structure_enabled_visible").value_or(true);
         node.disabledStructureVisibleRegionId = jsonStringField(nodeValue,
             "disabled_structure_visible_region_id").value_or(std::string{});
-        if (const auto *regions = objectField(nodeValue, "studio_disabled_regions");
+        if (const auto *regions = objectField(nodeValue, specializesTypes ? "regions" : "studio_disabled_regions");
             regions && regions->type == JsonValue::Type::Array) {
             std::unordered_set<std::string> ids;
             bool enabledSeen = false;
             for (const auto &region : regions->array) {
                 auto id = jsonStringField(region, "id").value_or(std::string{});
-                if (id.empty() || !ids.insert(id).second) continue;
-                const bool enabled = jsonBooleanField(region, "enabled").value_or(false) && !enabledSeen;
+                if (!specializesTypes && (id.empty() || !ids.insert(id).second)) continue;
+                const bool enabled = !specializesTypes && jsonBooleanField(region, "enabled").value_or(false) && !enabledSeen;
                 enabledSeen = enabledSeen || enabled;
                 node.disabledStructureRegions.push_back({std::move(id), enabled,
                     jsonStringField(region, "subdiagram_label_text").value_or("")});

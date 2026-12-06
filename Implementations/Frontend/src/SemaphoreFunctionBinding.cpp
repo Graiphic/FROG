@@ -1,3 +1,4 @@
+#include "frog/sdk/catalog_terminal_defaults.hpp"
 #include "frog_native_engine/SemaphoreFunctionBinding.hpp"
 #include "frog_native_engine/FrogDraftData.hpp"
 #include "frog_native_engine/SemaphoreReference.hpp"
@@ -36,12 +37,8 @@ std::optional<std::string> semaphoreOptionalInputDefault(std::string_view operat
     const auto *definition=findFunctionBindingDefinition(identity(operationId));
     const auto *input=definition?findFunctionBindingPort(*definition,port):nullptr;
     if(!input || input->direction!=FunctionPortDirection::Input || input->requirement==FunctionPortRequirement::Required)return {};
-    if(port=="timeout_ms")return "-1";
-    if(port=="size")return "1";
-    if(port=="create_if_not_found")return "true";
-    if(port=="force_destroy")return "false";
-    if(port=="name")return std::string{};
-    // error_in is supplied by the existing canonical no-error cluster path.
+    if (const auto value = sdk::catalogTerminalDefault(operationId, port))
+        return sdk::terminalDefaultText(*value);
     return {};
 }
 SemaphoreTypeResult resolveSemaphoreFunctionPort(std::string_view operationId,std::string_view nodeId,

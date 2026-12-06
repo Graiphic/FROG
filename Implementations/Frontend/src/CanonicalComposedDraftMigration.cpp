@@ -1,3 +1,4 @@
+#include "frog/semantics/ieee_value_text.hpp"
 #include "FrogDocumentArrayStorage.hpp"
 #include "FrogDocumentJsonValue.hpp"
 #include "frog_native_engine/ContextPathIdentity.hpp"
@@ -25,6 +26,7 @@
 #include "frog_native_engine/CanonicalNumericAccumulate.hpp"
 #include "frog_native_engine/CanonicalNumericBooleanConversion.hpp"
 #include "frog_native_engine/CanonicalNumericCalibration.hpp"
+#include "frog_native_engine/CanonicalNumericFixedPoint.hpp"
 #include "frog_native_engine/CanonicalNumericBitReinterpretation.hpp"
 #include "frog_native_engine/CanonicalNumericText.hpp"
 #include "frog_native_engine/CanonicalNumericComplex.hpp"
@@ -41,6 +43,14 @@
 #include "frog_native_engine/CollectionAuthoringState.hpp"
 #include "frog_native_engine/CanonicalScalarNative.hpp"
 #include "frog_native_engine/CanonicalComposedMathNative.hpp"
+#include "frog/semantics/numeric_aggregate_contracts.hpp"
+#include "frog_native_engine/TrigonometricBinding.hpp"
+#include "frog_native_engine/HyperbolicBinding.hpp"
+#include "frog_native_engine/ErrorFunctionsBinding.hpp"
+#include "frog_native_engine/ExponentialIntegralsBinding.hpp"
+#include "frog_native_engine/EllipticBinding.hpp"
+#include "frog_native_engine/HypergeometricBinding.hpp"
+#include "frog_native_engine/ExponentialBinding.hpp"
 #include "frog_native_engine/FunctionBindingCatalog.hpp"
 #include "frog_native_engine/FittingNodeBinding.hpp"
 #include "frog_native_engine/CalculusNodeBinding.hpp"
@@ -219,19 +229,26 @@ bool typedWidgetReference(const binding::TypeRef &type) {
         type.children.front().known() && (binding::referenceClassAssignable(type.name,"frog.control") ||
         (type.name=="frog.control.array" && type.children.front().kind==binding::TypeKind::Array));
 }
+bool standaloneReferenceValue(const binding::TypeRef &type) {
+    return isViServerReference(type)||isFileReference(type)||isOccurrenceReference(type)||isSemaphoreReference(type)||
+        isRendezvousReference(type)||isQueueReference(type)||isNotifierReference(type)||isUserEventReference(type)||
+        (isEventRegistrationReference(type)&&isEventRegistrationCollection(type))||typedWidgetReference(type)||
+        (type.children.empty()&&applicationControlCastReference(type));
+}
 bool configuredReferenceWidget(const Json &widget,const binding::TypeRef &type,
     std::string_view path) {
     const auto *klass=widget.member("classId"),*declared=widget.member("valueType");
     if(!klass||klass->type!=Json::Type::String||klass->string!="frog.studio.widgets.reference"||
        !declared||declared->type!=Json::Type::String||declared->string!=type.canonical()||
-       !(isOccurrenceReference(type)||isSemaphoreReference(type)||isRendezvousReference(type)||isQueueReference(type)||isNotifierReference(type)||isUserEventReference(type)||typedWidgetReference(type)))return false;
+       !standaloneReferenceValue(type))return false;
     const auto *configuration=widget.member("studio_application_control");
     if(!configuration)return false;
     const auto value=application_control_source::readConfiguration(*configuration);
     const auto descriptor=canonicalObjectReferenceDescriptor(*configuration,
         std::string(path)+"/studio_application_control",type);
-    if((isUserEventReference(type)||typedWidgetReference(type))&&(!value||value->expectedClass!=type.name||type.children.size()!=1||
+    if((isUserEventReference(type)||isEventRegistrationReference(type)||typedWidgetReference(type))&&(!value||value->expectedClass!=type.name||type.children.size()!=1||
        !canonicalObjectReferenceFullTypeEqual(value->valueType,type.children.front())))return false;
+    if(type.children.empty()&&applicationControlCastReference(type)&&(!value||value->expectedClass!=type.name||value->valueType.known()))return false;
     if(!value||!descriptor||descriptor->kind!=CanonicalObjectReferenceKind::Resolve||
        !value->target.ownerDocumentId.empty()||!exact(*configuration,application_control_source::writeConfiguration(*value)))return false;
     if(value->target.kind==ApplicationControlTargetKind::Unbound)
@@ -281,6 +298,10 @@ std::optional<Json> composedComplexLexeme(std::string_view lexical,std::string_v
     auto result=object();result.object={{"real",*real},{"imaginary",*imaginary}};return result;
 }
 std::optional<Json> composedNumericValue(const Json &value,std::string_view type) {
+    if(type=="f80") {
+        if(value.type!=Json::Type::Number && value.type!=Json::Type::String)return {};
+        return float80SourceValue(value.string);
+    }
     if(type=="timestamp") {
         if(value.type!=Json::Type::Number)return {};
         // The real current widget/constant stores binary64 seconds. Project
@@ -298,7 +319,15 @@ std::optional<Json> composedNumericValue(const Json &value,std::string_view type
         if(value.type!=Json::Type::Number)return {};
         float number=0;const auto parsed=std::from_chars(value.string.data(),value.string.data()+value.string.size(),number);
         if(parsed.ec!=std::errc{}||parsed.ptr!=value.string.data()+value.string.size()||!std::isfinite(number))return {};
-        return value;
+        // Draft text and the widget codec may spell the same binary32
+        // value differently. Compare the exact typed value, including -0.
+        char buffer[64];
+        const auto written=std::to_chars(buffer,buffer+sizeof(buffer),number,std::chars_format::general,
+                                         std::numeric_limits<float>::max_digits10);
+        if(written.ec!=std::errc{})return {};
+        Json exactValue=value;
+        exactValue.string.assign(buffer,written.ptr);
+        return exactValue;
     }
     if(type=="i128" || type=="u128") {
         if(value.type!=Json::Type::Number)return {};
@@ -320,6 +349,26 @@ std::optional<Json> composedNumericValue(const Json &value,std::string_view type
             if(parsed.ec!=std::errc{}||parsed.ptr!=lexical->data()+lexical->size()||number>high)return {};
         }
         return source::parseJson(*lexical,nullptr,source::JsonNumberPolicy::PreserveLexeme);
+    }
+    namespace numeric_cast = frog::semantics::numeric_cast;
+    const auto *format = numeric_cast::find(type);
+    const bool reducedReal = format && numeric_cast::reducedReal(*format);
+    if(type=="f64" || reducedReal) {
+        if(value.type!=Json::Type::Number || (!reducedReal && !typedScalar(value,type)))return {};
+        double number=0;
+        const auto parsed=std::from_chars(value.string.data(),value.string.data()+value.string.size(),number);
+        if(parsed.ec!=std::errc{} || parsed.ptr!=value.string.data()+value.string.size() ||
+           (reducedReal && !numeric_cast::exactlyRepresents(*format,number)))return {};
+        // Use the same binary64 spelling as the widget codec after checking
+        // that a reduced-precision value is exactly representable.
+        char buffer[64];
+        const auto written=std::to_chars(buffer,buffer+sizeof(buffer),number,std::chars_format::general,
+            std::numeric_limits<double>::max_digits10);
+        if(written.ec!=std::errc{})return {};
+        Json result;
+        result.type=Json::Type::Number;
+        result.string.assign(buffer,written.ptr);
+        return result;
     }
     if(typedScalar(value,type))return value;
     return {};
@@ -376,9 +425,10 @@ CollectionAuthoringState collectionWidgetState(const Json &widget,const std::str
 }
 bool presentation(std::string_view key) {
     return key.starts_with("label")||key=="layout"||key=="font"||key=="hidden"||key=="locked"||key=="group"||
-        key=="palette_catalog_id"||key=="display_format"||key.starts_with("while_loop_")||key.starts_with("for_loop_")||
+        key=="palette_catalog_id"||key=="display_format"||key=="doc"||key=="documentation"||
+        key.starts_with("while_loop_")||key.starts_with("for_loop_")||
         key.starts_with("case_structure_")||key.starts_with("event_structure_")||key.starts_with("structure_subdiagram_")||
-        key=="structure_auto_grow"||key=="structure_subdiagram_label_border_rgb";
+        key=="structure_auto_grow"||key=="structure_exclude_from_cleanup"||key=="structure_subdiagram_label_border_rgb";
 }
 bool isComposedWriterRevision(unsigned revision) {
     return revision == kCurrentFrogDraftRevision ||
@@ -409,6 +459,7 @@ bool requiresScope(const Json &scope,unsigned depth) {
         if(scalarLiteral(node))if(const auto *t=node.member("value_type");t&&t->type==Json::Type::String&&(t->string=="c32"||t->string=="c64"))return true;
         if(const auto *t=node.member("type");t&&t->type==Json::Type::String) {
             const auto id=bare(t->string);
+            if(id=="array.index"&&node.member("index_default_if_out_of_bounds"))return true;
             if(id=="numeric.ring_constant")if(const auto *ring=node.member("ring_constant"))
                 if(const auto *picture=ring->member("picture_ring");picture&&picture->type==Json::Type::Boolean&&picture->boolean)return true;
             // A standalone Path already has an exact composed literal codec.
@@ -435,6 +486,7 @@ bool requiresScope(const Json &scope,unsigned depth) {
             // bool programs keep their scalar Source/LLVM/AOT profile.
             if(const auto *logical=boolean_source::definition(t->string);logical&&boolean_source::contracts::reduction(logical->kind))return true;
             if(!canonicalNumericCalibrationMigrationIdentity(id).empty())return true;
+            if(!canonicalNumericFixedPointIdentity(id).empty())return true;
             if(!canonicalNumericBitReinterpretationMigrationIdentity(id).empty())return true;
             if(!canonicalNumericTextMigrationIdentity(id).empty())return true;
             if(id.starts_with("numeric.complex.")||id=="numeric.conversion.to_csg"||id=="numeric.conversion.to_cdb")return true;
@@ -444,13 +496,14 @@ bool requiresScope(const Json &scope,unsigned depth) {
             if(!canonicalNumericScalarPaletteMigrationIdentity(id).empty()&&
                canonicalScalarMigrationIdentity(t->string).empty()&&
                !canonicalScalarSelectionAuthoredContract(t->string))return true;
-            if(!canonicalNumericConversionTarget(canonicalNumericAggregateMigrationIdentity(id)).empty())return true;
+            if(tensorMath(id) || tensorView(id) || axisNormalization(id) || tensorPadBatch(id) || elementwiseDefinition(id) || tensorPool(id) || isTensorConv(id) || tensorShapeIdentity(id) || !tensorBinaryIdentity(id).empty() || !canonicalNumericConversionTarget(canonicalNumericAggregateMigrationIdentity(id)).empty())return true;
             if(id=="error.constant"||!canonicalErrorHandlingMigrationIdentity(id).empty()||
                !canonicalVariantPrimitiveMigrationIdentity(id).empty()||id=="cluster.bundle"||id=="cluster.bundle_by_name"||id=="cluster.unbundle"||id=="string.search_replace")return true;
             if(!canonicalDiscreteArrayMigrationIdentity(id).empty()||isOrdinaryDifferentialFunction(id)||isPartialDifferentialFunction(id)||isGeometryFunction(id)||isInterpolationFunction(id)||isStatisticsFunction(id)||isCalculusFunction(id)||isFittingFunction(id)||isBlasFunction(id)||isPolynomialFunction(id)||isLinearAlgebraFunction(id)||!canonicalScalePowerTwoMigrationIdentity(id).empty()||(id!="array.index"&&!canonicalArrayValueMigrationIdentity(id).empty())||!canonicalStringValueMigrationIdentity(id).empty()||!canonicalPathValueMigrationIdentity(id).empty()||!canonicalFileMigrationIdentity(id).empty()||!canonicalTimestampMigrationIdentity(id).empty()||(id.starts_with("math.formula.")&&frog::math::formula::operation(id))||id=="structures.feedback_node"||id=="synchronization.first_call"||id.starts_with("synchronization.queue.")||isNotifierFunction(id)||isSemaphoreFunction(id)||isRendezvousFunction(id)||isOccurrenceFunction(id)||isEventFunction(id)||id.starts_with("collection.")||id=="numeric.enum_constant"||
                 id.starts_with("map<")||id.starts_with("set<"))return true;
         }
         if(const auto *kind=node.member("structure_type");kind&&kind->type==Json::Type::String) {
+            if(kind->string=="for_loop" && node.member("for_loop_parallel_iterations"))return true;
             if(kind->string=="timed_loop"||kind->string=="event_structure"||kind->string=="in_place_element_structure"||kind->string=="sequence_structure")return true;
             if(kind->string=="for_loop")if(const auto *terminals=node.member("structure_terminals");terminals&&terminals->member("condition"))return true;
             if(const auto *boundary=node.member("boundary");boundary&&boundary->type==Json::Type::Object)
@@ -508,6 +561,7 @@ struct Adapter {
     CanonicalDraftMigrationResult &out;const Json &root;const CanonicalDraftResolvedTypes &resolved;
     std::map<std::string,Node> nodes;
     std::vector<Edge> edges;
+    std::set<std::pair<std::string,std::string>> wiredBatchStatistics;
     std::map<PortKey,Port> ports;
     std::map<std::string,std::string> scopeOwners;
     std::map<std::string,std::string> scopeRegionIds;
@@ -637,13 +691,122 @@ struct Adapter {
                     return from&&to&&text(from->member("node"),e.path)==entry.sourceNodeId&&text(from->member("port"),e.path)==entry.sourcePortId&&
                         text(to->member("node"),e.path)==entry.nodeId&&inputIdentity(entry.nodeId,text(to->member("port"),e.path))==resolvedPort;});
                 if(!actual)fail(node->second.path,"Connector evidence invented a source endpoint.","migration.composed_resolution_invalid", Domain::Integrity);
+                if (entry.sourcePortId=="running_mean" || entry.sourcePortId=="running_variance" ||
+                    entry.sourcePortId=="saved_mean" || entry.sourcePortId=="saved_variance")
+                    wiredBatchStatistics.emplace(entry.sourceNodeId,entry.sourcePortId);
                 if(!found->second.sources.emplace(entry.sourceNodeId,entry.sourcePortId).second)
                     fail(node->second.path,"Duplicate connector evidence is not a second driver.","migration.composed_resolution_invalid", Domain::Integrity);
             } else if(!inserted)
                 fail(node->second.path,"Duplicate connector declarations need distinct actual regional drivers.","migration.composed_resolution_invalid", Domain::Integrity);
         }
+        std::map<std::string,std::string> widgetUnits, nodeUnits;
+        struct UnitConversion {
+            std::string source, target;
+            bool changesBase = false;
+        };
+        std::map<std::string, UnitConversion> unitConversions;
+        const auto checkedUnit=[](const Json &field,const std::string &path) {
+            const auto unit=text(&field,path);
+            std::string_view remaining=unit;
+            if(remaining.empty() || remaining.size()>80) fail(path,"Invalid SI dimension.","migration.physical_unit_invalid",Domain::Semantics);
+            // Fixed order makes equal dimensions compare identically for every authored spelling we emit.
+            for(const std::string_view base:{"s","m","kg","A","K","mol"}) {
+                const auto end=remaining.find(' ');
+                const auto term=remaining.substr(0,end);
+                const auto power=term.find('^');
+                if(term.substr(0,power)!=base)continue;
+                if(power!=term.npos) {
+                    const auto token=term.substr(power+1);
+                    std::int16_t exponent=0;
+                    const auto parsed=std::from_chars(token.data(),token.data()+token.size(),exponent);
+                    if(parsed.ec!=std::errc{}||parsed.ptr!=token.data()+token.size()||exponent==0||exponent==1||
+                       std::to_string(exponent)!=token)
+                        fail(path,"Invalid SI dimension exponent.","migration.physical_unit_invalid",Domain::Semantics);
+                }
+                if(end==remaining.npos) { remaining={}; break; }
+                remaining.remove_prefix(end+1);
+                if(remaining.empty())fail(path,"Empty SI dimension.","migration.physical_unit_invalid",Domain::Semantics);
+            }
+            if(!remaining.empty())fail(path,"Unknown or unordered SI dimension.","migration.physical_unit_invalid",Domain::Semantics);
+            return unit;
+        };
+        if(const auto *panel=root.member("frontPanel")) if(const auto *list=panel->member("widgets"))
+            for(const auto &widget:list->array) if(const auto *props=widget.member("props")) if(const auto *unit=props->member("data_type.physical_unit")) {
+                const auto id=text(widget.member("id"),"/frontPanel/widgets");
+                const auto klass=text(widget.member("classId"),"/frontPanel/widgets");
+                const auto type=text(widget.member("valueType"),"/frontPanel/widgets");
+                if((type!="f64" && type!="f80") ||
+                   (klass!="frog.widgets.numeric_control" && klass!="frog.widgets.numeric_indicator"))
+                    fail("/frontPanel/widgets","Physical units require a Double or Extended Numeric.","migration.physical_unit_invalid",Domain::Semantics);
+                widgetUnits[id]=checkedUnit(*unit,"/frontPanel/widgets");
+            }
+        for(const auto &[id,node]:nodes) {
+            if(const auto *unit=node.raw->member("physical_unit")) {
+                const auto operation=text(node.raw->member("type"),node.path);
+                auto source=checkedUnit(*unit,node.path+"/physical_unit");
+                const auto invalid=[&](std::string message) {
+                    fail(node.path,std::move(message),"migration.physical_unit_invalid",Domain::Semantics);
+                };
+                const bool cast=bare(operation)=="numeric.conversion.coerce_to_type";
+                if(cast || operation=="frog.core.mul" || bare(operation)=="numeric.multiply") {
+                    const auto *target=node.raw->member("text");
+                    if(!target) invalid("The unit conversion needs its saved target.");
+                    auto outputUnit=cast?checkedUnit(*target,node.path+"/text"):text(target,node.path+"/text");
+                    const auto doubleType=binding::TypeRef::primitive("f64");
+                    const std::string_view valuePort=cast?"data_in":"a";
+                    const std::string_view modelPort=cast?"type":"b";
+                    const std::string_view resultPort=cast?"data_out":"result";
+                    const auto &value=port(id,std::string(valuePort),true);
+                    const auto &model=port(id,std::string(modelPort),true);
+                    const auto &result=port(id,std::string(resultPort),false);
+                    if(!binding::fullTypeEqual(value.type,doubleType)||!binding::fullTypeEqual(model.type,doubleType)||
+                       !binding::fullTypeEqual(result.type,doubleType)||value.sources.size()!=1||model.sources.size()!=1)
+                        invalid("The unit conversion needs its exact connected Double value and model.");
+                    if(!cast) {
+                        const auto &[factorNode,factorPort]=*model.sources.begin();
+                        const auto factor=nodes.find(factorNode);
+                        if(source!="m" || outputUnit!="cm" || factorPort!="value" || factor==nodes.end())
+                            invalid("This unit conversion has no verified scale.");
+                        const auto &literal=*factor->second.raw;
+                        if(bare(text(literal.member("type"),factor->second.path))!="numeric.numeric_constant" ||
+                           literal.member("physical_unit") ||
+                           text(literal.member("value_type"),factor->second.path)!="f64")
+                            invalid("Unit conversion needs its exact scale literal.");
+                        const auto lexeme=text(literal.member("text"),factor->second.path+"/text");
+                        double number=0;
+                        const auto read=std::from_chars(lexeme.data(),lexeme.data()+lexeme.size(),number);
+                        if(read.ec!=std::errc{} || read.ptr!=lexeme.data()+lexeme.size() || number!=100.0)
+                            invalid("The metre to centimetre scale must equal 100.");
+                    }
+                    unitConversions.emplace(id,UnitConversion{std::move(source),std::move(outputUnit),cast});
+                } else {
+                    const auto type=text(node.raw->member("value_type"),node.path);
+                    if(bare(operation)!="numeric.numeric_constant" || (type!="f64" && type!="f80"))
+                        invalid("Physical units require a numeric literal or a verified unit conversion.");
+                    nodeUnits.emplace(id,std::move(source));
+                }
+            } else if(const auto *widget=node.raw->member("widget")) {
+                if(const auto found=widgetUnits.find(widget->string);found!=widgetUnits.end())nodeUnits[id]=found->second;
+            }
+        }
+        const auto terminalUnit=[&](const Json &endpoint,const Edge &edge,bool input)->std::string_view {
+            const auto id=text(endpoint.member("node"),edge.path);
+            if(const auto unit=nodeUnits.find(id);unit!=nodeUnits.end()) return unit->second;
+            if(const auto conversion=unitConversions.find(id);conversion!=unitConversions.end()) {
+                const auto &u=conversion->second;
+                const auto idPort=text(endpoint.member("port"),edge.path);
+                if(u.changesBase) return input&&idPort=="data_in"?u.source:u.target;
+                if(input&&idPort=="a") return u.source;
+            }
+            return {};
+        };
         for(const auto &edge:edges) {
             const auto &from=objectAt(edge.raw->member("from"),edge.path+"/from"),&to=objectAt(edge.raw->member("to"),edge.path+"/to");
+            if(!nodeUnits.empty()||!unitConversions.empty()) {
+                if(terminalUnit(from,edge,false)!=terminalUnit(to,edge,true))
+                    fail(edge.path,"The two wire contacts must have matching physical dimensions.",
+                         "migration.physical_unit_mismatch",Domain::Semantics);
+            }
             for(const auto side:{"from","to"}) {
                 const bool input=std::string_view(side)=="to";const auto &endpoint=input?to:from;
                 fields(endpoint,{"node","port"},edge.path+"/"+side);
@@ -681,6 +844,13 @@ struct Adapter {
     }
     Json portList(const std::string &id) {
         Json result=array();
+        const auto *authored=nodes.at(id).raw->member("type");
+        const auto *math=authored && authored->type==Json::Type::String ? tensorMath(authored->string) : nullptr;
+        const auto *view=authored && authored->type==Json::Type::String ? tensorView(authored->string) : nullptr;
+        const bool normalizeAxis=authored && authored->type==Json::Type::String && axisNormalization(authored->string);
+        const auto *padBatch=authored && authored->type==Json::Type::String ? tensorPadBatch(authored->string) : nullptr;
+        const auto *pool=authored && authored->type==Json::Type::String ? tensorPool(authored->string) : nullptr;
+        const bool optionalConv=authored && authored->type==Json::Type::String && isTensorConv(authored->string);
         for(const auto &[key,value]:eventPorts)if(std::get<0>(key)==id) {
             if(ports.contains({id,std::get<1>(key),false}))
                 fail(nodes.at(id).path,"Event Data evidence cannot be both global and case-specific.","migration.composed_resolution_invalid", Domain::Integrity);
@@ -689,11 +859,25 @@ struct Adapter {
             result.array.push_back(std::move(entry));
         }
         for(const auto &[key,value]:ports)if(std::get<0>(key)==id) {
+            if (math && std::get<2>(key) && value.sources.empty()) {
+                const auto &port=std::get<1>(key);
+                if (port!="data" && port!="other" && !port.starts_with("data_")) continue;
+            }
+            if (view && std::get<2>(key) && value.sources.empty()) {
+                const auto &port=std::get<1>(key);
+                if (port!="data" && !port.starts_with("data_") && port!="shape" && port!="indices") continue;
+            }
+            if (normalizeAxis && std::get<2>(key) && value.sources.empty() && std::get<1>(key)!="data") continue;
+            if (padBatch && !padBatch->pad && !std::get<2>(key) && std::get<1>(key)!="result" &&
+                !wiredBatchStatistics.contains({id,std::get<1>(key)})) continue;
+            if (padBatch && std::get<2>(key) && value.sources.empty() && !padBatchRequired(*padBatch,std::get<1>(key))) continue;
+            if (pool && std::get<2>(key) && value.sources.empty() && std::get<1>(key)!="data" && std::get<1>(key)!="kernel_shape") continue;
+            if (optionalConv && std::get<2>(key) && value.sources.empty() && std::get<1>(key)!="data" && std::get<1>(key)!="weights") continue;
             Json entry=object();entry.object={{"id",string(std::get<1>(key))},{"direction",string(std::get<2>(key)?"input":"output")},
                 {"type",string(canonicalObjectReferencePhysicalType(value.type).canonical())},{"studio_type_schema",value.schema}};
             result.array.push_back(std::move(entry));
         }
-        const auto *authored=nodes.at(id).raw->member("type");
+
         if(authored&&authored->type==Json::Type::String&&isRetainFirstError(authored->string))
             std::stable_sort(result.array.begin(),result.array.end(),[](const Json &a,const Json &b){
                 const bool ai=a.member("direction")->string=="input",bi=b.member("direction")->string=="input";
@@ -986,7 +1170,8 @@ struct Adapter {
             const auto scalar=text(raw.member("value_type"),at+"/value_type");const auto parsed=binding::parseType(scalar);
             if(!parsed.valid()||parsed.type.kind!=binding::TypeKind::Primitive)fail(at,"Numeric literal needs an exact declared scalar type.", "migration.composed_source_invalid", Domain::Semantics);
             value.type=parsed.type;const auto lexical=text(raw.member("text"),at+"/text");
-            const auto json=(scalar=="c32"||scalar=="c64")?composedComplexLexeme(lexical,scalar):source::parseJson(lexical,nullptr,source::JsonNumberPolicy::PreserveLexeme);
+            const auto json=scalar=="f80"?std::optional{string(lexical)}:
+                (scalar=="c32"||scalar=="c64")?composedComplexLexeme(lexical,scalar):source::parseJson(lexical,nullptr,source::JsonNumberPolicy::PreserveLexeme);
             const auto scalarValue=json?composedNumericValue(*json,scalar):std::nullopt;
             if(!scalarValue)fail(at,"Numeric literal is outside its actual exact type; no floating conversion is inserted.", "migration.composed_source_invalid", Domain::Semantics);value.value=*scalarValue;
         } else if(const auto *configuration=raw.member("studio_application_control")) {
@@ -1034,11 +1219,11 @@ struct Adapter {
                      "migration.picture_indicator_schema_invalid",Domain::Semantics);
             return matrix;
         }
-        if(klass==graph::classId) {
+        if(graph::isWaveformFamily(klass)) {
             const auto decoded=deserializeArrayElementWidget(encode(widget));
             if(!decoded || !isWaveformGraphWidget(*decoded) || !decoded->waveformGraph || decoded->waveformGraph->preservedSource)
                 fail(path,"Waveform Graph has an unsupported preserved Source configuration; no fallback value may execute.","migration.waveform_graph_unsupported_source",Domain::Compatibility);
-            const auto why=attested?graph::validateType(*attested):"The complete typed widget witness is missing.";
+            const auto why=attested?graph::validateInputType(*decoded->waveformGraph,*attested):"The complete typed widget witness is missing.";
             if(!attested || (declared!=graph::valueType && declared!=attested->canonical()) || !why.empty())
                 fail(path,"Waveform Graph requires its complete structural schema: "+why,"migration.waveform_graph_schema_invalid",Domain::Semantics);
             return *attested;
@@ -1161,6 +1346,14 @@ struct Adapter {
         const auto &props=widgetProperties(widget,path);
         const auto *classField=widget.member("classId");
         const auto classId=classField&&classField->type==Json::Type::String?classField->string:std::string{};
+        if(classId==graph::chartClassId) {
+            const auto actual=deserializeArrayElementWidget(encode(widget));
+            std::string why;
+            const auto value=actual?typedWidgetSourceValue(*actual,&why):std::nullopt;
+            if(!actual||!value||!canonicalObjectReferenceFullTypeEqual(binding::widgetType(*actual).type,schema))
+                fail(path,"Waveform Chart exact source value unavailable: "+why,"migration.waveform_chart_value_unavailable",Domain::Integrity);
+            return *value;
+        }
         if(classId=="frog.widgets.listbox_control"||classId=="frog.widgets.listbox_indicator") {
             const auto actual=deserializeArrayElementWidget(encode(widget));std::string why;
             const auto value=actual?typedWidgetSourceValue(*actual,&why):std::nullopt;
@@ -1168,11 +1361,11 @@ struct Adapter {
                 fail(path,"Listbox exact selection/projection unavailable: "+why,"migration.listbox_profile_unavailable",Domain::FrontendCapability);
             return *value;
         }
-        if(schema.kind==binding::TypeKind::Primitive && (schema.name=="i128" || schema.name=="u128")) {
+        if(schema.kind==binding::TypeKind::Primitive && (schema.name=="i128" || schema.name=="u128" || schema.name=="fxp")) {
             const auto actual=deserializeArrayElementWidget(encode(widget));std::string why;
             const auto value=actual?typedWidgetSourceValue(*actual,&why):std::nullopt;
             if(!actual || !value || !canonicalObjectReferenceFullTypeEqual(binding::widgetType(*actual).type,schema))
-                fail(path,"The exact 128-bit widget projection is unavailable: "+why,"migration.composed_source_invalid",Domain::Semantics);
+                fail(path,"The exact numeric widget projection is unavailable: "+why,"migration.composed_source_invalid",Domain::Semantics);
             return *value;
         }
         if(schema.kind==binding::TypeKind::Primitive&&schema.name=="variant") {
@@ -1199,8 +1392,25 @@ struct Adapter {
             }
             return result;
         }
+        if(schema.name=="path") {
+            const auto *invalid=props.member("path.not_a_path");
+            if(invalid&&flag(invalid,path+"/props/path.not_a_path")) {
+                const auto decoded=deserializeArrayElementWidget(encode(widget));
+                const auto value=decoded&&decoded->pathNotAPath?typedWidgetSourceValue(*decoded):std::nullopt;
+                if(!value)
+                    fail(path,"The widget codec could not project the saved Not A Path value.",
+                         "migration.composed_source_invalid",Domain::Semantics);
+                return *value;
+            }
+        }
         if(schema.name=="string"||schema.name=="path") {
             const auto *value=props.member("text.value");
+            if (schema.name == "string" && value) {
+                if (!canonicalStringValueByteCount(*value))
+                    fail(path+"/props/text.value", "Widget String value needs bounded UTF-8 or an exact byte sequence.",
+                        "migration.composed_source_invalid", Domain::Control);
+                return *value;
+            }
             // Absence retains the real widget codec's intrinsic value; an
             // explicit empty String/Path remains distinct. Do not duplicate
             // those defaults here or bypass the hash-bound witnesses below.
@@ -1222,7 +1432,8 @@ struct Adapter {
         }
         if(const auto *lexical=state.member("initial_value")) {
             const auto literal=text(lexical,path+"/state/initial_value");
-            const auto value=(schema.name=="c32"||schema.name=="c64")?composedComplexLexeme(literal,schema.name):source::parseJson(literal,nullptr,source::JsonNumberPolicy::PreserveLexeme);
+            const auto value=schema.name=="f80"?std::optional{string(literal)}:
+                (schema.name=="c32"||schema.name=="c64")?composedComplexLexeme(literal,schema.name):source::parseJson(literal,nullptr,source::JsonNumberPolicy::PreserveLexeme);
             const auto scalarValue=value?composedNumericValue(*value,schema.canonical()):std::nullopt;
             if(!scalarValue)fail(path,"Stored lexical widget state is outside its exact declared width.", "migration.composed_source_invalid", Domain::Semantics);return *scalarValue;
         }
@@ -1302,7 +1513,7 @@ struct Adapter {
                     const auto *t=pending.back();pending.pop_back();
                     compositeArray=compositeArray||t->kind==binding::TypeKind::Array;
                     choiceProjection=choiceProjection||t->kind==binding::TypeKind::Enum||t->choiceKind!=binding::ChoiceKind::None;
-                    resourceReferenceProjection=resourceReferenceProjection||isQueueReference(*t)||isNotifierReference(*t)||isOccurrenceReference(*t)||isSemaphoreReference(*t)||isRendezvousReference(*t)||isUserEventReference(*t)||typedWidgetReference(*t);
+                    resourceReferenceProjection=resourceReferenceProjection||standaloneReferenceValue(*t);
                     complexProjection=complexProjection||(t->kind==binding::TypeKind::Primitive&&(t->name=="c32"||t->name=="c64"));
                     // The child of Reference<T> is its target/message model,
                     // not a value contained in the widget. A Notifier<Array>
@@ -1311,12 +1522,13 @@ struct Adapter {
                         for(const auto &c:t->children)pending.push_back(&c);
                 }
             }
-            const bool projectedValue=compositeArray||choiceProjection||resourceReferenceProjection||complexProjection;
             // The private codec owns compact/sparse widget storage. Consume its
             // bounded typed projection of the same hash-bound model instead of
             // implementing a competing private document decoder here.
             const auto widgetClass=text(widget.member("classId"),at);
-            const bool displayWidget=widgetClass==xy::classId || widgetClass==graph::classId ||
+            const bool chartWidget=widgetClass==graph::chartClassId;
+            const bool projectedValue=compositeArray||choiceProjection||resourceReferenceProjection||complexProjection||chartWidget;
+            const bool displayWidget=widgetClass==xy::classId || graph::isWaveformFamily(widgetClass) ||
                 widgetClass=="frog.widgets.picture_indicator";
             const bool listboxWidget=widgetClass=="frog.widgets.listbox_control"||widgetClass=="frog.widgets.listbox_indicator";
             auto schema=compositeArray&&attested&&!displayWidget&&!listboxWidget?*attested:widgetType(widget,at,0,attested?&*attested:nullptr);
@@ -1328,8 +1540,17 @@ struct Adapter {
                     fail(at,"The composed value schema does not match its actual widget family.","migration.composed_widget_unavailable", Domain::Semantics);
             }
             if(!attested||!canonicalObjectReferenceFullTypeEqual(*attested,schema))fail(at,"Current/default widget evidence has another complete schema.","migration.composed_resolution_invalid", Domain::Integrity);
-            const auto typedProjection=[&](const std::string &encoded,const std::string &encodedWidget) {
-                if(encoded.empty()||encoded.size()>8U*1024U*1024U)fail(at,"An exact typed widget projection is required.", "migration.composed_source_invalid", Domain::Integrity);
+            const auto typedProjection=[&](const std::string &encoded,const std::string &encodedWidget,
+                std::string_view valueRole) {
+                // This JSON is generated for compilation from an already decoded widget.
+                // An absent or oversized projection does not establish damage to the saved document.
+                if(encoded.empty() || encoded.size()>8U*1024U*1024U) {
+                    const auto reason=encoded.empty()
+                        ? " could not be projected with its exact type."
+                        : " exceeds the 8 MiB limit for an exact typed projection.";
+                    fail(at,"The widget's "+std::string(valueRole)+" value"+reason,
+                        "migration.composed_widget_projection_unavailable",Domain::FrontendCapability);
+                }
                 const auto raw=source::parseJson(encoded,nullptr,source::JsonNumberPolicy::PreserveLexeme);
                 CanonicalObjectReferenceDiagnostic why;
                 const std::vector<CanonicalObjectReferencePort> signature{{"value",canonicalObjectReferencePhysicalType(schema).canonical(),canonical_json::encode(canonicalObjectReferenceWriteType(schema)),false,true}};
@@ -1350,7 +1571,10 @@ struct Adapter {
                             return self(self,*array->elementTemplate,depth+1);
                         return false;
                     };
-                    if(actual&&actual->instanceId==id&&containsXY(containsXY,*actual,0)) {
+                    const auto *leaf=schema.kind==binding::TypeKind::Array && schema.children.size()==1 ? &schema.children.front() : &schema;
+                    const auto *format=frog::semantics::numeric_cast::find(leaf->name);
+                    const bool realValue=leaf->kind==binding::TypeKind::Primitive && format && format->real();
+                    if(actual&&actual->instanceId==id&&(realValue||containsXY(containsXY,*actual,0))) {
                         const auto actualType=binding::widgetType(*actual);
                         const auto projected=typedWidgetSourceValue(*actual);
                         accepted=actualType.valid()&&canonicalObjectReferenceFullTypeEqual(actualType.type,schema)&&projected&&exact(*projected,*raw);
@@ -1364,7 +1588,7 @@ struct Adapter {
                 const auto &actual=port(nodeId,"value",role=="indicator");
                 if(!canonicalObjectReferenceFullTypeEqual(actual.type,schema))fail(at,"Widget schema and its actual authored participation disagree.","migration.composed_resolution_invalid", Domain::Integrity);
             }
-            const auto current=projectedValue?typedProjection(witness->currentValueJson,witness->currentWidgetJson):scalarWidgetValue(widget,schema,at);auto initial=current;
+            const auto current=projectedValue?typedProjection(witness->currentValueJson,witness->currentWidgetJson,"current"):scalarWidgetValue(widget,schema,at);auto initial=current;
             const auto witnessWidget=[&](const std::string &encoded,const char *phase) {
                 if(encoded.size()>8U*1024U*1024U)fail(at,"Widget codec evidence exceeds its existing budget.", "migration.composed_source_invalid", Domain::Control);
                 const auto record=source::parseJson(encoded,nullptr,source::JsonNumberPolicy::PreserveLexeme);
@@ -1375,12 +1599,12 @@ struct Adapter {
                 return *actual;
             };
             const auto decodeWitness=[&](const std::string &encoded,const char *phase) {return scalarWidgetValue(witnessWidget(encoded,phase),schema,at);};
-            if((choiceProjection||resourceReferenceProjection||complexProjection)&&!compositeArray) {
+            if((choiceProjection||resourceReferenceProjection||complexProjection||chartWidget)&&!compositeArray) {
                 static_cast<void>(witnessWidget(witness->currentWidgetJson,"current"));
                 static_cast<void>(witnessWidget(witness->defaultWidgetJson,"default"));
             }
             if(!projectedValue&&!exact(decodeWitness(witness->currentWidgetJson,"current"),current))fail(at,"The codec's current value does not match the actual source value.","migration.composed_resolution_stale", Domain::Integrity);
-            initial=projectedValue?typedProjection(witness->defaultValueJson,witness->defaultWidgetJson):decodeWitness(witness->defaultWidgetJson,"default");
+            initial=projectedValue?typedProjection(witness->defaultValueJson,witness->defaultWidgetJson,"default"):decodeWitness(witness->defaultWidgetJson,"default");
             const auto &props=widgetProperties(widget,at);
             if(const auto *stored=props.member("data.default");stored&&!projectedValue) {
                 const auto rawDefault=text(stored,at+"/props/data.default",true);
@@ -1436,6 +1660,13 @@ struct Adapter {
         if(const auto bits=canonicalNumericBitReinterpretationMigrationIdentity(authored);!bits.empty()) {
             const auto nodeId=text(node.member("id"),at+"/id");std::vector<CanonicalNumericAggregatePort> signature;
             for(const auto &[key,value]:ports)if(std::get<0>(key)==nodeId)signature.push_back({std::get<1>(key),value.type,std::get<2>(key),!std::get<2>(key)||!value.sources.empty()});
+            if(bare(authored)=="numeric.conversion.coerce_to_type") {
+                const auto &model=port(nodeId,"type",true);
+                if(model.sources.empty() || !binding::fullTypeEqual(model.type,port(nodeId,"data_in",true).type) ||
+                   !binding::fullTypeEqual(model.type,port(nodeId,"data_out",false).type))
+                    fail(at,"Coerce To Type requires the value receiver and result to match the wired type model.",
+                         "migration.numeric_coercion_model_invalid",Domain::Semantics);
+            }
             std::string why,terminal;if(!canonicalNumericBitReinterpretationSignatureValid(bits,signature,&why,&terminal))fail(at+"/"+terminal,why,"migration.numeric_bit_reinterpretation_signature_invalid", Domain::Semantics);return std::string(bits);
         }
         if(const auto fixed=canonicalNumericIeeeConstantMigrationIdentity(authored);!fixed.empty()) {
@@ -1444,7 +1675,33 @@ struct Adapter {
             std::string why,terminal;if(!canonicalNumericIeeeConstantSignatureValid(fixed,signature,&why,&terminal))fail(at+"/"+terminal,why,"migration.fixed_constant_signature_invalid", Domain::Semantics);
             return std::string(fixed);
         }
-        if(const auto calibration=canonicalNumericCalibrationMigrationIdentity(authored);!calibration.empty()) {
+        if (const auto fixed = canonicalNumericFixedPointIdentity(authored); !fixed.empty()) {
+            const auto nodeId = text(node.member("id"), at + "/id");
+            std::vector<CanonicalNumericAggregatePort> signature;
+            for (const auto &[key, value] : ports) if (std::get<0>(key) == nodeId)
+                signature.push_back({std::get<1>(key), value.type, std::get<2>(key), !std::get<2>(key) || !value.sources.empty()});
+            std::string terminal;
+            if (!canonicalNumericFixedPointSignatureValid(fixed, signature, &terminal))
+                fail(at + (terminal.empty() ? "" : "/" + terminal),
+                    "Fixed-point operations need every exact named scalar connector.",
+                    "migration.numeric_fixed_point_signature_invalid", Domain::Semantics);
+            return std::string(fixed);
+        }
+        if(auto calibration=canonicalNumericCalibrationMigrationIdentity(authored);!calibration.empty()) {
+            namespace cal=runtime::numeric_calibration;
+            if(const auto *profile=node.member("labview_calibration_arithmetic")){
+                const auto kind=text(profile,at+"/labview_calibration_arithmetic");
+                const auto catalog=bare(authored);
+                if(catalog==cal::rtdCatalogId&&kind=="rtd")
+                    calibration=cal::rtdLabViewContract.operationId;
+                else if(catalog==cal::thermocoupleCatalogId&&kind=="sgl")
+                    calibration=cal::thermocoupleSglContract.operationId;
+                else if(catalog==cal::thermocoupleCatalogId&&kind=="waveform")
+                    calibration=cal::thermocoupleWaveformContract.operationId;
+                else
+                    fail(at+"/labview_calibration_arithmetic","Unknown arithmetic for the imported calibration.",
+                         "migration.numeric_calibration_profile_invalid",Domain::Semantics);
+            }
             const auto nodeId=text(node.member("id"),at+"/id");std::vector<CanonicalNumericAggregatePort> signature;
             for(const auto &[key,value]:ports)if(std::get<0>(key)==nodeId)signature.push_back({std::get<1>(key),value.type,std::get<2>(key),!std::get<2>(key)||!value.sources.empty()});
             std::string why,terminal;if(!canonicalNumericCalibrationSignatureValid(calibration,signature,&why,&terminal))fail(at+"/"+terminal,why,"migration.numeric_calibration_signature_invalid", Domain::Semantics);return std::string(calibration);
@@ -1533,7 +1790,9 @@ struct Adapter {
             const auto nodeId=text(node.member("id"),at+"/id");
             const auto &input=port(nodeId,"array",true);
             const auto index=ports.find({nodeId,"index",true});
-            if(count!=1||input.type.kind!=binding::TypeKind::Array||input.type.rank!=1||
+            const auto *outOfBounds=node.member("index_default_if_out_of_bounds");
+            const bool typedDefault=outOfBounds&&flag(outOfBounds,at+"/index_default_if_out_of_bounds");
+            if(typedDefault||count!=1||input.type.kind!=binding::TypeKind::Array||input.type.rank!=1||
                index==ports.end()||index->second.type.canonical()!="i32"||index->second.sources.empty())
                 return std::string(canonicalArrayIndexExtendedId);
             const auto &output=port(nodeId,"element",false);
@@ -1589,6 +1848,12 @@ struct Adapter {
                 if(a.input!=b.input)return a.input;
                 return canonicalNumericAddInputOrdinal(a.id).value_or(16)<canonicalNumericAddInputOrdinal(b.id).value_or(16);
             });
+            if(tensorMath(aggregate) || tensorView(aggregate) || axisNormalization(aggregate) || tensorPadBatch(aggregate) || elementwiseDefinition(aggregate) || tensorPool(aggregate) || isTensorConv(aggregate) || tensorShapeIdentity(aggregate) || !tensorBinaryIdentity(aggregate).empty()) {
+                std::string message, terminal;
+                if(!canonicalNumericAggregateSignatureValid(aggregate,signature,&message,&terminal))
+                    fail(at+"/"+terminal,message,"migration.tensor_binary_signature_invalid",Domain::Semantics);
+                return std::string(aggregate);
+            }
             if(!canonicalNumericConversionTarget(aggregate).empty()) {
                 std::string message,terminal;
                 if(!canonicalNumericAggregateSignatureValid(aggregate,signature,&message,&terminal))
@@ -1617,6 +1882,15 @@ struct Adapter {
         if(const auto timestamp=canonicalTimestampMigrationIdentity(authored);!timestamp.empty())return std::string(timestamp);
         if(const auto fileValue=canonicalFileMigrationIdentity(authored);!fileValue.empty())return std::string(fileValue);
         if(const auto pathValue=canonicalPathValueMigrationIdentity(authored);!pathValue.empty())return std::string(pathValue);
+        if(id=="string.conversion.flatten_to_json") {
+            const auto *ordinals=node.member("json_labview_ordinal_keys");
+            if(ordinals && flag(ordinals,at+"/json_labview_ordinal_keys"))
+                return std::string(canonicalLabViewFlattenToJsonId);
+        }
+        if(node.member("labview_resource_error_call_chain")) {
+            if(id=="string.conversion.format_into_string")return std::string(canonicalLabViewFormatIntoStringId);
+            if(id=="string.conversion.scan_from_string")return std::string(canonicalLabViewScanFromStringId);
+        }
         if(const auto stringValue=canonicalStringValueMigrationIdentity(authored);!stringValue.empty())return std::string(stringValue);
         if(id.starts_with("math.formula."))if(const auto formula=frog::math::formula::operation(id))
             return std::string(frog::math::formula::operationId(*formula));
@@ -1667,7 +1941,11 @@ struct Adapter {
         if(id=="cluster.unbundle")return "frog.studio.record.unbundle.v1";
         if(const auto error=canonicalErrorHandlingMigrationIdentity(id);!error.empty())return std::string(error);
         if(const auto operation=canonicalVariantPrimitiveMigrationIdentity(id);!operation.empty())return std::string(operation);
-        if(id=="string.search_replace")return "frog.studio.string.search_replace.v1";
+        if(id=="string.search_replace") {
+            const auto *bytes=node.member("search_replace_labview_bytes");
+            return bytes && flag(bytes,at+"/search_replace_labview_bytes")
+                ? "frog.studio.string.search_replace.bytes.v1" : "frog.studio.string.search_replace.v1";
+        }
         if(isQueueFunction(id))return "frog.studio."+id;
         if(const auto stringOperation=canonicalStringMigrationIdentity(authored);!stringOperation.empty())return std::string(stringOperation);
         if(const auto math=canonicalComposedMathMigrationIdentity(authored);!math.empty()) {
@@ -1678,6 +1956,12 @@ struct Adapter {
             std::string message,invalidPort;
             if(!canonicalComposedMathSignatureValid(math,signature,&message,&invalidPort))
                 fail(at+(invalidPort.empty()?"":"/"+invalidPort),message,"migration.composed_math_variant_unavailable", Domain::FrontendCapability);
+            if (math == "frog.studio.math.trigonometric.atan2") {
+                const auto dblArray = binding::TypeRef::array(binding::TypeRef::primitive("f64"));
+                if (std::all_of(signature.begin(), signature.end(), [&](const auto &port) {
+                    return binding::fullTypeEqual(port.type, dblArray);
+                })) return std::string(runtime::numeric_aggregate::arrayAtan2OperationId);
+            }
             return std::string(math);
         }
         if(const auto scalar=canonicalScalarMigrationIdentity(authored);!scalar.empty()) {
@@ -1805,16 +2089,43 @@ struct Adapter {
                 fail(path+"/comparison_aggregates","Compare Elements/Aggregates belongs only to its actual binary Comparison owner and must remain Boolean.","migration.comparison_mode_invalid", Domain::Semantics);
         }
         const auto arrayOwner=node.member("type")&&node.member("type")->type==Json::Type::String?bare(node.member("type")->string):std::string{};
-        for(const auto &[key,maximum]:std::array<std::pair<std::string_view,unsigned>,2>{{{"array_edit_groups",32},{"reshape_array_dimensions",16}}})if(const auto *count=node.member(key)) {
-            const bool correctOwner=key=="array_edit_groups"?(arrayOwner=="array.replace_subset"||arrayOwner=="array.insert"):arrayOwner=="array.reshape";
-            if(!correctOwner||ordinal(count,pointer(path,key))<1||ordinal(count,pointer(path,key))>maximum)
-                fail(pointer(path,key),"Array configuration requires its real bounded operation owner.","migration.array_configuration_invalid", Domain::Semantics);
+        const auto *math = tensorMath(arrayOwner);
+        const auto *view = tensorView(arrayOwner);
+        if (const auto *groups = node.member("array_edit_groups")) {
+            const auto groupPath = path + "/array_edit_groups";
+            const auto count = ordinal(groups, groupPath);
+            if ((arrayOwner != "array.replace_subset" && arrayOwner != "array.insert") ||
+                count < 1 || count > 32)
+                fail(groupPath,"Array configuration requires its real bounded operation owner.","migration.array_configuration_invalid", Domain::Semantics);
+        }
+        if (const auto *dimensions = node.member("reshape_array_dimensions")) {
+            const auto rankPath = path + "/reshape_array_dimensions";
+            const auto rank = ordinal(dimensions, rankPath);
+            const auto *axis = math ? axisIndex::find(math->catalog) : nullptr;
+            const auto *geometry = math ? geometryRule::find(math->catalog) : nullptr;
+            const bool geometryRank = geometry &&
+                (geometry->kind == geometryRule::Kind::affineGrid ||
+                 geometry->kind == geometryRule::Kind::col2im ||
+                 geometry->kind == geometryRule::Kind::einsum);
+            const bool mathRank = math &&
+                (math->reduction || (axis && axis->extreme()) ||
+                 math->catalog == "array.tensor.constant-of-shape" ||
+                 math->catalog == "array.tensor.gather-nd" ||
+                 math->catalog == "array.tensor.sequence-at" ||
+                 math->catalog == "array.tensor.sequence-concat");
+            const bool tensorRank = geometryRank || mathRank || view ||
+                tensorShapeIdentity(arrayOwner) || tensorRandomExplicitShape(arrayOwner);
+            if ((!tensorRank && arrayOwner != "array.reshape") || rank < (tensorRank ? 0U : 1U) || rank > 16)
+                fail(rankPath,"Array configuration requires its real bounded operation owner.","migration.array_configuration_invalid", Domain::Semantics);
         }
         if(const auto *rows=node.member("matrix_append_by_rows"))if(arrayOwner!="array.matrix.build"||rows->type!=Json::Type::Boolean)
             fail(path+"/matrix_append_by_rows","Append Rows belongs only to Build Matrix and must remain Boolean.","migration.array_configuration_invalid", Domain::Semantics);
         if(const auto *count=node.member("array_function_terminals")) {
             const auto *type=node.member("type");
-            if(!type||type->type!=Json::Type::String||canonicalArrayValueMigrationIdentity(type->string).empty()||
+            const bool tensorArity = (math && math->variadic) ||
+                (view && (view->catalog == "array.tensor.concat" || view->catalog == "array.tensor.split"));
+            if(!type||type->type!=Json::Type::String||
+               (!tensorArity && canonicalArrayValueMigrationIdentity(type->string).empty())||
                ordinal(count,path+"/array_function_terminals")==0||ordinal(count,path+"/array_function_terminals")>(arrayOwner=="array.initialize"?16U:32U))
                 fail(path+"/array_function_terminals","Array connector configuration needs its actual supported owner and 1..32 terminals.", "migration.composed_source_invalid", Domain::Semantics);
         }
@@ -1874,8 +2185,17 @@ struct Adapter {
             if(!isFittingFunction(owner)||fittingOperationId(owner,text(variant,path+"/fitting_variant")).empty())
                 fail(path+"/fitting_variant","Fitting configuration must identify a known variant of its actual operation.","migration.fitting.variant_invalid",Domain::Semantics);
         }
+        if(const auto *variant=node.member("file_data_type")) {
+            const auto operation=bare(text(node.member("type"),path));
+            const auto type=text(variant,path+"/file_data_type");
+            const bool nativeSpreadsheet=operation=="file.spreadsheet_read"||operation=="file.spreadsheet_write";
+            if((!nativeSpreadsheet&&(operation!="file.labview_spreadsheet_write"||type!="f64"))||
+                (type!="f64"&&type!="i64"&&type!="string"))
+                fail(path+"/file_data_type","The spreadsheet variant must match its declared operation.",
+                    "migration.file.variant_invalid",Domain::Semantics);
+        }
         for(const auto &[key,_]:node.object) {
-            if(presentation(key)||key=="numeric_color_box"||key=="file_read_lines"||key=="file_convert_eol"||key=="id"||key=="kind"||key=="type"||key=="widget"||key=="value_type"||key=="text"||key=="studio_native_call"||
+            if(presentation(key)||key=="physical_unit"||key=="numeric_color_box"||key=="file_read_lines"||key=="file_convert_eol"||key=="file_data_type"||key=="id"||key=="kind"||key=="type"||key=="widget"||key=="value_type"||key=="text"||key=="studio_native_call"||
                 key=="timed_loop_subdiagram_label_text"||key=="timed_loop_schedule"||key=="timing_nodes"||key=="studio_timed_loop_options"||key=="timed_loop_background_opacity_percent"||key=="timed_loop_background_rgb"||key=="timed_loop_condition_normalized_x"||key=="timed_loop_condition_normalized_y"||key=="timed_loop_feedback_fields"||key=="timed_loop_feedback_timing_node_normalized_y"||key=="timed_loop_feedback_visible_row_count"||key=="timed_loop_initial_fields"||key=="timed_loop_initial_timing_node_normalized_y"||key=="timed_loop_initial_visible_row_count"||key=="timed_loop_iteration_normalized_x"||key=="timed_loop_iteration_normalized_y"||key=="timed_loop_result_fields"||key=="timed_loop_result_timing_node_normalized_y"||key=="timed_loop_result_visible_row_count"||key=="timed_loop_subframe_opacity_percent"||key=="timed_loop_subframe_rgb"||key=="timed_loop_update_fields"||key=="timed_loop_update_timing_node_normalized_y"||key=="timed_loop_update_visible_row_count"||
                 key=="structure_type"||key=="boundary"||key=="structure_terminals"||key=="structure_tunnels"||key=="regions"||
                 key=="constant_owner_node_id"||key=="constant_field_id"||key=="constant_field_order"||key=="constant_text_bounds_automatic"||key=="constant_array_cell_bounds_automatic"||
@@ -1887,7 +2207,14 @@ struct Adapter {
                 (key=="boolean_array_sign_extension_mode"&&node.member("type")&&!canonicalNumericBooleanConversionMigrationIdentity(text(node.member("type"),path)).empty())||
                 ((key=="in_range_include_lower_limit"||key=="in_range_include_upper_limit")&&node.member("type")&&bare(text(node.member("type"),path))=="numeric.in_range")||
                 ((key=="build_array_inputs"||key=="build_array_concatenate")&&node.member("type")&&bare(text(node.member("type"),path))=="array.build")||
-                (key=="index_array_outputs"&&node.member("type")&&bare(text(node.member("type"),path))=="array.index")||
+                ((key=="index_array_outputs"||key=="index_default_if_out_of_bounds")&&node.member("type")&&bare(text(node.member("type"),path))=="array.index")||
+                (key=="search_replace_labview_bytes"&&node.member("type")&&bare(text(node.member("type"),path))=="string.search_replace")||
+                (key=="json_labview_ordinal_keys"&&node.member("type")&&bare(text(node.member("type"),path))=="string.conversion.flatten_to_json")||
+                (key=="file_xml_labview_root_name"&&node.member("type")&&bare(text(node.member("type"),path))=="file.flatten_to_xml")||
+                (key=="labview_resource_error_call_chain"&&node.member("type")&&isLabViewResourceErrorOperation(text(node.member("type"),path)))||
+                (key=="labview_calibration_arithmetic"&&node.member("type")&&
+                    (bare(text(node.member("type"),path))==runtime::numeric_calibration::rtdCatalogId||
+                     bare(text(node.member("type"),path))==runtime::numeric_calibration::thermocoupleCatalogId))||
                 key=="studio_event_dynamic_terminals_visible"||key=="studio_event_dynamic_terminals_normalized_y"||key=="studio_event_response_node_normalized_y"||
                 (key=="studio_event_registration_rows"&&node.member("type")&&bare(text(node.member("type"),path))=="dialog.events.register_for_events")||
                 key=="studio_in_place_pairs"||key=="studio_in_place_profile"||key=="studio_in_place_next_pair_serial"||
@@ -2093,7 +2420,8 @@ struct Adapter {
                     for(auto &declared:item.object.at("studio_ports").array) {
                         const auto portId=text(declared.member("id"),at);
                         const bool input=text(declared.member("direction"),at)=="input";
-                        const auto exact=canonicalVariantAnalysisInternalPortType(text(node.member("type"),at),portId,input);
+                        const auto exact=canonicalVariantAnalysisInternalPortType(text(node.member("type"),at),portId,input,
+                            node.member("labview_resource_error_call_chain")!=nullptr);
                         const auto actual=canonicalObjectReferenceReadType(declared.object.at("studio_type_schema"));
                         if(!exact||!actual||actual->canonical()!=exact->canonical())
                             fail(at,"The actual Data Type Analysis connector differs from its exact current contract.","migration.variant_analysis_signature_invalid", Domain::Semantics);
@@ -2161,14 +2489,27 @@ struct Adapter {
                     };
                     DiagramNode owner;owner.fileReadLines=node.member("file_read_lines")?flag(node.member("file_read_lines"),at+"/file_read_lines"):false;
                     owner.fileConvertEol=node.member("file_convert_eol")?flag(node.member("file_convert_eol"),at+"/file_convert_eol"):true;
+                    if (const auto *name=node.member("file_xml_labview_root_name")) {
+                        owner.fileXmlLabViewRootName=text(name,at+"/file_xml_labview_root_name",true);
+                        if (owner.fileXmlLabViewRootName->size()>8192)
+                            fail(at+"/file_xml_labview_root_name","The source XML name exceeds the File recipe bound.",
+                                 "migration.file.configuration_invalid",Domain::Semantics);
+                    }
+                    const auto filePorts=canonicalFileWiringPorts(authored);
                     const auto configuration=canonicalFileNativeConfiguration(owner,
-                        wired(authored=="file.exists"?"path":"file",true),
+                        wired(filePorts.operand,true),
                         authored=="file.text_read"&&wired("count",true),
-                        authored!="file.exists"&&wired("file_ref",false));
+                        !filePorts.referenceOutput.empty()&&wired(filePorts.referenceOutput,false));
                     const auto encoded=canonicalFileNativeConfigurationJson(configuration);
                     const auto parsed=source::parseJson(encoded,nullptr,source::JsonNumberPolicy::PreserveLexeme);
                     if(!parsed)fail(at,"The exact File recipe could not be sealed.","migration.file.configuration_invalid", Domain::Semantics);
                     cfg=*parsed;
+                }
+                if(const auto *chain=node.member("labview_resource_error_call_chain")) {
+                    if(!isLabViewResourceErrorOperation(authored) || chain->type!=Json::Type::String || chain->string.size()>65535)
+                        fail(at+"/labview_resource_error_call_chain","Invalid imported resource error configuration.",
+                            "migration.labview_resource.configuration_invalid",Domain::Semantics);
+                    cfg.object.emplace("labview_resource_error_call_chain",*chain);
                 }
                 item.object.emplace("studio_configuration",std::move(cfg));
                 if(authored=="structures.feedback_node") {
@@ -2320,6 +2661,8 @@ struct Adapter {
                 auto terminals=(type=="in_place_element_structure"||type=="sequence_structure")&&!authoredTerminals?
                     object():objectAt(authoredTerminals,at+"/structure_terminals");
                 if(type=="for_loop") {
+                    for (const auto *key : {"for_loop_parallel_iterations", "for_loop_parallel_manual_chunks", "for_loop_parallel_force_sequential"})
+                        if (const auto *setting = node.member(key)) item.object.emplace(key, *setting);
                     item.object.emplace("for_loop_count_profile",string(std::string(canonicalStudioForCountProfile)));
                     out.identities.push_back({"structure_terminal",id+":count",at+"/structure_terminals/count",
                         target+"/for_loop_count_profile",true});
@@ -2407,7 +2750,13 @@ struct Adapter {
 };
 }
 bool canonicalDraftNeedsComposition(const Json &root,const CanonicalDraftResolvedTypes *resolved) {
+    if(const auto *panel=root.member("frontPanel"))if(const auto *widgets=panel->member("widgets"))
+        for(const auto &widget:widgets->array)if(const auto *props=widget.member("props"))
+            if(props->member("data_type.physical_unit"))return true;
     if(resolved&&resolved->requiresExactStudioForCountPorts)return true;
+    if(resolved)for(const auto &scalar:resolved->scalars)
+        if(isTrigonometricFunction(scalar.authoredOperation)||isExponentialFunction(scalar.authoredOperation)||
+           isHyperbolicFunction(scalar.authoredOperation)||isErrorFunctionsFunction(scalar.authoredOperation)||isExponentialIntegralsFunction(scalar.authoredOperation)||isEllipticFunction(scalar.authoredOperation)||isHypergeometricFunction(scalar.authoredOperation))return true;
     const auto *revision = root.member("draft_revision");
     // Both presentation revisions can occur inside an owned widget payload.
     if (revision && revision->type == Json::Type::Number &&
@@ -2540,7 +2889,7 @@ bool canonicalDraftNeedsComposition(const Json &root,const CanonicalDraftResolve
             if(klass->string=="frog.widgets.label")return true;
             if(klass->string.find("cluster_")!=klass->string.npos||klass->string=="frog.studio.widgets.tab_control"||
                klass->string=="frog.studio.widgets.tab_indicator"||klass->string=="frog.widgets.array_control"||
-               klass->string=="frog.widgets.array_indicator"||klass->string==xy::classId||klass->string==graph::classId)return true;
+               klass->string=="frog.widgets.array_indicator"||klass->string==xy::classId||graph::isWaveformFamily(klass->string))return true;
             const auto *declared=widget.member("valueType");
             if(!declared||declared->type!=Json::Type::String)continue;
             if(klass->string=="frog.studio.widgets.reference") {
@@ -2561,13 +2910,15 @@ bool canonicalDraftNeedsComposition(const Json &root,const CanonicalDraftResolve
                (klass->string=="frog.widgets.path_control"&&declared->string=="path")||
                ((klass->string=="frog.widgets.numeric_control"||klass->string=="frog.widgets.numeric_indicator")&&
                 (declared->string=="c32"||declared->string=="c64"||declared->string=="f32"||declared->string=="i4"||declared->string=="u4"||declared->string=="i8"||declared->string=="u8"||
-                 declared->string=="i16"||declared->string=="u16"||declared->string=="timestamp")))return true;
+                 declared->string=="i16"||declared->string=="u16"||declared->string=="f80"||declared->string=="fxp"||declared->string=="timestamp")))return true;
         }
     const auto *diagram=root.member("diagram");return diagram&&requiresScope(*diagram,0);
 }
 
 std::vector<CanonicalDraftMigrationDiagnostic> validateCanonicalSubFrogProjectionSource(
-    std::string_view bytes,FrogDraftDataView authored,bool typeDefinitionsValidated) {
+    std::string_view bytes,FrogDraftDataView authored,const FrogDraftData *verifiedTypeOwners) {
+    const bool typeDefinitionsValidated=verifiedTypeOwners!=nullptr;
+    const FrogDraftDataView linkOwners=verifiedTypeOwners?FrogDraftDataView(*verifiedTypeOwners):authored;
     CanonicalDraftMigrationResult report;
     try {
         if(bytes.size()>kMaximumFrogDocumentBytes)fail("/","Source bytes exceed the existing preparation contract.","migration.composed_resource_limit", Domain::Control);
@@ -2662,8 +3013,8 @@ std::vector<CanonicalDraftMigrationDiagnostic> validateCanonicalSubFrogProjectio
             }
         };
         for(const auto &[id,node]:adapter.nodes) {
-            const auto live=std::find_if(authored.diagramNodes.begin(),authored.diagramNodes.end(),[&](const auto &n){return n.id==id;});
-            ownedLink(*node.raw,live!=authored.diagramNodes.end()&&live->typeDefinition?&*live->typeDefinition:nullptr,node.path);
+            const auto live=std::find_if(linkOwners.diagramNodes.begin(),linkOwners.diagramNodes.end(),[&](const auto &n){return n.id==id;});
+            ownedLink(*node.raw,live!=linkOwners.diagramNodes.end()&&live->typeDefinition?&*live->typeDefinition:nullptr,node.path);
         }
         const auto widgetLinks=[&](const auto &self,const Json &widget,const WidgetInstance &live,const std::string &at,unsigned depth)->void {
             if(depth>32)fail(at,"Widget ownership exceeds32.", "migration.composed_source_invalid", Domain::Control);
@@ -2681,7 +3032,7 @@ std::vector<CanonicalDraftMigrationDiagnostic> validateCanonicalSubFrogProjectio
         };
         for(std::size_t i=0;i<widgets.size();++i) {
             const auto at="/frontPanel/widgets/"+std::to_string(i);const auto id=text(widgets[i].member("id"),at+"/id");
-            if(const auto *live=authored.canvas.widgetById(id))widgetLinks(widgetLinks,widgets[i],*live,at,0);
+            if(const auto *live=linkOwners.canvas.widgetById(id))widgetLinks(widgetLinks,widgets[i],*live,at,0);
         }
         const auto allLinkFields=[&](const auto &self,const Json &value,const std::string &at,bool skipNodeRegions)->void {
             if(value.type==Json::Type::Object) {

@@ -1,4 +1,5 @@
 #include "frog_native_engine/CanonicalStringNative.hpp"
+#include "frog_native_engine/FrogJson.hpp"
 #include <array>
 #include <charconv>
 #include <cstdint>
@@ -6,11 +7,20 @@
 
 namespace frog::native_engine {
 namespace {
+constexpr std::string_view stringBytesKey = "bytes_hex";
+
+int hexDigit(char digit) noexcept {
+    if (digit >= '0' && digit <= '9') return digit - '0';
+    if (digit >= 'a' && digit <= 'f') return digit - 'a' + 10;
+    if (digit >= 'A' && digit <= 'F') return digit - 'A' + 10;
+    return -1;
+}
+
 constexpr std::array<CanonicalStringNativeContract,2> contracts{{
     {CanonicalStringOperation::LengthBytes,"string.length","frog.studio.string.length.bytes.v1",canonicalStringBytesProfile,"i32",1,1},
     {CanonicalStringOperation::ConcatenateBytes,"string.concatenate","frog.studio.string.concatenate.bytes.v1",canonicalStringBytesProfile,"string",2,canonicalStringMaximumInputs}
 }};
-constexpr std::array<std::pair<std::string_view,std::string_view>,54> valueOperations{{
+constexpr std::array<std::pair<std::string_view,std::string_view>,55> valueOperations{{
     {"string.length","frog.studio.string.length.tree.bytes.v1"},
     {"string.concatenate","frog.studio.string.concatenate.typed.bytes.v1"},
     {"string.subset","frog.studio.string.subset.bytes.v1"},
@@ -22,6 +32,7 @@ constexpr std::array<std::pair<std::string_view,std::string_view>,54> valueOpera
     {"string.search_split","frog.studio.string.search_split.bytes.v1"},
     {"array.conversion.string_to_byte_array","frog.studio.array.conversion.string_to_byte_array.bytes.v1"},
     {"array.conversion.byte_array_to_string","frog.studio.array.conversion.byte_array_to_string.bytes.v1"},
+    {"numeric.data_manipulation.byte_array_checksum","frog.studio.numeric.data_manipulation.byte_array_checksum.v1"},
     {"string.conversion.format_into_string","frog.studio.string.format_into_string.typed.bytes.v1"},
     {"string.conversion.flatten_to_string","frog.studio.string.conversion.flatten_to_string.binary.v1"},
     {"string.conversion.unflatten_from_string","frog.studio.string.conversion.unflatten_from_string.binary.v1"},
@@ -67,9 +78,13 @@ constexpr std::array<std::pair<std::string_view,std::string_view>,54> valueOpera
     {"string.empty_string_or_path","frog.studio.comparison.empty_string_or_path.owned.v1"}
 }};
 constexpr auto valueOperationIds=[] {
-    std::array<std::string_view,valueOperations.size()+1> ids{};
+    std::array<std::string_view,valueOperations.size()+4> ids{};
     for(std::size_t i=0;i<valueOperations.size();++i)ids[i]=valueOperations[i].second;
-    ids.back()="frog.studio.string.search_split.single_character.bytes.v1";return ids;
+    ids[valueOperations.size()]="frog.studio.string.search_split.single_character.bytes.v1";
+    ids[valueOperations.size()+1]=canonicalLabViewFlattenToJsonId;
+    ids[valueOperations.size()+2]=canonicalLabViewFormatIntoStringId;
+    ids.back()=canonicalLabViewScanFromStringId;
+    return ids;
 }();
 }
 std::span<const CanonicalStringNativeContract> canonicalStringNativeContracts() noexcept {return contracts;}
@@ -118,5 +133,54 @@ bool canonicalStringUtf8Valid(std::string_view text) noexcept {
         if(code<minimum||code>0x10FFFF||(code>=0xD800&&code<=0xDFFF))return false;
     }
     return true;
+}
+
+source::JsonValue canonicalStringValueToJson(std::string_view value) {
+    using Json = source::JsonValue;
+    Json text;
+    text.type = Json::Type::String;
+    if (canonicalStringUtf8Valid(value)) {
+        text.string = value;
+        return text;
+    }
+
+    constexpr char digits[] = "0123456789abcdef";
+    for (const auto c : value) {
+        const auto byte = static_cast<unsigned char>(c);
+        text.string.push_back(digits[byte >> 4]);
+        text.string.push_back(digits[byte & 0x0f]);
+    }
+    Json envelope;
+    envelope.type = Json::Type::Object;
+    envelope.object.emplace(std::string(stringBytesKey), std::move(text));
+    return envelope;
+}
+
+std::optional<std::size_t> canonicalStringValueByteCount(const source::JsonValue &value) noexcept {
+    using Json = source::JsonValue;
+    if (value.type == Json::Type::String) {
+        if (value.string.size() <= canonicalStringMaximumBytes && canonicalStringUtf8Valid(value.string))
+            return value.string.size();
+        return {};
+    }
+    if (value.type != Json::Type::Object || value.object.size() != 1) return {};
+    const auto *hex = value.member(stringBytesKey);
+    if (!hex || hex->type != Json::Type::String || hex->string.size() % 2 != 0 ||
+        hex->string.size() / 2 > canonicalStringMaximumBytes) return {};
+    for (const auto digit : hex->string)
+        if (hexDigit(digit) < 0) return {};
+    return hex->string.size() / 2;
+}
+
+std::optional<std::string> canonicalStringValueFromJson(const source::JsonValue &value) {
+    const auto count = canonicalStringValueByteCount(value);
+    if (!count) return {};
+    if (value.type == source::JsonValue::Type::String) return value.string;
+
+    const auto &hex = value.member(stringBytesKey)->string;
+    std::string bytes(*count, '\0');
+    for (std::size_t i = 0; i < bytes.size(); ++i)
+        bytes[i] = static_cast<char>(hexDigit(hex[2 * i]) * 16 + hexDigit(hex[2 * i + 1]));
+    return bytes;
 }
 }

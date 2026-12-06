@@ -35,6 +35,24 @@ bool waveform(const Type &t) {
     return start<3 && step<3 && data<3 && t.children[start]==Type::primitive("timestamp") &&
         t.children[step]==Type::primitive("f64") && ys(t.children[data],1);
 }
+bool chartWaveform(const Type &t) {
+    if (t.kind != Kind::Cluster || t.children.size() != t.fieldIds.size()) return false;
+    const auto start = index(t, "t0"), interval = index(t, "dt"), data = index(t, "Y");
+    return start < t.children.size() && interval < t.children.size() && data < t.children.size() &&
+        t.children[start] == Type::primitive("timestamp") && t.children[interval] == Type::primitive("f64") &&
+        ys(t.children[data], 1);
+}
+bool numericFields(const Type &t) {
+    return t.kind == Kind::Cluster && !t.children.empty() && t.children.size() <= maximumSeries &&
+        record(t, t.children.size()) && std::all_of(t.children.begin(), t.children.end(), real);
+}
+bool chartInput(const Type &t) {
+    if (real(t) || numericFields(t) || chartWaveform(t)) return true;
+    if (t.children.size() != 1) return false;
+    const auto &element = t.children.front();
+    if (array(t, 1)) return real(element) || numericFields(element) || chartWaveform(element);
+    return array(t, 2) && (real(element) || chartWaveform(element));
+}
 Form form(const Type &t) {
     if(!t.known())return Form::Invalid;
     if(ys(t,1))return Form::Y;if(ys(t,2))return Form::Rows;
@@ -179,6 +197,56 @@ Json legacyTimedValue(const Type &type,const Series &series) {
 std::string validateType(const binding::TypeRef &type) {
     return form(type)==Form::Invalid?"WFG_TYPE: expected real numeric Y arrays (rank 1/2), positional timing/plot clusters, or t0:timestamp/dt:f64/Y waveforms; scalar, Boolean, String, Complex and higher ranks are unsupported.":std::string{};
 }
+std::string validateChartType(const binding::TypeRef &type) {
+    return chartInput(type) ? std::string{} :
+        "CHART_TYPE: expected real numbers, numeric clusters, waveforms or their supported Arrays.";
+}
+
+bool isChartWaveformType(const binding::TypeRef &type) {
+    return chartWaveform(type) || (type.kind == Kind::Array && type.children.size() == 1 && chartWaveform(type.children.front()));
+}
+
+std::string validateInputType(const State &state, const binding::TypeRef &type) {
+    return state.design.chart ? validateChartType(type) : validateType(type);
+}
+
+std::shared_ptr<const Dataset> decodeInputValue(const State &state, const Type &type,
+    const Json &value, std::string *error) {
+    if (!state.design.chart) return decodeTypedValue(type, value, error);
+    try {
+        if (const auto issue = validateChartType(type); !issue.empty()) throw std::runtime_error(issue);
+        const auto inspect = [&](const auto &self, const Type &schema, const Json &item) -> void {
+            if (real(schema)) { static_cast<void>(scalar(schema, item, true)); return; }
+            if (chartWaveform(schema)) {
+                fields(item, schema);
+                const double t0 = timestamp(field(item, "t0"));
+                const double dt = scalar(Type::primitive("f64"), field(item, "dt"), false);
+                if (!std::isfinite(t0) || !(dt > 0)) throw std::runtime_error("Invalid waveform start or interval.");
+                self(self, schema.children[index(schema, "Y")], field(item, "Y"));
+                return;
+            }
+            if (schema.kind == Kind::Cluster) {
+                fields(item, schema);
+                for (std::size_t i = 0; i < schema.children.size(); ++i)
+                    self(self, schema.children[i], field(item, schema.fieldIds[i]));
+                return;
+            }
+            const auto view = elements(item, schema);
+            if (view.nested) for (const auto &row : view.cells) {
+                for (const auto &cell : row.array) self(self, schema.children.front(), cell);
+            } else for (const auto &cell : view.cells) self(self, schema.children.front(), cell);
+        };
+        inspect(inspect, type, value);
+        auto out = std::make_shared<Dataset>();
+        out->datatype = type;
+        out->exactSource = std::make_shared<const Json>(value);
+        if (error) error->clear();
+        return out;
+    } catch (const std::exception &failure) {
+        if (error) *error = failure.what();
+        return {};
+    }
+}
 std::shared_ptr<const Dataset> decodeTypedValue(const Type &type,const Json &value,std::string *error) {
     try {
         if(const auto issue=validateType(type);!issue.empty())throw std::runtime_error(issue);
@@ -211,6 +279,25 @@ Json emptyValue(const Type &type) {
     };
     return empty(empty,type);
 }
+Json emptyInputValue(const State &state, const Type &type) {
+    if (!state.design.chart) return emptyValue(type);
+    if (const auto issue = validateChartType(type); !issue.empty()) throw std::runtime_error(issue);
+    if (real(type)) return numberValue(0);
+    if (numericFields(type)) {
+        auto result = objectValue();
+        for (const auto &id : type.fieldIds) result.object.emplace(id, numberValue(0));
+        return result;
+    }
+    if (type.kind == Kind::Array && !type.extent) {
+        if (type.rank == 1) return arrayValue();
+        auto result = objectValue(), shape = arrayValue();
+        shape.array = {numberValue(0), numberValue(0)};
+        result.object.emplace("shape", std::move(shape));
+        result.object.emplace("elements", arrayValue());
+        return result;
+    }
+    return emptyValue(type);
+}
 Type legacyDataType(const Dataset &data) {
     auto y=Type::array(Type::primitive("f64"));
     if(data.series.empty() || (data.series.size()==1 && data.series[0].origin==0 && data.series[0].step==1))return y;
@@ -221,14 +308,14 @@ Json initialValueSource(const State &state) {
     if(state.typedInitialData)return *state.typedInitialData;
     if(state.initialData.exactSource && state.initialData.datatype && binding::fullTypeEqual(*state.initialData.datatype,state.datatype))return *state.initialData.exactSource;
     const auto shape=form(state.datatype);const auto &series=state.initialData.series;
-    if(series.empty())return emptyValue(state.datatype);
+    if(series.empty())return emptyInputValue(state,state.datatype);
     if(shape==Form::Y && series.size()==1 && series[0].origin==0 && series[0].step==1)return yValue(series[0]);
     if(shape==Form::TimedY && series.size()==1)return legacyTimedValue(state.datatype,series[0]);
     if(shape==Form::TimedArray){auto value=arrayValue();for(const auto &item:series)value.array.push_back(legacyTimedValue(state.datatype.children[0],item));return value;}
     throw std::runtime_error("WFG_LEGACY_TYPE: the declared type cannot preserve the complete legacy samples and timing.");
 }
 bool setTypedInitialData(State &state,const Type &type,const Json &value,std::string *error) {
-    const auto data=decodeTypedValue(type,value,error);if(!data)return false;
+    const auto data=decodeInputValue(state,type,value,error);if(!data)return false;
     try {
         auto preparedType=type;auto preparedData=*data;auto preparedSource=data->exactSource;
         static_assert(std::is_nothrow_move_assignable_v<Type> && std::is_nothrow_move_assignable_v<Dataset>);

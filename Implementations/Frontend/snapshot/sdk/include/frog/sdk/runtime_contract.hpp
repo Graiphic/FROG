@@ -1,6 +1,7 @@
 #pragma once
 
 #include "frog/sdk/runtime_type_syntax.hpp"
+#include "frog/semantics/onnx_numeric_cast.hpp"
 
 #include <algorithm>
 #include <array>
@@ -122,6 +123,14 @@ struct ValueType {
     if (name == "u64") return scalar(ValueCategory::UnsignedInteger, 64U);
     if (name == "f32") return scalar(ValueCategory::FloatingPoint, 32U);
     if (name == "f64") return scalar(ValueCategory::FloatingPoint, 64U);
+    if (name=="i2") return scalar(ValueCategory::SignedInteger,2);
+    if (name=="u2") return scalar(ValueCategory::UnsignedInteger,2);
+    if (name.starts_with("f") || name=="bf16") {
+        const auto *format=frog::semantics::numeric_cast::find(name);
+        if (format && frog::semantics::numeric_cast::reducedReal(*format))
+            return scalar(ValueCategory::FloatingPoint,static_cast<std::uint16_t>(format->width));
+    }
+    if (name == "f80") return scalar(ValueCategory::FloatingPoint, 80U);
     if (name == "c32") return scalar(ValueCategory::Complex, 64U);
     if (name == "c64") return scalar(ValueCategory::Complex, 128U);
     if (name == "fxp" || name == "cfx") return scalar(ValueCategory::FixedPoint);
@@ -243,6 +252,115 @@ public:
     virtual std::span<const RuntimeNamedField> fields() const noexcept = 0;
 };
 
+// The Windows C++ ABI gives long double only 53 significand bits. Carry the
+// x87 sign/exponent and explicit significand independently of host arithmetic.
+class RuntimeFloat80 final : public CompoundRuntimeValue {
+public:
+    RuntimeFloat80(std::uint16_t signExponent, std::uint64_t significand) noexcept
+        : signExponent_(signExponent), significand_(significand) {}
+    std::uint16_t signExponent() const noexcept { return signExponent_; }
+    std::uint64_t significand() const noexcept { return significand_; }
+    std::string_view canonicalType() const noexcept override { return "f80"; }
+    bool isReference() const noexcept override { return false; }
+    bool valid() const noexcept override {
+        return ((signExponent_ & 0x7fffU) != 0) == ((significand_ >> 63) != 0);
+    }
+    bool validForOwner(const RuntimeValueOwner &owner) const noexcept override {
+        return valid() && runtimeValueOwnerValid(owner);
+    }
+    std::span<const RuntimeNamedField> fields() const noexcept override { return {}; }
+private:
+    std::uint16_t signExponent_;
+    std::uint64_t significand_;
+};
+
+inline const RuntimeFloat80 *runtimeFloat80(const RuntimeValue &value) noexcept {
+    const auto *carrier = std::get_if<std::shared_ptr<const CompoundRuntimeValue>>(&value);
+    return carrier ? dynamic_cast<const RuntimeFloat80 *>(carrier->get()) : nullptr;
+}
+
+inline std::optional<RuntimeValue> makeRuntimeFloat80(std::uint16_t signExponent, std::uint64_t significand) {
+    auto value = std::make_shared<const RuntimeFloat80>(signExponent, significand);
+    if (!value->valid()) return {};
+    return RuntimeValue{std::move(value)};
+}
+
+struct FixedPointFormat {
+    int wordBits = 0;
+    int integerBits = 0;
+    bool signedEncoding = true;
+    bool tracksOverflow = false;
+
+    constexpr bool valid() const noexcept {
+        return wordBits >= 1 && wordBits <= 64 && integerBits >= -256 && integerBits <= 256;
+    }
+    constexpr int fractionalBits() const noexcept { return wordBits - integerBits; }
+    constexpr std::uint64_t mask() const noexcept {
+        if (!valid()) return 0;
+        return wordBits == 64 ? ~std::uint64_t{0} : (std::uint64_t{1} << wordBits) - 1;
+    }
+    bool operator==(const FixedPointFormat &) const noexcept = default;
+};
+
+// The stored word is independent of host floating-point precision and padding.
+class RuntimeFixedPoint final : public CompoundRuntimeValue {
+public:
+    RuntimeFixedPoint(FixedPointFormat format, std::uint64_t bits, bool overflow) noexcept
+        : format_(format), bits_(bits), overflow_(overflow) {}
+    const FixedPointFormat &format() const noexcept { return format_; }
+    std::uint64_t bits() const noexcept { return bits_; }
+    bool overflow() const noexcept { return overflow_; }
+    std::string_view canonicalType() const noexcept override { return "fxp"; }
+    bool isReference() const noexcept override { return false; }
+    bool valid() const noexcept override {
+        return format_.valid() && (bits_ & ~format_.mask()) == 0 &&
+            (!overflow_ || format_.tracksOverflow);
+    }
+    bool validForOwner(const RuntimeValueOwner &owner) const noexcept override {
+        return valid() && runtimeValueOwnerValid(owner);
+    }
+    std::span<const RuntimeNamedField> fields() const noexcept override { return {}; }
+private:
+    FixedPointFormat format_;
+    std::uint64_t bits_;
+    bool overflow_;
+};
+
+inline const RuntimeFixedPoint *runtimeFixedPoint(const RuntimeValue &value) noexcept {
+    const auto *carrier = std::get_if<std::shared_ptr<const CompoundRuntimeValue>>(&value);
+    return carrier ? dynamic_cast<const RuntimeFixedPoint *>(carrier->get()) : nullptr;
+}
+
+inline std::optional<RuntimeValue> makeRuntimeFixedPoint(
+    FixedPointFormat format, std::uint64_t bits, bool overflow = false) {
+    auto value = std::make_shared<const RuntimeFixedPoint>(format, bits, overflow);
+    if (!value->valid()) return {};
+    return RuntimeValue{std::move(value)};
+}
+
+// A Path can denote Not A Path. The empty absolute Path still uses an empty
+// string. The immutable marker carries no host path, handles or owner data.
+class RuntimeNotAPath final : public CompoundRuntimeValue {
+public:
+    std::string_view canonicalType() const noexcept override { return "path"; }
+    bool isReference() const noexcept override { return false; }
+    bool valid() const noexcept override { return true; }
+    bool validForOwner(const RuntimeValueOwner &owner) const noexcept override {
+        return runtimeValueOwnerValid(owner);
+    }
+    std::span<const RuntimeNamedField> fields() const noexcept override { return {}; }
+};
+
+[[nodiscard]] inline RuntimeValue makeRuntimeNotAPath() {
+    static const auto value = std::make_shared<const RuntimeNotAPath>();
+    return std::shared_ptr<const CompoundRuntimeValue>{value};
+}
+
+[[nodiscard]] inline bool runtimeIsNotAPath(const RuntimeValue &value) noexcept {
+    const auto *carrier = std::get_if<std::shared_ptr<const CompoundRuntimeValue>>(&value);
+    return carrier && dynamic_cast<const RuntimeNotAPath *>(carrier->get());
+}
+
 [[nodiscard]] inline bool runtimeValueMatches(
     const RuntimeValue &value,
     const ValueType &type) noexcept {
@@ -257,10 +375,19 @@ public:
     case ValueCategory::UnsignedInteger:
         return std::holds_alternative<std::uint64_t>(value);
     case ValueCategory::FloatingPoint:
+        if (type.bitWidth == 80) {
+            const auto *extended = runtimeFloat80(value);
+            return type.canonicalName == "f80" && extended && extended->valid();
+        }
         return std::holds_alternative<double>(value);
+    case ValueCategory::FixedPoint: {
+        const auto *fixed = runtimeFixedPoint(value);
+        return type.canonicalName == "fxp" && fixed && fixed->valid();
+    }
     case ValueCategory::String:
-    case ValueCategory::Path:
         return std::holds_alternative<std::string>(value);
+    case ValueCategory::Path:
+        return std::holds_alternative<std::string>(value) || runtimeIsNotAPath(value);
     case ValueCategory::Array: {
         const auto *array = std::get_if<RuntimeF64Array>(&value);
         if(array_detail::descriptor(type))return array && *array && (*array)->validForOwner((*array)->owner());

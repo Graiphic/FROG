@@ -5,7 +5,7 @@
 #include <utility>
 
 namespace frog::native_engine::generated::widgets {
-inline constexpr std::array<WidgetDefinition, 26> definitions{{
+inline constexpr std::array<WidgetDefinition, 27> definitions{{
     WidgetDefinition{ "frog.studio.widgets.tab_control", WidgetFamily::Enum, WidgetRole::Control,
         static_cast<WidgetRoleMask>(0U | widgetRoleMask(WidgetRole::Control) | widgetRoleMask(WidgetRole::Indicator)),
         static_cast<WidgetCapabilityMask>(0U | widgetCapabilityMask(WidgetCapability::Label) | widgetCapabilityMask(WidgetCapability::EnabledState) | widgetCapabilityMask(WidgetCapability::RoleConversion) | widgetCapabilityMask(WidgetCapability::Font) | widgetCapabilityMask(WidgetCapability::Color) | widgetCapabilityMask(WidgetCapability::PublicInterfaceBinding) | widgetCapabilityMask(WidgetCapability::EditableValue)),
@@ -126,6 +126,11 @@ inline constexpr std::array<WidgetDefinition, 26> definitions{{
         static_cast<WidgetCapabilityMask>(0U | widgetCapabilityMask(WidgetCapability::Label) | widgetCapabilityMask(WidgetCapability::EnabledState) | widgetCapabilityMask(WidgetCapability::Font) | widgetCapabilityMask(WidgetCapability::Color) | widgetCapabilityMask(WidgetCapability::PublicInterfaceBinding)),
         static_cast<WidgetPropertyPageMask>(0U | widgetPropertyPageMask(WidgetPropertyPage::Appearance) | widgetPropertyPageMask(WidgetPropertyPage::Size)),
         WidgetTerminalSchema{ WidgetTerminalDirection::Input, "frog.waveform_graph_value" }, WidgetBindingPolicy::PublicOutput, WidgetDefaults{ true, true } },
+    WidgetDefinition{ "frog.widgets.waveform_chart", WidgetFamily::Visualization, WidgetRole::Indicator,
+        static_cast<WidgetRoleMask>(0U | widgetRoleMask(WidgetRole::Indicator)),
+        static_cast<WidgetCapabilityMask>(0U | widgetCapabilityMask(WidgetCapability::Label) | widgetCapabilityMask(WidgetCapability::EnabledState) | widgetCapabilityMask(WidgetCapability::Font) | widgetCapabilityMask(WidgetCapability::Color) | widgetCapabilityMask(WidgetCapability::PublicInterfaceBinding)),
+        static_cast<WidgetPropertyPageMask>(0U | widgetPropertyPageMask(WidgetPropertyPage::Appearance) | widgetPropertyPageMask(WidgetPropertyPage::Size)),
+        WidgetTerminalSchema{ WidgetTerminalDirection::Input, "f64" }, WidgetBindingPolicy::PublicOutput, WidgetDefaults{ true, true } },
     WidgetDefinition{ "frog.widgets.xy_graph", WidgetFamily::Visualization, WidgetRole::Indicator,
         static_cast<WidgetRoleMask>(0U | widgetRoleMask(WidgetRole::Indicator) | widgetRoleMask(WidgetRole::Control)),
         static_cast<WidgetCapabilityMask>(0U | widgetCapabilityMask(WidgetCapability::Label) | widgetCapabilityMask(WidgetCapability::EnabledState) | widgetCapabilityMask(WidgetCapability::Font) | widgetCapabilityMask(WidgetCapability::Color) | widgetCapabilityMask(WidgetCapability::PublicInterfaceBinding) | widgetCapabilityMask(WidgetCapability::RoleConversion) | widgetCapabilityMask(WidgetCapability::DataType) | widgetCapabilityMask(WidgetCapability::ArrayElement)),
@@ -244,6 +249,9 @@ inline const std::vector<WidgetCatalogEntry> &catalogEntries() noexcept {
           "asset:waveform_graph_rectangular_svg", "", "Libraries/Realizations/Default/assets/waveform_graph/templates/waveform_graph_rectangular.svg", Size{ 640, 400 }, WidgetAuthoringPreset::None },
         { WidgetFamily::Visualization, "Graph XY", "frog.widgets.xy_graph", "indicator", "cluster<\"X\":array<f64>,\"Y\":array<f64>>",
           "Examples/graph_xy/01-controls.frog", "", "",
+          "", "", "", Size{ 640, 400 }, WidgetAuthoringPreset::None },
+        { WidgetFamily::Visualization, "Waveform Chart", "frog.widgets.waveform_chart", "indicator", "f64",
+          "", "", "",
           "", "", "", Size{ 640, 400 }, WidgetAuthoringPreset::None },
         { WidgetFamily::Label, "Label", "frog.widgets.label", "support", "support_text",
           "Examples/17_label_typography_board/main.frog", "Examples/17_label_typography_board/ui/label_panel.wfrog", "Libraries/Realizations/Default/label.default.wfrog",
