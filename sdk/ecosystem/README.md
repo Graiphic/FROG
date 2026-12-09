@@ -1,5 +1,7 @@
 # Ecosystem contracts — local P01 baseline and P28 API 3
 
+[Guide des extensions de fichiers FROG](docs/extensions-fr.md)
+
 This directory contains executable **contract intake**, the public Frontend API
 3 declarations, and schemas for its result documents. The local production
 implementation lives in `Implementations/Frontend`; compilation and qualification
@@ -16,8 +18,8 @@ From the repository root, with Python 3.11 and the existing reference test
 dependencies available:
 
 ```text
-python -B -m sdk.ecosystem.builder sdk/ecosystem/fixtures/library-source.json --suffix .bfrog
-python -B -m sdk.ecosystem.manager sdk/ecosystem/fixtures/library-source.json --suffix .bfrog
+python -B -m sdk.ecosystem.builder sdk/ecosystem/fixtures/library-source.json --suffix .frp
+python -B -m sdk.ecosystem.manager sdk/ecosystem/fixtures/library-source.json --suffix .frp
 ```
 
 Both read the same manifest through `contract.py`, use the existing strict JSON
@@ -73,8 +75,8 @@ These constraints do not implement ZIP extraction or verify declared payload byt
 ## Assemble and inspect a distribution ZIP
 
 ```text
-python -B -m sdk.ecosystem.builder path/to/manifest.json --payload-root path/to/payload --output path/to/library.bfrog
-python -B -m sdk.ecosystem.manager path/to/library.bfrog --archive
+python -B -m sdk.ecosystem.builder path/to/manifest.json --payload-root path/to/payload --output path/to/library.frp
+python -B -m sdk.ecosystem.manager path/to/library.frp --archive
 ```
 
 The archive contains a root UTF-8 `manifest.json` and exactly the regular files
@@ -97,7 +99,7 @@ Signature verification and native installation remain integration work.
 ## Resolve a library closure offline
 
 ```text
-python -B -m sdk.ecosystem.manager resolve-library toolkit.bfrog --origin local:team --phase run --candidate local:team dependency.bfrog
+python -B -m sdk.ecosystem.manager resolve-library toolkit.frp --origin local:team --phase run --candidate local:team dependency.frp
 ```
 
 Supply each candidate with its approved origin. The resolver reads and verifies

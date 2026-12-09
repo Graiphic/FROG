@@ -16,7 +16,7 @@ from jsonschema import Draft202012Validator
 from Implementations.Reference.common import FrogPipelineError, load_json_file, parse_json_text
 
 ROOT = Path(__file__).resolve().parent
-SUFFIXES = {"library": ".bfrog", "project": ".pfrog", "example": ".efrog",
+SUFFIXES = {"library": ".frp", "project": ".pfrog", "example": ".efrog",
             "bridge": ".bridgefrog", "driver": ".driverfrog"}
 MAX_MANIFEST_BYTES = 4 * 1024 * 1024
 

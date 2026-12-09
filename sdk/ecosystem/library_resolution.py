@@ -38,7 +38,7 @@ def _inspect(candidate, cancelled):
         fail("library.origin", "/origin", "An explicit cache origin is required.")
     manifest, digest = inspect_archive_with_digest(candidate.path, cancelled)
     if manifest["profile"] != "library":
-        fail("library.profile", "/profile", "Offline library resolution requires a .bfrog package.")
+        fail("library.profile", "/profile", "Offline library resolution requires a .frp package.")
     return manifest, _receipt(manifest, digest, candidate.origin)
 
 
