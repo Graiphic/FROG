@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.softmax-cross-entropy-loss.v1",
+  "catalog_id": "array.tensor.softmax-cross-entropy-loss",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "SoftmaxCrossEntropyLoss",
+    "schema_versions": [
+      12,
+      13
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "targets",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "weights",
+        "T:any"
+      ],
+      [
+        "reduction",
+        "string"
+      ],
+      [
+        "ignore_index",
+        "i64"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": [
+      "log_prob"
+    ]
+  },
+  "defaults": {
+    "reduction": "mean"
+  },
+  "evaluation": {
+    "description": "Compute cross entropy along the class axis and optionally emit the log probabilities.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__SoftmaxCrossEntropyLoss.html"
+  }
+}

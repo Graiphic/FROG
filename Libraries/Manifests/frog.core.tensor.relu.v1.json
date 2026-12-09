@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.relu.v1",
+  "catalog_id": "array.tensor.relu",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Relu",
+    "schema_versions": [
+      1,
+      6,
+      13,
+      14
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data"
+    ],
+    "required_outputs": [
+      "result"
+    ]
+  },
+  "type_resolution": {
+    "elements": [
+      "f16",
+      "bf16",
+      "f32",
+      "f64",
+      "i8",
+      "i16",
+      "i32",
+      "i64"
+    ],
+    "shape": "data",
+    "slope": null
+  },
+  "evaluation": {
+    "reference": "https://onnx.ai/onnx/operators/onnx__Relu.html"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.resize.v1",
+  "catalog_id": "array.tensor.resize",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Resize",
+    "schema_versions": [
+      10,
+      11,
+      13,
+      18,
+      19
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_inputs": [
+      [
+        "roi",
+        "T:any"
+      ],
+      [
+        "scales",
+        "array<f32>"
+      ],
+      [
+        "sizes",
+        "array<i64>"
+      ],
+      [
+        "axes",
+        "array<i64>"
+      ],
+      [
+        "mode",
+        "string"
+      ],
+      [
+        "nearest_mode",
+        "string"
+      ],
+      [
+        "coordinate_transformation_mode",
+        "string"
+      ],
+      [
+        "keep_aspect_ratio_policy",
+        "string"
+      ],
+      [
+        "cubic_coeff_a",
+        "f32"
+      ],
+      [
+        "extrapolation_value",
+        "f32"
+      ],
+      [
+        "antialias",
+        "bool"
+      ],
+      [
+        "exclude_outside",
+        "bool"
+      ]
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "mode": "nearest",
+    "nearest_mode": "round_prefer_floor",
+    "coordinate_transformation_mode": "half_pixel",
+    "keep_aspect_ratio_policy": "stretch",
+    "cubic_coeff_a": -0.75,
+    "extrapolation_value": 0.0,
+    "antialias": false,
+    "exclude_outside": false
+  },
+  "evaluation": {
+    "description": "Resample a real tensor along selected axes.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Resize.html"
+  }
+}

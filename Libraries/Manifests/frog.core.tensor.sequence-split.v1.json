@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.sequence-split.v1",
+  "catalog_id": "array.tensor.sequence-split",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "SplitToSequence",
+    "schema_versions": [
+      11,
+      24
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "sizes",
+        "T:any"
+      ],
+      [
+        "axis",
+        "i64"
+      ],
+      [
+        "keepdims",
+        "i64"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "axis": 0,
+    "keepdims": 1
+  },
+  "evaluation": {
+    "description": "Split a tensor into ordered tensor sections.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__SplitToSequence.html"
+  }
+}

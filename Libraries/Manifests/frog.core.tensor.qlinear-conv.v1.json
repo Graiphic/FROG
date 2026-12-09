@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.qlinear-conv.v1",
+  "catalog_id": "array.tensor.qlinear-conv",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "QLinearConv",
+    "schema_versions": [
+      10
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "a_scale",
+        "T:any"
+      ],
+      [
+        "a_zero",
+        "T:any"
+      ],
+      [
+        "weights",
+        "T:any"
+      ],
+      [
+        "b_scale",
+        "T:any"
+      ],
+      [
+        "b_zero",
+        "T:any"
+      ],
+      [
+        "y_scale",
+        "T:any"
+      ],
+      [
+        "y_zero",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "bias",
+        "T:any"
+      ],
+      [
+        "padding_mode",
+        "i64"
+      ],
+      [
+        "group",
+        "i64"
+      ],
+      [
+        "strides",
+        "array<i64>"
+      ],
+      [
+        "dilations",
+        "array<i64>"
+      ],
+      [
+        "kernel_shape",
+        "array<i64>"
+      ],
+      [
+        "pads",
+        "array<i64>"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "padding_mode": 0,
+    "group": 1,
+    "strides": [],
+    "dilations": [],
+    "kernel_shape": [],
+    "pads": []
+  },
+  "evaluation": {
+    "description": "Convolve quantized inputs and optionally add an I32 channel bias.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__QLinearConv.html"
+  }
+}

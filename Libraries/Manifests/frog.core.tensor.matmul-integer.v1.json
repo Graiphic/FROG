@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.matmul-integer.v1",
+  "catalog_id": "array.tensor.matmul-integer",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "MatMulInteger",
+    "schema_versions": [
+      10
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "weights",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "a_zero",
+        "T:any"
+      ],
+      [
+        "b_zero",
+        "T:any"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Multiply centered byte matrices with an I32 accumulator.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__MatMulInteger.html"
+  }
+}

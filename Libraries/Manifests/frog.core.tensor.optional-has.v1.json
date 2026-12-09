@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.optional-has.v1",
+  "catalog_id": "array.tensor.optional-has",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "OptionalHasElement",
+    "schema_versions": [15, 18, 28]
+  },
+  "ports": {
+    "required_inputs": [],
+    "optional_inputs": [["data", "T:any"]],
+    "required_outputs": ["result"],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Test for the presence of a value. A connected plain tensor or sequence is always present, even when empty. An unwired input is absent.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__OptionalHasElement.html"
+  }
+}

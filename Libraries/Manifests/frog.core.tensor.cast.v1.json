@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.cast.v1",
+  "catalog_id": "array.tensor.cast",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Cast",
+    "schema_versions": [
+      1,
+      6,
+      9,
+      13,
+      19,
+      21,
+      23,
+      24,
+      25,
+      28
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "prototype",
+        "T:any"
+      ],
+      [
+        "saturate",
+        "bool"
+      ],
+      [
+        "round_mode",
+        "string"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "saturate": true,
+    "round_mode": "up"
+  },
+  "evaluation": {
+    "description": "Convert every element to the selected type, preserving the input shape. An optional prototype sets the destination type.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Cast.html"
+  }
+}

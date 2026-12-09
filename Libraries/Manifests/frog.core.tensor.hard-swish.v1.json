@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.hard-swish.v1",
+  "catalog_id": "array.tensor.hard-swish",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "HardSwish",
+    "schema_versions": [
+      14,
+      22
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Multiply each value by its clipped linear gate.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__HardSwish.html"
+  }
+}

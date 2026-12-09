@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.compress.v1",
+  "catalog_id": "array.tensor.compress",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Compress",
+    "schema_versions": [
+      9,
+      11,
+      28
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "condition"
+    ],
+    "optional_inputs": [
+      "axis"
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Select slices with a Boolean mask along an axis or from the flattened input.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Compress.html"
+  }
+}

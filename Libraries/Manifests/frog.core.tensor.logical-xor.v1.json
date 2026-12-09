@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.logical-xor.v1",
+  "catalog_id": "array.tensor.logical-xor",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Xor",
+    "schema_versions": [
+      1,
+      7
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "other"
+    ],
+    "optional_inputs": [],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Compute elementwise Boolean exclusive disjunction.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Xor.html"
+  }
+}

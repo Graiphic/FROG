@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.deform-conv.v1",
+  "catalog_id": "array.tensor.deform-conv",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "DeformConv",
+    "schema_versions": [
+      19,
+      22
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "weight",
+      "offset"
+    ],
+    "optional_inputs": [
+      "bias",
+      "mask",
+      "kernel_shape",
+      "dilations",
+      "strides",
+      "pads",
+      "group",
+      "offset_group"
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "bias": "zeros",
+    "mask": "ones",
+    "kernel_shape": "weights spatial shape",
+    "dilations": "ones",
+    "strides": "ones",
+    "pads": "zeros",
+    "group": 1,
+    "offset_group": 1
+  },
+  "evaluation": {
+    "description": "Apply grouped convolution with per-point offsets and an optional mask.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__DeformConv.html"
+  }
+}

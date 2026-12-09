@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.swiglu.v1",
+  "catalog_id": "array.tensor.swiglu",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "SwiGLU",
+    "schema_versions": [
+      28
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "other",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "alpha",
+        "f32"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "alpha": 1.0
+  },
+  "evaluation": {
+    "description": "Gate a second tensor of the same shape using Swish.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__SwiGLU.html"
+  }
+}

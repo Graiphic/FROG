@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.identity.v1",
+  "catalog_id": "array.tensor.identity",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Identity",
+    "schema_versions": [
+      1,
+      13,
+      14,
+      16,
+      19,
+      21,
+      23,
+      24,
+      25
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data"
+    ],
+    "optional_inputs": [],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Return the input value with its type and dimensions.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Identity.html"
+  }
+}

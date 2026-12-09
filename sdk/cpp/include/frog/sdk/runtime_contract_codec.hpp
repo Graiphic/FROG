@@ -520,16 +520,13 @@ public:
             std::string canonical;if(!string(canonical)||(canonical!="c32"&&canonical!="c64"))return fail("Invalid complex value type.");
             const std::size_t payload=canonical=="c32"?8:16;
             if(payload>16'000'000-valueBytes_)return fail("Complex value exceeds its declared byte budget.");valueBytes_+=payload;
-            double real=0,imaginary=0;
+            std::uint64_t real=0,imaginary=0;
             if(canonical=="c32") {
                 std::uint32_t re=0,im=0;if(!unsignedInteger(re)||!unsignedInteger(im))return false;
-                real=std::bit_cast<float>(re);imaginary=std::bit_cast<float>(im);
-            }else {
-                std::uint64_t re=0,im=0;if(!unsignedInteger(re)||!unsignedInteger(im))return false;
-                real=std::bit_cast<double>(re);imaginary=std::bit_cast<double>(im);
-            }
-            auto decoded=makeRuntimeComplex(valueTypeFromCanonicalName(canonical),real,imaginary);
-            if(!decoded)return fail("Complex components violate the exact finite carrier contract.");
+                real=re;imaginary=im;
+            }else if(!unsignedInteger(real)||!unsignedInteger(imaginary))return false;
+            auto decoded=makeRuntimeComplexFromIeeeWords(valueTypeFromCanonicalName(canonical),real,imaginary);
+            if(!decoded)return fail("Complex components violate the exact carrier contract.");
             value=std::move(*decoded);return true;
         }
         case 8U: case 9U: case 10U: case 11U: case 12U: case 14U: case kPrivateCompactNumericArrayTag: {

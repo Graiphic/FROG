@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.regex-full-match.v1",
+  "catalog_id": "array.tensor.regex-full-match",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "RegexFullMatch",
+    "schema_versions": [
+      20
+    ]
+  },
+  "ports": {
+    "inputs": [
+      {
+        "id": "data",
+        "display_name": "data",
+        "type": "T:any",
+        "default_value_type": "array<string>",
+        "requirement": "required",
+        "cardinality": "single",
+        "connection_policy": "any_explicit",
+        "legacy_aliases": []
+      },
+      {
+        "id": "pattern",
+        "display_name": "pattern",
+        "type": "string",
+        "default_value_type": "string",
+        "requirement": "required",
+        "cardinality": "single",
+        "connection_policy": "exact",
+        "legacy_aliases": []
+      }
+    ],
+    "outputs": [
+      {
+        "id": "result",
+        "display_name": "result",
+        "type": "T:any",
+        "default_value_type": "array<bool>",
+        "requirement": "required",
+        "cardinality": "single",
+        "connection_policy": "exact",
+        "legacy_aliases": []
+      }
+    ]
+  },
+  "evaluation": {
+    "description": "Test whether each UTF-8 string fully matches a RE2 pattern and keep the input shape.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__RegexFullMatch.html"
+  }
+}

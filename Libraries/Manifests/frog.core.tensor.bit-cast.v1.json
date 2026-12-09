@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.bit-cast.v1",
+  "catalog_id": "array.tensor.bit-cast",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "BitCast",
+    "schema_versions": [
+      26
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "prototype"
+    ],
+    "optional_inputs": [],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Reinterpret equal-width tensor element bits using a scalar type prototype.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__BitCast.html"
+  }
+}

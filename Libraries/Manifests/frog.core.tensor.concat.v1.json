@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.concat.v1",
+  "catalog_id": "array.tensor.concat",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Concat",
+    "schema_versions": [
+      1,
+      4,
+      11,
+      13
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "axis",
+        "i64"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": [],
+    "variadic": {
+      "direction": "input",
+      "first": "data",
+      "additional": "data_{ordinal}",
+      "minimum": 1,
+      "ordinal_base": 1
+    }
+  },
+  "defaults": {
+    "axis": 0
+  },
+  "evaluation": {
+    "description": "Join tensors in port order along the selected axis.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Concat.html"
+  }
+}

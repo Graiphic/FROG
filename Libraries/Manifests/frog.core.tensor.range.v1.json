@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.range.v1",
+  "catalog_id": "array.tensor.range",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Range",
+    "schema_versions": [
+      11,
+      27
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "start",
+      "limit",
+      "delta"
+    ],
+    "optional_inputs": [
+      "stash_type"
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "stash_type": 1
+  },
+  "evaluation": {
+    "description": "Generate a numeric sequence with an exclusive limit and a signed step.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Range.html"
+  }
+}

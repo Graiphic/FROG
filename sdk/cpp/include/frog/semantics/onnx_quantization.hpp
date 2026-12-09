@@ -17,7 +17,16 @@ struct Operand {
     bool operator==(const Operand &) const = default;
 };
 using Types=std::map<std::string,Operand,std::less<>>;
-inline bool byte(std::string_view t) { return t=="i8" || t=="u8"; }
+inline bool productCell(numeric_cast::Type type, bool allowFloat8) {
+    using numeric_cast::Type;
+    if (type==Type::i8 || type==Type::u8) return true;
+    if (!allowFloat8) return false;
+    return type==Type::e4m3fn || type==Type::e4m3fnuz || type==Type::e5m2 || type==Type::e5m2fnuz;
+}
+inline bool productCell(std::string_view leaf, bool allowFloat8) {
+    const auto *format=numeric_cast::find(leaf);
+    return format && productCell(format->type,allowFloat8);
+}
 inline bool fp(std::string_view t) { return t=="f32" || t=="f16" || t=="bf16"; }
 inline bool quant(std::string_view t) {
     auto f=numeric_cast::find(t);
@@ -64,7 +73,8 @@ struct Spec {
             return Operand{leaf,x.rank};
         }
         const auto &w=inputs.at("weights");
-        if(!byte(x.leaf) || !byte(w.leaf) || !x.rank || !w.rank ||
+        const bool allowFloat8=kind==Kind::QLinearMatMul;
+        if(!productCell(x.leaf,allowFloat8) || !productCell(w.leaf,allowFloat8) || !x.rank || !w.rank ||
            (conv() && (x.rank<3 || x.rank!=w.rank))) return {};
         if(inputs.contains("a_zero") && inputs.at("a_zero").leaf!=x.leaf) return {};
         if(inputs.contains("b_zero") && inputs.at("b_zero").leaf!=w.leaf) return {};
@@ -73,7 +83,7 @@ struct Spec {
         if(inputs.contains("a_scale")) {
             const auto &scale=inputs.at("a_scale").leaf;
             if((conv()?scale!="f32":!fp(scale)) || scale!=inputs.at("b_scale").leaf ||
-               scale!=inputs.at("y_scale").leaf || !byte(inputs.at("y_zero").leaf)) return {};
+               scale!=inputs.at("y_scale").leaf || !productCell(inputs.at("y_zero").leaf,allowFloat8)) return {};
             leaf=inputs.at("y_zero").leaf;
         }
         const auto rank=conv()?x.rank:(std::max)({2u,x.rank,w.rank})-(x.rank==1)-(w.rank==1);

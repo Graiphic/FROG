@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.celu.v1",
+  "catalog_id": "array.tensor.celu",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Celu",
+    "schema_versions": [
+      12,
+      28
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "alpha",
+        "f32"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "alpha": 1.0
+  },
+  "evaluation": {
+    "description": "Apply the continuously differentiable exponential linear unit.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Celu.html"
+  }
+}

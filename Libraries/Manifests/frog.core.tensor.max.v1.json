@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.max.v1",
+  "catalog_id": "array.tensor.max",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Max",
+    "schema_versions": [
+      1,
+      6,
+      8,
+      12,
+      13
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": [],
+    "variadic": {
+      "direction": "input",
+      "first": "data",
+      "additional": "data_{ordinal}",
+      "minimum": 1,
+      "ordinal_base": 1
+    }
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Compute the elementwise Max of the connected tensors.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Max.html"
+  }
+}

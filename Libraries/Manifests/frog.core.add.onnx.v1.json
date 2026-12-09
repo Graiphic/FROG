@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.add.onnx-multidirectional.v1",
+  "base_definition_id": "frog.core.add",
+  "catalog_id": "numeric.add.onnx-multidirectional",
+  "profile_id": "frog.core.add.onnx-multidirectional.v1",
+  "base_manifest": "frog.core.add.v1.json",
+  "upstream": {"domain": "ai.onnx", "operator": "Add", "schema_versions": [7, 13, 14]},
+  "ports": {"required_inputs": ["a", "b"], "output": "result"},
+  "type_resolution": {
+    "supported_leaf_types": ["i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64"],
+    "require_identical_leaf_types": true,
+    "result_leaf": "same_as_inputs",
+    "array_shape_rule": "multidirectional_trailing_axes",
+    "scalar_rank": 0,
+    "maximum_rank": 16,
+    "zero_extent_allowed": true
+  },
+  "evaluation": {
+    "f32": "IEEE 754 binary32 addition with non-finite results preserved",
+    "f64": "IEEE 754 binary64 addition with non-finite results preserved",
+    "integer": "sum modulo 2^width with the declared result signedness"
+  }
+}

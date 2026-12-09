@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.prelu.v1",
+  "catalog_id": "array.tensor.prelu",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "PRelu",
+    "schema_versions": [
+      1,
+      6,
+      7,
+      9,
+      16
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "slope"
+    ],
+    "required_outputs": [
+      "result"
+    ]
+  },
+  "type_resolution": {
+    "elements": [
+      "f32",
+      "f64"
+    ],
+    "shape": "data",
+    "slope": "unidirectional to data"
+  },
+  "evaluation": {
+    "reference": "https://onnx.ai/onnx/operators/onnx__PRelu.html"
+  }
+}

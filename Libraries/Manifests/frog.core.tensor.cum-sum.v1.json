@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.cum-sum.v1",
+  "catalog_id": "array.tensor.cum-sum",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "CumSum",
+    "schema_versions": [
+      11,
+      14
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "axis",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "exclusive",
+        "bool"
+      ],
+      [
+        "reverse",
+        "bool"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "exclusive": false,
+    "reverse": false
+  },
+  "evaluation": {
+    "description": "Accumulate a sum along the supplied axis.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__CumSum.html"
+  }
+}

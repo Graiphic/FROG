@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.training-adagrad.v1",
+  "catalog_id": "array.tensor.training-adagrad",
+  "upstream": {
+    "domain": "ai.onnx.preview.training",
+    "operator": "Adagrad",
+    "schema_versions": [
+      1
+    ]
+  },
+  "ports": {
+    "inputs": [
+      {
+        "id": "rate",
+        "display_name": "rate",
+        "type": "T:any",
+        "default_value_type": "f32",
+        "requirement": "required",
+        "cardinality": "single",
+        "connection_policy": "any_explicit",
+        "legacy_aliases": []
+      },
+      {
+        "id": "step",
+        "display_name": "step",
+        "type": "i64",
+        "default_value_type": "i64",
+        "requirement": "required",
+        "cardinality": "single",
+        "connection_policy": "exact",
+        "legacy_aliases": []
+      },
+      {
+        "id": "data",
+        "display_name": "data",
+        "type": "T:any",
+        "default_value_type": "array<f32>",
+        "requirement": "required",
+        "cardinality": "single",
+        "connection_policy": "any_explicit",
+        "legacy_aliases": []
+      },
+      {
+        "id": "gradient",
+        "display_name": "gradient",
+        "type": "T:any",
+        "default_value_type": "array<f32>",
+        "requirement": "required",
+        "cardinality": "single",
+        "connection_policy": "any_explicit",
+        "legacy_aliases": []
+      },
+      {
+        "id": "accumulator",
+        "display_name": "accumulator",
+        "type": "T:any",
+        "default_value_type": "array<f32>",
+        "requirement": "required",
+        "cardinality": "single",
+        "connection_policy": "any_explicit",
+        "legacy_aliases": []
+      },
+      {
+        "id": "norm_coefficient",
+        "display_name": "norm coefficient",
+        "type": "f32",
+        "default_value_type": "f32",
+        "requirement": "optional",
+        "cardinality": "single",
+        "connection_policy": "exact",
+        "legacy_aliases": []
+      },
+      {
+        "id": "epsilon",
+        "display_name": "epsilon",
+        "type": "f32",
+        "default_value_type": "f32",
+        "requirement": "optional",
+        "cardinality": "single",
+        "connection_policy": "exact",
+        "legacy_aliases": []
+      },
+      {
+        "id": "decay_factor",
+        "display_name": "decay factor",
+        "type": "f32",
+        "default_value_type": "f32",
+        "requirement": "optional",
+        "cardinality": "single",
+        "connection_policy": "exact",
+        "legacy_aliases": []
+      }
+    ],
+    "outputs": [
+      {
+        "id": "result",
+        "display_name": "result",
+        "type": "T:any",
+        "default_value_type": "array<f32>",
+        "requirement": "optional",
+        "cardinality": "single",
+        "connection_policy": "any_explicit",
+        "legacy_aliases": []
+      },
+      {
+        "id": "next_accumulator",
+        "display_name": "next accumulator",
+        "type": "T:any",
+        "default_value_type": "array<f32>",
+        "requirement": "optional",
+        "cardinality": "single",
+        "connection_policy": "any_explicit",
+        "legacy_aliases": []
+      }
+    ]
+  },
+  "evaluation": {
+    "description": "Compute one Adagrad update. Read the previous optimizer state and return the new parameter and state.",
+    "reference": "https://onnx.ai/onnx/operators/onnx_aionnxpreviewtraining_Adagrad.html"
+  }
+}

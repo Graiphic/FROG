@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.collection.onnx.cast_map",
+  "catalog_id": "collection.onnx.cast_map",
+  "upstream": {
+    "domain": "ai.onnx.ml",
+    "operator": "CastMap",
+    "schema_versions": [
+      1
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "prototype",
+      "sparse_width"
+    ],
+    "required_outputs": [
+      "result"
+    ]
+  },
+  "evaluation": {
+    "description": "Cast the values of an integer-keyed Map to a tensor. The prototype supplies element type and rank. A width of -1 selects dense packing.",
+    "reference": "https://onnx.ai/onnx/operators/onnx_aionnxml_CastMap.html"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.ml-label-encoder.v1",
+  "catalog_id": "array.tensor.ml-label-encoder",
+  "upstream": {
+    "domain": "ai.onnx.ml",
+    "operator": "LabelEncoder",
+    "schema_versions": [
+      1,
+      2,
+      4
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "keys",
+      "values"
+    ],
+    "optional_inputs": [
+      "fallback",
+      "bitwise_keys"
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "bitwise_keys": false
+  },
+  "evaluation": {
+    "description": "Replace each element using a typed table of keys and values.",
+    "reference": "https://onnx.ai/onnx/operators/onnx_aionnxml_LabelEncoder.html"
+  }
+}

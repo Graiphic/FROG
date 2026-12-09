@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.selu.v1",
+  "catalog_id": "array.tensor.selu",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Selu",
+    "schema_versions": [
+      1,
+      6,
+      22
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "alpha",
+        "f64"
+      ],
+      [
+        "gamma",
+        "f64"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "alpha": 1.6732631921768188,
+    "gamma": 1.0507010221481323
+  },
+  "evaluation": {
+    "description": "Apply a scaled exponential linear unit using alpha and gamma.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Selu.html"
+  },
+  "type_resolution": {
+    "shape": "data",
+    "elements": [
+      "f16",
+      "bf16",
+      "f32",
+      "f64"
+    ]
+  }
+}

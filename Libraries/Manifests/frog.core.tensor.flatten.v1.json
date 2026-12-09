@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.flatten.v1",
+  "catalog_id": "array.tensor.flatten",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Flatten",
+    "schema_versions": [
+      1,
+      9,
+      11,
+      13,
+      21,
+      23,
+      24,
+      25
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "axis",
+        "i64"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "axis": 1
+  },
+  "evaluation": {
+    "description": "Flatten the dimensions before and after the selected axis.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Flatten.html"
+  }
+}

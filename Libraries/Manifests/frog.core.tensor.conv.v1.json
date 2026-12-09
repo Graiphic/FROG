@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.conv.v1",
+  "catalog_id": "array.tensor.conv",
+  "profile_id": "frog.core.tensor.conv.v1",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Conv",
+    "schema_versions": [
+      1,
+      11,
+      22
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "weights"
+    ],
+    "optional_inputs": [
+      "bias",
+      "group",
+      "strides",
+      "dilations",
+      "pads",
+      "padding_mode",
+      "kernel_shape"
+    ],
+    "output": "result"
+  },
+  "type_resolution": {
+    "data_leaf_types": [
+      "f32",
+      "f64",
+      "f16",
+      "bf16"
+    ],
+    "data_and_weights": "same rank 3..16 and same element type",
+    "result": "same type and rank as data",
+    "bias": "rank-one array of the data element type",
+    "group": "i64",
+    "padding_mode": "i64",
+    "strides": "array<i64>",
+    "pads": "array<i64>",
+    "dilations": "array<i64>",
+    "kernel_shape": "array<i64>"
+  },
+  "defaults": {
+    "bias": "zero",
+    "group": 1,
+    "strides": "one per spatial axis",
+    "dilations": "one per spatial axis",
+    "pads": "zero per spatial face",
+    "padding_mode": 0,
+    "kernel_shape": "spatial dimensions of weights"
+  },
+  "evaluation": {
+    "padding_mode": [
+      "NOTSET",
+      "VALID",
+      "SAME_UPPER",
+      "SAME_LOWER"
+    ],
+    "kernel_shape": "if supplied, it must equal the spatial dimensions of weights",
+    "algorithm": "N-dimensional grouped cross-correlation with optional channel bias",
+    "compact_rounding": "Convert the convolution result to the declared compact type."
+  }
+}

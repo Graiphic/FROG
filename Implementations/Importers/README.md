@@ -94,17 +94,16 @@ python Import-CNativeCall.py --source forward.c --library sample.dll --entry for
 python Import-QmhWin32Panel.py --source calculator.c --clang clang-cl.exe --frontend frog-frontend.exe --output new-panel-folder
 ```
 
-- ONNX admits IR 7–13 and ai.onnx opsets 7–25 for the verified schemas:
-  Boolean And/Or/Xor (schema 7), Not (schema 1), with no attributes.
-  Scalars `[]` and fixed rank-one BOOL tensors `[1..64]` remain distinct.
-  Typed and raw inline BOOL initializers are decoded by the pinned SDK;
-  declared initializer inputs remain overridable. Equal-shape arrays and
-  scalar-to-array broadcasting are supported. Different array lengths,
-  symbolic/unknown shapes, higher ranks, external weights, custom domains,
-  functions/training/configurations and other operators are explicitly refused.
-  Bounds: 1 MiB source, 24 nodes, 8 inputs/outputs, 64 declarations.
-  Original IR/opsets/bytes are retained; no version renumbering is performed.
-  Open the `.frog` named after the source ONNX file. The mapping and captured input accompany it. `import-analysis.json` records the generated filename in `root_document`.
+- The ONNX CLI checks the pinned ONNX 1.23.2 registry. The usual range starts
+  at IR 3 and `ai.onnx` opset 6, with ceilings of IR 14 and opset 28. The
+  profile admits selected legacy graphs and a bounded `ai.onnx.ml` subset.
+  The version range is checked alongside the operator schema, types, ranks,
+  shapes and model budget. Use the analysis report for the selected graph's
+  actual admission. Opset 29 stays outside the normal importer.
+- The ONNX importer retains the original IR, opsets and bytes. Open the
+  `.frog` named in `root_document` in `import-analysis.json`. The mapping
+  and captured input accompany it. The selected FROG target and its providers
+  determine whether the converted document can execute.
 - The bounded QMH profile admits the exact `checked` and `fail` AST, including
   the sibling header. Open `checked-editable.frog` for Studio editing.
   The directory also contains the established Source and its Frontend receipts.
@@ -126,6 +125,19 @@ python Import-QmhWin32Panel.py --source calculator.c --clang clang-cl.exe --fron
   are not inferred to be computational inputs. These observations do not
   bind callbacks to FROG events or qualify the complete evaluator.
   Open `qmh-front-panel.frog`.
+
+## ONNX authoring in Studio
+
+The signed Studio 0.0.10.839 checkpoint qualifies a wider native import profile
+than this standalone source checkpoint. Its stable importer uses opset 28 as
+the ceiling. The experimental opset 29 registry was checked separately.
+
+In Studio's admitted projections, `If` becomes an editable Case, `Loop`
+becomes a For or While according to its control and termination inputs, and
+`Scan` and `SequenceMap` become For loops. Save and reopen to inspect the
+child diagrams, tunnels and local state. Supported variadic Tensor operators
+can expose up to 64 ports on the variadic side. A request past the applicable
+operator bound is refused.
 
 Each destination must be new. Refusals include the responsible phase or source
 location where available. Clang runs in syntax-only mode. For C sources using

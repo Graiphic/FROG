@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.lstm.v1",
+  "catalog_id": "array.tensor.lstm",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "LSTM",
+    "schema_versions": [
+      1,
+      7,
+      14,
+      22
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "weight",
+      "recurrent_weight"
+    ],
+    "optional_inputs": [
+      "bias",
+      "sequence_lens",
+      "initial_hidden",
+      "initial_cell",
+      "peepholes",
+      "hidden_size",
+      "direction",
+      "layout",
+      "activations",
+      "activation_alpha",
+      "activation_beta",
+      "clip",
+      "input_forget"
+    ],
+    "required_outputs": [],
+    "optional_outputs": [
+      "result",
+      "hidden_state",
+      "cell_state"
+    ]
+  },
+  "defaults": {
+    "direction": "forward",
+    "layout": 0,
+    "hidden_size": "inferred from R",
+    "sequence_lens": "full sequence for each batch entry",
+    "input_forget": 0
+  },
+  "evaluation": {
+    "description": "Evaluate an ONNX LSTM recurrent sequence and its final state.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__LSTM.html#lstm-22",
+    "element_types": [
+      "f16",
+      "bf16",
+      "f32",
+      "f64"
+    ],
+    "accumulator": "f64 for f64, otherwise f32",
+    "outputs": "At least one output must be used. Y, Y_h and Y_c are independent.",
+    "padding": "Use zero for sequence padding and final states of zero-length batch entries."
+  }
+}

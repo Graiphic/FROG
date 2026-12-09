@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.batch-normalization.v1",
+  "catalog_id": "array.tensor.batch-normalization",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "BatchNormalization",
+    "schema_versions": [
+      1,
+      6,
+      7,
+      9,
+      14,
+      15
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "scale",
+        "T:any"
+      ],
+      [
+        "bias",
+        "T:any"
+      ],
+      [
+        "mean",
+        "T:any"
+      ],
+      [
+        "variance",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "epsilon",
+        "f64"
+      ],
+      [
+        "momentum",
+        "f64"
+      ],
+      [
+        "training",
+        "i64"
+      ],
+      [
+        "spatial",
+        "i64"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": [
+      "running_mean",
+      "running_variance",
+      "saved_mean",
+      "saved_variance"
+    ]
+  },
+  "defaults": {
+    "epsilon": 1e-05,
+    "momentum": 0.9,
+    "training": 0,
+    "spatial": 1
+  },
+  "evaluation": {
+    "description": "Normalize channels by batch statistics and apply the wired scale and bias.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__BatchNormalization.html"
+  }
+}

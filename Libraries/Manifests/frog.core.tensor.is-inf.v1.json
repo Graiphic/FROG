@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.is-inf.v1",
+  "catalog_id": "array.tensor.is-inf",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "IsInf",
+    "schema_versions": [
+      10,
+      20
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "detect_negative",
+        "bool"
+      ],
+      [
+        "detect_positive",
+        "bool"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "detect_negative": true,
+    "detect_positive": true
+  },
+  "evaluation": {
+    "description": "Identify infinite values of the selected signs.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__IsInf.html"
+  }
+}

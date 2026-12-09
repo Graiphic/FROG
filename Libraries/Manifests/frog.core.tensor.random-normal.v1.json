@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.random-normal.v1",
+  "catalog_id": "array.tensor.random-normal",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "RandomNormal",
+    "schema_versions": [
+      1,
+      22
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "shape"
+    ],
+    "optional_inputs": [
+      "mean",
+      "scale",
+      "seed",
+      "prototype"
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "seed": "system entropy",
+    "mean": 0.0,
+    "scale": 1.0,
+    "prototype": "f32"
+  },
+  "evaluation": {
+    "description": "Draw normal samples with an explicit shape.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__RandomNormal.html",
+    "seed": "Create a fresh PRNG per evaluation. A wired finite seed repeats the same stream.",
+    "shape": "The shape vector length must match Result Rank."
+  }
+}

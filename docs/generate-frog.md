@@ -156,6 +156,20 @@ dependencies. For command-line validation or FIR generation, use the Frontend
 commands above. The [qualified execution paths below](#3-qualified-example-paths)
 list the public reference targets and the examples each actually ran.
 
+### Verify the saved fixture
+
+Use the same syntax, type and diagram rules for a temporary test fixture as
+for a program you intend to keep. Start from a qualified example whenever it
+already exercises the contract. When varying input data, retain stable node,
+port and region IDs and keep changes to topology and presentation explicit.
+
+Validate the file that was actually saved. Record structural and semantic
+validation, target admission and the Run result separately. Use independently
+known expected outputs. For an editable Studio draft, reopen the saved file
+and inspect the diagram at 100%, including the relevant structure regions and
+the Front Panel when used. Check the actual wire contacts and record the file
+identity with the tool and profile used for the checks.
+
 ## 3. Qualified example paths
 
 The examples below use Source and FIR 0.1 where applicable. The CLI replay used

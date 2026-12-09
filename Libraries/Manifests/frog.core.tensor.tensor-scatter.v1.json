@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.tensor-scatter.v1",
+  "catalog_id": "array.tensor.tensor-scatter",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "TensorScatter",
+    "schema_versions": [
+      24
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "update"
+    ],
+    "optional_inputs": [
+      "write_indices",
+      "axis",
+      "circular"
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "axis": -2,
+    "circular": false
+  },
+  "evaluation": {
+    "description": "Update the selected sequence axis in each batch of a fixed-capacity cache.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__TensorScatter.html"
+  }
+}

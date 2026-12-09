@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.conv-integer.v1",
+  "catalog_id": "array.tensor.conv-integer",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "ConvInteger",
+    "schema_versions": [
+      10
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "weights",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "a_zero",
+        "T:any"
+      ],
+      [
+        "b_zero",
+        "T:any"
+      ],
+      [
+        "padding_mode",
+        "i64"
+      ],
+      [
+        "group",
+        "i64"
+      ],
+      [
+        "strides",
+        "array<i64>"
+      ],
+      [
+        "dilations",
+        "array<i64>"
+      ],
+      [
+        "kernel_shape",
+        "array<i64>"
+      ],
+      [
+        "pads",
+        "array<i64>"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "padding_mode": 0,
+    "group": 1,
+    "strides": [],
+    "dilations": [],
+    "kernel_shape": [],
+    "pads": []
+  },
+  "evaluation": {
+    "description": "Convolve centered byte data and filters with I32 accumulation.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__ConvInteger.html"
+  }
+}

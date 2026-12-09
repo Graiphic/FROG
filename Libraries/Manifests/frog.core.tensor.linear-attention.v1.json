@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.linear-attention.v1",
+  "catalog_id": "array.tensor.linear-attention",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "LinearAttention",
+    "schema_versions": [
+      27,
+      29
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "query",
+      "key",
+      "value",
+      "q_num_heads",
+      "kv_num_heads"
+    ],
+    "optional_inputs": [
+      "past_state",
+      "decay",
+      "beta",
+      "update_rule",
+      "scale",
+      "chunk_size",
+      "v_num_heads"
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": [
+      "present_state",
+      "states"
+    ]
+  },
+  "defaults": {
+    "update_rule": "gated_delta",
+    "scale": 0.0,
+    "chunk_size": 64,
+    "v_num_heads": 0
+  },
+  "evaluation": {
+    "description": "Apply packed-head linear attention and emit its updated recurrent state.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__LinearAttention.html#linearattention-29",
+    "update_rules": [
+      "linear",
+      "gated",
+      "delta",
+      "gated_delta"
+    ],
+    "element_types": [
+      "f16",
+      "bf16",
+      "f32"
+    ],
+    "accumulator": "f32",
+    "present_state": "Uses the state type when connected, otherwise the query type.",
+    "chunk_size": "Preserved as a tuning hint for parallel algorithms. The CPU recurrence is sequential.",
+    "states": "Optional [B,T,H_v,d_k,d_v] state after each token, with the same element type as present_state."
+  }
+}

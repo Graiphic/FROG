@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.col2im.v1",
+  "catalog_id": "array.tensor.col2im",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Col2Im",
+    "schema_versions": [
+      18
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "image_shape",
+      "block_shape"
+    ],
+    "optional_inputs": [
+      "strides",
+      "dilations",
+      "pads"
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Accumulate overlapping window columns into the original spatial layout. Boolean cells combine with OR.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Col2Im.html"
+  }
+}

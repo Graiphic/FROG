@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.collection.onnx.dict_vectorizer",
+  "catalog_id": "collection.onnx.dict_vectorizer",
+  "upstream": {
+    "domain": "ai.onnx.ml",
+    "operator": "DictVectorizer",
+    "schema_versions": [
+      1
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "vocabulary",
+      "prototype"
+    ],
+    "required_outputs": [
+      "result"
+    ]
+  },
+  "evaluation": {
+    "description": "Place Map values at their vocabulary indices. The prototype supplies the result rank.",
+    "reference": "https://onnx.ai/onnx/operators/onnx_aionnxml_DictVectorizer.html"
+  }
+}

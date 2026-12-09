@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.ml-linear-regressor.v1",
+  "catalog_id": "array.tensor.ml-linear-regressor",
+  "upstream": {
+    "domain": "ai.onnx.ml",
+    "operator": "LinearRegressor",
+    "schema_versions": [
+      1
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "coefficients"
+    ],
+    "optional_inputs": [
+      "intercepts",
+      "targets",
+      "post_transform"
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "post_transform": "NONE",
+    "targets": 1
+  },
+  "evaluation": {
+    "description": "Calculate one score per regression target and sample.",
+    "reference": "https://onnx.ai/onnx/operators/onnx_aionnxml_LinearRegressor.html"
+  }
+}

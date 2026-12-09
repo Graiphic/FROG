@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.causal-conv-with-state.v1",
+  "catalog_id": "array.tensor.causal-conv-with-state",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "CausalConvWithState",
+    "schema_versions": [
+      27,
+      29
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "weight"
+    ],
+    "optional_inputs": [
+      "bias",
+      "past_state",
+      "activation",
+      "dilation"
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": [
+      "present_state"
+    ]
+  },
+  "defaults": {
+    "activation": "none",
+    "dilation": 1
+  },
+  "evaluation": {
+    "description": "Apply depthwise causal convolution to a chunk and return the input history for the next chunk.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__CausalConvWithState.html",
+    "past_state": "The previous (K-1)*dilation consecutive input values per channel, initially zero.",
+    "activation": [
+      "none",
+      "silu",
+      "swish"
+    ],
+    "element_types": [
+      "f16",
+      "bf16",
+      "f32"
+    ]
+  }
+}

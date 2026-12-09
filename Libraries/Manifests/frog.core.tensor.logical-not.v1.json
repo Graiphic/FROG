@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.logical-not.v1",
+  "catalog_id": "array.tensor.logical-not",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Not",
+    "schema_versions": [
+      1
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data"
+    ],
+    "optional_inputs": [],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Compute elementwise Boolean negation.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Not.html"
+  }
+}

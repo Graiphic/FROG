@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.reverse-sequence.v1",
+  "catalog_id": "array.tensor.reverse-sequence",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "ReverseSequence",
+    "schema_versions": [
+      10,
+      28
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "sequence_lens",
+        "array<i64>"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "batch_axis",
+        "i64"
+      ],
+      [
+        "time_axis",
+        "i64"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "batch_axis": 1,
+    "time_axis": 0
+  },
+  "evaluation": {
+    "description": "Reverse the leading portion of each batch sequence.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__ReverseSequence.html"
+  }
+}

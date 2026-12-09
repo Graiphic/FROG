@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.instance-normalization.v1",
+  "catalog_id": "array.tensor.instance-normalization",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "InstanceNormalization",
+    "schema_versions": [
+      1,
+      6,
+      22
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "scale",
+        "T:any"
+      ],
+      [
+        "bias",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "epsilon",
+        "f64"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "epsilon": 1e-05
+  },
+  "evaluation": {
+    "description": "Normalize each sample and channel over its spatial dimensions and apply its scale and bias.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__InstanceNormalization.html"
+  }
+}

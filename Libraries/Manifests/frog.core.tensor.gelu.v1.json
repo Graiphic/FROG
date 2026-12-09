@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.gelu.v1",
+  "catalog_id": "array.tensor.gelu",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Gelu",
+    "schema_versions": [
+      20
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "approximate",
+        "string"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "approximate": "none"
+  },
+  "evaluation": {
+    "description": "Apply the Gaussian error linear unit with exact or tanh approximation.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Gelu.html"
+  }
+}

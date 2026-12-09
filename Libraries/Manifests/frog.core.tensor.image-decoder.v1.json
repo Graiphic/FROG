@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.image-decoder.v1",
+  "catalog_id": "array.tensor.image-decoder",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "ImageDecoder",
+    "schema_versions": [
+      20
+    ]
+  },
+  "ports": {
+    "inputs": [
+      {
+        "id": "encoded_stream",
+        "display_name": "encoded stream",
+        "type": "array<u8>",
+        "default_value_type": "array<u8>",
+        "requirement": "required",
+        "cardinality": "single",
+        "connection_policy": "exact",
+        "legacy_aliases": []
+      },
+      {
+        "id": "pixel_format",
+        "display_name": "pixel format",
+        "type": "string",
+        "default_value_type": "string",
+        "requirement": "optional",
+        "cardinality": "single",
+        "connection_policy": "exact",
+        "legacy_aliases": []
+      }
+    ],
+    "outputs": [
+      {
+        "id": "result",
+        "display_name": "image",
+        "type": "array<u8,rank=3>",
+        "default_value_type": "array<u8,rank=3>",
+        "requirement": "required",
+        "cardinality": "single",
+        "connection_policy": "exact",
+        "legacy_aliases": []
+      }
+    ]
+  },
+  "evaluation": {
+    "description": "Decode a U8 image stream into height, width and RGB, BGR or Grayscale channels.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__ImageDecoder.html"
+  }
+}

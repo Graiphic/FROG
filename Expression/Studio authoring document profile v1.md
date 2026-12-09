@@ -209,6 +209,16 @@ The pretty-printed JSON in the widget, the display switches and the scrollbar
 are presentation. In particular, a Variant carrying a Cluster retains the
 Variant type and the Cluster's complete schema.
 
+### Slider appearance
+
+Recent Studio drafts use `instrument.thumb_shape` in widget `props` as a presentation
+key for horizontal and vertical Sliders and Range Sliders. Values are
+`rounded_rectangle`, `capsule`, `circle`, `pointer`, `grooved_grip` and
+`diamond`. The reader uses `rounded_rectangle` when the key is absent or
+unrecognized. A Range Slider uses one shape for both thumbs. The key does not
+affect the stored values, representation or wire type, and does not raise the
+minimum draft revision.
+
 ## Diagram, structures and repair state
 
 `diagram.nodes` and `diagram.edges` carry stable identities. A panel terminal

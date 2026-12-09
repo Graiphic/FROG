@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.squeeze.v1",
+  "catalog_id": "array.tensor.squeeze",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Squeeze",
+    "schema_versions": [
+      1,
+      11,
+      13,
+      21,
+      23,
+      24,
+      25
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "axes",
+        "array<i64>"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Remove specified singleton axes, or all singletons if axes is omitted.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Squeeze.html"
+  }
+}

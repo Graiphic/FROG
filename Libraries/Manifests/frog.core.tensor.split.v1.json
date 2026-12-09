@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.split.v1",
+  "catalog_id": "array.tensor.split",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Split",
+    "schema_versions": [
+      1,
+      2,
+      11,
+      13,
+      18
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "sizes",
+        "array<i64>"
+      ],
+      [
+        "axis",
+        "i64"
+      ],
+      [
+        "parts",
+        "i64"
+      ],
+      [
+        "smaller_last",
+        "i64"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": [],
+    "variadic": {
+      "direction": "output",
+      "first": "result",
+      "additional": "result_{ordinal}",
+      "minimum": 1,
+      "ordinal_base": 1
+    }
+  },
+  "defaults": {
+    "axis": 0,
+    "smaller_last": 0
+  },
+  "evaluation": {
+    "description": "Partition a tensor along the selected axis; each section keeps its own output.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Split.html"
+  }
+}

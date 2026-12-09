@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.less-or-equal.v1",
+  "catalog_id": "array.tensor.less-or-equal",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "LessOrEqual",
+    "schema_versions": [
+      12,
+      16
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "other",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Test the inclusive upper bound elementwise.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__LessOrEqual.html"
+  }
+}

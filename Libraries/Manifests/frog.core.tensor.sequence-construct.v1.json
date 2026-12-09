@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.sequence-construct.v1",
+  "catalog_id": "array.tensor.sequence-construct",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "SequenceConstruct",
+    "schema_versions": [
+      11
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": [],
+    "variadic": {
+      "direction": "input",
+      "first": "data",
+      "additional": "data_{ordinal}",
+      "minimum": 1,
+      "ordinal_base": 1
+    }
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Create a sequence from ordered tensors with the same element type.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__SequenceConstruct.html"
+  }
+}

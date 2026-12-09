@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.reducesum.v1",
+  "catalog_id": "array.tensor.reducesum",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "ReduceSum",
+    "schema_versions": [
+      1,
+      11,
+      13
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "axes",
+        "array<i64>"
+      ],
+      [
+        "keepdims",
+        "i64"
+      ],
+      [
+        "noop_with_empty_axes",
+        "i64"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "keepdims": 1,
+    "noop_with_empty_axes": 0
+  },
+  "evaluation": {
+    "description": "Reduce the selected axes using Sum.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__ReduceSum.html"
+  }
+}

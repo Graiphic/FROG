@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.shape-of.v1",
+  "catalog_id": "array.tensor.shape-of",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Shape",
+    "schema_versions": [
+      1,
+      13,
+      15,
+      19,
+      21,
+      23,
+      24,
+      25
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "start",
+        "i64"
+      ],
+      [
+        "end",
+        "i64"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "start": 0,
+    "end": "input rank"
+  },
+  "evaluation": {
+    "description": "Return a slice of the input dimensions as an I64 vector.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Shape.html"
+  }
+}

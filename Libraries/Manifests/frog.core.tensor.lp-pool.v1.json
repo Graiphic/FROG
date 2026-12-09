@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.lp-pool.v1",
+  "catalog_id": "array.tensor.lp-pool",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "LpPool",
+    "schema_versions": [
+      1,
+      2,
+      11,
+      18,
+      22
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "kernel_shape"
+    ],
+    "optional_inputs": [
+      [
+        "strides",
+        "array<i64>"
+      ],
+      [
+        "dilations",
+        "array<i64>"
+      ],
+      [
+        "pads",
+        "array<i64>"
+      ],
+      [
+        "padding_mode",
+        "i64"
+      ],
+      [
+        "ceil_mode",
+        "i64"
+      ],
+      [
+        "p",
+        "i64"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "p": 2
+  },
+  "evaluation": {
+    "description": "Take the Lp norm over each strided and dilated spatial window. Order p accepts I64 or F64 and defaults to 2.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__LpPool.html"
+  }
+}

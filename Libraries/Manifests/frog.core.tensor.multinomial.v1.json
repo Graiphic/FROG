@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.multinomial.v1",
+  "catalog_id": "array.tensor.multinomial",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Multinomial",
+    "schema_versions": [
+      7,
+      22
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data"
+    ],
+    "optional_inputs": [
+      "sample_size",
+      "seed",
+      "prototype"
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "seed": "system entropy",
+    "sample_size": 1,
+    "prototype": "i32"
+  },
+  "evaluation": {
+    "description": "Sample class indices from the logits of each batch element.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Multinomial.html",
+    "seed": "Create a fresh PRNG per evaluation. A wired finite seed repeats the same stream.",
+    "shape": "[batch size, samples per row]"
+  }
+}

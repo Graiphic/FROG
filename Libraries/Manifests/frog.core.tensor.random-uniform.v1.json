@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.random-uniform.v1",
+  "catalog_id": "array.tensor.random-uniform",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "RandomUniform",
+    "schema_versions": [
+      1,
+      22
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "shape"
+    ],
+    "optional_inputs": [
+      "low",
+      "high",
+      "seed",
+      "prototype"
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "seed": "system entropy",
+    "low": 0.0,
+    "high": 1.0,
+    "prototype": "f32"
+  },
+  "evaluation": {
+    "description": "Draw uniform samples with an explicit shape.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__RandomUniform.html",
+    "seed": "Create a fresh PRNG per evaluation. A wired finite seed repeats the same stream.",
+    "shape": "The shape vector length must match Result Rank."
+  }
+}

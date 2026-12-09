@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.collection.onnx.zip_map",
+  "catalog_id": "collection.onnx.zip_map",
+  "upstream": {
+    "domain": "ai.onnx.ml",
+    "operator": "ZipMap",
+    "schema_versions": [
+      1
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "class_labels"
+    ],
+    "required_outputs": [
+      "result"
+    ]
+  },
+  "evaluation": {
+    "description": "Pair every row of an SGL tensor with the I64 or String class labels to produce an array of Maps.",
+    "reference": "https://onnx.ai/onnx/operators/onnx_aionnxml_ZipMap.html"
+  }
+}

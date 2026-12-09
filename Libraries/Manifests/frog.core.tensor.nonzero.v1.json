@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.nonzero.v1",
+  "catalog_id": "array.tensor.nonzero",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "NonZero",
+    "schema_versions": [
+      9,
+      13
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data"
+    ],
+    "optional_inputs": [],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Return the index coordinates of each nonzero element as rows of a 2D array.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__NonZero.html"
+  }
+}

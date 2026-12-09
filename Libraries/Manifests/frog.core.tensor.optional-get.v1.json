@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.optional-get.v1",
+  "catalog_id": "array.tensor.optional-get",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "OptionalGetElement",
+    "schema_versions": [
+      15,
+      18,
+      28
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Read the typed payload of a present Optional, or pass through an ordinary tensor or sequence.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__OptionalGetElement.html"
+  }
+}

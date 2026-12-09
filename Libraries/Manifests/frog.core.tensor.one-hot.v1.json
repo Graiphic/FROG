@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.one-hot.v1",
+  "catalog_id": "array.tensor.one-hot",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "OneHot",
+    "schema_versions": [
+      9,
+      11,
+      28
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "indices",
+      "depth",
+      "values"
+    ],
+    "optional_inputs": [
+      "axis",
+      "allow_negative"
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "axis": -1,
+    "allow_negative": true
+  },
+  "evaluation": {
+    "description": "Expand category indices along a new axis with two user-supplied values.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__OneHot.html"
+  }
+}

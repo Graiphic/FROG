@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.sequence-concat.v1",
+  "catalog_id": "array.tensor.sequence-concat",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "ConcatFromSequence",
+    "schema_versions": [
+      11
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "axis",
+        "i64"
+      ],
+      [
+        "new_axis",
+        "i64"
+      ],
+      [
+        "prototype",
+        "T:any"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "axis": 0,
+    "new_axis": 0
+  },
+  "evaluation": {
+    "description": "Concatenate sequence items along an existing or a new axis.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__ConcatFromSequence.html"
+  }
+}

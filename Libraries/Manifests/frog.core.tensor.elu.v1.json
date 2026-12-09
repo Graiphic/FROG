@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.elu.v1",
+  "catalog_id": "array.tensor.elu",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Elu",
+    "schema_versions": [
+      1,
+      6,
+      22
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "slope"
+    ],
+    "required_outputs": [
+      "result"
+    ]
+  },
+  "type_resolution": {
+    "elements": [
+      "f32",
+      "f64",
+      "f16",
+      "bf16"
+    ],
+    "shape": "data",
+    "slope": "unidirectional to data for f32/f64. Scalar f32 for f16/bf16."
+  },
+  "evaluation": {
+    "reference": "https://onnx.ai/onnx/operators/onnx__Elu.html"
+  }
+}

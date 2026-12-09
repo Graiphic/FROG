@@ -4,6 +4,7 @@
 #include "frog/sdk/runtime_value_metrics.hpp"
 #include "frog/sdk/runtime_array_value.hpp"
 #include "frog/sdk/runtime_complex_value.hpp"
+#include "frog/sdk/runtime_ordered_integers.hpp"
 #include "frog/sdk/collection_order.hpp"
 #include <algorithm>
 #include <array>
@@ -128,24 +129,33 @@ public:
         seconds_(other.seconds_),fraction_(other.fraction_),payloadSchemaJson_(other.payloadSchemaJson_),
         appendStorage_(other.appendStorage_),appendMetadata_(other.appendMetadata_),prefixShape_(other.prefixShape_),prefixRank_(other.prefixRank_),
         prefixSize_(other.prefixSize_),prefixCopies_(other.prefixCopies_),
-        storageAllocations_(other.storageAllocations_),elementView_(appendStorage_?other.elementView_:std::span<const RuntimeValue>(values_)){}
+        storageAllocations_(other.storageAllocations_),elementView_(appendStorage_?other.elementView_:std::span<const RuntimeValue>(values_)),
+        orderedIntegers_(other.orderedIntegers_),integralMetadata_(other.integralMetadata_){}
     Kind kind()const noexcept{return kind_;}
-    std::string_view canonicalType()const noexcept override{return appendMetadata_?appendMetadata_->type:type_;}
+    std::string_view canonicalType()const noexcept override {
+        return integralMetadata_?integralMetadata_->physical.canonicalName:appendMetadata_?appendMetadata_->type:type_;
+    }
     bool isReference()const noexcept override{return false;}
     bool valid()const noexcept override{std::size_t n=0,b=0;return compound_detail::validateIpe(*this,nullptr,0,n,b);}
     bool validForOwner(const RuntimeValueOwner &owner)const noexcept override{std::size_t n=0,b=0;return compound_detail::validateIpe(*this,&owner,0,n,b);}
     std::span<const RuntimeNamedField> fields()const noexcept override{return attributes_;}
-    const RuntimeValueOwner &owner()const noexcept{return appendMetadata_?appendMetadata_->owner:owner_;}
-    const ValueType &elementType()const noexcept{return appendMetadata_?appendMetadata_->element:element_;}
+    const RuntimeValueOwner &owner()const noexcept {
+        return integralMetadata_?integralMetadata_->owner:appendMetadata_?appendMetadata_->owner:owner_;
+    }
+    const ValueType &elementType()const noexcept {
+        return integralMetadata_?integralMetadata_->element:appendMetadata_?appendMetadata_->element:element_;
+    }
     const ValueType &payloadType()const noexcept{return elementType();}
     // An empty Variant has no synthetic Boolean/zero payload. Its attributes
     // remain ordinary named Variants and payload() deliberately stays checked.
     bool isEmptyVariant()const noexcept{return kind_==Kind::Variant&&values_.empty()&&element_==ValueType{}&&payloadSchemaJson_.empty();}
     const ValueType &valueType()const noexcept{return elementType();}
-    const ValueType &keyType()const noexcept{return key_;}
+    const ValueType &keyType()const noexcept{return integralMetadata_?integralMetadata_->key:key_;}
     const std::string &payloadSchemaJson()const noexcept{return payloadSchemaJson_;}
     std::span<const std::uint32_t> shape()const noexcept{return appendStorage_?std::span(prefixShape_).first(prefixRank_):std::span<const std::uint32_t>(shape_);}
-    std::size_t elementCount()const noexcept{return appendStorage_?prefixSize_:values_.size();}
+    std::size_t elementCount()const noexcept {
+        return orderedIntegers_&&kind_==Kind::Set?orderedIntegers_->size():appendStorage_?prefixSize_:values_.size();
+    }
     bool packedF64()const noexcept{return appendStorage_&&appendStorage_->kind==compound_detail::PackedNumericKind::F64;}
     bool packedF32()const noexcept{return appendStorage_&&appendStorage_->kind==compound_detail::PackedNumericKind::F32;}
     bool packedNumeric()const noexcept{return packedF64()||packedF32();}
@@ -167,6 +177,7 @@ public:
     RuntimeValue numericElement(std::size_t index)const {
         if(index>=elementCount())return {};
         if(packedBoolean())return booleanElements()[index]!=0;
+        if(orderedIntegers_)return elements()[index];
         if(!packedCells())return elementView_[index];
         return compound_detail::visitPackedNumericKind(appendStorage_->kind,[&]<class T>() -> RuntimeValue {
             if constexpr(std::is_void_v<T>)return {};
@@ -182,6 +193,7 @@ public:
     // Every returned prefix stays immutable; failures propagate to the checked
     // operation boundary rather than returning a fabricated empty Array.
     std::span<const RuntimeValue> elements()const {
+        if(orderedIntegers_ && kind_==Kind::Set)return orderedIntegers_->elements(elementType());
         if(!hasPackedStorage())return elementView_;
         // The large contiguous Bool carrier never reserves or creates a
         // full variant-cell mirror. Consumers of those values use typed spans.
@@ -240,7 +252,35 @@ public:
     std::size_t arrayStorageAllocations()const noexcept{return storageAllocations_;}
     const RuntimeValue &payload()const{return values_.at(0);}
     std::span<const RuntimeNamedField> attributes()const noexcept{return attributes_;}
-    std::span<const std::pair<RuntimeValue,RuntimeValue>> entries()const noexcept{return entries_;}
+    std::span<const std::pair<RuntimeValue,RuntimeValue>> entries()const {
+        if(orderedIntegers_ && kind_==Kind::Map)return orderedIntegers_->entries(keyType(),valueType());
+        return entries_;
+    }
+    using OrderedIntegers = compound_detail::OrderedIntegers;
+    const OrderedIntegers *orderedIntegers()const noexcept{return orderedIntegers_.get();}
+    std::size_t collectionSize()const noexcept {
+        return orderedIntegers_?orderedIntegers_->size():kind_==Kind::Map?entries_.size():values_.size();
+    }
+    bool sealedIntegralCollectionFor(const ValueType &type,const RuntimeValueOwner *owner)const noexcept {
+        return integralMetadata_ && integralMetadata_->physical==type && (!owner||*owner==integralMetadata_->owner);
+    }
+    std::optional<RuntimeValue> editIntegralCollection(const RuntimeValue &key,
+        const RuntimeValue *value,bool insert)const {
+        if(!orderedIntegers_)return {};
+        const auto mapped=kind_==Kind::Map;
+        const auto word=OrderedIntegers::encode(key,mapped?keyType():elementType());
+        std::optional<OrderedIntegers::Word> stored;
+        if(insert) {
+            if(mapped && !value)return {};
+            stored=mapped?OrderedIntegers::encode(*value,valueType()):std::optional<OrderedIntegers::Word>{0};
+            if(!stored)return {};
+        }
+        if(!word)return {};
+        auto next=orderedIntegers_->edit(*word,stored,mapped);
+        if(!next)return {};
+        return RuntimeValue{std::shared_ptr<const CompoundRuntimeValue>{
+            new RuntimeIpeValue(kind_,integralMetadata_,std::move(next))}};
+    }
     std::int64_t seconds()const noexcept{return seconds_;}
     std::uint64_t fraction()const noexcept{return fraction_;}
     // Generic consumers historically had a separate 16 MB staging limit.
@@ -286,6 +326,9 @@ private:
         std::span<const std::uint32_t>,const RuntimeValueOwner &,ReadCell);
     friend class RuntimePrimitiveArrayPool;
     friend class RuntimePrimitiveArrayEdit;
+    friend std::optional<RuntimeValue> makeRuntimeMap(ValueType,ValueType,
+        std::vector<std::pair<RuntimeValue,RuntimeValue>>,const RuntimeValueOwner &);
+    friend std::optional<RuntimeValue> makeRuntimeSet(ValueType,std::vector<RuntimeValue>,const RuntimeValueOwner &);
     friend std::optional<RuntimeValue> appendRuntimePrimitiveArray(const RuntimeIpeValue &,
         std::span<const RuntimeValue>, const RuntimeValueOwner &, std::size_t, const PrimitiveArrayAppendReservation *);
     RuntimeIpeValue(std::shared_ptr<const AppendMetadata> metadata,std::shared_ptr<AppendStorage> storage,
@@ -295,6 +338,13 @@ private:
         elementView_(hasPackedStorage()?std::span<const RuntimeValue>{}:std::span<const RuntimeValue>(appendStorage_->slots.data(),length)) {
         std::copy(shape.begin(),shape.end(),prefixShape_.begin());
     }
+    struct IntegralMetadata {
+        const ValueType physical, element, key;
+        const RuntimeValueOwner owner;
+    };
+    RuntimeIpeValue(Kind kind,std::shared_ptr<const IntegralMetadata> metadata,
+        std::shared_ptr<const OrderedIntegers> values)
+        :kind_(kind),seconds_(0),fraction_(0),orderedIntegers_(std::move(values)),integralMetadata_(std::move(metadata)) {}
     const Kind kind_;const std::string type_;const RuntimeValueOwner owner_;
     const ValueType element_,key_;const std::vector<std::uint32_t> shape_;
     const std::vector<RuntimeValue> values_;const std::vector<RuntimeNamedField> attributes_;
@@ -306,6 +356,8 @@ private:
     const std::size_t prefixRank_=0;
     const std::size_t prefixSize_=0,prefixCopies_=0,storageAllocations_=0;
     const std::span<const RuntimeValue> elementView_;
+    const std::shared_ptr<const OrderedIntegers> orderedIntegers_;
+    const std::shared_ptr<const IntegralMetadata> integralMetadata_;
 };
 inline const RuntimeIpeValue *runtimeIpeValue(const RuntimeValue &value)noexcept {
     const auto *p=std::get_if<std::shared_ptr<const CompoundRuntimeValue>>(&value);
@@ -429,7 +481,11 @@ inline bool validate(const RuntimeValue &value, const ValueType &type, const Run
     if(validation_metrics::active)++validation_metrics::active->values;
     if (depth > 32 || ++nodes > 4096 || std::holds_alternative<std::monostate>(value)) return false;
     try {
-        if(const auto *array=runtimeArray(value);array&&array->sealedPrimitiveElements())return array->sealedArrayFor(type,owner);
+        if(const auto *local=runtimeIpeValue(value)) {
+            if(local->sealedPrimitiveElements())return local->sealedArrayFor(type,owner);
+            if(local->orderedIntegers())
+                return local->sealedIntegralCollectionFor(type,owner) && validateIpe(*local,owner,depth,nodes,bytes);
+        }
         if (!canonicalDescriptor(type)) return false;
     } catch (...) { return false; }
     if (const auto *array = std::get_if<RuntimeF64Array>(&value)) {
@@ -511,6 +567,11 @@ inline bool validateIpe(const RuntimeIpeValue &v,const RuntimeValueOwner *owner,
         // Only the checked factory can install these immutable metadata and
         // storage receipts. Values and owner were checked before first sealing.
         if(v.sealedPrimitiveElements())return !owner||v.owner()==*owner;
+        if(const auto *integers=v.orderedIntegers()) {
+            if((owner&&v.owner()!=*owner)||integers->bytes()>OrderedIntegers::ownedByteLimit-bytes)return false;
+            bytes+=integers->bytes();
+            return true;
+        }
         bytes+=v.payloadSchemaJson().size();if(bytes>16'000'000)return false;
         if(validation_metrics::active)++validation_metrics::active->types;
         const auto type=valueTypeFromCanonicalName(v.canonicalType());
@@ -563,7 +624,10 @@ inline bool validateIpe(const RuntimeIpeValue &v,const RuntimeValueOwner *owner,
 
 [[nodiscard]] inline bool runtimeValueValidForOwner(const RuntimeValue &value, const ValueType &type,
     const RuntimeValueOwner &owner) noexcept {
-    if(const auto *array=runtimeArray(value);array&&array->sealedPrimitiveElements())return array->sealedArrayFor(type,&owner);
+    if(const auto *local=runtimeIpeValue(value)) {
+        if(local->sealedPrimitiveElements())return local->sealedArrayFor(type,&owner);
+        if(local->orderedIntegers())return local->sealedIntegralCollectionFor(type,&owner);
+    }
     if(validation_metrics::active)++validation_metrics::active->owners;
     if (!runtimeValueOwnerValid(owner)) return false;
     std::size_t nodes = 0, bytes = 0;
@@ -860,6 +924,18 @@ inline std::optional<RuntimeValue> makeRuntimeEmptyVariant(
 }
 inline std::optional<RuntimeValue> makeRuntimeMap(ValueType key,ValueType value,
     std::vector<std::pair<RuntimeValue,RuntimeValue>> entries,const RuntimeValueOwner &owner) {
+    using Ordered = RuntimeIpeValue::OrderedIntegers;
+    if(Ordered::integer(key) && Ordered::integer(value)) {
+        if(!compound_detail::canonicalDescriptor(key)||!compound_detail::canonicalDescriptor(value)||
+           !runtimeValueOwnerValid(owner))return {};
+        auto data=Ordered::create(key,value,true,{},entries);
+        if(!data)return {};
+        const auto type=valueTypeFromCanonicalName("map<"+key.canonicalName+","+value.canonicalName+">");
+        auto meta=std::make_shared<const RuntimeIpeValue::IntegralMetadata>(
+            RuntimeIpeValue::IntegralMetadata{type,std::move(value),std::move(key),owner});
+        return RuntimeValue{std::shared_ptr<const CompoundRuntimeValue>{
+            new RuntimeIpeValue(RuntimeIpeValue::Kind::Map,std::move(meta),std::move(data))}};
+    }
     std::vector<RuntimeValue> keys;keys.reserve(entries.size());for(const auto &entry:entries)keys.push_back(entry.first);
     const auto normalized=normalizeRuntimeCollectionValues(keys,key,owner,collection_order::DuplicatePolicy::KeepLast,{},nullptr,nullptr);
     if(!normalized.accepted())return {};
@@ -869,6 +945,17 @@ inline std::optional<RuntimeValue> makeRuntimeMap(ValueType key,ValueType value,
         std::vector<std::uint32_t>{},std::vector<RuntimeValue>{},std::vector<RuntimeNamedField>{},std::move(sorted)));
 }
 inline std::optional<RuntimeValue> makeRuntimeSet(ValueType element,std::vector<RuntimeValue> values,const RuntimeValueOwner &owner) {
+    using Ordered = RuntimeIpeValue::OrderedIntegers;
+    if(Ordered::integer(element)) {
+        if(!compound_detail::canonicalDescriptor(element)||!runtimeValueOwnerValid(owner))return {};
+        auto data=Ordered::create(element,{},false,values,{});
+        if(!data)return {};
+        const auto type=valueTypeFromCanonicalName("set<"+element.canonicalName+">");
+        auto meta=std::make_shared<const RuntimeIpeValue::IntegralMetadata>(
+            RuntimeIpeValue::IntegralMetadata{type,std::move(element),{},owner});
+        return RuntimeValue{std::shared_ptr<const CompoundRuntimeValue>{
+            new RuntimeIpeValue(RuntimeIpeValue::Kind::Set,std::move(meta),std::move(data))}};
+    }
     const auto normalized=normalizeRuntimeCollectionValues(values,element,owner,collection_order::DuplicatePolicy::KeepFirst,{},nullptr,nullptr);
     if(!normalized.accepted())return {};
     std::vector<RuntimeValue> sorted;sorted.reserve(normalized.indices.size());for(const auto i:normalized.indices)sorted.push_back(std::move(values[i]));

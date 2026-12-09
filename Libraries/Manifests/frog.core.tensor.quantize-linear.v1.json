@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.quantize-linear.v1",
+  "catalog_id": "array.tensor.quantize-linear",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "QuantizeLinear",
+    "schema_versions": [
+      10,
+      13,
+      19,
+      21,
+      23,
+      24,
+      25,
+      28
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "scale",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "zero_point",
+        "T:any"
+      ],
+      [
+        "prototype",
+        "T:any"
+      ],
+      [
+        "axis",
+        "i64"
+      ],
+      [
+        "block_size",
+        "i64"
+      ],
+      [
+        "precision",
+        "i64"
+      ],
+      [
+        "saturate",
+        "bool"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "axis": 1,
+    "block_size": 0,
+    "precision": 0,
+    "saturate": true
+  },
+  "evaluation": {
+    "description": "Quantize each cell with a tensor, axis or block scale.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__QuantizeLinear.html"
+  }
+}

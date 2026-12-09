@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.top-k.v1",
+  "catalog_id": "array.tensor.top-k",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "TopK",
+    "schema_versions": [
+      1,
+      10,
+      11,
+      24
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "k",
+        "array<i64>"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "axis",
+        "i64"
+      ],
+      [
+        "largest",
+        "bool"
+      ],
+      [
+        "sorted",
+        "bool"
+      ]
+    ],
+    "required_outputs": [
+      "result",
+      "indices"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "axis": -1,
+    "largest": true,
+    "sorted": true
+  },
+  "evaluation": {
+    "description": "Select the largest or smallest K values and their indices on one axis.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__TopK.html"
+  }
+}

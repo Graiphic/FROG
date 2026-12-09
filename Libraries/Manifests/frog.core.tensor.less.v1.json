@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.less.v1",
+  "catalog_id": "array.tensor.less",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Less",
+    "schema_versions": [
+      1,
+      7,
+      9,
+      13
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "other",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Test whether each left value is below its right value.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Less.html"
+  }
+}

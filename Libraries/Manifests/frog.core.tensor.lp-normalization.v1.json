@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.lp-normalization.v1",
+  "catalog_id": "array.tensor.lp-normalization",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "LpNormalization",
+    "schema_versions": [
+      1,
+      22
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "axis",
+        "i64"
+      ],
+      [
+        "p",
+        "i64"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "axis": -1,
+    "p": 2
+  },
+  "evaluation": {
+    "description": "Normalize along the selected tensor axis using the L1 or L2 norm.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__LpNormalization.html"
+  }
+}

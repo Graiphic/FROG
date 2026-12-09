@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.qlinear-matmul.v1",
+  "catalog_id": "array.tensor.qlinear-matmul",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "QLinearMatMul",
+    "schema_versions": [
+      10,
+      21
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "a_scale",
+        "T:any"
+      ],
+      [
+        "a_zero",
+        "T:any"
+      ],
+      [
+        "weights",
+        "T:any"
+      ],
+      [
+        "b_scale",
+        "T:any"
+      ],
+      [
+        "b_zero",
+        "T:any"
+      ],
+      [
+        "y_scale",
+        "T:any"
+      ],
+      [
+        "y_zero",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Multiply quantized matrices using operand and result scales.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__QLinearMatMul.html"
+  }
+}

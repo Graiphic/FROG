@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.ml-category-mapper.v1",
+  "catalog_id": "array.tensor.ml-category-mapper",
+  "upstream": {
+    "domain": "ai.onnx.ml",
+    "operator": "CategoryMapper",
+    "schema_versions": [
+      1
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "keys",
+      "values"
+    ],
+    "optional_inputs": [
+      "fallback"
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Map categories between strings and 64-bit integers.",
+    "reference": "https://onnx.ai/onnx/operators/onnx_aionnxml_CategoryMapper.html"
+  }
+}

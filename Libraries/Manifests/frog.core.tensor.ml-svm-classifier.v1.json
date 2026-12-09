@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.ml-svm-classifier.v1",
+  "catalog_id": "array.tensor.ml-svm-classifier",
+  "upstream": {
+    "domain": "ai.onnx.ml",
+    "operator": "SVMClassifier",
+    "schema_versions": [
+      1
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "config",
+      "values",
+      "class_labels"
+    ],
+    "required_outputs": [
+      "labels",
+      "result"
+    ]
+  },
+  "evaluation": {
+    "description": "Score a support vector machine using editable kernel, coefficients and calibration parameters.",
+    "reference": "https://onnx.ai/onnx/operators/onnx_aionnxml_SVMClassifier.html"
+  }
+}

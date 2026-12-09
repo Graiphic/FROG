@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.neg.v1",
+  "catalog_id": "array.tensor.neg",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Neg",
+    "schema_versions": [
+      1,
+      6,
+      13
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data"
+    ],
+    "required_outputs": [
+      "result"
+    ]
+  },
+  "type_resolution": {
+    "elements": [
+      "i8",
+      "i16",
+      "i32",
+      "i64",
+      "f16",
+      "bf16",
+      "f32",
+      "f64"
+    ],
+    "shape": "data",
+    "slope": null
+  },
+  "evaluation": {
+    "reference": "https://onnx.ai/onnx/operators/onnx__Neg.html"
+  }
+}

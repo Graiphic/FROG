@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.unsqueeze.v1",
+  "catalog_id": "array.tensor.unsqueeze",
+  "profile_id": "frog.core.tensor.unsqueeze.v1",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Unsqueeze",
+    "schema_versions": [
+      1,
+      11,
+      13,
+      21,
+      23,
+      24,
+      25
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "axes"
+    ],
+    "output": "result"
+  },
+  "type_resolution": {
+    "data_leaf_types": [
+      "bool",
+      "i8",
+      "i16",
+      "i32",
+      "i64",
+      "u8",
+      "u16",
+      "u32",
+      "u64",
+      "f32",
+      "f64",
+      "string"
+    ],
+    "axes": "array<i64>",
+    "result_leaf": "same_as_data",
+    "output_rank": "reshape_array_dimensions",
+    "maximum_rank": 16
+  },
+  "evaluation": {
+    "rule": "Preserve data type and flattened order. Insert singleton dimensions at the requested axes.",
+    "parameters": "Values are evaluated from the input wire on every invocation."
+  }
+}

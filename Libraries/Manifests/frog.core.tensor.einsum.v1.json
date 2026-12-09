@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.einsum.v1",
+  "catalog_id": "array.tensor.einsum",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Einsum",
+    "schema_versions": [
+      12,
+      28
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "equation"
+    ],
+    "optional_inputs": [],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "operand_order": "data,data_2,...",
+    "equation": "required"
+  },
+  "evaluation": {
+    "description": "Contract ordered numeric tensors according to an Einstein summation equation.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Einsum.html"
+  }
+}

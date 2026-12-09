@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.reciprocal.v1",
+  "catalog_id": "array.tensor.reciprocal",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Reciprocal",
+    "schema_versions": [
+      1,
+      6,
+      13
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Return one divided by each input element.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Reciprocal.html"
+  }
+}

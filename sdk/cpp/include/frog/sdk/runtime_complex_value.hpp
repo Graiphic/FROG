@@ -11,13 +11,16 @@ struct RuntimeComplexParts { double real=0, imaginary=0; };
 class ImmutableComplexValue;
 [[nodiscard]] inline std::optional<RuntimeValue> makeRuntimeComplex(
     const ValueType &,double,double) noexcept;
+[[nodiscard]] inline std::optional<RuntimeValue> makeRuntimeComplexFromIeeeWords(
+    const ValueType &,std::uint64_t,std::uint64_t) noexcept;
 
 // Neither a mutable array nor a textual encoding can impersonate a complex
 // value. The two precision-specific physical alternatives are sealed here.
 class ImmutableComplexValue final : public CompoundRuntimeValue {
     struct Components32 {float real,imaginary;};
     struct Components64 {double real,imaginary;};
-    friend std::optional<RuntimeValue> makeRuntimeComplex(const ValueType &,double,double) noexcept;
+    friend std::optional<RuntimeValue> makeRuntimeComplexFromIeeeWords(
+        const ValueType &,std::uint64_t,std::uint64_t) noexcept;
     ImmutableComplexValue(float real,float imaginary):parts_(Components32{real,imaginary}){}
     ImmutableComplexValue(double real,double imaginary):parts_(Components64{real,imaginary}){}
 public:
@@ -72,17 +75,29 @@ private:
 // malformed CSG payload. In particular F32 integer conversion remains direct.
 [[nodiscard]] inline std::optional<RuntimeValue> makeRuntimeComplex(
     const ValueType &type,double real,double imaginary) noexcept {
+    if(type.canonicalName=="c32") {
+        const float re=static_cast<float>(real),im=static_cast<float>(imaginary);
+        const auto exact=[](double input,float stored) {
+            return (std::isnan(input)&&std::isnan(stored)) || static_cast<double>(stored)==input;
+        };
+        if(!exact(real,re)||!exact(imaginary,im))return {};
+        return makeRuntimeComplexFromIeeeWords(type,std::bit_cast<std::uint32_t>(re),std::bit_cast<std::uint32_t>(im));
+    }
+    return makeRuntimeComplexFromIeeeWords(type,std::bit_cast<std::uint64_t>(real),std::bit_cast<std::uint64_t>(imaginary));
+}
+
+// Deserialize previously encoded IEEE words without floating-point promotion.
+[[nodiscard]] inline std::optional<RuntimeValue> makeRuntimeComplexFromIeeeWords(
+    const ValueType &type,std::uint64_t real,std::uint64_t imaginary) noexcept {
     try {
         if(type!=valueTypeFromCanonicalName(type.canonicalName))return {};
         std::shared_ptr<const CompoundRuntimeValue> result;
         if(type.canonicalName=="c32") {
-            const float re=static_cast<float>(real),im=static_cast<float>(imaginary);
-            const auto exact=[](double input,float stored) {
-                return (std::isnan(input)&&std::isnan(stored)) || static_cast<double>(stored)==input;
-            };
-            if(!exact(real,re)||!exact(imaginary,im))return {};
-            result.reset(new ImmutableComplexValue(re,im));
-        } else if(type.canonicalName=="c64")result.reset(new ImmutableComplexValue(real,imaginary));
+            if(real>UINT32_MAX||imaginary>UINT32_MAX)return {};
+            result.reset(new ImmutableComplexValue(std::bit_cast<float>(static_cast<std::uint32_t>(real)),
+                std::bit_cast<float>(static_cast<std::uint32_t>(imaginary))));
+        } else if(type.canonicalName=="c64")result.reset(new ImmutableComplexValue(
+            std::bit_cast<double>(real),std::bit_cast<double>(imaginary)));
         else return {};
         return RuntimeValue{std::move(result)};
     }catch(...){return {};}

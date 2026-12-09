@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.ml-one-hot-encoder.v1",
+  "catalog_id": "array.tensor.ml-one-hot-encoder",
+  "upstream": {
+    "domain": "ai.onnx.ml",
+    "operator": "OneHotEncoder",
+    "schema_versions": [
+      1
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "categories"
+    ],
+    "optional_inputs": [
+      "zeros"
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "zeros": true
+  },
+  "evaluation": {
+    "description": "Encode each category on an additional final axis of float values.",
+    "reference": "https://onnx.ai/onnx/operators/onnx_aionnxml_OneHotEncoder.html"
+  }
+}

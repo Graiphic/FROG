@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.rms-normalization.v1",
+  "catalog_id": "array.tensor.rms-normalization",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "RMSNormalization",
+    "schema_versions": [
+      23
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "scale",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "axis",
+        "i64"
+      ],
+      [
+        "epsilon",
+        "f32"
+      ],
+      [
+        "stash_type",
+        "i64"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "axis": -1,
+    "epsilon": 1e-05,
+    "stash_type": 1
+  },
+  "evaluation": {
+    "description": "Normalize trailing dimensions by their root mean square, then apply scale.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__RMSNormalization.html"
+  }
+}

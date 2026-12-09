@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.dropout.v1",
+  "catalog_id": "array.tensor.dropout",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Dropout",
+    "schema_versions": [
+      1,
+      6,
+      7,
+      10,
+      12,
+      13,
+      22
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data"
+    ],
+    "optional_inputs": [
+      "ratio",
+      "training_mode",
+      "seed"
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": [
+      "mask",
+      "legacy_mask"
+    ]
+  },
+  "defaults": {
+    "ratio": 0.5,
+    "training_mode": false
+  },
+  "evaluation": {
+    "description": "Apply dropout to a real tensor during training, with an optional mask. In inference, pass the values through.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Dropout.html",
+    "legacy_mask": "Numeric mask for historical schemas that declare the data type on the mask."
+  }
+}

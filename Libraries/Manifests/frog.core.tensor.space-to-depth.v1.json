@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.space-to-depth.v1",
+  "catalog_id": "array.tensor.space-to-depth",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "SpaceToDepth",
+    "schema_versions": [
+      1,
+      13,
+      28
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "blocksize",
+        "i64"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "channel_first",
+        "i64"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "channel_first": 0
+  },
+  "evaluation": {
+    "description": "Move spatial blocks into channels of an NCHW tensor, using DCR or CRD order.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__SpaceToDepth.html"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.string-split.v1",
+  "catalog_id": "array.tensor.string-split",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "StringSplit",
+    "schema_versions": [
+      20
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "delimiter",
+        "string"
+      ],
+      [
+        "maxsplit",
+        "i64"
+      ]
+    ],
+    "required_outputs": [
+      "result",
+      "lengths"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "delimiter": "",
+    "maxsplit": -1
+  },
+  "evaluation": {
+    "description": "Split UTF-8 strings into a padded final dimension and report each cell's number of parts.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__StringSplit.html"
+  }
+}

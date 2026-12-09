@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.matmul.v1",
+  "catalog_id": "array.tensor.matmul",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "MatMul",
+    "schema_versions": [
+      1,
+      9,
+      13
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "other",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Multiply matrices, vectors or broadcast batches, preserving element type.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__MatMul.html"
+  }
+}

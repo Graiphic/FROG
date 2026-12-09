@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.max-roi-pool.v1",
+  "catalog_id": "array.tensor.max-roi-pool",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "MaxRoiPool",
+    "schema_versions": [
+      1,
+      22
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "rois",
+      "pooled_shape"
+    ],
+    "optional_inputs": [
+      "spatial_scale"
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "spatial_scale": 1
+  },
+  "evaluation": {
+    "description": "Pool maximum values within quantized image regions.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__MaxRoiPool.html"
+  }
+}

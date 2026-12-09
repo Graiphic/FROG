@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.stft.v1",
+  "catalog_id": "array.tensor.stft",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "STFT",
+    "schema_versions": [
+      17
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "frame_step"
+    ],
+    "optional_inputs": [
+      "window",
+      "frame_length",
+      "onesided"
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "onesided": true
+  },
+  "evaluation": {
+    "description": "Compute the spectrum of each complete overlapping frame of a batched signal.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__STFT.html"
+  }
+}

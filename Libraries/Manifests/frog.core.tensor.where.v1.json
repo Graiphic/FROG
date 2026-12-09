@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.where.v1",
+  "catalog_id": "array.tensor.where",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Where",
+    "schema_versions": [
+      9,
+      16
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "condition",
+        "T:any"
+      ],
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "other",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Select values from two broadcastable tensors using a Boolean condition.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Where.html"
+  }
+}

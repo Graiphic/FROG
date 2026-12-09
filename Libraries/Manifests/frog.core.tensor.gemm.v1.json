@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.gemm.v1",
+  "catalog_id": "array.tensor.gemm",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Gemm",
+    "schema_versions": [
+      1,
+      6,
+      7,
+      9,
+      11,
+      13,
+      29
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "other",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "bias",
+        "T:any"
+      ],
+      [
+        "alpha",
+        "f64"
+      ],
+      [
+        "beta",
+        "f64"
+      ],
+      [
+        "trans_a",
+        "i64"
+      ],
+      [
+        "trans_b",
+        "i64"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "alpha": 1,
+    "beta": 1,
+    "trans_a": 0,
+    "trans_b": 0
+  },
+  "evaluation": {
+    "description": "Compute alpha times A B plus beta times broadcast C. Gemm-29 preserves all leading axes of A, with optional transposition of its last two axes. B is a rank-two matrix.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Gemm.html"
+  }
+}

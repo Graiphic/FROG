@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.mod.v1",
+  "catalog_id": "array.tensor.mod",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Mod",
+    "schema_versions": [
+      10,
+      13,
+      28
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "other",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "fmod",
+        "bool"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "fmod": false
+  },
+  "evaluation": {
+    "description": "Compute the floor or truncated remainder for each pair of values.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Mod.html"
+  }
+}

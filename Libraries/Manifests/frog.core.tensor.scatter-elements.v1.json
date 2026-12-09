@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.scatter-elements.v1",
+  "catalog_id": "array.tensor.scatter-elements",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "ScatterElements",
+    "schema_versions": [
+      11,
+      13,
+      16,
+      18,
+      29
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "indices",
+        "T:any"
+      ],
+      [
+        "updates",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "axis",
+        "i64"
+      ],
+      [
+        "reduction",
+        "string"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "axis": 0,
+    "reduction": "none"
+  },
+  "evaluation": {
+    "description": "Update indexed elements on an axis with an optional reduction. Mean includes the original cell and rounds integer results down.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__ScatterElements.html"
+  }
+}

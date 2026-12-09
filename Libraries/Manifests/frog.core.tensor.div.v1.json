@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.div.v1",
+  "catalog_id": "array.tensor.div",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Div",
+    "schema_versions": [
+      1,
+      6,
+      7,
+      13,
+      14
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "other",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Divide the first operand by the second with ONNX broadcasting.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Div.html",
+    "compact_rounding": "Round each broadcast quotient to its declared compact type."
+  },
+  "type_resolution": {
+    "matching_compact_elements": [
+      "f16",
+      "bf16"
+    ]
+  }
+}

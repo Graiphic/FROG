@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.ml-linear-classifier.v1",
+  "catalog_id": "array.tensor.ml-linear-classifier",
+  "upstream": {
+    "domain": "ai.onnx.ml",
+    "operator": "LinearClassifier",
+    "schema_versions": [
+      1
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "coefficients",
+      "class_labels"
+    ],
+    "optional_inputs": [
+      "intercepts",
+      "multi_class",
+      "post_transform"
+    ],
+    "required_outputs": [],
+    "optional_outputs": [
+      "labels",
+      "result"
+    ]
+  },
+  "defaults": {
+    "post_transform": "NONE",
+    "multi_class": false
+  },
+  "evaluation": {
+    "description": "Calculate scores and choose the label for each sample.",
+    "reference": "https://onnx.ai/onnx/operators/onnx_aionnxml_LinearClassifier.html"
+  }
+}

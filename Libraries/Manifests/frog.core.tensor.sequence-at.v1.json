@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.sequence-at.v1",
+  "catalog_id": "array.tensor.sequence-at",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "SequenceAt",
+    "schema_versions": [
+      11
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "position",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "prototype",
+        "T:any"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Read one tensor by its signed position.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__SequenceAt.html"
+  }
+}

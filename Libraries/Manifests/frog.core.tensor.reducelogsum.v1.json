@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.reducelogsum.v1",
+  "catalog_id": "array.tensor.reducelogsum",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "ReduceLogSum",
+    "schema_versions": [
+      1,
+      11,
+      13,
+      18,
+      28
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "axes",
+        "array<i64>"
+      ],
+      [
+        "keepdims",
+        "i64"
+      ],
+      [
+        "noop_with_empty_axes",
+        "i64"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "keepdims": 1,
+    "noop_with_empty_axes": 0
+  },
+  "evaluation": {
+    "description": "Reduce the selected axes using LogSum. Legacy signed INT32 and INT64 accumulate in DOUBLE, truncate the logarithm toward zero, and return the signed minimum for a non-positive subtotal.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__ReduceLogSum.html"
+  }
+}

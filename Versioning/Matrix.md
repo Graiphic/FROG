@@ -301,6 +301,19 @@ The widget layer is organized as a standard-facing surface rather than a collect
 The current implementation priority remains to keep the bounded Examples 01–15 executable corridor, reference checks, widget validation, and version-governance posture coherent. The separate 47-directory example inventory must not be used as a runtime coverage count.
 </p>
 
+## 9 December 2026 documentation and SDK checkpoint
+
+Portable Source and FIR remain at `0.1`. The Studio authoring envelope still
+uses revisions up to 14. The [authoring profile](../Expression/Studio%20authoring%20document%20profile%20v1.md)
+describes the persisted slider appearance, and the [generator guide](../docs/generate-frog.md#verify-the-saved-fixture)
+covers fixtures used by test automation.
+
+The SDK update adds Tensor and ONNX operation declarations. The
+[importer notes](../Implementations/Importers/README.md#onnx-authoring-in-studio)
+identify the wider import profile observed in signed Studio and the bounds of
+the standalone source checkpoint. Each execution target still makes its own
+admission decision from the graph and its providers.
+
 ## 6 December 2026 source checkpoint
 
 | Surface | Version | Checkpoint scope |

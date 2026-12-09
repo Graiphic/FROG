@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.sequence-erase.v1",
+  "catalog_id": "array.tensor.sequence-erase",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "SequenceErase",
+    "schema_versions": [
+      11
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "position",
+        "T:any"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Remove the specified tensor or the last tensor.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__SequenceErase.html"
+  }
+}

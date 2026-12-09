@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.expand.v1",
+  "catalog_id": "array.tensor.expand",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Expand",
+    "schema_versions": [
+      8,
+      13
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "shape",
+        "array<i64>"
+      ]
+    ],
+    "optional_inputs": [],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Broadcast an input tensor to compatible dimensions.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Expand.html"
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.conv-transpose.v1",
+  "catalog_id": "array.tensor.conv-transpose",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "ConvTranspose",
+    "schema_versions": [
+      1,
+      11,
+      22
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "weights",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "bias",
+        "T:any"
+      ],
+      [
+        "group",
+        "i64"
+      ],
+      [
+        "padding_mode",
+        "i64"
+      ],
+      [
+        "strides",
+        "array<i64>"
+      ],
+      [
+        "dilations",
+        "array<i64>"
+      ],
+      [
+        "pads",
+        "array<i64>"
+      ],
+      [
+        "output_padding",
+        "array<i64>"
+      ],
+      [
+        "output_shape",
+        "array<i64>"
+      ],
+      [
+        "kernel_shape",
+        "array<i64>"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "group": 1,
+    "padding_mode": 0,
+    "bias": "zero",
+    "strides": "one per spatial axis",
+    "dilations": "one per spatial axis",
+    "pads": "zero per spatial face",
+    "output_padding": "zero per spatial axis",
+    "output_shape": "infer from geometry",
+    "kernel_shape": "infer from the spatial dimensions of the weights"
+  },
+  "evaluation": {
+    "description": "Compute the grouped N-dimensional transpose convolution, optionally prescribing the output shape. A supplied kernel shape must match the spatial dimensions of the weights.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__ConvTranspose.html",
+    "compact_rounding": "Convert the convolution result to the declared compact type."
+  },
+  "type_resolution": {
+    "data_leaf_types": [
+      "f32",
+      "f64",
+      "f16",
+      "bf16"
+    ],
+    "data_and_weights": "same rank 3..16 and same element type",
+    "result": "same type and rank as data",
+    "bias": "rank-one array of the data element type"
+  }
+}

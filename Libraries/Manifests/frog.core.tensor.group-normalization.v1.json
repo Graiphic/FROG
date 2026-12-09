@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.group-normalization.v1",
+  "catalog_id": "array.tensor.group-normalization",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "GroupNormalization",
+    "schema_versions": [
+      18,
+      21
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "scale",
+        "T:any"
+      ],
+      [
+        "bias",
+        "T:any"
+      ],
+      [
+        "num_groups",
+        "i64"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "epsilon",
+        "f32"
+      ],
+      [
+        "stash_type",
+        "i64"
+      ],
+      [
+        "per_group",
+        "bool"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "epsilon": 1e-05,
+    "stash_type": 1,
+    "per_group": false
+  },
+  "evaluation": {
+    "description": "Normalize groups of channels independently per instance.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__GroupNormalization.html"
+  }
+}

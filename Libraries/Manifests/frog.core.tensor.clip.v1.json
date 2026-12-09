@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.clip.v1",
+  "catalog_id": "array.tensor.clip",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Clip",
+    "schema_versions": [
+      1,
+      6,
+      11,
+      12,
+      13
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "min",
+        "T:any"
+      ],
+      [
+        "max",
+        "T:any"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Limit each cell to the interval between the optional scalar bounds.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Clip.html"
+  }
+}

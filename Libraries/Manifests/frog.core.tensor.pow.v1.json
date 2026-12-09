@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.pow.v1",
+  "catalog_id": "array.tensor.pow",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "Pow",
+    "schema_versions": [
+      1,
+      7,
+      12,
+      13,
+      15
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ],
+      [
+        "other",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {},
+  "evaluation": {
+    "description": "Raise each base to its broadcast exponent and retain the base element type.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__Pow.html"
+  }
+}

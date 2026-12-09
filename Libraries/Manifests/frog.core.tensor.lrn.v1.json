@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.lrn.v1",
+  "catalog_id": "array.tensor.lrn",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "LRN",
+    "schema_versions": [
+      1,
+      13
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      "data",
+      "size"
+    ],
+    "optional_inputs": [
+      "alpha",
+      "beta",
+      "bias"
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "alpha": 0.0001,
+    "beta": 0.75,
+    "bias": 1
+  },
+  "evaluation": {
+    "description": "Normalize real values across a sliding channel window.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__LRN.html"
+  }
+}

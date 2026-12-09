@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "definition_id": "frog.core.tensor.eye-like.v1",
+  "catalog_id": "array.tensor.eye-like",
+  "upstream": {
+    "domain": "ai.onnx",
+    "operator": "EyeLike",
+    "schema_versions": [
+      9,
+      22
+    ]
+  },
+  "ports": {
+    "required_inputs": [
+      [
+        "data",
+        "T:any"
+      ]
+    ],
+    "optional_inputs": [
+      [
+        "k",
+        "i64"
+      ],
+      [
+        "prototype",
+        "T:any"
+      ]
+    ],
+    "required_outputs": [
+      "result"
+    ],
+    "optional_outputs": []
+  },
+  "defaults": {
+    "k": 0,
+    "prototype": "input element type"
+  },
+  "evaluation": {
+    "description": "Make a zero matrix with ones on the selected diagonal using an optional scalar output prototype.",
+    "reference": "https://onnx.ai/onnx/operators/onnx__EyeLike.html"
+  }
+}

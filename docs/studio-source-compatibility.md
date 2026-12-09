@@ -64,7 +64,7 @@ decision, diagnostics and qualification evidence.
 
 | Surface | Public source | Studio authoring document |
 | --- | --- | --- |
-| Envelope | `spec_version: "0.1"` | `format: "frog.document.draft"`; reader 0–10, ordinary writer 3–8, recovery writer 9, private class profile 10 |
+| Envelope | `spec_version: "0.1"` | `format: "frog.document.draft"`; common reader 0–14; the writer selects the minimum revision required by the document |
 | Required sections | `metadata`, `interface`, `diagram` | Ordinary writer emits `metadata`, `frontPanel`, `diagram`. Independent `interface` is optional. Archive-only recovery can omit panel and diagram. |
 | Front Panel spelling | Optional `front_panel` | `frontPanel` |
 | Public interface | Independent of widgets | Retained independent declarations when present; historical widget-derived projection remains a compatibility path |
@@ -108,6 +108,7 @@ private provider to universal canonical execution.
 | Draft 8, linked standard Type Definition | GS 0.0.6.052 historical delivery, API 3 `c815f0a1…0df9a9` CLI, Studio publication fixtures | Historical demonstration ran after Save/Open. The CLI validates `Acquisition.frog` with the exact captured `.ftype` and reports the missing resolver without it. The Studio replay verifies stable IDs and distinct current/default values across publication and reopening. TD-20 Enum/Case resolution failed. |
 | Draft 9, explicit recovery | GS 0.0.7.662 recovery fixture and Studio recovery model checks | Projection and archive-only shapes, exact origin preservation and diagnostic revalidation. The known repaired cosine program ran with 10,000 values per Run. An unresolved archive has no runnable graph. |
 | Draft 10, private class profile | API 3, 19 November source checkpoint | The reader recognizes the revision. An incomplete class draft requires composed resolution and produces a dependency diagnostic without FIR. The public structural schema stays at revision 9. |
+| Draft 11–14, extended authoring | Common Frontend, 6 December source checkpoint | Picture Ring catalogues, linked Tab members, structured Type Definition recovery, Cluster presentation order, and graph, ABI and reference-cast extensions have distinct minimum revisions. See the [revision table](../Expression/Studio%20authoring%20document%20profile%20v1.md#envelopes-and-revision-admission). |
 
 The CTests used for this reconciliation were already-built component binaries.
 Their individual results do not qualify every path on the installed Studio
