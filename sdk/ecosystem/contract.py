@@ -16,7 +16,7 @@ from jsonschema import Draft202012Validator
 from Implementations.Reference.common import FrogPipelineError, load_json_file, parse_json_text
 
 ROOT = Path(__file__).resolve().parent
-SUFFIXES = {"library": ".bfrog", "project": ".pfrog", "example": ".efrog",
+SUFFIXES = {"library": ".frp", "project": ".pfrog", "example": ".efrog",
             "bridge": ".bridgefrog", "driver": ".driverfrog"}
 MAX_MANIFEST_BYTES = 4 * 1024 * 1024
 
@@ -124,7 +124,9 @@ def validate_manifest(value: dict, suffix: str) -> dict:
     if value.get("format_version") != "0.1":
         fail("contract.format_version", "/format_version", "Unsupported distribution format version.")
     validate_schema(value, "manifest")
-    if SUFFIXES[value["profile"]] != suffix.lower():
+    profile = value["profile"]
+    suffix = suffix.lower()
+    if suffix != SUFFIXES[profile] and (profile, suffix) != ("library", ".bfrog"):
         fail("contract.suffix_profile", "/profile", "Suffix and manifest profile disagree.")
     unique(value["files"], lambda f: f["path"].casefold(), "/files")
     unique(value["contributions"], lambda c: c["id"], "/contributions")

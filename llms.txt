@@ -25,6 +25,7 @@ Canonical Source uses `spec_version: "0.1"`. Studio drafts use `format: "frog.do
 - [Control structures and regions](Expression/Control%20structures.md)
 - [Front Panel and bindings](Expression/Front%20panel.md)
 - [Captured Event profile](Expression/Event%20Captured%20Profile%20v1.md)
+- [FROG projects, editable libraries and installable packages](sdk/ecosystem/docs/extensions-fr.md)
 
 ## Validation
 

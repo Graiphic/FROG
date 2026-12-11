@@ -42,6 +42,7 @@ from sdk.ecosystem.manager import inspect_install
 
 
 MANIFESTS = [
+    ("library-source.json", ".frp", "plan_library_install"),
     ("library-source.json", ".bfrog", "plan_library_install"),
     ("library-compiled.json", ".bfrog", "plan_library_install"),
     ("library-mixed.json", ".bfrog", "plan_library_install"),

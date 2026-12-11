@@ -14,7 +14,7 @@ from a filename or silently interpreted as an older version.
 
 | Content | Suffix | Intended operation |
 | --- | --- | --- |
-| Installable library or toolkit | `.bfrog` | Inspect, resolve, then plan installation |
+| Installable library or toolkit | `.frp` or legacy `.bfrog` | Inspect, resolve, then plan installation |
 | Transportable project | `.pfrog` | Inspect and create a working copy |
 | Transportable example | `.efrog` | Preview without execution, then create a working copy |
 | Execution bridge | `.bridgefrog` | Inspect, install, configure, then activate |

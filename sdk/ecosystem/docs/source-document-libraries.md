@@ -31,8 +31,8 @@ From a FROG checkout with its SDK Python dependencies, choose an existing output
 directory and run:
 
 ```text
-python -B sdk/ecosystem/examples/source-document-library/build.py --output <output-directory>/addition.bfrog --origin local:studio --consumer <output-directory>/consumer.frog
-python -B -m sdk.ecosystem.manager list-source-exports <output-directory>/addition.bfrog --origin local:studio --staging-parent <existing-temporary-directory>
+python -B sdk/ecosystem/examples/source-document-library/build.py --output <output-directory>/addition.frp --origin local:studio --consumer <output-directory>/consumer.frog
+python -B -m sdk.ecosystem.manager list-source-exports <output-directory>/addition.frp --origin local:studio --staging-parent <existing-temporary-directory>
 ```
 
 The producer calls the same `build_archive` and `capture_source_library` used by
