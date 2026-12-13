@@ -17,6 +17,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <limits>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 
@@ -337,16 +338,16 @@ void deserializeStructureTunnels(const JsonValue &nodeValue, DiagramNode &node) 
         tunnels = objectField(nodeValue, "case_structure_tunnels");
     }
     std::vector<DiagramCaseStructureTunnel> authoringTunnels;
+    std::unordered_map<std::string, std::size_t> authoringIndices;
     if (tunnels != nullptr && tunnels->type == JsonValue::Type::Array) {
-        std::unordered_set<std::string> tunnelIds;
         for (const auto &tunnelValue : tunnels->array) {
-            if (tunnelValue.type != JsonValue::Type::Object ||
-                authoringTunnels.size() >= 128U) {
+            if (tunnelValue.type != JsonValue::Type::Object) {
                 continue;
             }
             DiagramCaseStructureTunnel tunnel;
             tunnel.id = jsonStringField(tunnelValue, "id").value_or({});
-            if (tunnel.id.empty() || !tunnelIds.insert(tunnel.id).second) {
+            if (tunnel.id.empty() ||
+                !authoringIndices.emplace(tunnel.id, authoringTunnels.size()).second) {
                 continue;
             }
             tunnel.valueType =
@@ -394,8 +395,7 @@ void deserializeStructureTunnels(const JsonValue &nodeValue, DiagramNode &node) 
         canonicalBoundaryDeclared = true;
         std::size_t ordinal = 0U;
         for (const auto &value : values->array) {
-            if (value.type != JsonValue::Type::Object ||
-                node.caseStructureTunnels.size() >= 128U) {
+            if (value.type != JsonValue::Type::Object) {
                 continue;
             }
             DiagramCaseStructureTunnel tunnel;
@@ -418,30 +418,26 @@ void deserializeStructureTunnels(const JsonValue &nodeValue, DiagramNode &node) 
             tunnel.normalizedPosition = clampCaseStructureTunnelNormalizedPosition(
                 0.25 + (0.18 * static_cast<double>(ordinal++)));
             tunnel.outputFromStructure = outputBoundary;
-            const auto authoring = std::find_if(
-                authoringTunnels.begin(),
-                authoringTunnels.end(),
-                [&tunnel](const DiagramCaseStructureTunnel &candidate) {
-                    return candidate.id == tunnel.id;
-                });
-            if (authoring != authoringTunnels.end()) {
-                tunnel.side = authoring->side;
-                tunnel.sequenceFrameId = authoring->sequenceFrameId;
-                tunnel.sequenceOuterFrameId = authoring->sequenceOuterFrameId;
-                tunnel.sequenceLegacyFrameId = authoring->sequenceLegacyFrameId;
-                tunnel.sequenceLegacyEdgeId = authoring->sequenceLegacyEdgeId;
-                tunnel.normalizedPosition = authoring->normalizedPosition;
+            const auto authoringIndex = authoringIndices.find(tunnel.id);
+            if (authoringIndex != authoringIndices.end()) {
+                const auto &authoring = authoringTunnels[authoringIndex->second];
+                tunnel.side = authoring.side;
+                tunnel.sequenceFrameId = authoring.sequenceFrameId;
+                tunnel.sequenceOuterFrameId = authoring.sequenceOuterFrameId;
+                tunnel.sequenceLegacyFrameId = authoring.sequenceLegacyFrameId;
+                tunnel.sequenceLegacyEdgeId = authoring.sequenceLegacyEdgeId;
+                tunnel.normalizedPosition = authoring.normalizedPosition;
                 if (tunnel.shiftRegisterPairId.empty()) {
                     tunnel.shiftRegisterPairId =
-                        authoring->shiftRegisterPairId;
+                        authoring.shiftRegisterPairId;
                 }
                 if (!objectField(value, "shift_register_history_index"))
-                    tunnel.shiftRegisterHistoryIndex = authoring->shiftRegisterHistoryIndex;
+                    tunnel.shiftRegisterHistoryIndex = authoring.shiftRegisterHistoryIndex;
                 if (!tunnel.useDefaultIfUnwired) {
                     tunnel.useDefaultIfUnwired =
-                        authoring->useDefaultIfUnwired;
+                        authoring.useDefaultIfUnwired;
                 }
-                tunnel.linkedInputTunnelId = authoring->linkedInputTunnelId;
+                tunnel.linkedInputTunnelId = authoring.linkedInputTunnelId;
             }
             node.caseStructureTunnels.push_back(std::move(tunnel));
         }

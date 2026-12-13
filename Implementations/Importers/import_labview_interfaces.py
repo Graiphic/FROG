@@ -187,7 +187,7 @@ class ConnectorType:
                 return (replace(pair, children=(replace(first, label=b"first"), replace(second, label=b"second"))),)
         return self.children
 
-    def native_type(self, encoding, enums=None, definition=()):
+    def native_type(self, encoding, enums=None, definition=(), *, waveform_attributes=False):
         if not self.complete:
             return None
         if self.class_id:
@@ -208,10 +208,11 @@ class ConnectorType:
             if self.detail == (LVdatatype.MEASURE_DATA_FLAVOR.TimeStamp.value,):
                 return "timestamp"
             if self.detail == (LVdatatype.MEASURE_DATA_FLAVOR.Float64Waveform.value,):
-                return F64_WAVEFORM_TYPE
+                return "variant" if waveform_attributes else F64_WAVEFORM_TYPE
             return None
         if self.family == "TypeDef":
-            return self.children[0].native_type(encoding, enums, self.definition)
+            return self.children[0].native_type(encoding, enums, self.definition,
+                                                waveform_attributes=waveform_attributes)
         if self.family == "Cluster" and not self.children:
             return "cluster<>"
         if not self.children and self.reference_class():
@@ -241,7 +242,8 @@ class ConnectorType:
                 enums[dtype] = (domain, scalar, labels)
             return dtype
         children = self.value_children() if self.family == "Set" else self.children
-        elements = [child.native_type(encoding, enums) for child in children]
+        elements = [child.native_type(encoding, enums, waveform_attributes=waveform_attributes)
+                    for child in children]
         if not elements or None in elements:
             return None
         if self.family == "Cluster":

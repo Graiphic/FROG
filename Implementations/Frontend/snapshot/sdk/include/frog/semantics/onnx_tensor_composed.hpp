@@ -19,7 +19,11 @@ struct Spec {
     std::string_view parameter(std::string_view port) const {
         if (port=="alpha" && (kind==Kind::HardSigmoid || kind==Kind::Celu || kind==Kind::Swish)) return "f32";
         if (port=="beta" && kind==Kind::HardSigmoid) return "f32";
-        if (port=="axes" && kind==Kind::MeanVarianceNormalization) return "array<i64>";
+        if (kind==Kind::MeanVarianceNormalization) {
+            if (port=="axes") return "array<i64>";
+            if (port=="epsilon") return "f32";
+            if (port=="centered") return "bool";
+        }
         return {};
     }
 };

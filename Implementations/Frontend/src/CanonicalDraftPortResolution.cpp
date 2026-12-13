@@ -1,6 +1,7 @@
 #include "frog_native_engine/CanonicalNumericFixedConstants.hpp"
 #include "frog_native_engine/ContextPathIdentity.hpp"
 #include "frog_native_engine/CanonicalScalarNative.hpp"
+#include "frog_native_engine/ArrayPaletteSemantics.hpp"
 #include "frog_native_engine/BuildArrayBinding.hpp"
 #include "frog_native_engine/CanonicalDraftPortResolution.hpp"
 #include "frog_native_engine/ApplicationControlSchema.hpp"
@@ -23,6 +24,7 @@
 #include "frog_native_engine/WidgetTypedValueSource.hpp"
 #include "frog_native_engine/WidgetDataOperations.hpp"
 #include "CanonicalJsonSupport.hpp"
+#include "FrogDocumentArrayStorage.hpp"
 #include <algorithm>
 #include <iterator>
 #include <map>
@@ -53,8 +55,19 @@ std::vector<CanonicalDraftMigrationDiagnostic> appendCanonicalDraftWidgetResolut
         const auto currentJson=data_operations::encode(current),defaultJson=data_operations::encode(defaults);
         if(currentJson.empty()||defaultJson.empty()) {diagnostic(object.id,"value","The common private value codec refused current/default records.");continue;}
         CanonicalDraftWidgetResolution evidence{object.id,canonical_json::encode(canonicalObjectReferenceWriteType(type.type)),currentJson,defaultJson};
-        if(const auto value=typedWidgetSourceValue(current))evidence.currentValueJson=canonical_json::encode(*value);
-        if(const auto value=typedWidgetSourceValue(defaults))evidence.defaultValueJson=canonical_json::encode(*value);
+        const auto projection=[](const WidgetInstance &widget,const std::string &snapshot) {
+            if(arrayContainerState(widget) &&
+                (snapshot.find(document_internal::numericWordArrayProfile)!=snapshot.npos ||
+                 snapshot.find(document_internal::exactNarrowNumericWordArrayProfile)!=snapshot.npos)) {
+                if(const auto record=source::parseJson(snapshot,nullptr,source::JsonNumberPolicy::PreserveLexeme))
+                    if(const auto packed=document_internal::projectDenseNumericWidgetValue(*record))
+                        return canonical_json::encode(*packed);
+            }
+            const auto value=typedWidgetSourceValue(widget);
+            return value?canonical_json::encode(*value):std::string{};
+        };
+        evidence.currentValueJson=projection(current,currentJson);
+        evidence.defaultValueJson=projection(defaults,defaultJson);
         result.widgets.push_back(std::move(evidence));
     }
     return diagnostics;
@@ -270,6 +283,13 @@ std::vector<CanonicalDraftMigrationDiagnostic> appendCanonicalDraftComposedPorts
         }
         if(isErrorPaletteFunction(node.type)) {
             for(const auto &port:errorPalettePorts(node,true))addEndpoint(node,port.id,!port.output);
+            continue;
+        }
+        if(arrayPaletteKind(node.type)==ArrayPaletteKind::Decimate) {
+            // The configured output count determines the stride even when
+            // some outputs are unwired. Resolve every actual authored port.
+            for(const auto &port:arrayPaletteSemanticPorts(node))
+                addEndpoint(node,port.id,!port.output);
             continue;
         }
         if(isBuildArray(node)) {

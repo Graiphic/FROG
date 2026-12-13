@@ -68,7 +68,7 @@ std::uint64_t ceiling(std::uint64_t requested,std::uint64_t hard) noexcept {
 }
 frog_frontend_limits normalized(const frog_frontend_limits &v) noexcept {
     // Producer ceilings are deliberately stricter than some API defaults.
-    const ne::CanonicalIrLimits producer;
+    constexpr ne::CanonicalIrLimits producer;
     return {ceiling(v.max_source_bytes?v.max_source_bytes:defaultSourceBytes,ne::kMaximumFrogDocumentBytes),ceiling(v.max_dependency_bytes,8*mib),
         ceiling(v.max_total_dependency_bytes,64*mib),ceiling(v.max_result_bytes,32*mib),
         ceiling(v.max_nodes,producer.maximumNodes),ceiling(v.max_connections,producer.maximumEdges),
@@ -516,8 +516,9 @@ struct Request {
         if(!projectedHash.empty())out.object["projected_source_sha256"]=cj::string(projectedHash);
         return out;
     }
-    OperationResult finish(frog_frontend_outcome outcome,std::string fir={},Json descriptor=Json{},std::string_view resolvedSource={}) {
-        if(outcome!=FROG_FRONTEND_SUCCESS){fir.clear();resolvedSource={};}
+    OperationResult finish(frog_frontend_outcome outcome,std::string_view fir={},Json descriptor=Json{},
+        std::string_view resolvedSource={},bool serializeFir=true) {
+        if(outcome!=FROG_FRONTEND_SUCCESS){fir={};resolvedSource={};}
         maps.object["schema"]=cj::string("frog.frontend.source_maps");maps.object["schema_version"]=cj::string("0.1");
         maps.object["authored_source_sha256"]=cj::string(rootHash);maps.object["transformations"]=transformations;
         provenance=contextProvenance();
@@ -526,13 +527,14 @@ struct Request {
             jsonSize(maps,total,limits.max_result_bytes)&&jsonSize(provenance,total,limits.max_result_bytes)&&
             (descriptor.type==Json::Type::Null||jsonSize(descriptor,total,limits.max_result_bytes));};
         if(!fits()) {
-            outcome=FROG_FRONTEND_LIMIT_EXCEEDED;fir.clear();resolvedSource={};descriptor=Json{};maps=cj::object();
+            outcome=FROG_FRONTEND_LIMIT_EXCEEDED;fir={};resolvedSource={};descriptor=Json{};maps=cj::object();
             maps.object={{"schema",cj::string("frog.frontend.source_maps")},{"schema_version",cj::string("0.1")}};
             diagnostics=cj::array();diagnosticsTruncated=false;
             diagnostic({outcome,"frontend.result_limit","Complete result documents exceed the effective aggregate result budget.","derive","control",uri(),{}});
             if(!fits())throw ApiFailure{FROG_FRONTEND_OUT_OF_MEMORY};
         }
-        OperationResult result;result.outcome=outcome;result.firJson=std::move(fir);
+        OperationResult result;result.outcome=outcome;
+        if(serializeFir&&!fir.empty())result.firJson.assign(fir);
         // The borrowed complete projection is copied only after the aggregate
         // output budget admitted it. No result retains this temporary view.
         if(!resolvedSource.empty())result.resolvedSourceJson.assign(resolvedSource);
@@ -769,9 +771,13 @@ OperationResult runOperation(frog_frontend_operation operation,const frog_fronte
         work.maps.object["fir_source_sha256"]=cj::string(regular?std::string(regular->sourceHash()):std::string(event->sourceHash()));
         // validate deliberately uses precisely the same producer and sealing
         // checks. It simply withholds executable FIR from its successful result.
-        auto fir=operation==FROG_FRONTEND_DERIVE?std::string(regular?regular->originalUtf8():event->originalUtf8()):std::string{};
-        const auto resolved=work.projectedHash.empty()?std::string_view{}:source->originalUtf8();
-        auto result=work.finish(FROG_FRONTEND_SUCCESS,std::move(fir),Json{},resolved);
+        const auto fir=operation==FROG_FRONTEND_DERIVE?(regular?regular->originalUtf8():event->originalUtf8()):std::string_view{};
+        // The embedded consumer already retains the immutable prepared Source.
+        // Its FIR remains part of the output budget, even when shared as a typed owner.
+        // The public ABI continues to account for and return both complete documents.
+        const bool serializeDocuments=!preparedSource;
+        const auto resolved=serializeDocuments&&!work.projectedHash.empty()?source->originalUtf8():std::string_view{};
+        auto result=work.finish(FROG_FRONTEND_SUCCESS,fir,Json{},resolved,serializeDocuments);
         if(result.outcome==FROG_FRONTEND_SUCCESS) {
             result.canonicalSource=std::move(source);
             result.draftPreparation=std::move(draftPrepared);

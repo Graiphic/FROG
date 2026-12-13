@@ -2,13 +2,12 @@
 #include "frog/sdk/runtime_contract_codec.hpp"
 #include "frog/sdk/runtime_array_value.hpp"
 
-#include <cassert>
 #include <cmath>
 #include <limits>
 #include <iostream>
 #include <stdexcept>
 
-int main() {
+int main() try {
     using namespace frog::sdk::runtime;
     const auto require=[](bool condition,const char *message){if(!condition)throw std::runtime_error(message);};
     const auto nan=std::numeric_limits<double>::quiet_NaN();
@@ -351,22 +350,22 @@ int main() {
         RuntimeValue{ 0.0 }
     });
 
-    assert(validateProgramArtifact(artifact).empty());
+    require(validateProgramArtifact(artifact).empty(), "Valid program artifact failed validation");
 
     RuntimeCapabilities capabilities;
     capabilities.targetId = "frog.runtime.test";
     capabilities.valueTypes = { "f64" };
-    assert(validateRuntimeCapabilities(artifact, capabilities).empty());
+    require(validateRuntimeCapabilities(artifact, capabilities).empty(), "Runtime rejected the required f64 capabilities");
 
     const auto encoded = encodeProgramArtifact(artifact);
     const auto decoded = decodeProgramArtifact(encoded);
-    assert(decoded.diagnostics.empty());
-    assert(decoded.artifact.has_value());
-    assert(decoded.artifact->artifactId == artifact.artifactId);
-    assert(decoded.artifact->revision == artifact.revision);
-    assert(decoded.artifact->nodes == artifact.nodes);
-    assert(decoded.artifact->edges == artifact.edges);
-    assert(decoded.artifact->uiBindings == artifact.uiBindings);
+    require(decoded.diagnostics.empty(), "Decoding the valid program produced diagnostics");
+    require(decoded.artifact.has_value(), "Decoding the valid program returned no artifact");
+    require(decoded.artifact->artifactId == artifact.artifactId, "Round-trip changed the artifact ID");
+    require(decoded.artifact->revision == artifact.revision, "Round-trip changed the revision");
+    require(decoded.artifact->nodes == artifact.nodes, "Round-trip changed the nodes");
+    require(decoded.artifact->edges == artifact.edges, "Round-trip changed the edges");
+    require(decoded.artifact->uiBindings == artifact.uiBindings, "Round-trip changed the UI bindings");
 
     {
         auto paths = artifact;
@@ -375,6 +374,23 @@ int main() {
         const auto pathType = valueTypeFromCanonicalName("path");
         const auto invalid = makeRuntimeNotAPath();
         require(runtimeValueValidForOwner(invalid,pathType,ieeeOwner), "Valid owner rejected Not A Path");
+        for (const auto name : {"string", "path"}) {
+            const auto type = valueTypeFromCanonicalName(name);
+            const RuntimeValue text = std::string{"example"};
+            require(runtimeValueValidForOwner(text, type, ieeeOwner), "Canonical text descriptor was rejected");
+            auto invalidType = type;
+            invalidType.category = type.category == ValueCategory::String ? ValueCategory::Path : ValueCategory::String;
+            require(!runtimeValueValidForOwner(text, invalidType, ieeeOwner), "Text accepted a different category");
+            invalidType = type;
+            invalidType.bitWidth = 8;
+            require(!runtimeValueValidForOwner(text, invalidType, ieeeOwner), "Text accepted a numeric width");
+            invalidType = type;
+            invalidType.rank = 1;
+            require(!runtimeValueValidForOwner(text, invalidType, ieeeOwner), "Text accepted a collection rank");
+            invalidType = type;
+            invalidType.elementType = "i32";
+            require(!runtimeValueValidForOwner(text, invalidType, ieeeOwner), "Text accepted a collection element");
+        }
         require(!runtimeValueRepresentable(invalid,valueTypeFromCanonicalName("string")), "Not A Path became a String");
         require(!runtimeValuesEqual(invalid,std::string{}), "Not A Path became the empty absolute Path");
         require(!runtimeValuesEqual(invalid,std::string{"<Not A Path>"}), "Display text acquired the Path marker");
@@ -403,16 +419,19 @@ int main() {
     auto truncated = encoded;
     truncated.pop_back();
     const auto rejected = decodeProgramArtifact(truncated);
-    assert(!rejected.artifact.has_value());
-    assert(!rejected.diagnostics.empty());
-    assert(valueTypeFromCanonicalName("u8").bitWidth == 8U);
-    assert(valueTypeFromCanonicalName("array:bool").rank == 1U);
-    assert(runtimeValueMatches(RuntimeValue{ true }, valueTypeFromCanonicalName("bool")));
-    assert(!runtimeValueMatches(RuntimeValue{ true }, valueTypeFromCanonicalName("f64")));
+    require(!rejected.artifact.has_value(), "Truncated program was accepted");
+    require(!rejected.diagnostics.empty(), "Truncated program was rejected without diagnostics");
+    require(valueTypeFromCanonicalName("u8").bitWidth == 8U, "u8 does not have eight bits");
+    require(valueTypeFromCanonicalName("array:bool").rank == 1U, "array:bool is not a rank-one array");
+    require(runtimeValueMatches(RuntimeValue{ true }, valueTypeFromCanonicalName("bool")), "Boolean value did not match bool");
+    require(!runtimeValueMatches(RuntimeValue{ true }, valueTypeFromCanonicalName("f64")), "Boolean value matched f64");
 
     artifact.edges.front().source.portId = PortId{ "missing" };
     const auto diagnostics = validateProgramArtifact(artifact);
-    assert(!diagnostics.empty());
-    assert(diagnostics.front().blocksRun);
+    require(!diagnostics.empty(), "Missing source port produced no diagnostic");
+    require(diagnostics.front().blocksRun, "Missing source port did not block Run");
     return 0;
+} catch (const std::exception &error) {
+    std::cerr << error.what() << '\n';
+    return 1;
 }

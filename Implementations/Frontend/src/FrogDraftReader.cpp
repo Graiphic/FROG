@@ -5,6 +5,7 @@
 #include "frog_native_engine/ReferenceWidget.hpp"
 #include "frog_native_engine/ArrayCapacity.hpp"
 #include "frog_native_engine/FrogDraftData.hpp"
+#include "frog_native_engine/FunctionPortIdentities.hpp"
 #include "frog_native_engine/StatisticsNodeBinding.hpp"
 #include "frog_native_engine/DiagramLiteralSchema.hpp"
 #include "frog_native_engine/DiagramBindingResolver.hpp"
@@ -714,6 +715,13 @@ SceneObject sceneObjectFromJsonImpl(const JsonValue &value, int fallbackIndex,st
                             preparedElements.push_back(std::move(elementValue.value()));
                         }
                     }
+                    array->elements=std::move(preparedElements);
+                } else if(document_internal::hasDenseNumericWidgetElements(*props)) {
+                    std::vector<ArrayElementValue> preparedElements;
+                    std::string error;
+                    if(!document_internal::decodeDenseNumericWidgetElements(
+                           *props,array->elementValueType,preparedElements,error))
+                        throw std::runtime_error(error);
                     array->elements=std::move(preparedElements);
                 }
                 // With no element schema or cells, an absent role is an
@@ -1553,6 +1561,11 @@ SceneObject sceneObjectFromJsonImpl(const JsonValue &value, int fallbackIndex,st
         const auto ticks = jsonUnsignedField(*props, "instrument.tick_count").value_or(5U);
         widget.instrumentTickCount = static_cast<int>(std::clamp(ticks, 2U, 32U));
         widget.instrumentScaleVisible = jsonBooleanField(*props, "instrument.scale_visible").value_or(true);
+        if (numeric_instrument::hasSliderThumbs(instrument)) {
+            if (const auto shape = jsonStringField(*props, "instrument.thumb_shape")) {
+                widget.instrumentThumbShape = numeric_instrument::thumbShapeFromKey(*shape);
+            }
+        }
         if (numeric_instrument::isSingleSlider(instrument)) {
             widget.instrumentCursorVisible = jsonBooleanField(*props, "instrument.cursor_visible").value_or(true);
         }
@@ -2207,6 +2220,7 @@ bool validateStoredArrayCellValues(WidgetInstance &root) {
             for(const auto &cell:array->elements) {
                 const auto &type = array->elementTemplate ? array->elementTemplate->valueType : array->elementValueType;
                 if (cell.kind == ArrayElementValueKind::Number && numericCanonicalValueTypeIsComplex(type) &&
+                    !numeric_value::parseComplexIeeeWords(cell.displayValue,type) &&
                     !numeric_value::parseComplexNumber(cell.displayValue,type)) return false;
                 if(cell.kind==ArrayElementValueKind::Widget &&
                     !validateNewArrayCellValue(array->elementTemplate.get(),cell.displayValue))return false;
@@ -2256,9 +2270,13 @@ static std::optional<WidgetInstance> deserializeWidgetPayload(std::string_view s
         if(compactValueOnly)*compactValueOnly=decodedCompactValueOnly;
         return value;
     }
-    auto value=sceneObjectFromJson(*root, 1,source).widget;
-    if(value && !validateStoredArrayCellValues(*value))return std::nullopt;
-    return value;
+    try {
+        auto value=sceneObjectFromJson(*root, 1,source).widget;
+        if(value && !validateStoredArrayCellValues(*value))return std::nullopt;
+        return value;
+    } catch (const std::runtime_error &) {
+        return std::nullopt;
+    }
 }
 
 std::optional<WidgetInstance> deserializeArrayElementWidget(std::string_view source,const WidgetInstance *prototype,
@@ -2610,6 +2628,18 @@ std::optional<FrogDraftData> readFrogDraftData(
                 jsonBooleanField(*window, "horizontal_scrollbar_visible").value_or(true);
             hostProperties.scrollToOrigin = jsonBooleanField(*window, "scroll_to_origin").value_or(false);
         }
+        if(const auto *menus=host->member("shortcut_menus");menus && menus->type==JsonValue::Type::Array)
+            for(const auto &row:menus->array) {
+                const auto id=jsonStringField(row,"source").value_or("");
+                if(!id.empty())document.properties.host.shortcutMenus.emplace(id,FrogShortcutMenu{
+                    jsonStringField(row,"mode").value_or(""),jsonStringField(row,"file").value_or(""),
+                    jsonStringField(row,"definition").value_or("")});
+            }
+        if (const auto *menu = objectField(*host, "run_time_menu")) {
+            document.properties.host.menuMode = jsonStringField(*menu, "mode").value_or("");
+            document.properties.host.menuFile = jsonStringField(*menu, "file").value_or("");
+            document.properties.host.menuDefinition = jsonStringField(*menu, "definition").value_or("");
+        }
     }
 
     if (const auto *policy = objectField(root.value(), "execution_policy")) {
@@ -2837,7 +2867,13 @@ std::optional<FrogDraftData> readFrogDraftData(
         if (widget.type != JsonValue::Type::Object) {
             continue;
         }
-        auto object = sceneObjectFromJson(widget, fallbackIndex++,source);
+        SceneObject object;
+        try {
+            object=sceneObjectFromJson(widget,fallbackIndex++,source);
+        } catch (const std::runtime_error &failure) {
+            if(error)*error=failure.what();
+            return std::nullopt;
+        }
         maxSerial = (std::max)(maxSerial, widgetSerialFromId(object.id));
         // An explicit placement is source data, not an insertion-time fit
         // request. Missing historical bounds retain the existing admission.
@@ -3116,7 +3152,10 @@ std::optional<FrogDraftData> readFrogDraftData(
                     node.valueType == "u32";
                 node.booleanArraySignExtensionMode = parseBooleanArraySignExtensionMode(
                     jsonStringField(nodeValue, "boolean_array_sign_extension_mode").value_or("if_output_is_signed"));
-                node.arrayFunctionTerminals = std::min(jsonUnsignedField(nodeValue, "array_function_terminals").value_or(0U),32U);
+                const auto arrayTerminalLimit = arrayPaletteTensorArity(arrayPaletteKind(node.type)) ?
+                    arrayPaletteMaximum(node.type) : 32U;
+                node.arrayFunctionTerminals = std::min(
+                    jsonUnsignedField(nodeValue, "array_function_terminals").value_or(0U), arrayTerminalLimit);
                 node.stringFunctionTerminals = std::clamp(jsonUnsignedField(nodeValue, "string_function_terminals").value_or(1U),1U,32U);
                 if (const auto *rows=objectField(nodeValue,"studio_event_registration_rows");
                     rows && rows->type==JsonValue::Type::Array) {

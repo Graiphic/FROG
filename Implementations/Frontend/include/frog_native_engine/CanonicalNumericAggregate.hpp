@@ -43,6 +43,12 @@ struct TensorMathDefinition {std::string_view catalog,operation;bool reduction,v
 inline constexpr TensorMathDefinition tensorMathOps[]{
     {"array.tensor.resize", "frog.core.tensor.resize.v1", false, false},
     {"array.tensor.bit-cast", "frog.core.tensor.bit-cast.v1", false, false},
+    {"array.tensor.pack", "frog.core.tensor.pack.v1", false, false},
+    {"array.tensor.unpack", "frog.core.tensor.unpack.v1", false, false},
+    {"array.tensor.dequantize-packed", "frog.core.tensor.dequantize-packed.v1", false, false},
+    {"array.tensor.geglu", "frog.core.tensor.geglu.v1", false, false},
+    {"array.tensor.grouped-mat-mul", "frog.core.tensor.grouped-mat-mul.v1", false, false},
+    {"array.tensor.log-cum-sum-exp", "frog.core.tensor.log-cum-sum-exp.v1", false, false},
     {"array.tensor.compress", "frog.core.tensor.compress.v1", false, false},
     {"array.tensor.nonzero", "frog.core.tensor.nonzero.v1", false, false},
     {"array.tensor.one-hot", "frog.core.tensor.one-hot.v1", false, false},
@@ -60,6 +66,20 @@ inline constexpr TensorMathDefinition tensorMathOps[]{
     {"array.tensor.random-normal-like", "frog.core.tensor.random-normal-like.v1", false, false},
     {"array.tensor.bernoulli", "frog.core.tensor.bernoulli.v1", false, false},
     {"array.tensor.multinomial", "frog.core.tensor.multinomial.v1", false, false},
+    {"array.tensor.ml-label-encoder", "frog.core.tensor.ml-label-encoder.v1", false, false},
+    {"array.tensor.ml-category-mapper", "frog.core.tensor.ml-category-mapper.v1", false, false},
+    {"array.tensor.ml-one-hot-encoder", "frog.core.tensor.ml-one-hot-encoder.v1", false, false},
+    {"array.tensor.ml-linear-regressor", "frog.core.tensor.ml-linear-regressor.v1", false, false},
+    {"array.tensor.ml-linear-classifier", "frog.core.tensor.ml-linear-classifier.v1", false, false},
+    {"array.tensor.ml-feature-vectorizer", "frog.core.tensor.ml-feature-vectorizer.v1", false, true},
+    {"array.tensor.ml-tree-ensemble", "frog.core.tensor.ml-tree-ensemble.v1", false, true},
+    {"array.tensor.ml-tree-ensemble-regressor", "frog.core.tensor.ml-tree-ensemble-regressor.v1", false, true},
+    {"array.tensor.ml-tree-ensemble-classifier", "frog.core.tensor.ml-tree-ensemble-classifier.v1", false, true},
+    {"array.tensor.training-adagrad", "frog.core.tensor.training-adagrad.v1", false, true},
+    {"array.tensor.training-adam", "frog.core.tensor.training-adam.v1", false, true},
+    {"array.tensor.training-momentum", "frog.core.tensor.training-momentum.v1", false, true},
+    {"array.tensor.ml-svm-regressor", "frog.core.tensor.ml-svm-regressor.v1", false, true},
+    {"array.tensor.ml-svm-classifier", "frog.core.tensor.ml-svm-classifier.v1", false, true},
     {"array.tensor.ml-binarizer", "frog.core.tensor.ml-binarizer.v1", false, false},
     {"array.tensor.ml-normalizer", "frog.core.tensor.ml-normalizer.v1", false, false},
     {"array.tensor.ml-scaler", "frog.core.tensor.ml-scaler.v1", false, false},
@@ -158,6 +178,8 @@ inline constexpr TensorMathDefinition tensorMathOps[]{
     {"array.tensor.string-normalize","frog.core.tensor.string-normalize.v1",false,false},
     {"array.tensor.string-concat","frog.core.tensor.string-concat.v1",false,false},
     {"array.tensor.string-split","frog.core.tensor.string-split.v1",false,false},
+    {"array.tensor.regex-full-match","frog.core.tensor.regex-full-match.v1",false,false},
+    {"array.tensor.image-decoder","frog.core.tensor.image-decoder.v1",false,false},
     {"array.tensor.sequence-empty","frog.core.tensor.sequence-empty.v1",false,false},
     {"array.tensor.sequence-construct","frog.core.tensor.sequence-construct.v1",false,true},
     {"array.tensor.sequence-length","frog.core.tensor.sequence-length.v1",false,false},
@@ -166,6 +188,8 @@ inline constexpr TensorMathDefinition tensorMathOps[]{
     {"array.tensor.sequence-erase","frog.core.tensor.sequence-erase.v1",false,false},
     {"array.tensor.sequence-split","frog.core.tensor.sequence-split.v1",false,false},
     {"array.tensor.sequence-concat","frog.core.tensor.sequence-concat.v1",false,false},
+    {"array.tensor.optional-get","frog.core.tensor.optional-get.v1",false,false},
+    {"array.tensor.optional-has","frog.core.tensor.optional-has.v1",false,false},
     {"array.tensor.gemm","frog.core.tensor.gemm.v1",false,false},
     {"array.tensor.matmul","frog.core.tensor.matmul.v1",false,false},
     {"array.tensor.reducesum","frog.core.tensor.reducesum.v1",true,false},
@@ -192,6 +216,11 @@ inline constexpr const TensorMathDefinition *tensorMath(std::string_view id) noe
     for (const auto &op:tensorMathOps) if (op.catalog==id || op.operation==id) return &op;
     return nullptr;
 }
+inline bool tensorDequantizePacked(std::string_view id) {
+    const auto *operation = tensorMath(id);
+    return operation && operation->catalog == "array.tensor.dequantize-packed";
+}
+
 inline bool tensorRandomExplicitShape(std::string_view id) {
     const auto *operation = tensorMath(id);
     const auto *spec = operation ? frog::semantics::onnx_selection::find(operation->catalog) : nullptr;
@@ -199,7 +228,7 @@ inline bool tensorRandomExplicitShape(std::string_view id) {
 }
 
 inline constexpr bool tensorTextOp(std::string_view catalog) {
-    return catalog=="array.tensor.string-normalize" || catalog=="array.tensor.string-concat" || catalog=="array.tensor.string-split";
+    return catalog=="array.tensor.string-normalize" || catalog=="array.tensor.string-concat" || catalog=="array.tensor.string-split" || catalog=="array.tensor.regex-full-match";
 }
 inline bool textTensor(const binding::TypeRef &t) {
     auto leaf=binding::TypeRef::primitive("string");
@@ -220,12 +249,19 @@ inline std::string castLeaf(const binding::TypeRef &type) {
     return type.canonical()==textResultType(leaf,type.rank).canonical() ? leaf : std::string{};
 }
 
+inline std::string tensorTransportLeaf(const binding::TypeRef &type) {
+    if (type.rank<=16) {
+        for (const auto leaf : {"c32", "c64"})
+            if (binding::fullTypeEqual(type, textResultType(leaf, type.rank))) return leaf;
+    }
+    return castLeaf(type);
+}
+
 inline constexpr bool tensorSequenceOp(std::string_view catalog) {
     return catalog.starts_with("array.tensor.sequence-");
 }
 inline bool sequenceSupportedLeaf(std::string_view name) {
-    return name=="bool" || name=="string" || name=="f32" || name=="f64" ||
-        name=="i8" || name=="i16" || name=="i32" || name=="i64" || name=="u8" || name=="u16" || name=="u32" || name=="u64";
+    return name == "string" || name == "c32" || name == "c64" || frog::semantics::numeric_cast::find(name);
 }
 inline binding::TypeRef sequenceType(const binding::TypeRef &leaf) {
     using T=binding::TypeRef;
@@ -238,6 +274,19 @@ inline std::optional<binding::TypeRef> sequenceLeaf(const binding::TypeRef &t) {
     const auto &leaf=flat.children[0];
     if (!sequenceSupportedLeaf(leaf.name) || t.canonical()!=sequenceType(leaf).canonical()) return {};
     return leaf;
+}
+
+inline const binding::TypeRef *optionalPayloadType(const binding::TypeRef &source) {
+    using namespace binding;
+    const TypeRef *payload = &source;
+    if (source.kind == TypeKind::Cluster) {
+        if (source.fieldIds.size() != 2 || source.fieldIds[0] != "element1" || source.fieldIds[1] != "element2" ||
+            source.children.size() != 2 || source.children[0] != TypeRef::primitive("bool")) return nullptr;
+        payload = &source.children[1];
+    }
+    return sequenceLeaf(*payload) || payload->canonical() == "bool" ||
+           (payload->rank && payload->canonical() == textResultType("bool", payload->rank).canonical()) ||
+           !tensorTransportLeaf(*payload).empty() ? payload : nullptr;
 }
 inline std::optional<binding::TypeRef> seqTensorElement(const binding::TypeRef &t) {
     const auto &leaf=(t.rank && t.children.size()==1)?t.children[0]:t;
@@ -254,11 +303,25 @@ inline constexpr unsigned tensorProductRank(unsigned left,unsigned right) {
     return (std::max)({left,right,2U})-unsigned(left==1)-unsigned(right==1);
 }
 
+inline constexpr bool compactTensorFloat(std::string_view type) noexcept {
+    return type == "f16" || type == "bf16";
+}
 inline constexpr bool tensorMathLeaf(std::string_view op,std::string_view t) {
+    if (compactTensorFloat(t)) return tensorMatrixProduct(op) || op == "array.tensor.reducemax" ||
+        op == "array.tensor.reducemin" || op == "array.tensor.clip" || op == "array.tensor.div" ||
+        op == "array.tensor.reducelogsum" || op == "array.tensor.reducelogsumexp" ||
+        op == "array.tensor.reducesum" ||
+        op == "array.tensor.reducel1" || op == "array.tensor.reducel2" ||
+        op == "array.tensor.reduceprod" || op == "array.tensor.reducemean" ||
+        op == "array.tensor.reducesumsquare" ||
+        op=="array.tensor.min" || op=="array.tensor.max" || op=="array.tensor.pow" ||
+        op=="array.tensor.sum" || op=="array.tensor.mean" || op=="array.tensor.selu";
     const bool real=t=="f32" || t=="f64";
     const bool integral=t=="u8" || t=="i8" || t=="u16" || t=="i16" || t=="u32" || t=="i32" || t=="u64" || t=="i64";
     if (tensorMatrixProduct(op)) return real || t=="i32" || t=="i64" || t=="u32" || t=="u64";
-    if (op.ends_with(".reducelogsum") || op.ends_with(".reducelogsumexp") || op.ends_with(".selu") ||
+    if (op == "array.tensor.reducelogsumexp") return real || t == "i32" || t == "i64" || t == "u32" || t == "u64";
+    if (op == "array.tensor.reducelogsum") return real || t == "i32" || t == "i64" || t == "u32" || t == "u64";
+    if (op.ends_with(".selu") ||
         op.ends_with(".mean") || op.ends_with(".sum")) return real;
     if (op.ends_with(".reducemin") || op.ends_with(".reducemax"))
         return real || t=="bool" || (integral && t!="u16" && t!="i16");
@@ -308,7 +371,15 @@ inline bool padBatchRequired(const TensorPadBatch &op,std::string_view k) {
 }
 struct ElementwiseDefinition {std::string_view catalog,operation; bool parameter;};
 inline constexpr ElementwiseDefinition elementwiseOperations[]{
+    {"array.tensor.abs","frog.core.tensor.abs.v1",false},
+    {"array.tensor.neg","frog.core.tensor.neg.v1",false},
+    {"array.tensor.ceil","frog.core.tensor.ceil.v1",false},
+    {"array.tensor.floor","frog.core.tensor.floor.v1",false},
+    {"array.tensor.round","frog.core.tensor.round.v1",false},
+    {"array.tensor.sign","frog.core.tensor.sign.v1",false},
     {"array.tensor.exp","frog.core.tensor.exp.v1",false},
+    {"array.tensor.expm1","frog.core.tensor.expm1.v1",false},
+    {"array.tensor.log1p","frog.core.tensor.log1p.v1",false},
     {"array.tensor.log","frog.core.tensor.log.v1",false},
     {"array.tensor.tanh","frog.core.tensor.tanh.v1",false},
     {"array.tensor.sinh","frog.core.tensor.sinh.v1",false},
@@ -337,6 +408,9 @@ inline constexpr const ElementwiseDefinition *elementwiseDefinition(std::string_
     return nullptr;
 }
 bool elementwiseType(const binding::TypeRef &type);
+bool elementwiseType(const ElementwiseDefinition &operation, const binding::TypeRef &type);
+bool elementwiseParameter(const ElementwiseDefinition &operation, const binding::TypeRef &data,
+                          const binding::TypeRef &parameter);
 struct TensorPoolDefinition { std::string_view catalog, operation; bool global, indices, lp = false; };
 inline constexpr TensorPoolDefinition tensorPools[]{
     {"array.tensor.lp-pool","frog.core.tensor.lp-pool.v1",false,false,true},
@@ -351,19 +425,20 @@ inline constexpr const TensorPoolDefinition *tensorPool(std::string_view id) noe
     for (const auto &pool:tensorPools) if (id==pool.catalog || id==pool.operation) return &pool;
     return nullptr;
 }
-std::optional<binding::TypeRef> tensorPoolPort(const TensorPoolDefinition &,std::string_view,const binding::TypeRef &);
+std::optional<binding::TypeRef> tensorPoolPort(const TensorPoolDefinition &,std::string_view,
+                                               const binding::TypeRef &,const binding::TypeRef &connectedType = {});
 inline constexpr std::string_view tensorConvId="frog.core.tensor.conv.v1";
 inline bool isTensorConv(std::string_view id) noexcept {
     return id==tensorConvId || id=="array.tensor.conv" || id=="frog.studio.array.tensor.conv";
 }
-[[nodiscard]] std::optional<binding::TypeRef> tensorConvPortType(std::string_view port,const binding::TypeRef &data);
+[[nodiscard]] std::optional<binding::TypeRef> tensorConvPortType(std::string_view port,const binding::TypeRef &data,bool transpose=false);
 inline constexpr bool tensorRearrangement(std::string_view cat) noexcept {
     return cat=="array.tensor.tile" || cat=="array.tensor.depth-to-space" ||
            cat=="array.tensor.space-to-depth" || cat=="array.tensor.conv-transpose";
 }
 inline bool geometryDataType(std::string_view catalog,const binding::TypeRef& data) {
-    if (catalog=="array.tensor.conv-transpose") return tensorConvPortType("data",data).has_value();
-    return !castLeaf(data).empty() && (catalog=="array.tensor.tile" || data.rank==4);
+    if (catalog=="array.tensor.conv-transpose") return tensorConvPortType("data",data,true).has_value();
+    return !tensorTransportLeaf(data).empty() && (catalog=="array.tensor.tile" || data.rank==4);
 }
 inline std::optional<binding::TypeRef> geometrySetting(std::string_view cat,std::string_view port) {
     using binding::TypeRef;
@@ -371,9 +446,7 @@ inline std::optional<binding::TypeRef> geometrySetting(std::string_view cat,std:
     if (cat=="array.tensor.tile") {
         if (port=="repeats") return TypeRef::array(i64,1);
     } else if (cat=="array.tensor.conv-transpose") {
-        if (port=="group" || port=="padding_mode") return i64;
-        if (port=="strides" || port=="dilations" || port=="pads" || port=="output_padding" || port=="output_shape")
-            return TypeRef::array(i64,1);
+        return tensorConvPortType(port,TypeRef{},true);
     } else if (port=="blocksize" || port=="channel_first") return i64;
     return {};
 }
@@ -384,8 +457,13 @@ inline constexpr bool tensorSliceOrNormalize(std::string_view cat) noexcept {
 }
 inline bool sliceDataType(std::string_view cat,const binding::TypeRef& type) {
     const auto leaf=castLeaf(type);
-    if (cat=="array.tensor.slice") return type.rank>=1 && !leaf.empty();
-    return (leaf=="f32" || leaf=="f64") && (cat=="array.tensor.shrink" || type.rank>=3);
+    if (cat=="array.tensor.slice") return type.rank>=1 && !tensorTransportLeaf(type).empty();
+    if (cat=="array.tensor.instance-normalization")
+        return type.rank>=3 && (leaf=="f32" || leaf=="f64" || compactTensorFloat(leaf));
+    return cat=="array.tensor.shrink" &&
+        (leaf=="f16" || leaf=="f32" || leaf=="f64" ||
+         leaf=="i8" || leaf=="i16" || leaf=="i32" || leaf=="i64" ||
+         leaf=="u8" || leaf=="u16" || leaf=="u32" || leaf=="u64");
 }
 inline bool sliceIndexType(const binding::TypeRef& type) {
     return type.rank==1 && (castLeaf(type)=="i32" || castLeaf(type)=="i64");
@@ -412,6 +490,14 @@ inline bool creationNumeric(const binding::TypeRef& type) {
 namespace predicate = frog::semantics::onnx_predicate;
 
 namespace axisIndex = frog::semantics::onnx_axis_index;
+
+inline std::string axisDataLeaf(const axisIndex::Spec &spec, const binding::TypeRef &type) {
+    if ((spec.kind == axisIndex::Kind::ReverseSequence || spec.kind == axisIndex::Kind::Trilu) && type.rank >= 2 && type.rank <= 16) {
+        for (const auto leaf : {"c32", "c64"})
+            if (binding::fullTypeEqual(type, textResultType(leaf, type.rank))) return leaf;
+    }
+    return castLeaf(type);
+}
 
 namespace composedTensor = frog::semantics::onnx_composed;
 
@@ -441,6 +527,7 @@ inline constexpr const TensorShapeIdentity *tensorShapeIdentity(std::string_view
     return nullptr;
 }
 [[nodiscard]] std::optional<binding::TypeRef> tensorShapeResultType(const binding::TypeRef &data, unsigned rank);
+[[nodiscard]] std::optional<binding::TypeRef> tensorViewResultType(const binding::TypeRef &data, unsigned rank);
 inline constexpr std::string_view canonicalNumericCoercionId="frog.studio.numeric.coerce.ieee-even-modulo.v1";
 inline constexpr std::string_view canonicalNumericCoercionProfile="frog.studio.numeric.coercion.ieee-even-modulo@1";
 inline constexpr std::string_view canonicalNumericExactAbsId="frog.studio.numeric.absolute.exact-width.v1";

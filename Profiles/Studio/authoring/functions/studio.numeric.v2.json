@@ -8858,6 +8858,497 @@
         "reduction_policy": "unspecified",
         "array_lifting_policy": "none"
       }
+    },
+    {
+      "catalog_id": "numeric.fixed_point.from_number",
+      "definition_ref": "frog.studio.numeric.fixed_point.from_number",
+      "contract_status": "partial",
+      "profile_id": "frog.studio.numeric.fixed_point.from_number.v1",
+      "ports": {
+        "inputs": [
+          {
+            "id": "value",
+            "display_name": "value",
+            "type": "f64",
+            "default_value_type": "f64",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          },
+          {
+            "id": "model",
+            "display_name": "model",
+            "type": "fxp",
+            "default_value_type": "fxp",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          }
+        ],
+        "outputs": [
+          {
+            "id": "result",
+            "display_name": "result",
+            "type": "fxp",
+            "default_value_type": "fxp",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          }
+        ]
+      },
+      "overload_type_resolution": {
+        "policy": "fixed",
+        "accepted_operands": [
+          "f64",
+          "fxp"
+        ],
+        "result": "fxp",
+        "implicit_coercion": false
+      },
+      "variadicity": {
+        "enabled": false,
+        "input_count": 2
+      },
+      "array_policy": {
+        "accepted": false,
+        "lifting": "none"
+      },
+      "behavior_summary": "Quantize an F64 value using the fixed-point model, with half-even rounding and saturation.",
+      "runtime_availability": {
+        "available": false,
+        "implementation_kind": "built_in_provider",
+        "implementation_id": "frog.studio.numeric.fixed_point.from_number.v1",
+        "availability_scope": "requires_explicit_target_capability",
+        "notes": "Scalar fixed-point import uses the exact connector signature and owned word.",
+        "provider_requirement": "frog.studio.numeric.fixed_point@1"
+      },
+      "blockers": [
+        "This finite scalar contract does not cover fixed-point arrays or other conversion modes."
+      ],
+      "authority_refs": [
+        "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/to-fixed-point.html"
+      ],
+      "authority_scope": "studio_authoring_profile",
+      "binding_projection": {
+        "schema_version": 1,
+        "maturity": "reference_verified",
+        "documentation_url": "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/to-fixed-point.html",
+        "resolver_id": "",
+        "evaluation_order": "unspecified",
+        "reduction_policy": "unspecified",
+        "array_lifting_policy": "none"
+      }
+    },
+    {
+      "catalog_id": "numeric.fixed_point.cast_from_i8",
+      "definition_ref": "frog.studio.numeric.fixed_point.cast_from_i8",
+      "contract_status": "partial",
+      "profile_id": "frog.studio.numeric.fixed_point.cast_from_i8.v1",
+      "ports": {
+        "inputs": [
+          {
+            "id": "value",
+            "display_name": "value",
+            "type": "i8",
+            "default_value_type": "i8",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          },
+          {
+            "id": "model",
+            "display_name": "model",
+            "type": "fxp",
+            "default_value_type": "fxp",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          }
+        ],
+        "outputs": [
+          {
+            "id": "result",
+            "display_name": "result",
+            "type": "fxp",
+            "default_value_type": "fxp",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          }
+        ]
+      },
+      "overload_type_resolution": {
+        "policy": "fixed",
+        "accepted_operands": [
+          "i8",
+          "fxp"
+        ],
+        "result": "fxp",
+        "implicit_coercion": false
+      },
+      "variadicity": {
+        "enabled": false,
+        "input_count": 2
+      },
+      "array_policy": {
+        "accepted": false,
+        "lifting": "none"
+      },
+      "behavior_summary": "Scale an I8 code using the fixed-point model while preserving the code within its range.",
+      "runtime_availability": {
+        "available": false,
+        "implementation_kind": "built_in_provider",
+        "implementation_id": "frog.studio.numeric.fixed_point.cast_from_i8.v1",
+        "availability_scope": "requires_explicit_target_capability",
+        "notes": "Scalar fixed-point import uses the exact connector signature and owned word.",
+        "provider_requirement": "frog.studio.numeric.fixed_point@1"
+      },
+      "blockers": [
+        "This finite scalar contract does not cover fixed-point arrays or other conversion modes."
+      ],
+      "authority_refs": [
+        "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/integer-to-fixed-point-cast.html"
+      ],
+      "authority_scope": "studio_authoring_profile",
+      "binding_projection": {
+        "schema_version": 1,
+        "maturity": "reference_verified",
+        "documentation_url": "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/integer-to-fixed-point-cast.html",
+        "resolver_id": "",
+        "evaluation_order": "unspecified",
+        "reduction_policy": "unspecified",
+        "array_lifting_policy": "none"
+      }
+    },
+    {
+      "catalog_id": "numeric.fixed_point.cast_to_i8",
+      "definition_ref": "frog.studio.numeric.fixed_point.cast_to_i8",
+      "contract_status": "partial",
+      "profile_id": "frog.studio.numeric.fixed_point.cast_to_i8.v1",
+      "ports": {
+        "inputs": [
+          {
+            "id": "value",
+            "display_name": "value",
+            "type": "fxp",
+            "default_value_type": "fxp",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          }
+        ],
+        "outputs": [
+          {
+            "id": "result",
+            "display_name": "result",
+            "type": "i8",
+            "default_value_type": "i8",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          }
+        ]
+      },
+      "overload_type_resolution": {
+        "policy": "fixed",
+        "accepted_operands": [
+          "fxp"
+        ],
+        "result": "i8",
+        "implicit_coercion": false
+      },
+      "variadicity": {
+        "enabled": false,
+        "input_count": 1
+      },
+      "array_policy": {
+        "accepted": false,
+        "lifting": "none"
+      },
+      "behavior_summary": "Read the signed fixed-point code as I8.",
+      "runtime_availability": {
+        "available": false,
+        "implementation_kind": "built_in_provider",
+        "implementation_id": "frog.studio.numeric.fixed_point.cast_to_i8.v1",
+        "availability_scope": "requires_explicit_target_capability",
+        "notes": "Scalar fixed-point import uses the exact connector signature and owned word.",
+        "provider_requirement": "frog.studio.numeric.fixed_point@1"
+      },
+      "blockers": [
+        "This finite scalar contract does not cover fixed-point arrays or other conversion modes."
+      ],
+      "authority_refs": [
+        "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/fixed-point-to-integer-cast.html"
+      ],
+      "authority_scope": "studio_authoring_profile",
+      "binding_projection": {
+        "schema_version": 1,
+        "maturity": "reference_verified",
+        "documentation_url": "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/fixed-point-to-integer-cast.html",
+        "resolver_id": "",
+        "evaluation_order": "unspecified",
+        "reduction_policy": "unspecified",
+        "array_lifting_policy": "none"
+      }
+    },
+    {
+      "catalog_id": "numeric.fixed_point.include_overflow",
+      "definition_ref": "frog.studio.numeric.fixed_point.include_overflow",
+      "contract_status": "partial",
+      "profile_id": "frog.studio.numeric.fixed_point.include_overflow.v1",
+      "ports": {
+        "inputs": [
+          {
+            "id": "value",
+            "display_name": "value",
+            "type": "fxp",
+            "default_value_type": "fxp",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          },
+          {
+            "id": "overflow",
+            "display_name": "overflow",
+            "type": "bool",
+            "default_value_type": "bool",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          }
+        ],
+        "outputs": [
+          {
+            "id": "result",
+            "display_name": "result",
+            "type": "fxp",
+            "default_value_type": "fxp",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          }
+        ]
+      },
+      "overload_type_resolution": {
+        "policy": "fixed",
+        "accepted_operands": [
+          "fxp",
+          "bool"
+        ],
+        "result": "fxp",
+        "implicit_coercion": false
+      },
+      "variadicity": {
+        "enabled": false,
+        "input_count": 2
+      },
+      "array_policy": {
+        "accepted": false,
+        "lifting": "none"
+      },
+      "behavior_summary": "Include the supplied overflow status without changing the fixed-point word.",
+      "runtime_availability": {
+        "available": false,
+        "implementation_kind": "built_in_provider",
+        "implementation_id": "frog.studio.numeric.fixed_point.include_overflow.v1",
+        "availability_scope": "requires_explicit_target_capability",
+        "notes": "Scalar fixed-point import uses the exact connector signature and owned word.",
+        "provider_requirement": "frog.studio.numeric.fixed_point@1"
+      },
+      "blockers": [
+        "This finite scalar contract does not cover fixed-point arrays or other conversion modes."
+      ],
+      "authority_refs": [
+        "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/include-fixed-point-overflow-status.html"
+      ],
+      "authority_scope": "studio_authoring_profile",
+      "binding_projection": {
+        "schema_version": 1,
+        "maturity": "reference_verified",
+        "documentation_url": "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/include-fixed-point-overflow-status.html",
+        "resolver_id": "",
+        "evaluation_order": "unspecified",
+        "reduction_policy": "unspecified",
+        "array_lifting_policy": "none"
+      }
+    },
+    {
+      "catalog_id": "numeric.fixed_point.remove_overflow",
+      "definition_ref": "frog.studio.numeric.fixed_point.remove_overflow",
+      "contract_status": "partial",
+      "profile_id": "frog.studio.numeric.fixed_point.remove_overflow.v1",
+      "ports": {
+        "inputs": [
+          {
+            "id": "value",
+            "display_name": "value",
+            "type": "fxp",
+            "default_value_type": "fxp",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          }
+        ],
+        "outputs": [
+          {
+            "id": "result",
+            "display_name": "result",
+            "type": "fxp",
+            "default_value_type": "fxp",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          },
+          {
+            "id": "overflow",
+            "display_name": "overflow",
+            "type": "bool",
+            "default_value_type": "bool",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          }
+        ]
+      },
+      "overload_type_resolution": {
+        "policy": "fixed",
+        "accepted_operands": [
+          "fxp"
+        ],
+        "result": "fxp",
+        "implicit_coercion": false
+      },
+      "variadicity": {
+        "enabled": false,
+        "input_count": 1
+      },
+      "array_policy": {
+        "accepted": false,
+        "lifting": "none"
+      },
+      "behavior_summary": "Remove the overflow status and return the previous status independently.",
+      "runtime_availability": {
+        "available": false,
+        "implementation_kind": "built_in_provider",
+        "implementation_id": "frog.studio.numeric.fixed_point.remove_overflow.v1",
+        "availability_scope": "requires_explicit_target_capability",
+        "notes": "Scalar fixed-point import uses the exact connector signature and owned word.",
+        "provider_requirement": "frog.studio.numeric.fixed_point@1"
+      },
+      "blockers": [
+        "This finite scalar contract does not cover fixed-point arrays or other conversion modes."
+      ],
+      "authority_refs": [
+        "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/remove-fixed-point-overflow-status.html"
+      ],
+      "authority_scope": "studio_authoring_profile",
+      "binding_projection": {
+        "schema_version": 1,
+        "maturity": "reference_verified",
+        "documentation_url": "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/remove-fixed-point-overflow-status.html",
+        "resolver_id": "",
+        "evaluation_order": "unspecified",
+        "reduction_policy": "unspecified",
+        "array_lifting_policy": "none"
+      }
+    },
+    {
+      "catalog_id": "numeric.fixed_point.clear_overflow",
+      "definition_ref": "frog.studio.numeric.fixed_point.clear_overflow",
+      "contract_status": "partial",
+      "profile_id": "frog.studio.numeric.fixed_point.clear_overflow.v1",
+      "ports": {
+        "inputs": [
+          {
+            "id": "value",
+            "display_name": "value",
+            "type": "fxp",
+            "default_value_type": "fxp",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          }
+        ],
+        "outputs": [
+          {
+            "id": "result",
+            "display_name": "result",
+            "type": "fxp",
+            "default_value_type": "fxp",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          },
+          {
+            "id": "overflow",
+            "display_name": "overflow",
+            "type": "bool",
+            "default_value_type": "bool",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          }
+        ]
+      },
+      "overload_type_resolution": {
+        "policy": "fixed",
+        "accepted_operands": [
+          "fxp"
+        ],
+        "result": "fxp",
+        "implicit_coercion": false
+      },
+      "variadicity": {
+        "enabled": false,
+        "input_count": 1
+      },
+      "array_policy": {
+        "accepted": false,
+        "lifting": "none"
+      },
+      "behavior_summary": "Clear the overflow status and return the previous status independently.",
+      "runtime_availability": {
+        "available": false,
+        "implementation_kind": "built_in_provider",
+        "implementation_id": "frog.studio.numeric.fixed_point.clear_overflow.v1",
+        "availability_scope": "requires_explicit_target_capability",
+        "notes": "Scalar fixed-point import uses the exact connector signature and owned word.",
+        "provider_requirement": "frog.studio.numeric.fixed_point@1"
+      },
+      "blockers": [
+        "This finite scalar contract does not cover fixed-point arrays or other conversion modes."
+      ],
+      "authority_refs": [
+        "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/clear-fixed-point-overflow-status.html"
+      ],
+      "authority_scope": "studio_authoring_profile",
+      "binding_projection": {
+        "schema_version": 1,
+        "maturity": "reference_verified",
+        "documentation_url": "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/clear-fixed-point-overflow-status.html",
+        "resolver_id": "",
+        "evaluation_order": "unspecified",
+        "reduction_policy": "unspecified",
+        "array_lifting_policy": "none"
+      }
     }
   ]
 }

@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <bit>
 #include <limits>
 #include <charconv>
 #include <cmath>
@@ -174,6 +175,48 @@ inline std::optional<ComplexNumber> parseComplexNumber(std::string_view text, st
 // Runtime IEEE values are separate from the finite editor literal grammar.
 inline std::optional<ComplexNumber> parseRuntimeComplexNumber(std::string_view text, std::string_view type) {
     return parseComplexNumberImpl(text, type, true);
+}
+struct ComplexIeeeWords { std::uint64_t real, imaginary; };
+
+// Exact authored format for values whose IEEE representation needs more
+// information than the finite decimal editor syntax carries.
+inline std::optional<ComplexIeeeWords> parseComplexIeeeWords(std::string_view text, std::string_view type) {
+    constexpr std::string_view prefix = "ieee:";
+    const std::size_t digits = type == "c32" ? 8 : type == "c64" ? 16 : 0;
+    if (!digits || !text.starts_with(prefix)) return {};
+    text.remove_prefix(prefix.size());
+    if (text.size() != 2 * digits + 1 || text[digits] != ',') return {};
+    const auto parseWord = [](std::string_view input, std::uint64_t &word) {
+        const auto end = input.data() + input.size();
+        const auto parsed = std::from_chars(input.data(), end, word, 16);
+        return parsed.ec == std::errc{} && parsed.ptr == end;
+    };
+    ComplexIeeeWords words{};
+    if (!parseWord(text.substr(0, digits), words.real) ||
+        !parseWord(text.substr(digits + 1), words.imaginary)) return {};
+    return words;
+}
+
+inline std::optional<std::string> complexIeeeWordsLexeme(ComplexIeeeWords words, std::string_view type) {
+    const std::size_t digits = type == "c32" ? 8 : type == "c64" ? 16 : 0;
+    if (!digits || (digits == 8 && (words.real > UINT32_MAX || words.imaginary > UINT32_MAX))) return {};
+    const auto encode = [digits](std::uint64_t word) {
+        std::array<char, 16> buffer{};
+        const auto written = std::to_chars(buffer.data(), buffer.data() + buffer.size(), word, 16);
+        const auto length = static_cast<std::size_t>(written.ptr - buffer.data());
+        return std::string(digits - length, '0') + std::string(buffer.data(), length);
+    };
+    return "ieee:" + encode(words.real) + ',' + encode(words.imaginary);
+}
+
+inline std::optional<ComplexNumber> parseStoredComplexNumber(std::string_view text, std::string_view type) {
+    if (const auto bits = parseComplexIeeeWords(text, type)) {
+        if (type == "c32") return ComplexNumber{
+            std::bit_cast<float>(static_cast<std::uint32_t>(bits->real)),
+            std::bit_cast<float>(static_cast<std::uint32_t>(bits->imaginary))};
+        return ComplexNumber{std::bit_cast<double>(bits->real), std::bit_cast<double>(bits->imaginary)};
+    }
+    return parseComplexNumber(text, type);
 }
 inline std::optional<std::string> runtimeComplexNumberLexeme(ComplexNumber value, std::string_view type) {
     if (type != "c32" && type != "c64") return {};

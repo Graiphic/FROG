@@ -1,5 +1,6 @@
 #pragma once
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <concepts>
 #include <limits>
@@ -63,6 +64,26 @@ constexpr bool isSingleSlider(Kind instrument) noexcept {
 
 constexpr bool isRange(Kind instrument) noexcept {
     return instrument == Kind::HorizontalRange || instrument == Kind::VerticalRange;
+}
+
+constexpr bool hasSliderThumbs(Kind instrument) noexcept {
+    return isSingleSlider(instrument) || isRange(instrument);
+}
+
+enum class ThumbShape { RoundedRectangle, Capsule, Circle, Pointer, GroovedGrip, Diamond };
+
+inline constexpr std::array<std::string_view, 6> thumbShapeKeys{
+    "rounded_rectangle", "capsule", "circle", "pointer", "grooved_grip", "diamond"};
+
+constexpr std::string_view thumbShapeKey(ThumbShape shape) noexcept {
+    return thumbShapeKeys[static_cast<std::size_t>(shape)];
+}
+
+constexpr ThumbShape thumbShapeFromKey(std::string_view key) noexcept {
+    for (std::size_t index = 0; index < thumbShapeKeys.size(); ++index) {
+        if (key == thumbShapeKeys[index]) return static_cast<ThumbShape>(index);
+    }
+    return ThumbShape::RoundedRectangle;
 }
 
 double value(const WidgetInstance &widget, bool upper = false) noexcept;

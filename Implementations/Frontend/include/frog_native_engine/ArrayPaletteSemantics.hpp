@@ -16,12 +16,37 @@ inline std::optional<ArrayPalettePort> arrayPaletteSemanticPort(const DiagramNod
     return port&&port->group<arrayPaletteCount(node)?port:std::nullopt;
 }
 inline constexpr unsigned kMaximumTensorResultRank = 16;
+inline std::optional<std::pair<unsigned, unsigned>> tensorResultRankRange(const DiagramNode &node) {
+    if (node.kind != "primitive") return std::nullopt;
+    constexpr std::pair allRanks{0U, kMaximumTensorResultRank};
+    if (tensorDequantizePacked(node.type)) return {{1U, kMaximumTensorResultRank}};
+    if (arrayPaletteKind(node.type) == ArrayPaletteKind::Einsum || tensorRandomExplicitShape(node.type) ||
+        tensorShapeIdentity(node.type))
+        return allRanks;
+    if (const auto *operation = tensorMath(node.type)) {
+        if (operation->reduction || operation->catalog == "array.tensor.constant-of-shape" ||
+            operation->catalog == "array.tensor.gather-nd" ||
+            operation->catalog == "array.tensor.sequence-at" ||
+            operation->catalog == "array.tensor.sequence-concat") return allRanks;
+        if (const auto *axis = axisIndex::find(operation->catalog); axis && axis->extreme())
+            return allRanks;
+        if (const auto *geometry = geometryRule::find(operation->catalog)) {
+            if (geometry->kind == geometryRule::Kind::affineGrid) return {{4U, 5U}};
+            if (geometry->kind == geometryRule::Kind::col2im) return {{3U, kMaximumTensorResultRank}};
+        }
+    }
+    if (const auto *view = tensorView(node.type)) {
+        if (view->catalog == "array.tensor.expand" || view->catalog == "array.tensor.squeeze")
+            return allRanks;
+    }
+    return std::nullopt;
+}
 inline bool hasConfigurableTensorResultRank(const DiagramNode &node) {
-    return node.kind == "primitive" &&
-           (arrayPaletteKind(node.type) == ArrayPaletteKind::Einsum || tensorRandomExplicitShape(node.type));
+    return tensorResultRankRange(node).has_value();
 }
 inline bool setTensorResultRank(DiagramNode &node, unsigned rank) {
-    if (!hasConfigurableTensorResultRank(node) || rank > kMaximumTensorResultRank) return false;
+    const auto ranks = tensorResultRankRange(node);
+    if (!ranks || rank < ranks->first || rank > ranks->second) return false;
     node.reshapeArrayDimensions = rank;
     return true;
 }

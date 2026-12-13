@@ -1,8 +1,10 @@
 #include "frog/semantics/ieee_value_text.hpp"
 #include "FrogDocumentArrayStorage.hpp"
 #include "FrogDocumentJsonValue.hpp"
+#include "FrogDocumentIntegerLexeme.hpp"
 #include "frog_native_engine/ContextPathIdentity.hpp"
 #include "frog_native_engine/ApplicationControlSchema.hpp"
+#include "CanonicalCursorOperations.hpp"
 #include "frog_native_engine/ArrayCapacity.hpp"
 #include "CanonicalComposedDraftMigration.hpp"
 #include "frog_native_engine/CanonicalDraftPortResolution.hpp"
@@ -14,6 +16,7 @@
 #include "frog_native_engine/EventNotificationContract.hpp"
 #include "frog_native_engine/EventStructureSchema.hpp"
 #include "frog_native_engine/CanonicalNumericAggregate.hpp"
+#include "frog_native_engine/FunctionPortIdentities.hpp"
 #include "CanonicalBooleanTree.hpp"
 #include "CanonicalComparisonTree.hpp"
 #include "frog_native_engine/CanonicalNumericFixedConstants.hpp"
@@ -38,6 +41,7 @@
 #include "frog_native_engine/CanonicalObjectReferenceDescriptor.hpp"
 #include "frog_native_engine/FrogDocumentFormat.hpp"
 #include "frog_native_engine/CanonicalNativeCallScalar.hpp"
+#include "frog_native_engine/ConnectivityConfiguration.hpp"
 #include "frog_native_engine/CanonicalInPlaceDescriptor.hpp"
 #include "frog_native_engine/CanonicalCollectionDescriptor.hpp"
 #include "frog_native_engine/CollectionAuthoringState.hpp"
@@ -287,6 +291,7 @@ bool flag(const Json *value,const std::string &path) {
 // Keep their admission local; the explicit public scalar contracts are not
 // widened. Parse F32 directly so its rounding never passes through double.
 std::optional<Json> composedComplexLexeme(std::string_view lexical,std::string_view type) {
+    if (numeric_value::parseComplexIeeeWords(lexical,type)) return string(std::string(lexical));
     const auto parts=numeric_value::parseComplexNumber(lexical,type);if(!parts)return {};
     const auto component=[&](double value)->std::optional<Json> {
         char buffer[64];const auto written=type=="c32"?
@@ -309,6 +314,8 @@ std::optional<Json> composedNumericValue(const Json &value,std::string_view type
         return timestamp_source::lexical(value.string);
     }
     if(type=="c32"||type=="c64") {
+        if (value.type==Json::Type::String && numeric_value::parseComplexIeeeWords(value.string,type))
+            return value;
         if(value.type!=Json::Type::Object||value.object.size()!=2)return {};
         const auto *real=value.member("real"),*imaginary=value.member("imaginary");
         const auto component=type=="c32"?"f32":"f64";
@@ -334,24 +341,26 @@ std::optional<Json> composedNumericValue(const Json &value,std::string_view type
         const auto exact=numeric_value::canonicalWideIntegerLexeme(value.string,type);
         return exact?source::parseJson(*exact,nullptr,source::JsonNumberPolicy::PreserveLexeme):std::nullopt;
     }
-    const bool signedNarrow=type=="i4"||type=="i8"||type=="i16",unsignedNarrow=type=="u4"||type=="u8"||type=="u16";
+    namespace numeric_cast = frog::semantics::numeric_cast;
+    const auto *format = numeric_cast::find(type);
+    const bool signedNarrow = format && format->width <= 16 && format->encoding == numeric_cast::Encoding::signedInt;
+    const bool unsignedNarrow = format && format->width <= 16 && format->encoding == numeric_cast::Encoding::unsignedInt;
     if(signedNarrow||unsignedNarrow) {
         if(value.type!=Json::Type::Number)return {};
         const auto lexical=numeric_value::canonicalWideIntegerLexeme(value.string,signedNarrow?"i64":"u64");
         if(!lexical)return {};
         if(signedNarrow) {
             std::int64_t number=0;const auto parsed=std::from_chars(lexical->data(),lexical->data()+lexical->size(),number);
-            const std::int64_t low=type=="i4"?-8:type=="i8"?-128:-32768,high=type=="i4"?7:type=="i8"?127:32767;
+            const auto limit = std::int64_t{1} << (format->width - 1);
+            const auto low = -limit, high = limit - 1;
             if(parsed.ec!=std::errc{}||parsed.ptr!=lexical->data()+lexical->size()||number<low||number>high)return {};
         }else {
             std::uint64_t number=0;const auto parsed=std::from_chars(lexical->data(),lexical->data()+lexical->size(),number);
-            const std::uint64_t high=type=="u4"?15:type=="u8"?255:65535;
+            const auto high = numeric_cast::mask(format->width);
             if(parsed.ec!=std::errc{}||parsed.ptr!=lexical->data()+lexical->size()||number>high)return {};
         }
         return source::parseJson(*lexical,nullptr,source::JsonNumberPolicy::PreserveLexeme);
     }
-    namespace numeric_cast = frog::semantics::numeric_cast;
-    const auto *format = numeric_cast::find(type);
     const bool reducedReal = format && numeric_cast::reducedReal(*format);
     if(type=="f64" || reducedReal) {
         if(value.type!=Json::Type::Number || (!reducedReal && !typedScalar(value,type)))return {};
@@ -450,6 +459,7 @@ bool requiresScope(const Json &scope,unsigned depth) {
         // it is not yet wired to a fitting operation. The composed pass, not
         // the legacy scalar corridor, validates and preserves that contract.
         if(const auto *kind=node.member("kind");kind&&kind->type==Json::Type::String&&(kind->string=="fitting_model_reference"||kind->string=="calculus_function_reference"))return true;
+        if(node.member("studio_connectivity"))return true;
         // Fixed String presets are real zero-input literal producers. Route
         // their closed catalog identities before the configured scalar corridor.
         if(fixedStringConstant(node))return true;
@@ -459,6 +469,7 @@ bool requiresScope(const Json &scope,unsigned depth) {
         if(scalarLiteral(node))if(const auto *t=node.member("value_type");t&&t->type==Json::Type::String&&(t->string=="c32"||t->string=="c64"))return true;
         if(const auto *t=node.member("type");t&&t->type==Json::Type::String) {
             const auto id=bare(t->string);
+            if(optimizationDefinition(t->string))return true;
             if(id=="array.index"&&node.member("index_default_if_out_of_bounds"))return true;
             if(id=="numeric.ring_constant")if(const auto *ring=node.member("ring_constant"))
                 if(const auto *picture=ring->member("picture_ring");picture&&picture->type==Json::Type::Boolean&&picture->boolean)return true;
@@ -499,7 +510,7 @@ bool requiresScope(const Json &scope,unsigned depth) {
             if(tensorMath(id) || tensorView(id) || axisNormalization(id) || tensorPadBatch(id) || elementwiseDefinition(id) || tensorPool(id) || isTensorConv(id) || tensorShapeIdentity(id) || !tensorBinaryIdentity(id).empty() || !canonicalNumericConversionTarget(canonicalNumericAggregateMigrationIdentity(id)).empty())return true;
             if(id=="error.constant"||!canonicalErrorHandlingMigrationIdentity(id).empty()||
                !canonicalVariantPrimitiveMigrationIdentity(id).empty()||id=="cluster.bundle"||id=="cluster.bundle_by_name"||id=="cluster.unbundle"||id=="string.search_replace")return true;
-            if(!canonicalDiscreteArrayMigrationIdentity(id).empty()||isOrdinaryDifferentialFunction(id)||isPartialDifferentialFunction(id)||isGeometryFunction(id)||isInterpolationFunction(id)||isStatisticsFunction(id)||isCalculusFunction(id)||isFittingFunction(id)||isBlasFunction(id)||isPolynomialFunction(id)||isLinearAlgebraFunction(id)||!canonicalScalePowerTwoMigrationIdentity(id).empty()||(id!="array.index"&&!canonicalArrayValueMigrationIdentity(id).empty())||!canonicalStringValueMigrationIdentity(id).empty()||!canonicalPathValueMigrationIdentity(id).empty()||!canonicalFileMigrationIdentity(id).empty()||!canonicalTimestampMigrationIdentity(id).empty()||(id.starts_with("math.formula.")&&frog::math::formula::operation(id))||id=="structures.feedback_node"||id=="synchronization.first_call"||id.starts_with("synchronization.queue.")||isNotifierFunction(id)||isSemaphoreFunction(id)||isRendezvousFunction(id)||isOccurrenceFunction(id)||isEventFunction(id)||id.starts_with("collection.")||id=="numeric.enum_constant"||
+            if(!canonicalDiscreteArrayMigrationIdentity(id).empty()||isOrdinaryDifferentialFunction(id)||isPartialDifferentialFunction(id)||isGeometryFunction(id)||isInterpolationFunction(id)||isStatisticsFunction(id)||isCalculusFunction(id)||isFittingFunction(id)||isBlasFunction(id)||isPolynomialFunction(id)||isLinearAlgebraFunction(id)||!canonicalScalePowerTwoMigrationIdentity(id).empty()||(id!="array.index"&&!canonicalArrayValueMigrationIdentity(id).empty())||!canonicalStringValueMigrationIdentity(id).empty()||!canonicalPathValueMigrationIdentity(id).empty()||!canonicalCursorIdentity(id).empty()||!canonicalMenuIdentity(id).empty()||!canonicalFileMigrationIdentity(id).empty()||!canonicalTimestampMigrationIdentity(id).empty()||(id.starts_with("math.formula.")&&frog::math::formula::operation(id))||id=="structures.feedback_node"||id=="synchronization.first_call"||id.starts_with("synchronization.queue.")||isNotifierFunction(id)||isSemaphoreFunction(id)||isRendezvousFunction(id)||isOccurrenceFunction(id)||isEventFunction(id)||id.starts_with("collection.")||id=="numeric.enum_constant"||
                 id.starts_with("map<")||id.starts_with("set<"))return true;
         }
         if(const auto *kind=node.member("structure_type");kind&&kind->type==Json::Type::String) {
@@ -529,6 +540,7 @@ struct Port {
 using PortKey=std::tuple<std::string,std::string,bool>;
 
 constexpr std::size_t maximumConnectorTypeBytes=64*1024;
+constexpr CanonicalIrLimits draftLimits;
 
 // A strict cluster reference carries each child's full choice catalogue. Apply
 // the per-type byte limit to each declaration; the aggregate limit below covers
@@ -572,6 +584,7 @@ struct Adapter {
     std::set<std::string> activeLiteral,edgeIds,widgetIds,usedPortNodes,sourceNodeIds;
     std::map<std::string,binding::TypeRef> widgetTypes;
     Json editorOnlyWidgets=array();
+    std::size_t remainingPackedWidgetBytes=document_internal::maximumDecodedNumericWordsBytes;
 
     bool hasNativeCalls() const {
         return std::any_of(nodes.begin(),nodes.end(),[](const auto &entry){
@@ -603,11 +616,16 @@ struct Adapter {
             fail(path+"/wire_fragments","Incomplete wires cannot be prepared.", "migration.composed_source_invalid", Domain::Semantics);
         scopeOwners.emplace(path,std::move(owner));
         const auto &ns=arrayAt(scope.member("nodes"),path+"/nodes");
-        if(ns.size()>1024-sourceNodeIds.size())fail(path,"The existing 1024-node budget was exceeded.","migration.composed_resource_limit", Domain::Control);
+        const auto nodeBudgetExceeded=[&] {
+            fail(path,"The "+std::to_string(draftLimits.maximumNodes)+"-node budget was exceeded.",
+                 "migration.composed_resource_limit",Domain::Control);
+        };
+        if(ns.size()>draftLimits.maximumNodes-sourceNodeIds.size())nodeBudgetExceeded();
         for(std::size_t i=0;i<ns.size();++i) {
             const auto at=path+"/nodes/"+std::to_string(i);const auto &n=objectAt(&ns[i],at);
             const auto id=text(n.member("id"),at+"/id");
-            if(sourceNodeIds.size()>=1024||id.size()>1024||id.find('\0')!=id.npos||!sourceNodeIds.insert(id).second)fail(at,"Node identities must remain distinct and bounded.", "migration.composed_source_invalid", Domain::Integrity);
+            if(sourceNodeIds.size()>=draftLimits.maximumNodes)nodeBudgetExceeded();
+            if(id.size()>draftLimits.maximumSourceIdBytes||id.find('\0')!=id.npos||!sourceNodeIds.insert(id).second)fail(at,"Node identities must remain distinct and bounded.", "migration.composed_source_invalid", Domain::Integrity);
             const auto kind = text(n.member("kind"), at + "/kind");
             if (kind == "comment" || kind == "static_visual") {
                 const auto reject = [](auto path, auto message) {
@@ -631,7 +649,9 @@ struct Adapter {
             }
         }
         const auto &es=arrayAt(scope.member("edges"),path+"/edges");
-        if(es.size()>4096-edges.size())fail(path,"The existing 4096-edge budget was exceeded.","migration.composed_resource_limit", Domain::Control);
+        if(es.size()>draftLimits.maximumEdges-edges.size())
+            fail(path,"The "+std::to_string(draftLimits.maximumEdges)+"-edge budget was exceeded.",
+                 "migration.composed_resource_limit",Domain::Control);
         for(std::size_t i=0;i<es.size();++i) {
             const auto at=path+"/edges/"+std::to_string(i);fields(es[i],{"id","from","to","bends","label","route_intent"},at);
             if(const auto *label=es[i].member("label"))
@@ -1113,7 +1133,7 @@ struct Adapter {
                         "migration.composed_source_invalid", Domain::Semantics);
                 } else if(element.kind==binding::TypeKind::Primitive&&(element.name=="c32"||element.name=="c64")) {
                     const auto complex=composedComplexLexeme(lexical,element.name);
-                    if(!complex)fail(at,"A complex Array cell lost an exact finite component.", "migration.composed_source_invalid", Domain::Semantics);elements.array.push_back(*complex);
+                    if(!complex)fail(at,"A complex Array cell lost an exact component.", "migration.composed_source_invalid", Domain::Semantics);elements.array.push_back(*complex);
                 } else if(element.kind==binding::TypeKind::Primitive&&(element.name=="string"||element.name=="path"))elements.array.push_back(string(lexical));
                 else {if(!parsed)fail(at,"A stored Array cell is not an exact typed JSON value.", "migration.composed_source_invalid", Domain::Semantics);elements.array.push_back(std::move(*parsed));}
             }
@@ -1552,15 +1572,31 @@ struct Adapter {
                         "migration.composed_widget_projection_unavailable",Domain::FrontendCapability);
                 }
                 const auto raw=source::parseJson(encoded,nullptr,source::JsonNumberPolicy::PreserveLexeme);
+                if(raw && raw->member(document_internal::composedNumericArrayField)) {
+                    const auto record=source::parseJson(encodedWidget,nullptr,source::JsonNumberPolicy::PreserveLexeme);
+                    const auto *actual=record?document_internal::privateWidgetValueObject(*record):nullptr;
+                    const auto expected=record?document_internal::projectDenseNumericWidgetValue(*record):std::nullopt;
+                    DiagramArrayValues cells;
+                    std::vector<std::uint32_t> extents;
+                    std::vector<std::pair<std::size_t,std::uint64_t>> spellings;
+                    std::string detail;
+                    if(!actual || text(actual->member("id"),at)!=id ||
+                       text(actual->member("classId"),at)!=widgetClass ||
+                       !expected || !exact(*expected,*raw) ||
+                       !document_internal::decodeComposedPackedNumericArray(*raw,schema,cells,extents,
+                           spellings,remainingPackedWidgetBytes,detail))
+                        fail(at,"Invalid packed widget value in the common codec witness. "+detail,
+                            "migration.composed_source_invalid",Domain::Integrity);
+                    return *raw;
+                }
                 CanonicalObjectReferenceDiagnostic why;
                 const std::vector<CanonicalObjectReferencePort> signature{{"value",canonicalObjectReferencePhysicalType(schema).canonical(),canonical_json::encode(canonicalObjectReferenceWriteType(schema)),false,true}};
                 bool accepted=raw&&canonicalObjectReferenceRecordDescriptor(CanonicalObjectReferenceKind::Resolve,schema,signature,{},&*raw,at,&why).has_value();
                 if(!accepted&&raw) {
-                    // The general Record literal profile remains finite. Only
-                    // actual Graph leaves admit explicit IEEE gaps, through
-                    // the same hash-bound current/default widget codec that
-                    // produced this projection. Ordinary sibling fields keep
-                    // their existing finite policy.
+                    // Cross-check values outside the general Record profile
+                    // against the same hash-bound current/default widget.
+                    // This covers graph gaps, exact Fixed Point array cells and
+                    // exact complex words. Sibling fields keep the general Record policy.
                     const auto actual=deserializeArrayElementWidget(encodedWidget);
                     const auto containsXY=[&](const auto &self,const WidgetInstance &value,unsigned depth)->bool {
                         if(depth>32)return false;
@@ -1574,7 +1610,9 @@ struct Adapter {
                     const auto *leaf=schema.kind==binding::TypeKind::Array && schema.children.size()==1 ? &schema.children.front() : &schema;
                     const auto *format=frog::semantics::numeric_cast::find(leaf->name);
                     const bool realValue=leaf->kind==binding::TypeKind::Primitive && format && format->real();
-                    if(actual&&actual->instanceId==id&&(realValue||containsXY(containsXY,*actual,0))) {
+                    const bool fixedPointArray=schema.kind==binding::TypeKind::Array &&
+                        leaf->kind==binding::TypeKind::Primitive && leaf->name=="fxp";
+                    if(actual&&actual->instanceId==id&&(realValue||fixedPointArray||complexProjection||containsXY(containsXY,*actual,0))) {
                         const auto actualType=binding::widgetType(*actual);
                         const auto projected=typedWidgetSourceValue(*actual);
                         accepted=actualType.valid()&&canonicalObjectReferenceFullTypeEqual(actualType.type,schema)&&projected&&exact(*projected,*raw);
@@ -1880,6 +1918,8 @@ struct Adapter {
         // time_stamp stays absent so the native activation samples its clock.
         if(const auto variant=canonicalVariantAnalysisMigrationIdentity(authored);!variant.empty())return std::string(variant);
         if(const auto timestamp=canonicalTimestampMigrationIdentity(authored);!timestamp.empty())return std::string(timestamp);
+        if(const auto menu=canonicalMenuIdentity(authored);!menu.empty())return std::string(menu);
+        if(const auto cursor=canonicalCursorIdentity(authored);!cursor.empty())return std::string(cursor);
         if(const auto fileValue=canonicalFileMigrationIdentity(authored);!fileValue.empty())return std::string(fileValue);
         if(const auto pathValue=canonicalPathValueMigrationIdentity(authored);!pathValue.empty())return std::string(pathValue);
         if(id=="string.conversion.flatten_to_json") {
@@ -2114,7 +2154,7 @@ struct Adapter {
                  math->catalog == "array.tensor.sequence-at" ||
                  math->catalog == "array.tensor.sequence-concat");
             const bool tensorRank = geometryRank || mathRank || view ||
-                tensorShapeIdentity(arrayOwner) || tensorRandomExplicitShape(arrayOwner);
+                tensorShapeIdentity(arrayOwner) || (tensorRandomExplicitShape(arrayOwner) || tensorDequantizePacked(arrayOwner));
             if ((!tensorRank && arrayOwner != "array.reshape") || rank < (tensorRank ? 0U : 1U) || rank > 16)
                 fail(rankPath,"Array configuration requires its real bounded operation owner.","migration.array_configuration_invalid", Domain::Semantics);
         }
@@ -2122,12 +2162,18 @@ struct Adapter {
             fail(path+"/matrix_append_by_rows","Append Rows belongs only to Build Matrix and must remain Boolean.","migration.array_configuration_invalid", Domain::Semantics);
         if(const auto *count=node.member("array_function_terminals")) {
             const auto *type=node.member("type");
-            const bool tensorArity = (math && math->variadic) ||
-                (view && (view->catalog == "array.tensor.concat" || view->catalog == "array.tensor.split"));
-            if(!type||type->type!=Json::Type::String||
-               (!tensorArity && canonicalArrayValueMigrationIdentity(type->string).empty())||
-               ordinal(count,path+"/array_function_terminals")==0||ordinal(count,path+"/array_function_terminals")>(arrayOwner=="array.initialize"?16U:32U))
-                fail(path+"/array_function_terminals","Array connector configuration needs its actual supported owner and 1..32 terminals.", "migration.composed_source_invalid", Domain::Semantics);
+            const auto arityPath = path + "/array_function_terminals";
+            if (!type || type->type != Json::Type::String ||
+                (!(math && math->variadic) &&
+                 !arrayPaletteTensorArity(arrayPaletteKind(type->string)) &&
+                 canonicalArrayValueMigrationIdentity(type->string).empty()))
+                fail(arityPath, "Array connector configuration needs its actual supported owner.",
+                     "migration.composed_source_invalid", Domain::Semantics);
+            const auto maximum = arrayPaletteMaximum(type->string);
+            const auto arity = ordinal(count, arityPath);
+            if (arity == 0 || arity > maximum)
+                fail(arityPath, "Array connector count must be between 1 and " + std::to_string(maximum) + ".",
+                     "migration.composed_source_invalid", Domain::Semantics);
         }
         for(const auto &[key,_]:node.object)if(key.starts_with("feedback_")) {
             const auto *type=node.member("type");
@@ -2195,6 +2241,7 @@ struct Adapter {
                     "migration.file.variant_invalid",Domain::Semantics);
         }
         for(const auto &[key,_]:node.object) {
+            if(key=="studio_connectivity")continue;
             if(presentation(key)||key=="physical_unit"||key=="numeric_color_box"||key=="file_read_lines"||key=="file_convert_eol"||key=="file_data_type"||key=="id"||key=="kind"||key=="type"||key=="widget"||key=="value_type"||key=="text"||key=="studio_native_call"||
                 key=="timed_loop_subdiagram_label_text"||key=="timed_loop_schedule"||key=="timing_nodes"||key=="studio_timed_loop_options"||key=="timed_loop_background_opacity_percent"||key=="timed_loop_background_rgb"||key=="timed_loop_condition_normalized_x"||key=="timed_loop_condition_normalized_y"||key=="timed_loop_feedback_fields"||key=="timed_loop_feedback_timing_node_normalized_y"||key=="timed_loop_feedback_visible_row_count"||key=="timed_loop_initial_fields"||key=="timed_loop_initial_timing_node_normalized_y"||key=="timed_loop_initial_visible_row_count"||key=="timed_loop_iteration_normalized_x"||key=="timed_loop_iteration_normalized_y"||key=="timed_loop_result_fields"||key=="timed_loop_result_timing_node_normalized_y"||key=="timed_loop_result_visible_row_count"||key=="timed_loop_subframe_opacity_percent"||key=="timed_loop_subframe_rgb"||key=="timed_loop_update_fields"||key=="timed_loop_update_timing_node_normalized_y"||key=="timed_loop_update_visible_row_count"||
                 key=="structure_type"||key=="boundary"||key=="structure_terminals"||key=="structure_tunnels"||key=="regions"||
@@ -2225,6 +2272,19 @@ struct Adapter {
                 key=="feedback_initialization_explicit"||key=="feedback_initializer_loop_id"||
                 key=="feedback_history"||key=="feedback_z_transform")continue;
             fail(pointer(path,key),"The authored node field has no composed-program semantic contract: "+key,"migration.composed_field_unavailable", Domain::Compatibility);
+        }
+        if(const auto *stored=node.member("studio_connectivity")) {
+            const auto at=pointer(path,"studio_connectivity");
+            const auto *kind=node.member("kind"),*type=node.member("type");
+            const auto configuration=deserializeConnectivityConfiguration(*stored);
+            if(!configuration||ordinal(root.member("draft_revision"),"/draft_revision")<kFrogConnectivityDraftRevision||
+                !kind||kind->type!=Json::Type::String||kind->string!="primitive"||node.member("studio_native_call")||
+                !type||type->type!=Json::Type::String||type->string!="frog.studio."+configuration->catalogId||
+                !exact(*stored,serializeConnectivityConfiguration(*configuration)))
+                fail(at,"The Connectivity configuration cannot be represented losslessly by its authored operation.",
+                    "migration.connectivity_configuration_unavailable",Domain::Compatibility);
+            fail(at,"No native execution provider is available for the authored Connectivity configuration: "+configuration->catalogId,
+                "migration.connectivity_provider_unavailable",Domain::FrontendCapability);
         }
     }
     void componentMappings(const std::string &id,const std::string &target) {
@@ -2395,6 +2455,7 @@ struct Adapter {
             } else if(kind=="primitive") {
                 item.object.emplace("type",string(operation(node,at)));item.object.emplace("studio_authored_type",*node.member("type"));Json cfg=object();
                 if(!canonicalErrorHandlingMigrationIdentity(text(node.member("type"),at)).empty()||
+                   !canonicalCursorIdentity(text(node.member("type"),at)).empty()||!canonicalMenuIdentity(text(node.member("type"),at)).empty()||
                    !canonicalFileMigrationIdentity(text(node.member("type"),at)).empty()||
                    !canonicalVariantAnalysisMigrationIdentity(text(node.member("type"),at)).empty()) {
                     // The editor accepts a scalar Error by its Bool/I32/String

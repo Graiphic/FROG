@@ -132,6 +132,7 @@ public:
         storageAllocations_(other.storageAllocations_),elementView_(appendStorage_?other.elementView_:std::span<const RuntimeValue>(values_)),
         orderedIntegers_(other.orderedIntegers_),integralMetadata_(other.integralMetadata_){}
     Kind kind()const noexcept{return kind_;}
+    bool sealedVariant()const noexcept{return sealedVariant_;}
     std::string_view canonicalType()const noexcept override {
         return integralMetadata_?integralMetadata_->physical.canonicalName:appendMetadata_?appendMetadata_->type:type_;
     }
@@ -345,7 +346,14 @@ private:
     RuntimeIpeValue(Kind kind,std::shared_ptr<const IntegralMetadata> metadata,
         std::shared_ptr<const OrderedIntegers> values)
         :kind_(kind),seconds_(0),fraction_(0),orderedIntegers_(std::move(values)),integralMetadata_(std::move(metadata)) {}
-    const Kind kind_;const std::string type_;const RuntimeValueOwner owner_;
+    friend std::optional<RuntimeValue> makeRuntimeVariant(ValueType,RuntimeValue,
+        std::vector<RuntimeNamedField>,const RuntimeValueOwner &,std::string);
+    friend std::optional<RuntimeValue> makeRuntimeEmptyVariant(
+        std::vector<RuntimeNamedField>,const RuntimeValueOwner &);
+    static std::optional<RuntimeValue> finishVariant(std::shared_ptr<RuntimeIpeValue>);
+    const Kind kind_;
+    bool sealedVariant_=false;
+    const std::string type_;const RuntimeValueOwner owner_;
     const ValueType element_,key_;const std::vector<std::uint32_t> shape_;
     const std::vector<RuntimeValue> values_;const std::vector<RuntimeNamedField> attributes_;
     const std::vector<std::pair<RuntimeValue,RuntimeValue>> entries_;
@@ -377,11 +385,32 @@ inline bool canonicalDescriptor(const ValueType &type) {
     const auto name=std::string_view(type.canonicalName);
     if(name=="bool"){category=ValueCategory::Boolean;bits=1;}
     else if(name=="f32"||name=="f64"){category=ValueCategory::FloatingPoint;bits=name=="f32"?32:64;}
+    else if(name=="string")category=ValueCategory::String;
+    else if(name=="path")category=ValueCategory::Path;
     else if(name=="i4"||name=="i8"||name=="i16"||name=="i32"||name=="i64"||name=="u4"||name=="u8"||name=="u16"||name=="u32"||name=="u64") {
         category=name.front()=='i'?ValueCategory::SignedInteger:ValueCategory::UnsignedInteger;
         bits=name.size()==2?unsigned(name[1]-'0'):name[1]=='1'?16:name[1]=='3'?32:64;
     }
     if(category!=ValueCategory::Unknown)return type.category==category&&type.bitWidth==bits&&type.rank==0&&type.elementType.empty();
+    // A type spelling describes a layout, never a proof about a live value.
+    // Reuse only successful decodes of complete, equal descriptors. In
+    // particular, validate() still walks every child under the actual owner
+    // and charges the current call's byte, depth and node limits.
+    if (type.category == ValueCategory::Cluster && name.size() <= 4096) {
+        struct Layouts {
+            std::array<ValueType, 8> entries;
+            std::size_t next = 0;
+        };
+        static thread_local Layouts layouts;
+        for (const auto &entry : layouts.entries)
+            if (entry == type) return true;
+        if (validation_metrics::active) ++validation_metrics::active->types;
+        auto decoded = valueTypeFromCanonicalName(name);
+        if (decoded != type || !decoded.known()) return false;
+        layouts.entries[layouts.next] = std::move(decoded);
+        layouts.next = (layouts.next + 1) % layouts.entries.size();
+        return true;
+    }
     if(validation_metrics::active)++validation_metrics::active->types;
     return type==valueTypeFromCanonicalName(name)&&type.known();
 }
@@ -567,6 +596,10 @@ inline bool validateIpe(const RuntimeIpeValue &v,const RuntimeValueOwner *owner,
         // Only the checked factory can install these immutable metadata and
         // storage receipts. Values and owner were checked before first sealing.
         if(v.sealedPrimitiveElements())return !owner||v.owner()==*owner;
+        // A nested validation must still count every node and byte against
+        // its enclosing value. Only a fresh root can reuse the complete check.
+        if(!depth && nodes<=1 && !bytes && v.sealedVariant())
+            return !owner || v.owner()==*owner;
         if(const auto *integers=v.orderedIntegers()) {
             if((owner&&v.owner()!=*owner)||integers->bytes()>OrderedIntegers::ownedByteLimit-bytes)return false;
             bytes+=integers->bytes();
@@ -602,8 +635,13 @@ inline bool validateIpe(const RuntimeIpeValue &v,const RuntimeValueOwner *owner,
             if(v.isEmptyVariant()) {
                 if(v.keyType()!=ValueType{})return false;
             }else if(v.elements().size()!=1||!child(v.payload(),v.payloadType()))return false;
-            std::unordered_set<std::string> names;
-            for(const auto &a:v.attributes())if(!structural_detail::identity(a.id)||!names.insert(a.id).second||a.type.canonicalName!="variant"||!child(a.value,a.type))return false;
+            std::unordered_set<std::string_view> names;
+            const auto attributes=v.attributes();
+            if(attributes.size()>4096-nodes)return false;
+            if(attributes.size()>1)names.reserve(attributes.size());
+            for(const auto &a:attributes)
+                if(!structural_detail::identity(a.id)||(attributes.size()>1&&!names.insert(a.id).second)||
+                   a.type.canonicalName!="variant"||!child(a.value,a.type))return false;
             return true;
         }
         if(v.kind()==RuntimeIpeValue::Kind::Set){
@@ -640,12 +678,19 @@ inline bool validateIpe(const RuntimeIpeValue &v,const RuntimeValueOwner *owner,
 
 [[nodiscard]] inline std::optional<RuntimeValue> makeRuntimeRecord(std::vector<RuntimeNamedField> fields) {
     if (fields.size() > 64) return {};
-    std::unordered_set<std::string> ids;
+    std::optional<std::unordered_set<std::string_view>> ids;
+    if (fields.size() > 8) ids.emplace();
     std::string type = "cluster<";
     std::size_t nodes = 1, bytes = 0;
-    for (const auto &field : fields) {
-        if (!structural_detail::identity(field.id) || !ids.insert(field.id).second ||
-            !compound_detail::validate(field.value, field.type, nullptr, 1, nodes, bytes)) return {};
+    for (auto it = fields.begin(); it != fields.end(); ++it) {
+        const auto &field = *it;
+        if (!structural_detail::identity(field.id)) return {};
+        // Avoid allocating a hash table for short, flat records.
+        if (!ids) {
+            if (std::any_of(fields.begin(), it, [&](const auto &prior) { return prior.id == field.id; }))
+                return {};
+        } else if (!ids->insert(field.id).second) return {};
+        if (!compound_detail::validate(field.value, field.type, nullptr, 1, nodes, bytes)) return {};
         if (type.size() > 8) type += ',';
         type += structural_detail::quoted(field.id) + ":" + field.type.canonicalName;
         if (type.size() >= 65536) return {};
@@ -912,14 +957,31 @@ inline std::optional<RuntimeValue> appendRuntimePrimitiveArray(const RuntimeIpeV
     storage->used=length;
     return RuntimeValue{std::move(result)};
 }
+inline std::optional<RuntimeValue> RuntimeIpeValue::finishVariant(std::shared_ptr<RuntimeIpeValue> v) {
+    std::size_t nodes=0,bytes=0;
+    if(!compound_detail::validateIpe(*v,nullptr,0,nodes,bytes))return {};
+    // Install the receipt before publication. A direct constructor, a borrowed
+    // reference, or a generic compound payload always takes the recursive path.
+    // Reserve one node for the enclosing RuntimeValue on subsequent admissions.
+    const auto stable=[](const RuntimeValue &value) {
+        if(const auto *local=runtimeIpeValue(value))
+            return local->sealedPrimitiveElements() || local->sealedVariant();
+        return std::holds_alternative<std::int64_t>(value) || std::holds_alternative<std::uint64_t>(value) ||
+               std::holds_alternative<bool>(value) || std::holds_alternative<double>(value) ||
+               std::holds_alternative<std::string>(value);
+    };
+    v->sealedVariant_=nodes<4096 && (v->isEmptyVariant() || stable(v->payload())) &&
+        std::all_of(v->attributes().begin(),v->attributes().end(),[&](const auto &field){return stable(field.value);});
+    return RuntimeValue{std::shared_ptr<const CompoundRuntimeValue>{std::move(v)}};
+}
 inline std::optional<RuntimeValue> makeRuntimeVariant(ValueType payloadType,RuntimeValue payload,
     std::vector<RuntimeNamedField> attributes,const RuntimeValueOwner &owner,std::string payloadSchemaJson={}) {
-    return sealRuntimeIpeValue(std::make_shared<const RuntimeIpeValue>(RuntimeIpeValue::Kind::Variant,"variant",owner,std::move(payloadType),ValueType{},
+    return RuntimeIpeValue::finishVariant(std::make_shared<RuntimeIpeValue>(RuntimeIpeValue::Kind::Variant,"variant",owner,std::move(payloadType),ValueType{},
         std::vector<std::uint32_t>{},std::vector<RuntimeValue>{std::move(payload)},std::move(attributes),std::vector<std::pair<RuntimeValue,RuntimeValue>>{},0,0,std::move(payloadSchemaJson)));
 }
 inline std::optional<RuntimeValue> makeRuntimeEmptyVariant(
     std::vector<RuntimeNamedField> attributes,const RuntimeValueOwner &owner) {
-    return sealRuntimeIpeValue(std::make_shared<const RuntimeIpeValue>(RuntimeIpeValue::Kind::Variant,"variant",owner,ValueType{},ValueType{},
+    return RuntimeIpeValue::finishVariant(std::make_shared<RuntimeIpeValue>(RuntimeIpeValue::Kind::Variant,"variant",owner,ValueType{},ValueType{},
         std::vector<std::uint32_t>{},std::vector<RuntimeValue>{},std::move(attributes),std::vector<std::pair<RuntimeValue,RuntimeValue>>{}));
 }
 inline std::optional<RuntimeValue> makeRuntimeMap(ValueType key,ValueType value,

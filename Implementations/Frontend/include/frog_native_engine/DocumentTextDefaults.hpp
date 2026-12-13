@@ -79,6 +79,13 @@ private:
     return applicationDocumentTextPointSize.load(std::memory_order_relaxed);
 }
 
+// Studio Diagram presentation default, matching the existing Reference,
+// Property/Invoke and named-node text. The document/Front Panel preference
+// remains independent. Explicit authored sizes never pass through this scale.
+[[nodiscard]] inline double diagramDefaultTextPointSize() noexcept {
+    return normalizedDocumentTextPointSize(.75 * documentDefaultTextPointSize());
+}
+
 [[nodiscard]] inline std::string_view documentDefaultTextFontFamily() noexcept {
     if (activeDocumentTextDefaults.fontFamily && *activeDocumentTextDefaults.fontFamily)
         return **activeDocumentTextDefaults.fontFamily;

@@ -54,6 +54,27 @@ def test_s005_all_profiles_round_trip_and_are_reproducible(tmp_path, fixture):
             assert archive.read(file["path"]) == (source / file["path"]).read_bytes()
 
 
+@pytest.mark.parametrize("fixture", ["library-source", "library-compiled", "library-mixed"])
+def test_current_and_legacy_package_suffix_preserve_bytes(tmp_path, fixture):
+    source, manifest, descriptor = payload(tmp_path, fixture)
+    current, legacy = tmp_path / "Library.frp", tmp_path / "Library.bfrog"
+    build_archive(descriptor, source, current)
+    build_archive(descriptor, source, legacy)
+    assert current.read_bytes() == legacy.read_bytes()
+    for path in (current, legacy):
+        assert inspect_archive(path) == manifest
+    legacy.rename(tmp_path / "RENAMED.FRP")
+    assert inspect_archive(tmp_path / "RENAMED.FRP") == manifest
+
+
+@pytest.mark.parametrize("suffix", [".frp", ".bfrog"])
+def test_library_suffix_refuses_a_project(tmp_path, suffix):
+    source, _, descriptor = payload(tmp_path, "project")
+    with pytest.raises(ContractError) as error:
+        build_archive(descriptor, source, tmp_path / ("Project" + suffix))
+    assert error.value.code == "contract.suffix_profile"
+
+
 @pytest.mark.parametrize(("defect", "code"), [
     ("hash", "archive.hash"), ("size", "archive.size"), ("extra", "archive.inventory"),
     ("missing", "archive.inventory"), ("traversal", "contract.path"),

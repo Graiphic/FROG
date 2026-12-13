@@ -10,7 +10,8 @@ namespace frog::semantics::numeric_cast {
 enum class Type : unsigned {
     f32=1, u8=2, i8=3, u16=4, i16=5, i32=6, i64=7, boolean=9,
     f16=10, f64=11, u32=12, u64=13, bf16=16, e4m3fn=17, e4m3fnuz=18,
-    e5m2=19, e5m2fnuz=20, u4=21, i4=22, e2m1=23, e8m0=24, u2=25, i2=26
+    e5m2=19, e5m2fnuz=20, u4=21, i4=22, e2m1=23, e8m0=24, u2=25, i2=26,
+    e2m3=27, e3m2=28
 };
 enum class Encoding { ieee, finiteNan, unsignedZero, finite, exponent, signedInt, unsignedInt, boolean };
 struct Format {
@@ -36,6 +37,8 @@ inline constexpr Format formats[]{
     {Type::e5m2,"f8e5m2",8,2,15,Encoding::ieee},
     {Type::e5m2fnuz,"f8e5m2fnuz",8,2,16,Encoding::unsignedZero},
     {Type::e2m1,"f4e2m1",4,1,1,Encoding::finite},
+    {Type::e2m3,"f6e2m3",6,3,1,Encoding::finite},
+    {Type::e3m2,"f6e3m2",6,2,3,Encoding::finite},
     {Type::e8m0,"f8e8m0",8,0,127,Encoding::exponent}
 };
 constexpr const Format *find(Type t) {

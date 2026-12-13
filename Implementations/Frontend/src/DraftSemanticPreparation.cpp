@@ -319,10 +319,11 @@ DraftConnectionInspection inspectDraftTypedConnections(FrogDraftDataView source,
         if(edge.to.portId.starts_with("tunnel:"))
             structureIncoming[edge.to.nodeId+'\x1f'+edge.to.portId].push_back(&edge);
     const auto structuralError=[&](std::string code,std::string subject,std::string message,
-                                    std::string owner,std::string region=std::string{}) {
+                                    std::string owner,std::string region=std::string{},std::string port=std::string{}) {
         DocumentDiagnostic diagnostic{DocumentDiagnosticSeverity::Error,DocumentDiagnosticDomain::Semantics,
             std::move(code),std::move(subject),std::move(message),true,true};
         diagnostic.stage=DocumentDiagnosticStage::Validation;
+        diagnostic.nodeId=owner;diagnostic.portId=std::move(port);
         diagnostic.ownerStructureId=std::move(owner);diagnostic.regionId=std::move(region);
         result.diagnostics.push_back(std::move(diagnostic));
     };
@@ -342,10 +343,11 @@ DraftConnectionInspection inspectDraftTypedConnections(FrogDraftDataView source,
             // Temporal first-read/default and pairing remain at their existing
             // state owner; this common check owns ordinary boundary transport.
             if(!tunnel.shiftRegisterPairId.empty())continue;
-            const auto &incoming=structureIncoming[node.id+'\x1f'+binding::tunnelInputId(tunnel.id)];
+            const auto port=binding::tunnelInputId(tunnel.id);
+            const auto &incoming=structureIncoming[node.id+'\x1f'+port];
             if(!tunnel.outputFromStructure) {
                 if(incoming.empty())structuralError("structure.input_unwired",node.id+":"+tunnel.id,
-                    "Wire this structure input tunnel.",node.id);
+                    "Wire this structure input tunnel.",node.id,{},port);
                 continue;
             }
             const auto type=typeResolver.tunnel(node,tunnel);
@@ -355,11 +357,11 @@ DraftConnectionInspection inspectDraftTypedConnections(FrogDraftDataView source,
                 if(!produced && !(diagramTunnelSupportsDefault(node,tunnel) && tunnel.useDefaultIfUnwired &&
                     type.resolution.accepted() && type.resolution.type.known()))
                     structuralError("structure.output_unwired",node.id+":"+tunnel.id,
-                        "Output tunnel '"+tunnel.id+"' has no producer in region '"+region+"'. Wire a compatible value or configure a supported default.",node.id,region);
+                        "Output tunnel '"+tunnel.id+"' has no producer in region '"+region+"'. Wire a compatible value or configure a supported default.",node.id,region,port);
             }
             if(!type.resolution.accepted() || !type.resolution.type.known())
                 structuralError("structure.unresolved_tunnel",node.id+":"+tunnel.id,
-                    "The tunnel type or its producers could not be resolved.",node.id);
+                    "The tunnel type or its producers could not be resolved.",node.id,{},port);
         }
     }
 
@@ -398,6 +400,14 @@ std::vector<DocumentDiagnostic> inspectDraftRequiredInputs(FrogDraftDataView doc
     for(const auto &node:document.diagramNodes) {
         const auto &id=node.id;
         const auto wired=[&](const std::string &port){return connected.contains(id+'\x1f'+port);};
+        const auto structure=diagramStructureFamilyForNodeType(node.type);
+        if(structure==DiagramStructureFamily::WhileLoop && !wired("condition")) {
+            emit(node,"condition","Wire a Boolean to the stop terminal inside the While Loop.","loop.condition_unwired");
+            diagnostics.back().ownerStructureId=id;
+            diagnostics.back().regionId="body";
+        }
+        if(structure==DiagramStructureFamily::Conditional && !wired("selector"))
+            emit(node,"selector","Wire a value to the Case selector terminal.","CASE_SELECTOR_UNWIRED");
         if(node.kind=="frog_call") {
             for(const auto &port:node.callPorts)if(port.input&&port.connectionRequirement=="required"&&!wired(port.id))
                 emit(node,port.id,"A required FROG call input is not connected.","required_call_input_not_connected");

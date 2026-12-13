@@ -1,4 +1,5 @@
 #include "FrogDraftJson.hpp"
+#include "frog_native_engine/CanonicalExecutionIr.hpp"
 #include "frog_native_engine/DraftSourcePreparation.hpp"
 #include "frog_native_engine/DraftClassProjection.hpp"
 #include "CanonicalComposedDraftMigration.hpp"
@@ -78,7 +79,8 @@ DraftLibraryMemberResolution resolveDraftLibraryMember(const LibraryMembership &
 namespace {
 using Json=source::JsonValue;
 namespace cj=canonical_json;
-constexpr std::size_t maximumPrograms=1024, maximumNodes=1024, maximumEdges=4096;
+constexpr std::size_t maximumPrograms=1024;
+constexpr CanonicalIrLimits graphLimits;
 constexpr std::size_t maximumClosureBytes=64U*1024U*1024U, maximumDepth=32;
 // Only successful raw-field checks for ordinary callees are reusable across
 // edits. They depend solely on these exact bytes. Context-sensitive checks,
@@ -118,21 +120,40 @@ void fields(const Json &value,std::initializer_list<std::string_view> names,
     for(const auto &[key,_]:value.object)if(std::find(names.begin(),names.end(),key)==names.end())
         refuse("subfrog.source.unknown_field",uri,cj::pointer(path,key),"This field has no Sub-FROG projection contract.",callsite,true,DocumentDiagnosticDomain::Compatibility);
 }
-// The type spelling of a primitive output may omit display names when its
-// field identities already supply those names. A front-panel Cluster saves
-// them explicitly. Keep nominal domains, field order and custom labels exact.
-bool sameCallBoundaryType(const binding::TypeRef &producer,const binding::TypeRef &port) {
-    if(producer!=port)return false;
-    std::vector<std::pair<const binding::TypeRef*,const binding::TypeRef*>> pending{{&producer,&port}};
-    while(!pending.empty()) {
-        const auto [a,b]=pending.back();pending.pop_back();
-        if(a->choiceKind!=b->choiceKind||a->choices!=b->choices)return false;
-        const auto &left=a->fieldNames.empty()?a->fieldIds:a->fieldNames;
-        const auto &right=b->fieldNames.empty()?b->fieldIds:b->fieldNames;
-        if(left!=right)return false;
-        for(std::size_t i=0;i<a->children.size();++i)pending.emplace_back(&a->children[i],&b->children[i]);
+// By-value Rings carry the integer representation. Their choices describe the
+// widget used for presentation. Inside a reference, keep the full schema.
+std::string callBoundaryTypeDifference(const binding::TypeRef &producer,const binding::TypeRef &port,
+    const std::string &path,bool referenceSchema=false) {
+    using binding::ChoiceKind;
+    using binding::TypeKind;
+    if(producer.kind!=port.kind || producer.name!=port.name || producer.rank!=port.rank || producer.extent!=port.extent)
+        return path+": expected "+port.canonical()+", received "+producer.canonical();
+    if(producer.children.size()!=port.children.size())
+        return path+": expected "+std::to_string(port.children.size())+
+            (port.kind==TypeKind::Cluster?" fields, received ":" component types, received ")+
+            std::to_string(producer.children.size());
+    if(producer.fieldIds!=port.fieldIds) {
+        const auto [actual,expected]=std::mismatch(producer.fieldIds.begin(),producer.fieldIds.end(),
+            port.fieldIds.begin(),port.fieldIds.end());
+        return path+": field "+std::to_string(expected-port.fieldIds.begin()+1)+" expects ID '"+
+            (expected==port.fieldIds.end()?"":*expected)+"', received '"+
+            (actual==producer.fieldIds.end()?"":*actual)+"'";
     }
-    return true;
+    referenceSchema=referenceSchema||port.kind==TypeKind::Reference;
+    const auto ringValueChoice=[](ChoiceKind kind){return kind==ChoiceKind::None||kind==ChoiceKind::Ring;};
+    const bool ringByValue=!referenceSchema&&port.integer()&&
+        ringValueChoice(producer.choiceKind)&&ringValueChoice(port.choiceKind);
+    if(!ringByValue&&(producer.choiceKind!=port.choiceKind||producer.choices!=port.choices))
+        return path+": choice catalogue or choice kind differs";
+    const auto &actualNames=producer.fieldNames.empty()?producer.fieldIds:producer.fieldNames;
+    const auto &expectedNames=port.fieldNames.empty()?port.fieldIds:port.fieldNames;
+    if(actualNames!=expectedNames)return path+": cluster field names differ";
+    for(std::size_t i=0;i<port.children.size();++i) {
+        const auto child=port.kind==TypeKind::Cluster&&i<port.fieldIds.size()?port.fieldIds[i]:std::to_string(i+1);
+        auto difference=callBoundaryTypeDifference(producer.children[i],port.children[i],path+"/"+child,referenceSchema);
+        if(!difference.empty())return difference;
+    }
+    return {};
 }
 
 struct SourceIndex {
@@ -162,11 +183,15 @@ struct Frozen {
     SourceIndex index;
     std::string identity;
     std::map<std::string,ClassCallTarget,std::less<>> memberCalls;
+    // Local to one projection and its compilation context. A different
+    // dependency snapshot gets a different Frozen, even at the same URI.
+    bool leafValidated=false;
 };
 struct Expanded {
     FrogDraftData document;
     std::map<std::string,DraftSubFrogExecutionIdentity> nodes,edges;
     std::vector<DraftSubFrogExecutionIdentity> retired;
+    bool unchangedLeaf=true;
 };
 struct Projection {
     const DraftSubFrogExecutionInput &input;
@@ -558,8 +583,10 @@ struct Projection {
         return memberUris[index];
     }
     void budget(const FrogDraftData &doc,const Frozen &source,const std::string &callsite) {
-        if(doc.diagramNodes.size()>maximumNodes||doc.diagramEdges.size()>maximumEdges||doc.widgets.objects().size()>maximumNodes||invocations>maximumPrograms)
-            refuse("subfrog.dependency.limit",source.source.source.canonicalUri,"/diagram","Static call expansion exceeds the existing1024-node/4096-edge/1024-instance budgets.",callsite);
+        if(doc.diagramNodes.size()>graphLimits.maximumNodes||doc.diagramEdges.size()>graphLimits.maximumEdges||
+           doc.widgets.objects().size()>graphLimits.maximumWidgets||invocations>maximumPrograms)
+            refuse("subfrog.dependency.limit",source.source.source.canonicalUri,"/diagram",
+                   "Static call expansion exceeds the node, connection, widget or invocation budget.",callsite);
     }
     void rejectLocalOwner(const FrogDraftData &doc,const Frozen &source,const std::string &callsite) {
         if(doc.properties.executionPolicy!=FrogExecutionPolicy{}||doc.properties.executionPolicy!=input.rootDocument->properties.executionPolicy)
@@ -643,6 +670,7 @@ struct Projection {
             const auto &node=source.active.diagramNodes[index];
             const bool readsCallChain=node.type==kCallChainNodeType;
             if(!readsCallChain && !node.labViewResourceErrorCallChain && node.type!=kLabViewInvalidMessageNodeType)continue;
+            result.unchangedLeaf=false;
             std::vector<std::string> names;
             std::string callChain;
             for(auto caller=callers.rbegin();caller!=callers.rend();++caller) {
@@ -745,6 +773,7 @@ struct Projection {
         } else {
             for (const auto &node:result.document.diagramNodes) if (node.kind=="frog_call") calls.push_back(node.id);
         }
+        if (!calls.empty() || hasFamilies || classes) result.unchangedLeaf=false;
         for(const auto &callId:calls) {
             const auto where=std::find_if(result.document.diagramNodes.begin(),result.document.diagramNodes.end(),[&](const auto &n){return n.id==callId;});
             if(where==result.document.diagramNodes.end())continue;
@@ -863,11 +892,14 @@ struct Projection {
                 } else {
                     const auto actual=resolver.resolveSource(*drivers.front());
                     const bool boxes=binding::requiresVariantBoxing(actual.resolution.type,b.type);
-                    if(!actual.resolution.accepted()||!actual.complete||!actual.resolution.type.known()||
-                        (!sameCallBoundaryType(actual.resolution.type,b.type)&&!boxes))
+                    const bool resolved=actual.resolution.accepted()&&actual.complete&&actual.resolution.type.known();
+                    const auto difference=resolved&&!boxes
+                        ? callBoundaryTypeDifference(actual.resolution.type,b.type,"Input "+b.declared->id) : std::string{};
+                    if(!resolved||!difference.empty())
                         refuse("subfrog.interface.type_mismatch",source.source.source.canonicalUri,pointer+"/call/ports","Input "+b.declared->id+" expects "+b.type.canonical()+"; producer "+drivers.front()->from.nodeId+
                             "/"+drivers.front()->from.portId+" resolves to "+actual.resolution.type.canonical()+
-                            (actual.complete?" (complete).":" (incomplete).")+" "+actual.resolution.code,callId);
+                            (actual.complete?" (complete).":" (incomplete).")+" "+actual.resolution.code+
+                            (difference.empty()?std::string{}:" "+difference+"."),callId);
                     if(boxes)boxesByDriver.emplace(drivers.front()->id,b.declared->id);
                 }
             }
@@ -881,21 +913,26 @@ struct Projection {
                 // nested failures at this caller until the visible root call.
                 failure.diagnostic.callsiteId=callId;throw;
             }
-            const auto validity=inspectDraftSubFrogSemantics(body.document,input.compilationContext);
-            const auto issue=std::find_if(validity.begin(),validity.end(),[](const auto &d){
-                return d.severity==DocumentDiagnosticSeverity::Error&&(d.blocksBuild||d.blocksRun);
-            });
-            if(issue!=validity.end()) {
-                auto issueUri=callee.source.source.canonicalUri;
-                auto path=!issue->sourcePath.empty()?issue->sourcePath:
-                    issue->subjectId.starts_with('/')?issue->subjectId:std::string("/diagram");
-                if(const auto edge=body.edges.find(issue->edgeId);edge!=body.edges.end()) {
-                    issueUri=edge->second.sourceUri;path=edge->second.sourcePointer;
-                } else if(const auto node=body.nodes.find(issue->nodeId);node!=body.nodes.end()) {
-                    issueUri=node->second.sourceUri;path=node->second.sourcePointer;
+            // The context-free leaf is an unmodified copy of callee.active.
+            // Every call still checks its own interface, bindings and drivers.
+            if (!body.unchangedLeaf || !callee.leafValidated) {
+                const auto validity=inspectDraftSubFrogSemantics(body.document,input.compilationContext);
+                const auto issue=std::find_if(validity.begin(),validity.end(),[](const auto &d){
+                    return d.severity==DocumentDiagnosticSeverity::Error&&(d.blocksBuild||d.blocksRun);
+                });
+                if(issue!=validity.end()) {
+                    auto issueUri=callee.source.source.canonicalUri;
+                    auto path=!issue->sourcePath.empty()?issue->sourcePath:
+                        issue->subjectId.starts_with('/')?issue->subjectId:std::string("/diagram");
+                    if(const auto edge=body.edges.find(issue->edgeId);edge!=body.edges.end()) {
+                        issueUri=edge->second.sourceUri;path=edge->second.sourcePointer;
+                    } else if(const auto node=body.nodes.find(issue->nodeId);node!=body.nodes.end()) {
+                        issueUri=node->second.sourceUri;path=node->second.sourcePointer;
+                    }
+                    refuse(issue->code,std::move(issueUri),std::move(path),issue->message,callId,
+                        issue->domain==DocumentDiagnosticDomain::FrontendCapability,issue->domain);
                 }
-                refuse(issue->code,std::move(issueUri),std::move(path),issue->message,callId,
-                    issue->domain==DocumentDiagnosticDomain::FrontendCapability,issue->domain);
+                if (body.unchangedLeaf) callee.leafValidated=true;
             }
             std::map<std::string,std::pair<const Boundary*,bool>> terminalPorts;
             for(const auto &b:boundaries)for(const auto &terminal:b.terminals)terminalPorts.emplace(terminal,std::pair{&b,b.declared->input});

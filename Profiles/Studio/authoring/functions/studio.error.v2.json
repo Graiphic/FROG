@@ -129,6 +129,16 @@
       "ports": {
         "inputs": [
           {
+            "id": "specific_code",
+            "display_name": "specific error code to clear (0: all)",
+            "type": "i32",
+            "default_value_type": "i32",
+            "requirement": "optional",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          },
+          {
             "id": "error_in",
             "display_name": "error in",
             "type": "cluster<status:bool,code:i32,source:string>",
@@ -140,6 +150,16 @@
           }
         ],
         "outputs": [
+          {
+            "id": "specific_cleared",
+            "display_name": "specific error cleared?",
+            "type": "bool",
+            "default_value_type": "bool",
+            "requirement": "optional",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          },
           {
             "id": "error_out",
             "display_name": "error out",
@@ -155,22 +175,23 @@
       "overload_type_resolution": {
         "policy": "fixed",
         "accepted_operands": [
-          "cluster<status:bool,code:i32,source:string>"
+          "cluster<status:bool,code:i32,source:string>",
+          "i32"
         ],
         "result": "declared_output_type",
         "implicit_coercion": false,
-        "description": "Resets status to false, code to zero and source to an empty string. Clearing a diagnostic does not repair or retry the failed operation."
+        "description": "A zero or unwired specific code clears the whole Error cluster. A matching nonzero code clears it and sets specific error cleared to true. A different code preserves the input cluster."
       },
       "variadicity": {
         "enabled": false,
-        "input_count": 1
+        "input_count": 2
       },
       "array_policy": {
         "accepted": false,
         "lifting": "none",
-        "description": "Resets status to false, code to zero and source to an empty string. Clearing a diagnostic does not repair or retry the failed operation."
+        "description": "A zero or unwired specific code clears the whole Error cluster. A matching nonzero code clears it and sets specific error cleared to true. A different code preserves the input cluster."
       },
-      "behavior_summary": "Resets status to false, code to zero and source to an empty string. Clearing a diagnostic does not repair or retry the failed operation.",
+      "behavior_summary": "A zero or unwired specific code clears the whole Error cluster. A matching nonzero code clears it and sets specific error cleared to true. A different code preserves the input cluster.",
       "runtime_availability": {
         "available": false,
         "implementation_kind": "none",

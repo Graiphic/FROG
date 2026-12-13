@@ -700,7 +700,7 @@ std::optional<CanonicalExecutionIr> CanonicalExecutionIr::read(std::string_view 
     const CanonicalFrontendPhaseScope sealing(options.metrics,CanonicalFrontendPhase::Sealing);
     if(diagnostics)diagnostics->clear();
     try {
-        const auto &limit=options.limits;const CanonicalIrLimits ceilings;
+        const auto &limit=options.limits;constexpr CanonicalIrLimits ceilings;
         const std::array requested{limit.maximumIrBytes,limit.maximumSourceBytes,limit.maximumNodes,limit.maximumEdges,limit.maximumWidgets,limit.maximumSourceIdBytes,limit.maximumIrIdBytes,limit.maximumMappingRecords};
         const std::array maximum{ceilings.maximumIrBytes,kMaximumFrogDocumentBytes,ceilings.maximumNodes,ceilings.maximumEdges,ceilings.maximumWidgets,ceilings.maximumSourceIdBytes,ceilings.maximumIrIdBytes,ceilings.maximumMappingRecords};
         for(std::size_t i=0;i<requested.size();++i)if(!requested[i] || requested[i]>maximum[i])fail("IR_RESOURCE_POLICY","Admission budgets may only lower the declared native intake ceilings.","/",true);
@@ -730,7 +730,7 @@ std::optional<CanonicalExecutionIr> CanonicalExecutionIr::derive(const FrogSourc
     const CanonicalIrReadOptions &options,std::vector<CanonicalIrDiagnostic> *diagnostics) {
     if(diagnostics)diagnostics->clear();
     try {
-        const auto &limit=options.limits;const CanonicalIrLimits ceilings;
+        const auto &limit=options.limits;constexpr CanonicalIrLimits ceilings;
         const std::array requested{limit.maximumIrBytes,limit.maximumSourceBytes,limit.maximumNodes,limit.maximumEdges,limit.maximumWidgets,limit.maximumSourceIdBytes,limit.maximumIrIdBytes,limit.maximumMappingRecords};
         const std::array maximum{ceilings.maximumIrBytes,kMaximumFrogDocumentBytes,ceilings.maximumNodes,ceilings.maximumEdges,ceilings.maximumWidgets,ceilings.maximumSourceIdBytes,ceilings.maximumIrIdBytes,ceilings.maximumMappingRecords};
         for(std::size_t i=0;i<requested.size();++i)if(!requested[i] || requested[i]>maximum[i])fail("IR_RESOURCE_POLICY","Admission budgets may only lower the declared native intake ceilings.","/",true);

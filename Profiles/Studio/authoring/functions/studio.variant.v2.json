@@ -371,6 +371,16 @@
             "cardinality": "single",
             "connection_policy": "exact",
             "legacy_aliases": []
+          },
+          {
+            "id": "duplicate_variant",
+            "display_name": "duplicate variant",
+            "type": "variant",
+            "default_value_type": "variant",
+            "requirement": "optional",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
           }
         ]
       },
@@ -726,6 +736,192 @@
       },
       "blockers": [
         "Execution requires explicit support by the active target."
+      ],
+      "authority_refs": [],
+      "authority_scope": "studio_authoring_profile",
+      "binding_projection": {
+        "schema_version": 1,
+        "maturity": "draft",
+        "documentation_url": "",
+        "resolver_id": "",
+        "evaluation_order": "unspecified",
+        "reduction_policy": "unspecified",
+        "array_lifting_policy": "none"
+      }
+    },
+    {
+      "catalog_id": "variant.labview.to_flattened_string",
+      "definition_ref": "frog.studio.variant.labview.to_flattened_string",
+      "contract_status": "partial",
+      "profile_id": "frog.studio.palette.variant.labview.to_flattened_string.v1",
+      "ports": {
+        "inputs": [
+          {
+            "id": "variant",
+            "display_name": "variant",
+            "type": "variant",
+            "default_value_type": "variant",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          }
+        ],
+        "outputs": [
+          {
+            "id": "type_string",
+            "display_name": "type string",
+            "type": "array<i16,rank=1>",
+            "default_value_type": "array<i16,rank=1>",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          },
+          {
+            "id": "data_string",
+            "display_name": "data string",
+            "type": "string",
+            "default_value_type": "string",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          }
+        ]
+      },
+      "overload_type_resolution": {
+        "policy": "fixed",
+        "accepted_operands": [
+          "variant"
+        ],
+        "result": "array<i16,rank=1>",
+        "implicit_coercion": false
+      },
+      "variadicity": {
+        "enabled": false,
+        "input_count": 1
+      },
+      "array_policy": {
+        "accepted": null,
+        "lifting": "none",
+        "description": "Only the declared port expressions and connection policies are defined by this Studio profile; general array semantics remain unspecified."
+      },
+      "behavior_summary": "Encode an imported LabVIEW Variant payload as an I16 type descriptor and binary String.",
+      "runtime_availability": {
+        "available": false,
+        "implementation_kind": "none",
+        "implementation_id": "frog.studio.variant.labview.to_flattened_string.v1",
+        "availability_scope": "requires_explicit_target_capability",
+        "notes": "Available only for signatures admitted by the native target. The two connectors retain the LabVIEW format.",
+        "provider_requirement": ""
+      },
+      "blockers": [
+        "Payloads outside the admitted LabVIEW binary format require an explicit implementation."
+      ],
+      "authority_refs": [],
+      "authority_scope": "studio_authoring_profile",
+      "binding_projection": {
+        "schema_version": 1,
+        "maturity": "draft",
+        "documentation_url": "",
+        "resolver_id": "",
+        "evaluation_order": "unspecified",
+        "reduction_policy": "unspecified",
+        "array_lifting_policy": "none"
+      }
+    },
+    {
+      "catalog_id": "variant.labview.from_flattened_string",
+      "definition_ref": "frog.studio.variant.labview.from_flattened_string",
+      "contract_status": "partial",
+      "profile_id": "frog.studio.palette.variant.labview.from_flattened_string.v1",
+      "ports": {
+        "inputs": [
+          {
+            "id": "data_string",
+            "display_name": "data string",
+            "type": "string",
+            "default_value_type": "string",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          },
+          {
+            "id": "type_string",
+            "display_name": "type string",
+            "type": "array<i16,rank=1>",
+            "default_value_type": "array<i16,rank=1>",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          },
+          {
+            "id": "error_in",
+            "display_name": "error in",
+            "type": "cluster<status:bool,code:i32,source:string>",
+            "default_value_type": "cluster<status:bool,code:i32,source:string>",
+            "requirement": "optional",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          }
+        ],
+        "outputs": [
+          {
+            "id": "variant",
+            "display_name": "variant",
+            "type": "variant",
+            "default_value_type": "variant",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          },
+          {
+            "id": "error_out",
+            "display_name": "error out",
+            "type": "cluster<status:bool,code:i32,source:string>",
+            "default_value_type": "cluster<status:bool,code:i32,source:string>",
+            "requirement": "required",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          }
+        ]
+      },
+      "overload_type_resolution": {
+        "policy": "fixed",
+        "accepted_operands": [
+          "string",
+          "array<i16,rank=1>",
+          "cluster<status:bool,code:i32,source:string>"
+        ],
+        "result": "variant",
+        "implicit_coercion": false
+      },
+      "variadicity": {
+        "enabled": false,
+        "input_count": 3
+      },
+      "array_policy": {
+        "accepted": null,
+        "lifting": "none",
+        "description": "Only the declared port expressions and connection policies are defined by this Studio profile; general array semantics remain unspecified."
+      },
+      "behavior_summary": "Decode the imported LabVIEW I16 type descriptor and binary String into a Variant.",
+      "runtime_availability": {
+        "available": false,
+        "implementation_kind": "none",
+        "implementation_id": "frog.studio.variant.labview.from_flattened_string.v1",
+        "availability_scope": "requires_explicit_target_capability",
+        "notes": "Available only for signatures admitted by the native target. The two connectors retain the LabVIEW format.",
+        "provider_requirement": ""
+      },
+      "blockers": [
+        "Payloads outside the admitted LabVIEW binary format require an explicit implementation."
       ],
       "authority_refs": [],
       "authority_scope": "studio_authoring_profile",

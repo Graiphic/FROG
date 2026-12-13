@@ -296,7 +296,7 @@ def panel_widget(uid, body, descriptor, stored, role, types, encoding, depth=0):
     if kind(body) == "stdGraph":
         dtype = types.descriptor(descriptor, loc)
         require(types.of(body, loc) == dtype, "panel_type", "The graph display and its terminal disagree.", loc)
-        waveform = waveform_display(body, dtype, role, loc, encoding)
+        waveform = waveform_display(body, dtype, role, loc, encoding, types)
         value = implicit_value(dtype) if stored is None else data_value(stored, dtype, types, loc)
         return declaration(uid, Widget(uid, name, dtype, role, box, value, waveform))
     if kind(body) == "stdRing" and family in {"UnitUInt8", "UnitUInt16", "UnitUInt32"}:

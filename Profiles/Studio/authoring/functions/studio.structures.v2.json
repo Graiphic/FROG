@@ -850,16 +850,27 @@
             "legacy_aliases": []
           }
         ],
-        "outputs": []
+        "outputs": [
+          {
+            "id": "millisecond_timer_value",
+            "display_name": "millisecond timer value",
+            "type": "u32",
+            "default_value_type": "u32",
+            "requirement": "optional",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          }
+        ]
       },
       "overload_type_resolution": {
         "policy": "fixed",
         "accepted_operands": [
           "T:integer"
         ],
-        "result": "undecided",
+        "result": "u32",
         "implicit_coercion": true,
-        "description": "Historical Studio binding profile; no additional public FROG semantics are claimed."
+        "description": "The optional output is the U32 millisecond timer value at completion."
       },
       "variadicity": {
         "enabled": false,
@@ -870,7 +881,7 @@
         "lifting": "none",
         "description": "Only the declared port expressions and connection policies are defined by this Studio profile; general array semantics remain unspecified."
       },
-      "behavior_summary": "Preserves the historical Studio authoring bindings for Wait.",
+      "behavior_summary": "The optional output is the U32 millisecond timer value at completion.",
       "runtime_availability": {
         "available": false,
         "implementation_kind": "none",
@@ -912,16 +923,27 @@
             "legacy_aliases": []
           }
         ],
-        "outputs": []
+        "outputs": [
+          {
+            "id": "millisecond_timer_value",
+            "display_name": "millisecond timer value",
+            "type": "u32",
+            "default_value_type": "u32",
+            "requirement": "optional",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          }
+        ]
       },
       "overload_type_resolution": {
         "policy": "fixed",
         "accepted_operands": [
           "T:integer"
         ],
-        "result": "undecided",
+        "result": "u32",
         "implicit_coercion": true,
-        "description": "Historical Studio binding profile; no additional public FROG semantics are claimed."
+        "description": "The optional output is the U32 millisecond timer value at completion."
       },
       "variadicity": {
         "enabled": false,
@@ -932,7 +954,7 @@
         "lifting": "none",
         "description": "Only the declared port expressions and connection policies are defined by this Studio profile; general array semantics remain unspecified."
       },
-      "behavior_summary": "Preserves the historical Studio authoring bindings for Wait Until Next Multiple.",
+      "behavior_summary": "The optional output is the U32 millisecond timer value at completion.",
       "runtime_availability": {
         "available": false,
         "implementation_kind": "none",

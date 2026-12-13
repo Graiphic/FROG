@@ -1,3 +1,4 @@
+#include "frog/semantics/onnx_ml_map_contract.hpp"
 #include "frog_native_engine/CollectionBinding.hpp"
 #include "frog_native_engine/CanonicalNumericAggregate.hpp"
 #include <algorithm>
@@ -5,6 +6,7 @@
 
 namespace frog::native_engine {
 namespace {
+namespace mlmap = frog::semantics::onnx_ml_map;
 using Type=binding::TypeRef;
 using Kind=binding::TypeKind;
 using Status=binding::ResolutionStatus;
@@ -35,6 +37,56 @@ Signature describe(const DiagramNode &node,const CollectionInputResolver &resolv
         if(current.known()&&!collectionTypesEqual(current,candidate))s.fail(std::string(why));else current=candidate;
     };
     const auto compare=[&](const Type &t) {if(t.known()){std::string why;if(!collectionComparableType(t,&why))s.fail(why);}};
+    if (const auto ml = mlmap::operationId(op); !ml.empty()) {
+        const auto data = input("data");
+        s.add("data", data, true);
+        Type result;
+        if (ml == mlmap::zipId) {
+            const auto labels = input("class_labels");
+            s.add("class_labels", labels, true);
+            if (labels.kind == Kind::Array && labels.rank == 1 && labels.children.size() == 1 &&
+                mlmap::mapKeyType(labels.children.front().canonical())) {
+                result = Type::array(Type::map(labels.children.front(), Type::primitive("f32")));
+            } else if (labels.known()) {
+                s.fail("ZipMap class labels require a rank-1 I64 or String array.");
+            }
+            if (data.known() && (data.kind != Kind::Array || data.children.size() != 1 ||
+                !mlmap::supportedRank(data.rank) || data.children.front().canonical() != "f32"))
+                s.fail("ZipMap data requires a rank-1 or rank-2 SGL array.");
+        } else {
+            const auto prototype = input("prototype");
+            s.add("prototype", prototype, true);
+            if (prototype.kind == Kind::Array && prototype.children.size() == 1 &&
+                mlmap::supportedRank(prototype.rank)) {
+                result = Type::array(prototype.children.front(), prototype.rank);
+            } else if (prototype.known()) {
+                s.fail("The ONNX Map prototype requires an array of rank 1 or 2.");
+            }
+            const auto physical = [](const Type &type) {
+                return mlmap::Type{type.canonical(), type.kind == Kind::Array && type.children.size() == 1
+                    ? type.children.front().canonical() : std::string{}, type.rank};
+            };
+            const auto physicalResult = physical(result);
+            if (ml == mlmap::castId) {
+                const auto width = Type::primitive("i64");
+                const auto actualWidth = input("sparse_width");
+                s.add("sparse_width", width, true);
+                if (actualWidth.known() && !collectionTypesEqual(actualWidth, width))
+                    s.fail("CastMap sparse_width requires I64.");
+                if (data.known() && result.known() &&
+                    !mlmap::castSignature(physical(data), physicalResult, physical(width), physicalResult))
+                    s.fail("CastMap requires Map<I64,SGL> or Map<I64,String> and an SGL, I64 or String prototype.");
+            } else {
+                const auto vocabulary = input("vocabulary");
+                s.add("vocabulary", vocabulary, true);
+                if (data.known() && vocabulary.known() && result.known() &&
+                    !mlmap::dictSignature(physical(data), physical(vocabulary), physicalResult, physicalResult))
+                    s.fail("DictVectorizer requires a vocabulary and prototype matching the declared Map key and value types.");
+            }
+        }
+        s.add("result", std::move(result), false);
+        return s;
+    }
     const auto boolean=Type::primitive("bool");
     if(op=="collection.map.build"||op=="collection.set.build") {
         const bool map=op=="collection.map.build";const auto rows=collectionBuildRows(node);Type key,value;
@@ -130,7 +182,9 @@ std::string_view collectionFunctionId(std::string_view id)noexcept {
     if(id.starts_with("frog.studio."))id.remove_prefix(12);else if(id.starts_with("frog."))id.remove_prefix(5);return id;
 }
 bool isCollectionFunction(std::string_view id)noexcept {
-    id=collectionFunctionId(id);return std::find(operations.begin(),operations.end(),id)!=operations.end();
+    id=collectionFunctionId(id);
+    return !mlmap::operationId(id).empty() ||
+        std::find(operations.begin(),operations.end(),id)!=operations.end();
 }
 bool collectionInsertionAllowsNumericCoercion(std::string_view operation,std::string_view port,const Type &source,const Type &target) {
     operation=collectionFunctionId(operation);

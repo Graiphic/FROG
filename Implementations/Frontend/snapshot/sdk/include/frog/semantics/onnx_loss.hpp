@@ -19,10 +19,13 @@ struct Spec {
         if(id=="reduction") return "string";
         return {};
     }
-    constexpr bool valid(std::string_view id,std::string_view leaf,unsigned sourceRank,unsigned rank) const {
-        if(sourceRank<2) return false;
-        if(id=="targets") return (leaf=="i64" || leaf=="i32") && rank+1==sourceRank;
-        if(leaf!="f32") return false;
+    constexpr bool valid(std::string_view id, std::string_view sourceLeaf, unsigned sourceRank,
+                         std::string_view leaf, unsigned rank) const {
+        if (sourceRank < 2 || sourceRank > 16 ||
+            (sourceLeaf != "f16" && sourceLeaf != "bf16" && sourceLeaf != "f32" && sourceLeaf != "f64"))
+            return false;
+        if (id == "targets") return (leaf == "i64" || leaf == "i32") && rank + 1 == sourceRank;
+        if (leaf != sourceLeaf) return false;
         if(id=="result") return rank==0 || rank+1==sourceRank;
         if(id=="weights") return rank==1;
         return (id=="data" || (result(id) && id=="log_prob")) && rank==sourceRank;

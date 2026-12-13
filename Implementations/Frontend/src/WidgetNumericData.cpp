@@ -21,7 +21,7 @@ namespace frog::native_engine {
 namespace widget_numeric_detail {
 
 
-constexpr std::array<NumericRepresentationMapping, 35> kNumericRepresentationMappings{{
+constexpr std::array<NumericRepresentationMapping, 37> kNumericRepresentationMappings{{
     // Timestamp retains the historical numeric storage representation for file
     // compatibility; the UI uses its dedicated date/time renderer and editor.
     { "timestamp", "timestamp", "Timestamp" },
@@ -48,6 +48,8 @@ constexpr std::array<NumericRepresentationMapping, 35> kNumericRepresentationMap
     { "float8_e5m2fnuz", "f8e5m2fnuz", "Float8E5M2FNUZ" },
     { "float8_e8m0", "f8e8m0", "Float8E8M0" },
     { "float4_e2m1", "f4e2m1", "Float4E2M1" },
+    { "float6_e2m3", "f6e2m3", "Float6E2M3" },
+    { "float6_e3m2", "f6e3m2", "Float6E3M2" },
     { "int4", "i4", "Int4" },
     { "uint4", "u4", "UInt4" },
     { "float8_e4m3", "f8e4m3", "Float8E4M3" },
@@ -146,6 +148,8 @@ bool numericCanonicalValueTypeIsComplex(std::string_view type) noexcept {
 std::optional<std::string> widgetNumericComplexValueLexeme(const WidgetInstance &widget) {
     if (!isNumericWidget(widget) || !numericCanonicalValueTypeIsComplex(widget.valueType)) return {};
     if (widget.initialValue) {
+        if (numeric_value::parseComplexIeeeWords(*widget.initialValue, widget.valueType))
+            return widget.numericValue ? std::nullopt : widget.initialValue;
         const auto value = numeric_value::parseComplexNumber(*widget.initialValue, widget.valueType);
         if (!value || (widget.numericValue && (*widget.numericValue != value->real ||
             (*widget.numericValue == 0 && std::signbit(*widget.numericValue) != std::signbit(value->real))))) return {};
@@ -156,6 +160,11 @@ std::optional<std::string> widgetNumericComplexValueLexeme(const WidgetInstance 
 
 bool setWidgetNumericComplexValueLexeme(WidgetInstance &widget, std::string_view text) {
     if (!isNumericWidget(widget)) return false;
+    if (numeric_value::parseComplexIeeeWords(text, widget.valueType)) {
+        widget.initialValue = std::string(text);
+        widget.numericValue.reset();
+        return true;
+    }
     const auto value = numeric_value::parseComplexNumber(text, widget.valueType);
     if (!value) return false;
     std::string source(text);
@@ -207,6 +216,12 @@ double numericMinimumForValueType(std::string_view valueType) noexcept {
     if (valueType == "f8e5m2") {
         return -57344.0;
     }
+    if (valueType == "f6e2m3") {
+        return -7.5;
+    }
+    if (valueType == "f6e3m2") {
+        return -28.0;
+    }
     if (valueType == "bf16" || valueType == "f32") {
         return -static_cast<double>((std::numeric_limits<float>::max)());
     }
@@ -254,6 +269,12 @@ double numericMaximumForValueType(std::string_view valueType) noexcept {
     }
     if (valueType == "f8e5m2") {
         return 57344.0;
+    }
+    if (valueType == "f6e2m3") {
+        return 7.5;
+    }
+    if (valueType == "f6e3m2") {
+        return 28.0;
     }
     if (valueType == "bf16" || valueType == "f32") {
         return static_cast<double>((std::numeric_limits<float>::max)());
@@ -1487,7 +1508,7 @@ std::string formatNumericValue(const WidgetInstance &widget) {
 
 std::string formatWidgetNumericComplexValue(const WidgetInstance &widget) {
     const auto text = widgetNumericComplexValueLexeme(widget);
-    const auto value = text ? numeric_value::parseComplexNumber(*text, widget.valueType) : std::nullopt;
+    const auto value = text ? numeric_value::parseStoredComplexNumber(*text, widget.valueType) : std::nullopt;
     if (!value) return {};
     auto component = widget;
     component.valueType = widget.valueType == "c32" ? "f32" : "f64";

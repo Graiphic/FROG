@@ -108,6 +108,11 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceDescri
             cfg->expectedClass==type.name && !cfg->valueType.known() && cfg->target.kind==ApplicationControlTargetKind::Unbound &&
             cfg->target.ownerDocumentId.empty() && cfg->target.widgetId.empty() && cfg->methodId.empty() &&
             cfg->properties.empty() && cfg->parameters.empty();
+        const bool currentProgram=cfg->kind==ApplicationControlKind::Reference &&
+            type==binding::TypeRef::reference("frog.program") && cfg->expectedClass==type.name &&
+            !cfg->valueType.known() && cfg->target.kind==ApplicationControlTargetKind::ThisFrog &&
+            cfg->target.ownerDocumentId.empty() && cfg->target.widgetId.empty() &&
+            cfg->methodId.empty() && cfg->properties.empty() && cfg->parameters.empty();
         const bool resourceNull=serverNull||(isFileReference(type)&&isNullFileReferenceValue(*cfg))||
             (isNullSemaphoreReferenceValue(*cfg)&&isSemaphoreReference(type))||
             (isNullRendezvousReferenceValue(*cfg)&&isRendezvousReference(type))||
@@ -138,7 +143,7 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceDescri
                 !cfg->target.ownerDocumentId.empty() || !cfg->target.widgetId.empty())
                 return fail("canonical.object_reference.target_invalid","A panel method requires the owning program or an explicitly wired program reference.");
         }
-        const bool requiresValueSchema=!cast&&!resourceNull&&!genericControlView&&!applicationKind&&!applicationQuit&&!panelMethod&&!programClose;
+        const bool requiresValueSchema=!cast&&!resourceNull&&!genericControlView&&!applicationKind&&!applicationQuit&&!panelMethod&&!programClose&&!currentProgram;
         if(requiresValueSchema&&(type.kind!=binding::TypeKind::Reference||!type.known()||type.children.size()!=1||!valueType(type.children.front(),false)))
             return fail("canonical.object_reference.type_unavailable","The local profile requires a complete exact scalar/String/Record value schema and a typed borrowed reference.",true);
         if(!cast&&!binding::referenceClassAssignable(type.name,cfg->expectedClass))return fail("canonical.object_reference.class_invalid","The actual reference view is not assignable to the configured expected class.");
@@ -149,7 +154,7 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceDescri
         const auto valueSchema=type.children.empty()?binding::TypeRef::primitive("variant"):type.children.front();
         if(cfg->target.kind!=ApplicationControlTargetKind::Widget&&cfg->target.kind!=ApplicationControlTargetKind::Unbound&&
            !((applicationKind||applicationQuit) && cfg->target.kind==ApplicationControlTargetKind::ThisApplication) &&
-           !(panelMethod && cfg->target.kind==ApplicationControlTargetKind::ThisFrog))
+           !(panelMethod && cfg->target.kind==ApplicationControlTargetKind::ThisFrog) && !currentProgram)
             return fail("canonical.object_reference.target_unavailable","Value and Reinitialize require an actual declared widget target or a typed input reference.",true);
         if(cfg->target.kind==ApplicationControlTargetKind::Widget&&cfg->target.widgetId.empty())
             return fail("canonical.object_reference.target_invalid","The typed reference has no actual target identity.");
@@ -429,7 +434,7 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceRecord
     try {
         if(kind!=CanonicalObjectReferenceKind::Resolve&&kind!=CanonicalObjectReferenceKind::Construct&&kind!=CanonicalObjectReferenceKind::Update&&kind!=CanonicalObjectReferenceKind::Select)
             return fail("canonical.object_reference.record_invalid","The closed Record instruction kind is invalid.");
-        if(!valueType(record,true,kind==CanonicalObjectReferenceKind::Resolve)||(kind!=CanonicalObjectReferenceKind::Resolve&&record.kind!=binding::TypeKind::Cluster)||ports.empty()||ports.size()>128)
+        if(!valueType(record,true,true)||(kind!=CanonicalObjectReferenceKind::Resolve&&record.kind!=binding::TypeKind::Cluster)||ports.empty()||ports.size()>128)
             return fail("canonical.object_reference.record_invalid","Record operations need their complete bounded exact schema and real ports.");
         CanonicalObjectReferenceDescriptor result;result.profile=canonicalObjectReferenceProfile;result.kind=kind;
         result.configurationSourcePointer=pointer;result.ports=std::move(ports);result.fieldPaths=std::move(paths);result.effects={"transport_reference_value"};
@@ -438,7 +443,7 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceRecord
         std::set<std::string> ids;std::vector<binding::TypeRef> types;
         for(const auto &port:result.ports) {
             auto json=source::parseJson(port.fullTypeJson,nullptr,source::JsonNumberPolicy::PreserveLexeme);auto type=json?canonicalObjectReferenceReadType(*json):std::nullopt;
-            if(port.id.empty()||port.id.size()>1024||!ids.insert(port.id).second||!type||!valueType(*type,true,kind==CanonicalObjectReferenceKind::Resolve)||canonicalObjectReferencePhysicalType(*type).canonical()!=port.type||port.defaultValueJson)
+            if(port.id.empty()||port.id.size()>1024||!ids.insert(port.id).second||!type||!valueType(*type,true,true)||canonicalObjectReferencePhysicalType(*type).canonical()!=port.type||port.defaultValueJson)
                 return fail("canonical.object_reference.port_invalid","A Record port lost its full exact schema, stable identity or inactive-default policy.");
             types.push_back(std::move(*type));
         }

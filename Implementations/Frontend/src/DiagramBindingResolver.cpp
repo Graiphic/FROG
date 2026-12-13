@@ -994,7 +994,7 @@ BindingResult TypeResolver::paletteFunction(const DiagramNode &node, std::string
                 canonicalFunctionBindingPortId(entry->catalogId, id); });
         if (!wired && declared && (declared->requirement == FunctionPortRequirement::Optional ||
                 entry->family==FunctionFamily::Path || entry->family==FunctionFamily::Error ||
-                entry->family==FunctionFamily::Timestamp ||
+                entry->family==FunctionFamily::Timestamp || (entry->catalogId.starts_with("dialog.cursor.") || entry->catalogId.starts_with("dialog.menu.")) ||
                 entry->catalogId.starts_with("string.") ||
                 ((fixedFormula || fixedOptimization) && declared->connectionPolicy==FunctionPortConnectionPolicy::Exact))) {
             const auto target=fixedStringNumericParameterType(node, entry->catalogId, *declared);
@@ -1063,6 +1063,20 @@ BindingResult TypeResolver::paletteFunction(const DiagramNode &node, std::string
                 const auto it=nodesById_.find(edge->from.nodeId);
                 if(it!=nodesById_.end()) formatLiteral=stringConstantLiteral(it->second);
             }
+        if (entry->catalogId=="array.tensor.layer-normalization" && (port=="mean" || port=="inv_stddev")) {
+            for (const auto* edge:incomingEdges(node.id)) {
+                if (edge->to.portId!="stash_type" || edge->from.portId!="value") continue;
+                const auto it=nodesById_.find(edge->from.nodeId);
+                if (it==nodesById_.end()) continue;
+                const auto& literal=*it->second;
+                if (literal.kind!="primitive" || literal.type.find("constant")==std::string::npos) continue;
+                std::int64_t code{};
+                const auto end=literal.text.data()+literal.text.size();
+                const auto [last,error]=std::from_chars(literal.text.data(),end,code);
+                if (error==std::errc{} && last==end)
+                    formatLiteral=code==1 ? "1" : code==16 ? "16" : std::string_view{};
+            }
+        }
         if (port=="result" && entry->catalogId=="array.tensor.gather-nd") {
             std::optional<unsigned> width, batches=0;
             for (const auto* edge:incomingEdges(node.id)) {
@@ -1089,10 +1103,11 @@ BindingResult TypeResolver::paletteFunction(const DiagramNode &node, std::string
                 auto data=preparedInput("data"), ix=preparedInput("indices");
                 if(data.resolution.accepted() && ix.resolution.accepted()) {
                     auto& d=data.resolution.type;const auto& i=ix.resolution.type;
-                    if(castLeaf(i)!="i64" || !i.rank || *batches>=i.rank || *batches>=d.rank || *width>d.rank-*batches)
+                    const auto indexLeaf=castLeaf(i);
+                    if((indexLeaf!="i64" && indexLeaf!="i32") || !i.rank || *batches>=i.rank || *batches>=d.rank || *width>d.rank-*batches)
                         return invalid("GatherND index tuples or batch dimensions do not fit the data.");
                     unsigned rank=d.rank+i.rank-1-*batches-*width;
-                    auto output=tensorShapeResultType(d,rank);
+                    auto output=tensorViewResultType(d,rank);
                     if(!output) return invalid("GatherND result rank exceeds the carrier limit.");
                     d=*output;return data;
                 }
@@ -1128,7 +1143,7 @@ BindingResult TypeResolver::paletteFunction(const DiagramNode &node, std::string
                     rank=unsigned(std::count_if(literalData->numericArrayShape.begin(),literalData->numericArrayShape.end(),[](auto n){return n!=1;}));
                 }
                 if (rank) {
-                    const auto type=tensorShapeResultType(data.resolution.type,*rank);
+                    const auto type=tensorViewResultType(data.resolution.type,*rank);
                     if (!type) return invalid("Tensor result rank exceeds the carrier limit.");
                     auto value=data;value.resolution.type=*type;return value;
                 }
@@ -1195,6 +1210,23 @@ BindingResult TypeResolver::paletteFunction(const DiagramNode &node, std::string
             }
         }
         return resolvePolymorphicFunction(node, *definition, port, preparedInput, wired, formatLiteral);
+    }
+    if((entry->catalogId.starts_with("dialog.cursor.") || entry->catalogId.starts_with("dialog.menu."))) {
+        if(binding->direction==FunctionPortDirection::Output) return fromParsed(parseType(binding->defaultValueType));
+        auto value=source(port);
+        if(entry->catalogId=="dialog.cursor.set_cursor" && port=="cursor" && value.resolution.accepted()) {
+            auto &type=value.resolution.type;
+            if(type==TypeRef::primitive("u16")) {
+                static constexpr std::string_view names[]{"Automatic","Arrow","Wait","Text","Crosshair","Hand",
+                    "Unavailable","Move","Horizontal resize","Vertical resize","Diagonal NW-SE","Diagonal NE-SW"};
+                type.choiceKind=ChoiceKind::Ring;
+                type.choices.clear();
+                for(std::uint32_t i=0;i<std::size(names);++i)
+                    type.choices.push_back({std::to_string(i),std::string(names[i]),i,false,true});
+            } else if(type.known() && type!=TypeRef::reference("frog.cursor"))
+                return invalid("Set Cursor accepts a system cursor choice (U16) or a cursor reference.");
+        }
+        return value;
     }
     if (binding->direction == FunctionPortDirection::Input) return source(port);
     if (node.labViewResourceErrorCallChain && entry->catalogId == "variant.data_type_analysis.get_array_info" &&
@@ -1386,6 +1418,8 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
             }
         }
     }
+    if(node.type.starts_with("frog.studio.dialog.cursor.") || node.type.starts_with("dialog.cursor.") || node.type.starts_with("frog.studio.dialog.menu.") || node.type.starts_with("dialog.menu."))
+        return paletteFunction(node,port);
     if(node.type=="frog.studio.structures.feedback_node")return feedbackPort(node,port);
     if(isCollectionConstant(node)||isCollectionFunction(node.type))return resolveCollectionPort(node,port,[&](std::string_view inputPort){return input(node,inputPort);});
     if(isEventFunction(node.type)) {

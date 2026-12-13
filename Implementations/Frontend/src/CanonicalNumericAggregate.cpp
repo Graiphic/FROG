@@ -30,10 +30,41 @@ bool elementwiseType(const binding::TypeRef &type) {
     const auto plain=binding::TypeRef::primitive(item->name);
     return binding::fullTypeEqual(type,type.kind==binding::TypeKind::Array?binding::TypeRef::array(plain,type.rank):plain);
 }
-std::optional<binding::TypeRef> tensorPoolPort(const TensorPoolDefinition &def,std::string_view port,const binding::TypeRef &data) {
+bool elementwiseType(const ElementwiseDefinition &operation, const binding::TypeRef &type) {
+    if (elementwiseType(type)) return true;
+    const auto scalar = tensorShapeResultType(type, 0);
+    if (!scalar) return false;
+    if (operation.catalog == "array.tensor.abs" || operation.catalog == "array.tensor.sign")
+        return scalar->name != "bool";
+    if (operation.catalog == "array.tensor.neg")
+        return scalar->name == "i8" || scalar->name == "i16" || scalar->name == "i32" || scalar->name == "i64" ||
+               scalar->name == "f16" || scalar->name == "bf16";
+    if (operation.catalog == "array.tensor.relu")
+        return scalar->name == "i8" || scalar->name == "i16" || scalar->name == "i32" || scalar->name == "i64" ||
+               compactTensorFloat(scalar->name);
+    if (operation.catalog == "array.tensor.prelu")
+        return scalar->name == "f16" || scalar->name == "bf16" || scalar->name == "i32" ||
+               scalar->name == "i64" || scalar->name == "u32" || scalar->name == "u64";
+    return (!operation.parameter || operation.catalog == "array.tensor.elu" ||
+            operation.catalog == "array.tensor.thresholdedrelu") && compactTensorFloat(scalar->name);
+}
+bool elementwiseParameter(const ElementwiseDefinition &operation, const binding::TypeRef &data,
+                          const binding::TypeRef &parameter) {
+    using binding::TypeRef;
+    const auto scalar = tensorShapeResultType(data, 0);
+    if (operation.catalog == "array.tensor.elu" && scalar && compactTensorFloat(scalar->name))
+        return binding::fullTypeEqual(parameter, TypeRef::primitive("f32"));
+    const auto joined = tensorBinaryResultType(data, parameter);
+    return joined && binding::fullTypeEqual(*joined, data);
+}
+std::optional<binding::TypeRef> tensorPoolPort(const TensorPoolDefinition &def,std::string_view port,
+                                             const binding::TypeRef &data,const binding::TypeRef &connectedType) {
     using binding::TypeRef;
     const auto integer=TypeRef::primitive("i64");
-    if (def.lp && port=="p") return integer;
+    if (def.lp && port=="p") {
+        const auto real=binding::TypeRef::primitive("f64");
+        return binding::fullTypeEqual(connectedType,real) ? real : integer;
+    }
     if (!def.global) {
         if (port=="kernel_shape" || port=="strides" || port=="dilations" || port=="pads") return TypeRef::array(integer,1);
         if (port=="padding_mode" || port=="ceil_mode" || (def.indices && port=="storage_order") ||
@@ -42,20 +73,21 @@ std::optional<binding::TypeRef> tensorPoolPort(const TensorPoolDefinition &def,s
     if (data.kind!=binding::TypeKind::Array || data.children.size()!=1 || data.rank<3 || data.rank>16) return {};
     const auto &leaf=data.children.front().name;
     if (leaf!="f32" && leaf!="f64" && !(def.indices && (leaf=="i8" || leaf=="u8")) &&
-        !(def.lp && (leaf=="f16" || leaf=="bf16"))) return {};
+        !compactTensorFloat(leaf)) return {};
     if (!binding::fullTypeEqual(data,TypeRef::array(TypeRef::primitive(leaf),data.rank))) return {};
     if (port=="data" || port=="result") return data;
     if (port=="indices" && def.indices) return TypeRef::array(integer,data.rank);
     return {};
 }
-std::optional<binding::TypeRef> tensorConvPortType(std::string_view port,const binding::TypeRef &data) {
+std::optional<binding::TypeRef> tensorConvPortType(std::string_view port,const binding::TypeRef &data,bool transpose) {
     using binding::TypeRef;
     const auto i64=TypeRef::primitive("i64");
     if (port=="group" || port=="padding_mode") return i64;
-    if (port=="strides" || port=="dilations" || port=="pads") return TypeRef::array(i64,1);
+    if (port=="strides" || port=="dilations" || port=="pads" || port=="kernel_shape" ||
+        (transpose && (port=="output_padding" || port=="output_shape"))) return TypeRef::array(i64,1);
     if (data.kind!=binding::TypeKind::Array || data.children.size()!=1 || data.rank<3 || data.rank>16) return {};
     const auto &element=data.children.front();
-    if (element.name!="f32" && element.name!="f64") return {};
+    if (element.name!="f32" && element.name!="f64" && !compactTensorFloat(element.name)) return {};
     const auto leaf=TypeRef::primitive(element.name);
     const auto type=TypeRef::array(leaf,data.rank);
     if (!binding::fullTypeEqual(type,data)) return {};
@@ -63,31 +95,33 @@ std::optional<binding::TypeRef> tensorConvPortType(std::string_view port,const b
     if (port=="bias") return TypeRef::array(leaf,1);
     return {};
 }
-std::optional<binding::TypeRef> tensorShapeResultType(const binding::TypeRef &data, unsigned rank) {
+static std::optional<binding::TypeRef> tensorRankResultType(
+    const binding::TypeRef &data, unsigned rank, bool allowViewLeaf) {
     if (rank > 16) return {};
     const auto &element = data.kind == binding::TypeKind::Array && data.children.size() == 1
         ? data.children.front() : data;
     if (element.kind != binding::TypeKind::Primitive) return {};
-    if (element.name != "bool" && (!leaf(data) || numeric::physicalType(element.name).bits < 8)) return {};
+    const bool transportedLeaf = allowViewLeaf && !tensorTransportLeaf(data).empty();
+    if (element.name != "bool" && !transportedLeaf &&
+        !compactTensorFloat(element.name) &&
+        (!leaf(data) || numeric::physicalType(element.name).bits < 8)) return {};
     const auto scalar = binding::TypeRef::primitive(element.name);
     if (data.kind == binding::TypeKind::Array && (data.rank == 0 || data.rank > 16)) return {};
     const auto expected = data.kind == binding::TypeKind::Array ? binding::TypeRef::array(scalar,data.rank) : scalar;
     if (!binding::fullTypeEqual(expected,data)) return {};
     return rank ? binding::TypeRef::array(scalar,rank) : scalar;
 }
+std::optional<binding::TypeRef> tensorShapeResultType(const binding::TypeRef &data, unsigned rank) {
+    return tensorRankResultType(data,rank,false);
+}
+std::optional<binding::TypeRef> tensorViewResultType(const binding::TypeRef &data, unsigned rank) {
+    return tensorRankResultType(data,rank,true);
+}
 std::optional<binding::TypeRef> tensorBinaryResultType(const binding::TypeRef &left, const binding::TypeRef &right) {
-    const auto *a = leaf(left);
-    const auto *b = leaf(right);
-    if (!a || !b || a->name != b->name || numeric::physicalType(a->name).bits < 8)
-        return std::nullopt;
-    const auto scalar = binding::TypeRef::primitive(a->name);
-    const auto exact = [&](const binding::TypeRef &t) {
-        return binding::fullTypeEqual(t, t.kind == binding::TypeKind::Array ? binding::TypeRef::array(scalar, t.rank) : scalar);
-    };
-    if (!exact(left) || !exact(right)) return std::nullopt;
-    const auto rank = std::max(left.kind == binding::TypeKind::Array ? left.rank : 0U,
-                               right.kind == binding::TypeKind::Array ? right.rank : 0U);
-    return rank ? binding::TypeRef::array(scalar, rank) : scalar;
+    const auto a = tensorShapeResultType(left,0);
+    const auto b = tensorShapeResultType(right,0);
+    if (!a || !b || a->name == "bool" || !binding::fullTypeEqual(*a,*b)) return {};
+    return tensorShapeResultType(left,std::max(left.rank,right.rank));
 }
 std::string_view canonicalNumericConversionTarget(std::string_view id) noexcept {
     // Source/type validation also links without the execution service. Share
@@ -156,6 +190,30 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
     const auto refuse=[&](std::string_view why,std::string_view port={}) {if(message)*message=why;if(at)*at=port;return false;};
     try {
         if (const auto *op=tensorMath(id)) {
+            if (op->catalog == "array.tensor.optional-get") {
+                const CanonicalNumericAggregatePort *data{}, *result{};
+                for (const auto &port : ports) {
+                    if (port.input && port.connected && port.id == "data" && !data) data = &port;
+                    else if (!port.input && port.id == "result" && !result) result = &port;
+                    else return refuse("Unexpected Optional Get Element port.", port.id);
+                }
+                if (!data || !result) return refuse("Optional Get Element needs a connected input and a typed result.");
+                const auto *payload = optionalPayloadType(data->type);
+                return (payload && binding::fullTypeEqual(*payload, result->type)) ||
+                    refuse("Optional Get Element must preserve the exact payload type.", "result");
+            }
+            if (op->catalog == "array.tensor.optional-has") {
+                const CanonicalNumericAggregatePort *data{}, *result{};
+                for (const auto &port : ports) {
+                    if (port.input && port.id == "data" && !data) data = &port;
+                    else if (!port.input && port.id == "result" && !result) result = &port;
+                    else return refuse("Unexpected Optional Has Element port.", port.id);
+                }
+                if (!result || !binding::fullTypeEqual(result->type, binding::TypeRef::primitive("bool")))
+                    return refuse("Optional Has Element needs a scalar Boolean result.", "result");
+                return !data || !data->connected || optionalPayloadType(data->type) ||
+                    refuse("Optional Has Element needs a native tensor, sequence, or Optional of either.", "data");
+            }
             if (const auto *spec = selectionRule::find(op->catalog)) {
                 selectionRule::Types inputs;
                 selectionRule::Types outputs;
@@ -167,12 +225,12 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
                         return refuse("Unknown or duplicate selection terminal.", p.id);
                     if (descriptor->type != "T:any" && p.type.canonical() != descriptor->type)
                         return refuse("Invalid selection terminal type.", p.id);
-                    selectionRule::Operand type{castLeaf(p.type), static_cast<unsigned>(p.type.rank)};
+                    selectionRule::Operand type{tensorTransportLeaf(p.type), static_cast<unsigned>(p.type.rank)};
                     if (p.input) inputs.emplace(p.id, std::move(type));
                     else if (p.id == "result" || descriptor->type == "T:any")
                         outputs.emplace(p.id, std::move(type));
                 }
-                if (selectionRule::isRecurrent(spec->kind) ? outputs.empty() : !outputs.contains("result"))
+                if (selectionRule::hasIndependentResults(spec->kind) ? outputs.empty() : !outputs.contains("result"))
                     return refuse("Missing selection result.", "result");
                 for (const auto &[id, output] : outputs) {
                     if (output != selectionRule::infer(*spec, inputs, id, output.rank))
@@ -191,7 +249,7 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
                         return refuse("Unknown or duplicate geometry terminal.", p.id);
                     if (descriptor->type != "T:any" && p.type.canonical() != descriptor->type)
                         return refuse("Invalid geometry terminal type.", p.id);
-                    geometryRule::Operand type{castLeaf(p.type), static_cast<unsigned>(p.type.rank)};
+                    geometryRule::Operand type{tensorTransportLeaf(p.type), static_cast<unsigned>(p.type.rank)};
                     if (p.input) inputs.emplace(p.id, std::move(type));
                     else if (p.id == "result") output = std::move(type);
                 }
@@ -234,7 +292,7 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
                         if (p.type.canonical() != descriptor->type)
                             return refuse("Invalid resampling setting type.", p.id);
                     } else {
-                        resamplingRule::Operand type{castLeaf(p.type), static_cast<unsigned>(p.type.rank)};
+                        resamplingRule::Operand type{tensorTransportLeaf(p.type), static_cast<unsigned>(p.type.rank)};
                         if (p.input) inputs.emplace(p.id, std::move(type));
                         else output = std::move(type);
                     }
@@ -292,7 +350,7 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
                     (spec->scatter() && !types.contains("updates"))) return refuse("Missing indexed tensor operand.","data");
                 const auto& d=*types.at("data");const auto& ix=*types.at("indices");
                 for (const auto& [id,t]:types)
-                    if ((spec->operand(id) || spec->result(id)) && !spec->valid(id,castLeaf(d),d.rank,ix.rank,castLeaf(*t),t->rank))
+                    if ((spec->operand(id) || spec->result(id)) && !spec->valid(id,tensorTransportLeaf(d),d.rank,ix.rank,tensorTransportLeaf(*t),t->rank))
                         return refuse("Incompatible tensor element type or index rank.",id);
                 return true;
             }
@@ -311,10 +369,10 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
                 if (!types.contains("result")) return refuse("Missing result terminal.","result");
                 const auto& data=*types.at("data");
                 const auto leaf=castLeaf(data);
-                if (leaf!="f32" || data.rank<2) return refuse("Unsupported element type.","data");
                 for (const auto& [id,t]:types) {
                     if (!spec->operand(id) && !spec->result(id)) continue;
-                    if (!spec->valid(id,castLeaf(*t),data.rank,t->rank)) return refuse("Incompatible tensor type or rank.",id);
+                    if (!spec->valid(id,leaf,data.rank,castLeaf(*t),t->rank))
+                        return refuse("Incompatible loss tensor type or rank.",id);
                 }
                 return true;
             }
@@ -334,9 +392,11 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
                 const auto& data=*types.at("data");
                 const auto leaf=castLeaf(data);
                 if (!spec->accepts(leaf)) return refuse("Unsupported element type.","data");
+                const auto scale=types.contains("scale") ? castLeaf(*types.at("scale")) : leaf;
                 for (const auto& [id,t]:types) {
                     if (!spec->operand(id) && !spec->result(id)) continue;
-                    if (castLeaf(*t)!=leaf || !spec->rank(id,data.rank,t->rank)) return refuse("Incompatible tensor type or rank.",id);
+                    if (!spec->acceptsPort(id,leaf,scale,castLeaf(*t)) || !spec->rank(id,data.rank,t->rank))
+                        return refuse("Incompatible tensor type or rank.",id);
                 }
                 return true;
             }
@@ -375,7 +435,7 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
                     (!spec->second().empty() && !types.contains(std::string(spec->second()))) ||
                     (spec->result("indices") && !types.contains("indices"))) return refuse("Missing axis terminal.","data");
                 const auto& data=*types.at("data");
-                const auto leaf=castLeaf(data);
+                const auto leaf=axisDataLeaf(*spec,data);
                 if (!spec->accepts(leaf,data.rank)) return refuse("Unsupported data type or rank.","data");
                 const auto rank=types.at("result")->rank;
                 if (!spec->resultRank(data.rank,rank,types.contains("keepdims"))) return refuse("Invalid result rank.","result");
@@ -396,7 +456,7 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
                 }
                 if (!types.contains("data") || !types.contains("result")) return refuse("Missing data or result.","data");
                 const auto& data=*types.at("data");
-                auto leaf=castLeaf(data);
+                auto leaf=tensorTransportLeaf(data);
                 if (spec->kind==predicate::Kind::Identity && leaf.empty()) {
                     if (const auto element=sequenceLeaf(data)) leaf=element->canonical();
                 }
@@ -408,7 +468,7 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
                 auto rank=data.rank;
                 for (const auto id:{"other","condition"}) {
                     if (!spec->operand(id)) continue;
-                    if (!types.contains(id) || castLeaf(*types.at(id))!=(std::string_view(id)=="condition"?"bool":leaf)) return refuse("Invalid operand.",id);
+                    if (!types.contains(id) || tensorTransportLeaf(*types.at(id))!=(std::string_view(id)=="condition"?"bool":leaf)) return refuse("Invalid operand.",id);
                     rank=(std::max)(rank,types.at(id)->rank);
                 }
                 if (!binding::fullTypeEqual(*types.at("result"),textResultType(spec->booleanResult?"bool":leaf,rank))) return refuse("Incompatible result.","result");
@@ -429,7 +489,8 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
                 const auto& data=*types.at(operand);
                 const auto& result=*types.at("result");
                 const auto i64=binding::TypeRef::primitive("i64");
-                if (castLeaf(data).empty() || castLeaf(result).empty()) return refuse("Unsupported tensor type.",operand);
+                if ((!fill && !eye ? tensorTransportLeaf(data) : castLeaf(data)).empty() || castLeaf(result).empty())
+                    return refuse("Unsupported tensor type.",operand);
                 if (fill && !binding::fullTypeEqual(data,binding::TypeRef::array(i64,1))) return refuse("Expected an I64 shape vector.",operand);
                 if (eye && (data.rank!=2 || result.rank!=2 || !creationNumeric(data))) return refuse("Expected a numeric matrix.",operand);
                 std::string leaf=fill?"f32":castLeaf(data);
@@ -483,7 +544,7 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
                 for (const auto &[name,type]:types) {
                     auto expected=geometrySetting(op->catalog,name);
                     if (name=="data" || name=="result" || (conv && name=="weights")) expected=*data;
-                    if (conv && name=="bias") expected=tensorConvPortType(name,*data);
+                    if (conv && name=="bias") expected=tensorConvPortType(name,*data,true);
                     if (!expected || !binding::fullTypeEqual(*expected,*type)) return refuse("Incompatible geometry operand.",name);
                 }
                 return true;
@@ -505,6 +566,21 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
                     (target && castLeaf(*target)!=castLeaf(*result))) return refuse("Inconsistent cast source, target or result.");
                 return true;
             }
+
+            if (op->catalog == "array.tensor.image-decoder") {
+                std::set<std::string> seen;
+                for (const auto &p : ports) {
+                    if (p.input && !p.connected) continue;
+                    const auto *expected = p.input && p.id == "encoded_stream" ? "array<u8>" :
+                        p.input && p.id == "pixel_format" ? "string" :
+                        !p.input && p.id == "result" ? "array<u8,rank=3>" : nullptr;
+                    if (!expected || p.type.canonical() != expected || !seen.insert(p.id).second)
+                        return refuse("Invalid ImageDecoder port.", p.id);
+                }
+                if (!seen.contains("encoded_stream") || !seen.contains("result"))
+                    return refuse("ImageDecoder requires a U8 stream and a rank-three result.");
+                return true;
+            }
             if (tensorTextOp(op->catalog)) {
                 std::map<std::string,const binding::TypeRef *> in,out;
                 for (const auto &p:ports) {
@@ -516,14 +592,17 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
                 const bool normal=op->catalog=="array.tensor.string-normalize", split=op->catalog=="array.tensor.string-split";
                 if (normal && (rank<1 || rank>2)) return refuse("Expected rank one or two.");
                 if (split && rank>=16) return refuse("The split result requires another dimension.");
-                if (!normal && !split) {
+                const bool regex=op->catalog=="array.tensor.regex-full-match";
+                const bool concat=!normal && !split && !regex;
+                if (regex && !in.contains("pattern")) return refuse("Expected a RE2 pattern.","pattern");
+                if (concat) {
                     if (!in.contains("other") || !textTensor(*in.at("other"))) return refuse("Expected two text operands.");
                     rank=(std::max)(rank,static_cast<unsigned>(in.at("other")->rank));
                 }
                 for (const auto &[id,t]:in) {
-                    if (id=="data" || (!normal && !split && id=="other")) continue;
+                    if (id=="data" || (concat && id=="other")) continue;
                     std::string expected;
-                    if ((normal && (id=="action" || id=="locale")) || (split && id=="delimiter")) expected="string";
+                    if ((normal && (id=="action" || id=="locale")) || (split && id=="delimiter") || (regex && id=="pattern")) expected="string";
                     else if (normal && id=="stopwords") expected="array<string>";
                     else if (normal && id=="case_sensitive") expected="bool";
                     else if (split && id=="maxsplit") expected="i64";
@@ -531,7 +610,8 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
                 }
                 for (const auto &[id,t]:out) {
                     bool count=split && id=="lengths";
-                    if ((!count && id!="result") || t->canonical()!=textResultType(count?"i64":"string",rank+(split && !count)).canonical())
+                    const auto leaf=regex ? "bool" : count ? "i64" : "string";
+                    if ((!count && id!="result") || t->canonical()!=textResultType(leaf,rank+(split && !count)).canonical())
                         return refuse("Incorrect text result type or rank.",id);
                 }
                 return true;
@@ -586,13 +666,13 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
                     } else return refuse("Unknown or missing matrix operand.",p.id);
                 }
                 if (!a || !b || !y || !a->type.rank || !b->type.rank ||
-                    (gemm && (a->type.rank!=2 || b->type.rank!=2))) return refuse("Matrix operand rank is invalid.");
+                    (gemm && b->type.rank!=2)) return refuse("Matrix operand rank is invalid.");
                 auto leaf=tensorShapeResultType(a->type,0);
                 if (!leaf || !tensorMathLeaf(op->catalog,leaf->name)) return refuse("Unsupported matrix element type.");
                 const auto check=[&](const CanonicalNumericAggregatePort &p,unsigned rank) {
                     auto t=tensorShapeResultType(a->type,rank);return t && binding::fullTypeEqual(*t,p.type);
                 };
-                if (!check(*b,b->type.rank) || (c && (c->type.rank>2 || !check(*c,c->type.rank))) ||
+                if (!check(*b,b->type.rank) || (c && (c->type.rank>y->type.rank || !check(*c,c->type.rank))) ||
                     !check(*y,tensorProductRank(a->type.rank,b->type.rank))) return refuse("Inconsistent matrix signature.");
                 return true;
             }
@@ -672,7 +752,8 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
             }
             for (const auto *p:outputs) {
                 const auto rank=p->type.rank;
-                const auto expected=tensorShapeResultType(data->type,rank);
+                const auto expected = op->catalog == "array.tensor.transpose" && !tensorTransportLeaf(data->type).empty()
+                    ? std::optional{data->type} : tensorViewResultType(data->type, rank);
                 if (!expected || !binding::fullTypeEqual(*expected,p->type)) return refuse("Transformation must preserve the element type.",p->id);
                 if ((op->catalog=="array.tensor.flatten" && rank!=2) ||
                     ((op->catalog=="array.tensor.transpose" || op->catalog=="array.tensor.concat" || op->catalog=="array.tensor.split") && rank!=data->type.rank) ||
@@ -691,8 +772,12 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
                 else if (p.id=="flatten_tail" && p.input && p.type.canonical()=="i64" && !flatten) flatten=true;
                 else return refuse("Unexpected or duplicate normalization connector.",p.id);
             }
-            if (!data || !result || !data->type.rank || !elementwiseType(data->type) || !binding::fullTypeEqual(data->type,result->type))
+            if (!data || !result || !data->type.rank || !binding::fullTypeEqual(data->type,result->type))
                 return refuse("Normalization requires matching floating array connectors.");
+            const auto leaf = tensorShapeResultType(data->type,0);
+            const bool compact = leaf && compactTensorFloat(leaf->name);
+            if (!compact && !elementwiseType(data->type))
+                return refuse("Unsupported normalization element type.","data");
             return true;
         }
         if (const auto *op=tensorPadBatch(id)) {
@@ -702,10 +787,19 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
             };
             const auto *x=port("data"),*y=port("result");
             if (!x || !y || !binding::fullTypeEqual(x->type,y->type)) return refuse("Input and result types must agree.");
-            if (!tensorShapeResultType(x->type,x->type.rank)) return refuse("Invalid dense input tensor.");
+            const auto padLeaf = op->pad ? tensorTransportLeaf(x->type) : std::string{};
+            if (op->pad ? padLeaf.empty() || !binding::fullTypeEqual(x->type, textResultType(padLeaf, x->type.rank))
+                        : !tensorShapeResultType(x->type, x->type.rank))
+                return refuse("Invalid dense input tensor.");
             if (op->pad && !port("pads")) return refuse("Pad requires its pads input.");
+            const auto batchFloatArray = [](const binding::TypeRef &type) {
+                if (!type.rank) return false;
+                if (elementwiseType(type)) return true;
+                const auto element = tensorShapeResultType(type, 0);
+                return element && (element->name == "f16" || element->name == "bf16");
+            };
             if (!op->pad) {
-                if (!x->type.rank || !elementwiseType(x->type)) return refuse("Batch normalization requires a floating array.");
+                if (!batchFloatArray(x->type)) return refuse("Batch normalization requires a floating array.");
                 for (auto k:{"scale","bias","mean","variance"}) if (!port(k)) return refuse("Missing batch normalization input.",k);
                 if (!binding::fullTypeEqual(port("scale")->type,port("bias")->type) || !binding::fullTypeEqual(port("mean")->type,port("variance")->type))
                     return refuse("Scale/bias and mean/variance require matched type pairs.");
@@ -721,12 +815,12 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
                     if (k=="pads" && type=="array<i64>") continue;
                     if (k=="axes" && (type=="array<i32>" || type=="array<i64>")) continue;
                     if (k=="mode" && type=="i64") continue;
-                    auto scalar=tensorShapeResultType(x->type,0);
-                    if (k=="fill" && scalar && binding::fullTypeEqual(*scalar,p->type)) continue;
+                    if (k=="fill" && p->type.rank <= 1 &&
+                        binding::fullTypeEqual(textResultType(padLeaf, p->type.rank), p->type)) continue;
                 } else {
                     if ((k=="epsilon" || k=="momentum") && type=="f64") continue;
                     if ((k=="training" || k=="spatial") && type=="i64") continue;
-                    if (padBatchRequired(*op,k) && p->type.rank && elementwiseType(p->type)) continue;
+                    if (padBatchRequired(*op,k) && batchFloatArray(p->type)) continue;
                     if (output && binding::fullTypeEqual(port(k=="running_mean" || k=="saved_mean"?"mean":"variance")->type,p->type)) continue;
                 }
                 return refuse("Unexpected connector or type.",k);
@@ -741,11 +835,10 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
                 else if (!p.input && p.id=="result" && !out) out=&p;
                 else return refuse("Unexpected or duplicate elementwise port.",p.id);
             }
-            if (!data || !out || op->parameter!=bool(param) || !elementwiseType(data->type) || !binding::fullTypeEqual(data->type,out->type))
+            if (!data || !out || op->parameter!=bool(param) || !elementwiseType(*op,data->type) || !binding::fullTypeEqual(data->type,out->type))
                 return refuse("Elementwise data and result must agree.");
             if (!param) return true;
-            const auto joined=tensorBinaryResultType(data->type,param->type);
-            return (joined && binding::fullTypeEqual(*joined,data->type)) || refuse("Invalid elementwise parameter.");
+            return elementwiseParameter(*op,data->type,param->type) || refuse("Invalid elementwise parameter.");
         }
         if (const auto *pool=tensorPool(id)) {
             const auto data=std::find_if(ports.begin(),ports.end(),[](const auto &p){return p.id=="data" && p.input && p.connected;});
@@ -753,7 +846,7 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
             bool kernel=pool->global, result=false;
             for (auto it=ports.begin(); it!=ports.end(); ++it) {
                 if (std::any_of(ports.begin(),it,[&](const auto &p){return p.id==it->id;})) return refuse("Duplicate pooling connector.",it->id);
-                const auto type=tensorPoolPort(*pool,it->id,data->type);
+                const auto type=tensorPoolPort(*pool,it->id,data->type,it->type);
                 if (!type || it->input==(it->id=="result" || it->id=="indices") || !binding::fullTypeEqual(*type,it->type))
                     return refuse("Invalid pooling connector.",it->id);
                 if (it->id=="kernel_shape") kernel=it->connected;
@@ -788,7 +881,7 @@ bool canonicalNumericAggregateSignatureValid(std::string_view id,std::span<const
             if (!binding::fullTypeEqual(parameter->type,binding::TypeRef::array(binding::TypeRef::primitive("i64"),1)))
                 return refuse("Shape and axes require a vector of I64.",shape->parameter);
             const unsigned rank = result->type.kind==binding::TypeKind::Array ? result->type.rank : 0U;
-            const auto target=tensorShapeResultType(data->type,rank);
+            const auto target=tensorViewResultType(data->type,rank);
             if (!target || !binding::fullTypeEqual(*target,result->type) ||
                 (shape->parameter=="axes" && data->type.kind==binding::TypeKind::Array && data->type.rank>rank))
                 return refuse("Invalid leaf or rank on tensor shape result.","result");

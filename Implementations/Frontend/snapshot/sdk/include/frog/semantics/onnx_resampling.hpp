@@ -20,7 +20,7 @@ struct Port {
 };
 inline constexpr Port resizePorts[]{
     {"data", "T:any", true, false},
-    {"roi", "array<f32>", false, false},
+    {"roi", "T:any", false, false},
     {"scales", "array<f32>", false, false},
     {"sizes", "array<i64>", false, false},
     {"axes", "array<i64>", false, false},
@@ -78,9 +78,29 @@ inline bool supported(const Operand &operand) {
             format->type == Type::f16 || format->type == Type::bf16);
 }
 
+inline bool integerSignal(std::string_view leaf) {
+    using numeric_cast::Encoding;
+    const auto *format = numeric_cast::find(leaf);
+    return format && format->width >= 8 &&
+           (format->encoding == Encoding::signedInt || format->encoding == Encoding::unsignedInt);
+}
+
+inline bool typedNearest(std::string_view leaf) {
+    return leaf == "bool" || leaf == "string" || integerSignal(leaf);
+}
+
+inline bool validRoi(std::string_view leaf, unsigned rank) {
+    return rank == 1 && (leaf == "f16" || leaf == "f32" || leaf == "f64");
+}
+
 inline std::optional<Operand> infer(const Spec &spec, const Types &args) {
+    if (const auto roi = args.find("roi"); roi != args.end() &&
+        (spec.grid || !validRoi(roi->second.leaf, roi->second.rank)))
+        return {};
     const auto signal = args.find("data");
-    if (signal == args.end() || signal->second.rank < (spec.grid ? 3u : 1u) || !supported(signal->second))
+    if (signal == args.end() || signal->second.rank < (spec.grid ? 3u : 1u) ||
+        signal->second.rank > 16 ||
+        (!supported(signal->second) && signal->second.leaf != "c32" && signal->second.leaf != "c64" && !typedNearest(signal->second.leaf)))
         return {};
     if (spec.grid) {
         const auto grid = args.find("grid");

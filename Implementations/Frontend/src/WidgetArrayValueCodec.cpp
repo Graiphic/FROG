@@ -29,10 +29,23 @@ std::optional<ArrayElementValue> prepareArrayElementValueFromWidget(
             return index == (std::numeric_limits<std::uint32_t>::max)();
         })) return std::nullopt;
     const bool dropdown = isStringDropdownWidget(elementWidget);
-    if (!isClusterWidget(elementWidget) && elementWidget.valueType != "variant" && !dropdown && !isReferenceWidget(elementWidget)&&!elementWidget.collection)
-        return prepareArrayScalarElementValue(array, indices, elementWidget);
     const auto &prototype = *state->elementTemplate;
-    if (!(isClusterWidget(prototype) || prototype.valueType == "variant" ||
+    const bool fixedPointValue = elementWidget.valueType == "fxp" && prototype.valueType == "fxp" &&
+        isNumericWidget(elementWidget) && isNumericWidget(prototype);
+    const bool aggregate = isClusterWidget(elementWidget) || elementWidget.valueType == "variant" || dropdown ||
+        isReferenceWidget(elementWidget) || elementWidget.collection;
+    if (!aggregate && !fixedPointValue)
+        return prepareArrayScalarElementValue(array, indices, elementWidget);
+    const auto old = state->elements.findByKey(indices);
+    // A Number cell inherits the overflow state of its template. Use the
+    // existing value-only profile when the cell owns a different state or
+    // already uses that profile.
+    const bool storedFixedPointValue = fixedPointValue &&
+        (prototype.numericFixedPointOverflow != elementWidget.numericFixedPointOverflow ||
+         (old != state->elements.end() && old->defined && old->kind == ArrayElementValueKind::Widget));
+    if (!aggregate && !storedFixedPointValue)
+        return prepareArrayScalarElementValue(array, indices, elementWidget);
+    if (!(isClusterWidget(prototype) || prototype.valueType == "variant" || storedFixedPointValue ||
           (dropdown && isStringDropdownWidget(prototype)) ||
           (elementWidget.collection&&prototype.collection) ||
           (isReferenceWidget(elementWidget) && isReferenceWidget(prototype))) ||
@@ -47,7 +60,6 @@ std::optional<ArrayElementValue> prepareArrayElementValueFromWidget(
     // A no-op must not normalize a genuine old full-widget cell into a new
     // compact spelling. Compare its resolved value with the same existing
     // private value codec, then retain the original bytes when values match.
-    const auto old = state->elements.findByKey(indices);
     if (dropdown && old!=state->elements.end() && old->defined && old->kind==ArrayElementValueKind::String) {
         // A historical String cell has no independent selected-key payload.
         // Preserve its bytes on a true no-op; a changed key needs the existing

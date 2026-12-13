@@ -1,6 +1,7 @@
 #include "FrogDocumentArrayStorage.hpp"
 #include "FrogDocumentEncoding.hpp"
 #include "FrogDocumentJsonValue.hpp"
+#include "FrogDocumentIntegerLexeme.hpp"
 #include "FrogDocumentZstdCodec.hpp"
 #include "frog_native_engine/ArrayCapacity.hpp"
 #include "frog_native_engine/BindingType.hpp"
@@ -457,6 +458,112 @@ bool decodeDiagramArrayStorage(const Json &configuration, DiagramArrayValues &ou
     out.swap(prepared);
     return true;
 }
+std::optional<std::string> encodeDenseNumericWidgetElements(const ArrayContainerState &array,
+    std::string_view type, ArrayStorageWriteContext &context) {
+    const auto count=array.elements.size();
+    if(context.mode==FrogArrayStorageMode::Readable || count<minimumDenseNumericWidgetCells ||
+       !DiagramArrayValues::numericWordBytes(type) || array.rank!=array.shape.size() ||
+       checkedArrayElementCount(array.shape)!=count)
+        return std::nullopt;
+    DiagramArrayValues cells;
+    if(!cells.resizeNumeric(count,type))return std::nullopt;
+    const bool real=type=="f32"||type=="f64";
+    std::vector<std::uint32_t> coordinates(array.rank);
+    const auto advance=[&] {
+        for(auto axis=array.rank;axis>0;) {
+            --axis;
+            if(++coordinates[axis]<array.shape[axis])return;
+            coordinates[axis]=0;
+        }
+    };
+    for(std::size_t ordinal=0;ordinal<count;++ordinal) {
+        if((ordinal&16383U)==0)source::pollJsonReadCheckpoint();
+        const auto &cell=array.elements[ordinal];
+        if(cell.kind!=ArrayElementValueKind::Number||!cell.enabled||!cell.defined||cell.indices!=coordinates)
+            return std::nullopt;
+        const auto bits=DiagramArrayValues::numericWordFromToken(type,cell.displayValue);
+        if(!bits || (real && !(type=="f32"?
+            std::isfinite(std::bit_cast<float>(static_cast<std::uint32_t>(*bits))):
+            std::isfinite(std::bit_cast<double>(*bits)))))return std::nullopt;
+        cells.replaceAt(ordinal,cell.displayValue);
+        advance();
+    }
+    return encodeNumericWords(cells,type,context);
+}
+
+bool hasDenseNumericWidgetElements(const Json &properties) {
+    const auto *elements=objectField(properties,"elements");
+    return elements&&elements->type==Json::Type::Object&&
+        isNumericWordArrayProfile(jsonStringField(*elements,"encoding").value_or(""));
+}
+
+std::optional<Json> projectDenseNumericWidgetValue(const Json &snapshot) {
+    const auto *widget=privateWidgetValueObject(snapshot);
+    const auto *props=widget?objectField(*widget,"props"):nullptr;
+    if(!props || !hasDenseNumericWidgetElements(*props))return std::nullopt;
+    const auto *shape=objectField(*props,"dimensions.shape");
+    if(!shape || shape->type!=Json::Type::Array)return std::nullopt;
+    Json value;
+    value.type=Json::Type::Object;
+    value.object={{"shape",*shape},{std::string(composedNumericArrayField),*props->member("elements")}};
+    return value;
+}
+
+bool decodeDenseNumericWidgetElements(const Json &properties,std::string_view type,
+    std::vector<ArrayElementValue> &out,std::string &error) {
+    const auto *rank=properties.member("dimensions.rank"),*shape=properties.member("dimensions.shape");
+    const auto *payload=properties.member("elements");
+    if(!rank||!shape||!payload||shape->type!=Json::Type::Array||shape->array.empty()||shape->array.size()>16||
+       !hasDenseNumericWidgetElements(properties)) {
+        error="FROG array storage: dense widget cells require a rank and explicit extents.";
+        return false;
+    }
+    Json configuration;
+    configuration.type=Json::Type::Object;
+    configuration.object={{"rank",*rank},{"shape",*shape},{"values",*payload}};
+    std::vector<std::uint32_t> extents;
+    for(const auto &extent:shape->array) {
+        std::uint32_t length=0;
+        if(!exactU32(&extent,length)||!length) {
+            error="FROG array storage: invalid dense widget extent.";
+            return false;
+        }
+        extents.push_back(length);
+    }
+    std::uint32_t rankValue=0;
+    const auto count=checkedArrayElementCount(extents);
+    if(!exactU32(rank,rankValue)||rankValue!=extents.size()||!count||
+       !arrayAllocationFits(*count,sizeof(ArrayElementValue)+sizeof(std::uint32_t)*extents.size())) {
+        error="FROG array storage: dense widget shape exceeds the memory budget or disagrees with its rank.";
+        return false;
+    }
+    auto remainingText=kMaximumFrogDocumentBytes;
+    auto remainingWords=maximumDecodedNumericWordsBytes;
+    DiagramArrayValues cells;
+    if(!decodeDiagramArrayStorage(configuration,cells,type,remainingText,error,&remainingWords))return false;
+    std::vector<ArrayElementValue> prepared;
+    prepared.reserve(cells.size());
+    std::vector<std::uint32_t> coordinates(extents.size());
+    for(std::size_t ordinal=0;ordinal<cells.size();++ordinal) {
+        if((ordinal&16383U)==0)source::pollJsonReadCheckpoint();
+        auto spelling=cells[ordinal];
+        const auto bits=DiagramArrayValues::numericWordFromToken(type,spelling);
+        if(!bits || (type=="f32"&&!std::isfinite(std::bit_cast<float>(static_cast<std::uint32_t>(*bits)))) ||
+           (type=="f64"&&!std::isfinite(std::bit_cast<double>(*bits)))) {
+            error="FROG array storage: dense widget cells require finite values of their authored type.";
+            return false;
+        }
+        prepared.push_back({coordinates,std::move(spelling)});
+        for(auto axis=extents.size();axis>0;) {
+            --axis;
+            if(++coordinates[axis]<extents[axis])break;
+            coordinates[axis]=0;
+        }
+    }
+    out=std::move(prepared);
+    return true;
+}
+
 bool isPackedExecutionArrayEnvelope(const Json &configuration,std::string_view type) {
     const auto *payload=configuration.member("values");
     std::uint32_t rank=0;
@@ -642,6 +749,15 @@ static bool inflateArrayStorageImpl(Json &root, std::string &error, bool allowCo
                 if (arrayField && child.type == Json::Type::Object) {
                     if (!allowCompact) { error = "FROG compact arrays require private draft_revision 3."; return false; }
                     if (preserveDiagramCells && key == "values") continue;
+                    if (key == "elements" && hasDenseNumericWidgetElements(*value)) {
+                        std::uint32_t bytes=0;
+                        if(!u32(child,"decoded_bytes",bytes)||!bytes||bytes>remainingWords) {
+                            error="FROG array storage: dense widget cells exceed the aggregate decoded byte budget.";
+                            return false;
+                        }
+                        remainingWords-=bytes;
+                        continue;
+                    }
                     std::uint32_t count = 0;
                     std::uint32_t bytes = 0;
                     if (key == "values" && u32(child, "count", count) && count > kMaximumFrogJsonValueCount &&

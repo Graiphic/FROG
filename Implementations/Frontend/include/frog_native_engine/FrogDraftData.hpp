@@ -967,6 +967,10 @@ struct FrogMetadataProperties {
 
 // Host-facing launch and front-panel window policy. This is intentionally kept
 // separate from both language semantics and IDE-only authoring preferences.
+struct FrogShortcutMenu {
+    std::string mode,file,definition;
+    bool operator==(const FrogShortcutMenu &)const=default;
+};
 struct FrogHostProperties {
     int version = 1;
     std::string launchTrigger = "manual";
@@ -982,6 +986,12 @@ struct FrogHostProperties {
     bool verticalScrollbarVisible = true;
     bool horizontalScrollbarVisible = true;
     bool scrollToOrigin = false;
+    // Empty mode uses the host's default menu. A linked Custom menu is
+    // relative to the owning document; an unlinked Custom menu is embedded.
+    std::string menuMode;
+    std::string menuFile;
+    std::string menuDefinition;
+    std::map<std::string,FrogShortcutMenu> shortcutMenus;
 
     [[nodiscard]] bool operator==(const FrogHostProperties &) const noexcept = default;
 };

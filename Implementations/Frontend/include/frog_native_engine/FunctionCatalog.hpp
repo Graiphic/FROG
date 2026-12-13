@@ -28,7 +28,8 @@ enum class FunctionFamily {
     File,
     Synchronization,
     DialogUserInterface,
-    Collection
+    Collection,
+    Tensor
 };
 
 enum class FunctionPortDirection {
