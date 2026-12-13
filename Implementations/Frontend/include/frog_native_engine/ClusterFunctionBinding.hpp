@@ -22,7 +22,7 @@ namespace frog::native_engine {
 
 inline double clusterFunctionTextPointSize(const DiagramNode &node) {
     return normalizedDocumentTextPointSize(node.fontPointSizeUsesDefault?
-        .75*documentDefaultTextPointSize():node.fontPointSize);
+        diagramDefaultTextPointSize():node.fontPointSize);
 }
 inline double clusterFunctionRowPitch(const DiagramNode &node) {
     if(isClusterArrayStrip(node.type))return kClusterArrayStripRowHeight;

@@ -21,8 +21,8 @@ struct CanonicalIrDiagnostic {
 struct CanonicalIrLimits {
     std::size_t maximumIrBytes=16U*1024U*1024U;
     std::size_t maximumSourceBytes=8U*1024U*1024U;
-    std::size_t maximumNodes=1024;
-    std::size_t maximumEdges=4096;
+    std::size_t maximumNodes=8192;
+    std::size_t maximumEdges=8192;
     std::size_t maximumWidgets=1024;
     std::size_t maximumSourceIdBytes=1024;
     std::size_t maximumIrIdBytes=2112;

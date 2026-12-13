@@ -164,18 +164,9 @@ bool eventNotificationAllowsNewBinding(const EventNotificationSpec &event,EventS
     if(scope==EventSourceScope::Dynamic)return eventNotificationAllowsNewBinding(event);
     if(event.kind=="vi_activation")return eventNotificationAllowsNewBinding(event) &&
         scope==EventSourceScope::Application;
-    // NI Pane/notify Mouse Down, Mouse Up and Pane/filter Mouse Down?
-    // explicitly declare PaneRef plus Coords/Button/Mods/PlatMods (and
-    // Discard? for the filter). The private FROG logical coordinate/type
-    // mappings remain explicit; no NI integer width or binary ABI is inferred.
-    // Catalogue membership is wider than the verified source-specific payload.
-    // Preserve historical adaptations, but do not author another incomplete
-    // contract merely because this event has a verified Control definition.
-    return eventNotificationAllowsNewBinding(event) &&
-        !(event.sourceReference && ((scope==EventSourceScope::Pane &&
-            event.kind!="pane_resize" && event.kind!="mouse_move" &&
-            event.kind!="mouse_down" && event.kind!="mouse_down_filter" && event.kind!="mouse_up") ||
-            (scope==EventSourceScope::Vi && event.kind.starts_with("mouse_"))));
+    // The host uses logical coordinates in the rendered pane for every
+    // pointer route. The source reference is specific to the selected scope.
+    return eventNotificationAllowsNewBinding(event) && (event.sourceScopes & scopeBit(scope))!=0;
 }
 bool eventNotificationAllowsNewBinding(const EventNotificationSpec &event,const EventSourceSpec &source) noexcept {
     return eventNotificationAllowsNewBinding(event,source.scope==EventSourceScope::Dynamic?

@@ -82,6 +82,21 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
     std::optional<std::string_view> formatLiteral) {
     if (const auto *op=tensorMath(definition.catalogId)) {
         const auto connected=[&](std::string_view k){return std::find(wiredInputs.begin(),wiredInputs.end(),k)!=wiredInputs.end();};
+        if (op->catalog == "array.tensor.optional-get") {
+            if (!connected("data")) return unresolved();
+            auto source = input("data");
+            if (!source.resolution.accepted() || port == "data") return source;
+            if (port != "result") return unresolved();
+            if (const auto *payload = optionalPayloadType(source.resolution.type)) return known(*payload);
+            return invalid("Optional Get Element requires a supported tensor, sequence, or Optional of either.");
+        }
+        if (op->catalog == "array.tensor.optional-has") {
+            if (port == "result") return known(TypeRef::primitive("bool"));
+            if (port != "data" || !connected("data")) return unresolved();
+            auto source = input("data");
+            if (!source.resolution.accepted() || optionalPayloadType(source.resolution.type)) return source;
+            return invalid("Optional Has Element requires a supported tensor, sequence, or Optional of either.");
+        }
         if (tensorSequenceOp(op->catalog)) {
             auto action=op->catalog.substr(std::string_view("array.tensor.sequence-").size());
             if (port=="axis" || port=="keepdims" || port=="new_axis") return known(TypeRef::primitive("i64"));
@@ -91,6 +106,7 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
             auto src=input("data");
             if (!src.resolution.accepted()) return src;
             bool tensor=action=="empty" || action=="construct" || action=="split";
+            // An absent Optional uses a typed empty sequence as its payload.
             auto leaf=tensor?seqTensorElement(src.resolution.type):sequenceLeaf(src.resolution.type);
             if (!leaf) return invalid("Expected a sequence or tensor with a supported element type.");
             if (action=="length") return known(TypeRef::primitive("i64"));
@@ -104,9 +120,16 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
             }
             return node.reshapeArrayDimensions?known(TypeRef::array(*leaf,node.reshapeArrayDimensions)):known(*leaf);
         }
+
+        if (op->catalog == "array.tensor.image-decoder") {
+            if (port == "encoded_stream") return known(textResultType("u8", 1));
+            if (port == "pixel_format") return known(TypeRef::primitive("string"));
+            if (port == "result") return known(textResultType("u8", 3));
+            return unresolved();
+        }
         if (tensorTextOp(op->catalog)) {
             if (port=="case_sensitive") return known(TypeRef::primitive("bool"));
-            if (port=="locale" || port=="delimiter" || port=="action") return known(TypeRef::primitive("string"));
+            if (port=="locale" || port=="delimiter" || port=="action" || port=="pattern") return known(TypeRef::primitive("string"));
             if (port=="maxsplit") return known(TypeRef::primitive("i64"));
             if (port=="stopwords") return known(textResultType("string",1));
             if (port=="data" || port=="other") return connected(port)?input(port):unresolved();
@@ -129,7 +152,8 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
                 if (port=="lengths") return known(textResultType("i64",rank));
                 ++rank;
             }
-            return port=="result"?known(textResultType("string",rank)):unresolved();
+            const auto leaf=op->catalog=="array.tensor.regex-full-match" ? "bool" : "string";
+            return port=="result"?known(textResultType(leaf,rank)):unresolved();
         }
         if (tensorCast(op->catalog)) {
             if (port=="saturate") return known(TypeRef::primitive("bool"));
@@ -162,7 +186,7 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
             if (port=="result") return data;
             if (op->catalog=="array.tensor.conv-transpose") {
                 if (port=="weights") return data;
-                if (port=="bias") return known(*tensorConvPortType(port,data.resolution.type));
+                if (port=="bias") return known(*tensorConvPortType(port,data.resolution.type,true));
             }
             return unresolved();
         }
@@ -215,7 +239,7 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
             const auto data=input("data");
             if (!data.resolution.accepted()) return data;
             const auto& type=data.resolution.type;
-            auto leaf=castLeaf(type);
+            auto leaf=tensorTransportLeaf(type);
             if (spec->kind==predicate::Kind::Identity && leaf.empty()) {
                 if (const auto element=sequenceLeaf(type)) leaf=element->canonical();
             }
@@ -227,7 +251,7 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
                 if (!connected(id)) return unresolved();
                 const auto source=input(id);
                 if (!source.resolution.accepted()) return source;
-                if (castLeaf(source.resolution.type)!=(std::string_view(id)=="condition"?"bool":leaf))
+                if (tensorTransportLeaf(source.resolution.type)!=(std::string_view(id)=="condition"?"bool":leaf))
                     return invalid("Incompatible operand element type.");
                 rank=(std::max)(rank,source.resolution.type.rank);
             }
@@ -244,7 +268,7 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
             const auto data=input("data");
             if (!data.resolution.accepted()) return data;
             const auto& t=data.resolution.type;
-            auto leaf=castLeaf(t);
+            const auto leaf=axisDataLeaf(*spec,t);
             if (!spec->accepts(leaf,t.rank)) return invalid("Unsupported source for this axis operation.");
             const auto keep=connected("keepdims");
             const auto rank=spec->extreme() && keep?node.reshapeArrayDimensions:t.rank;
@@ -267,9 +291,26 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
             if (spec->operand(port) && connected(port)) return input(port);
             if (!spec->result(port) || !connected("data")) return unresolved();
             const auto data=input("data");
-            if (data.resolution.accepted() && (!spec->accepts(castLeaf(data.resolution.type))
-                || !spec->rank("data",data.resolution.type.rank,data.resolution.type.rank)))
+            if (!data.resolution.accepted()) return data;
+            const auto rank=data.resolution.type.rank;
+            if (!spec->accepts(castLeaf(data.resolution.type)) || !spec->rank("data",rank,rank))
                 return invalid("Unsupported floating-point tensor type or rank.");
+            if (spec->statistics(port)) {
+                if (connected("stash_type") && !formatLiteral)
+                    return invalid("Wire a constant stash type when using LayerNormalization statistics.");
+                const auto code=formatLiteral.value_or("1");
+                if (code!="1" && code!="16") return invalid("LayerNormalization statistics require FLOAT or BFLOAT16 stash.");
+                return known(textResultType(std::string(spec->stash(code=="16" ? 16 : 1)),rank));
+            }
+            if (spec->kind==normalizeActivation::Kind::RMSNormalization) {
+                if (!connected("scale")) return unresolved();
+                auto scale=input("scale");
+                if (!scale.resolution.accepted()) return scale;
+                const auto leaf=castLeaf(scale.resolution.type);
+                if (!spec->accepts(leaf) || !spec->rank("scale",rank,scale.resolution.type.rank))
+                    return invalid("RMSNormalization scale requires a compatible floating-point rank.");
+                return known(textResultType(leaf,rank));
+            }
             return data;
         }
         if (const auto* spec=lossRule::find(op->catalog)) {
@@ -280,12 +321,13 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
             const auto source=input("data");
             if (!source.resolution.accepted()) return source;
             const auto& t=source.resolution.type;
-            if (!spec->valid("data",castLeaf(t),t.rank,t.rank)) return invalid("Expected floating-point class scores of rank two or higher.");
+            const auto leaf=castLeaf(t);
+            if (!spec->valid("data",leaf,t.rank,leaf,t.rank)) return invalid("Expected floating-point class scores of rank two or higher.");
             if (port=="log_prob") return source;
             if (connected("reduction") && !formatLiteral) return invalid("Choose the result rank with a constant reduction mode.");
             const auto reduction=formatLiteral.value_or("mean");
             if (reduction!="none" && reduction!="mean" && reduction!="sum") return invalid("Unknown loss reduction.");
-            return known(textResultType("f32",reduction=="none" ? t.rank-1 : 0));
+            return known(textResultType(leaf,reduction=="none" ? t.rank-1 : 0));
         }
         if (const auto* spec=indexedRule::find(op->catalog)) {
             const auto param=spec->setting(port);
@@ -296,9 +338,9 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
             if (!data.resolution.accepted()) return data;
             if (!indices.resolution.accepted()) return indices;
             const auto& d=data.resolution.type;const auto& ix=indices.resolution.type;
-            auto leaf=castLeaf(d);
+            auto leaf=tensorTransportLeaf(d);
             if (!spec->valid("data",leaf,d.rank,ix.rank,leaf,d.rank) ||
-                !spec->valid("indices",leaf,d.rank,ix.rank,castLeaf(ix),ix.rank))
+                !spec->valid("indices",leaf,d.rank,ix.rank,tensorTransportLeaf(ix),ix.rank))
                 return invalid("Expected typed data and compatible integer indices.");
             unsigned rank=spec->scatter()?d.rank:spec->tuples()?node.reshapeArrayDimensions:ix.rank;
             if (!spec->valid("result",leaf,d.rank,ix.rank,leaf,rank))
@@ -314,7 +356,7 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
                 auto source = input(port);
                 if (!source.resolution.accepted()) return source;
                 const auto &type = source.resolution.type;
-                if (!selectionRule::accepts(spec->kind, port, {castLeaf(type), static_cast<unsigned>(type.rank)}))
+                if (!selectionRule::accepts(spec->kind, port, {tensorTransportLeaf(type), static_cast<unsigned>(type.rank)}))
                     return invalid("Incompatible selection input type or rank.");
                 return source;
             }
@@ -330,7 +372,18 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
                 const auto &type = source.resolution.type;
                 if (slot.type != "T:any" && type.canonical() != slot.type)
                     return invalid("Incompatible selection setting type.");
-                args.emplace(slot.id, selectionRule::Operand{castLeaf(type), static_cast<unsigned>(type.rank)});
+                args.emplace(slot.id, selectionRule::Operand{tensorTransportLeaf(type), static_cast<unsigned>(type.rank)});
+            }
+            if (spec->kind == selectionRule::Kind::mlFeatureVectorizer) {
+                const auto count = arrayPaletteCount(node.type, node.arrayFunctionTerminals);
+                for (unsigned index = 1; index < count; ++index) {
+                    const auto id = selectionRule::featureInputId(index);
+                    if (!connected(id)) return unresolved();
+                    const auto source = input(id);
+                    if (!source.resolution.accepted()) return source;
+                    const auto &type = source.resolution.type;
+                    args.emplace(id, selectionRule::Operand{tensorTransportLeaf(type), static_cast<unsigned>(type.rank)});
+                }
             }
             const auto result = selectionRule::infer(*spec, args, port, node.reshapeArrayDimensions);
             if (!result) return invalid("Incompatible selection operands or rank.");
@@ -348,7 +401,7 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
                 auto source = input(port);
                 if (!source.resolution.accepted()) return source;
                 const auto &type = source.resolution.type;
-                if (!geometryRule::accepts(spec->kind, port, {castLeaf(type), static_cast<unsigned>(type.rank)}))
+                if (!geometryRule::accepts(spec->kind, port, {tensorTransportLeaf(type), static_cast<unsigned>(type.rank)}))
                     return invalid("Incompatible geometry input type or rank.");
                 return source;
             }
@@ -364,7 +417,7 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
                 const auto &type = source.resolution.type;
                 if (slot.type != "T:any" && type.canonical() != slot.type)
                     return invalid("Incompatible geometry setting type.");
-                args.emplace(slot.id, geometryRule::Operand{castLeaf(type), static_cast<unsigned>(type.rank)});
+                args.emplace(slot.id, geometryRule::Operand{tensorTransportLeaf(type), static_cast<unsigned>(type.rank)});
             }
             if (spec->kind == geometryRule::Kind::einsum) {
                 for (const auto &id : wiredInputs) {
@@ -373,7 +426,7 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
                     const auto source = input(id);
                     if (!source.resolution.accepted()) return source;
                     const auto &type = source.resolution.type;
-                    args.emplace(id, geometryRule::Operand{castLeaf(type), static_cast<unsigned>(type.rank)});
+                    args.emplace(id, geometryRule::Operand{tensorTransportLeaf(type), static_cast<unsigned>(type.rank)});
                 }
             }
             const auto result = geometryRule::infer(*spec, args);
@@ -422,15 +475,27 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
             if (p->type == "array<i64>") return known(textResultType("i64", 1));
             if (p->type == "array<f32>") return known(textResultType("f32", 1));
             if (p->type != "T:any") return known(TypeRef::primitive(std::string(p->type)));
-            if (!p->output) return connected(port) ? input(port) : unresolved();
+            if (!p->output) {
+                if (!connected(port)) return unresolved();
+                const auto resolved = input(port);
+                if (p->id == "roi" && resolved.resolution.accepted()) {
+                    const auto &type = resolved.resolution.type;
+                    if (!resamplingRule::validRoi(castLeaf(type), static_cast<unsigned>(type.rank)))
+                        return invalid("Resize ROI requires a rank-one FLOAT16, FLOAT, or DOUBLE tensor.");
+                }
+                return resolved;
+            }
             resamplingRule::Types args;
             for (const auto &slot : spec->ports) {
                 if (slot.output || slot.type != "T:any") continue;
-                if (!connected(slot.id)) return unresolved();
+                if (!connected(slot.id)) {
+                    if (slot.required) return unresolved();
+                    continue;
+                }
                 const auto source = input(slot.id);
                 if (!source.resolution.accepted()) return source;
                 const auto &type = source.resolution.type;
-                args.emplace(slot.id, resamplingRule::Operand{castLeaf(type), static_cast<unsigned>(type.rank)});
+                args.emplace(slot.id, resamplingRule::Operand{tensorTransportLeaf(type), static_cast<unsigned>(type.rank)});
             }
             const auto type = resamplingRule::infer(*spec, args);
             if (!type) return invalid("Incompatible resampling tensor types or ranks.");
@@ -491,7 +556,7 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
             const auto &a=left.resolution.type;const auto &b=right.resolution.type;
             auto leaf=tensorShapeResultType(a,0),rhs=tensorShapeResultType(b,0);
             if (!a.rank || !b.rank || !leaf || !rhs || !fullTypeEqual(*leaf,*rhs) || !tensorMathLeaf(op->catalog,leaf->name) ||
-                (op->catalog=="array.tensor.gemm" && (a.rank!=2 || b.rank!=2))) return invalid("Matrix ranks or element types are incompatible.");
+                (op->catalog=="array.tensor.gemm" && b.rank!=2)) return invalid("Matrix ranks or element types are incompatible.");
             const auto out=tensorShapeResultType(a,tensorProductRank(a.rank,b.rank));
             return out?known(*out):invalid("Invalid matrix result rank.");
         }
@@ -529,6 +594,10 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
         if (port=="data" || port.starts_with("data_")) return data;
         if (port!="result" && !port.starts_with("result_")) return unresolved();
         const auto rank=data.resolution.type.rank;
+        if (v->catalog=="array.tensor.transpose") {
+            if (tensorTransportLeaf(data.resolution.type).empty()) return invalid("Unsupported tensor element type.");
+            return data;
+        }
         unsigned resultRank=rank;
         if (v->catalog=="array.tensor.flatten") resultRank=2;
         else if (v->catalog=="array.tensor.gather") {
@@ -536,7 +605,7 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
             const auto idx=input("indices");if (!idx.resolution.accepted()) return idx;
             resultRank=rank-1+idx.resolution.type.rank;
         } else if (v->catalog=="array.tensor.squeeze" || v->catalog=="array.tensor.expand") resultRank=node.reshapeArrayDimensions;
-        const auto type=tensorShapeResultType(data.resolution.type,resultRank);
+        const auto type=tensorViewResultType(data.resolution.type,resultRank);
         if (!type) return invalid("Unsupported tensor leaf or result rank.");
         return known(*type);
     }
@@ -556,7 +625,8 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
         auto x=input("data");
         if (!x.resolution.accepted()) return x;
         if (port=="fill") {
-            auto t=tensorShapeResultType(x.resolution.type,0);return t?known(*t):unresolved();
+            const auto leaf = tensorTransportLeaf(x.resolution.type);
+            return leaf.empty() ? unresolved() : known(textResultType(leaf, 0));
         }
         if (port=="axes") return known(TypeRef::array(TypeRef::primitive("i64"),1));
         if (port=="result") {
@@ -577,19 +647,26 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
         if (!connected("data") || (port!="data" && port!="result")) return unresolved();
         auto x=input("data");
         if (!x.resolution.accepted()) return x;
-        if (!elementwiseType(x.resolution.type)) return invalid("Expected a dense floating-point value.");
+        if (!elementwiseType(*op,x.resolution.type)) return invalid("Expected a supported dense floating-point value.");
         if (port=="result" && op->parameter) {
             if (!connected("slope")) { x.complete=false; return x; }
             const auto slope=input("slope");
             if (!slope.resolution.accepted()) return slope;
-            const auto joined=tensorBinaryResultType(x.resolution.type,slope.resolution.type);
-            if (!joined || !fullTypeEqual(*joined,x.resolution.type)) return invalid("The parameter must broadcast to the data.");
+            if (!elementwiseParameter(*op,x.resolution.type,slope.resolution.type))
+                return invalid("Invalid parameter type or rank for the elementwise data.");
             x.complete &= slope.complete;
         }
         return x;
     }
     if (const auto *pool=tensorPool(definition.catalogId)) {
         const auto connected=[&](std::string_view id){return std::find(wiredInputs.begin(),wiredInputs.end(),id)!=wiredInputs.end();};
+        if (pool->lp && port=="p" && connected(port)) {
+            auto operand=input(port);
+            if (!operand.resolution.accepted()) return operand;
+            const auto type=tensorPoolPort(*pool,port,TypeRef{},operand.resolution.type);
+            return type && fullTypeEqual(*type,operand.resolution.type)
+                ? operand : invalid("Lp pooling needs an I64 or F64 order.");
+        }
         if (auto fixed=tensorPoolPort(*pool,port,TypeRef{})) return known(*fixed);
         if (!connected("data")) return unresolved();
         auto sample=input("data");
@@ -602,7 +679,7 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
             for (const auto &id:wiredInputs) {
                 auto operand=input(id);
                 if (!operand.resolution.accepted()) return operand;
-                const auto type=tensorPoolPort(*pool,id,sample.resolution.type);
+                const auto type=tensorPoolPort(*pool,id,sample.resolution.type,operand.resolution.type);
                 if (!type || !fullTypeEqual(*type,operand.resolution.type)) return invalid("Invalid pooling geometry type.");
                 answer.complete &= operand.complete;
             }
@@ -616,7 +693,7 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
         auto sample=input(connected("data")?"data":"weights");
         if (!sample.resolution.accepted()) return sample;
         const auto expected=tensorConvPortType(port,sample.resolution.type);
-        if (!expected) return invalid("Convolution requires dense FLOAT or DOUBLE tensors with matching rank.");
+        if (!expected) return invalid("Convolution requires supported dense floating-point tensors with matching rank.");
         auto answer=known(*expected);
         if (port!="result") return answer;
         answer.complete=connected("data") && connected("weights");
@@ -638,7 +715,7 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
         if (!connected("data")) return unresolved();
         auto data = input("data");
         if (!data.resolution.accepted()) return data;
-        const auto type = tensorShapeResultType(data.resolution.type,node.reshapeArrayDimensions);
+        const auto type = tensorViewResultType(data.resolution.type,node.reshapeArrayDimensions);
         if (!type) return invalid("Unsupported tensor leaf or result rank.");
         if (port=="data") return data;
         if (port!="result") return unresolved();

@@ -321,6 +321,10 @@ void applyArrayElementWidgetValue(WidgetInstance &target, const WidgetInstance &
     target.numericValue = value.numericValue;
     target.booleanValue = value.booleanValue;
     target.supportTextValue = value.supportTextValue;
+    if (isNumericWidget(target) && target.valueType == "fxp") {
+        // A stored Fixed Point cell owns its overflow status, including absence.
+        target.numericFixedPointOverflow = value.numericFixedPointOverflow;
+    }
     if (isReferenceWidget(target)) target.referenceValue = value.referenceValue;
     if (auto *cluster = clusterContainerState(target)) {
         const auto *source = clusterContainerState(value);

@@ -5,6 +5,7 @@
 #include "CanonicalJsonSupport.hpp"
 #include "frog_native_engine/ReferenceWidget.hpp"
 #include "frog_native_engine/FrogDraftData.hpp"
+#include "frog_native_engine/WidgetDataOperations.hpp"
 #include "frog_native_engine/ConnectivityConfiguration.hpp"
 #include "frog_native_engine/FrogSourceDocument.hpp"
 #include "frog_native_engine/FrogIconPresentation.hpp"
@@ -99,6 +100,7 @@ using document_internal::hasIdePreferences;
 using document_internal::appendIdePreferences;
 struct WidgetWriteContext : document_internal::ArrayStorageWriteContext {
     std::uint32_t requiredStateRevision=0;
+    bool compactOversizedValue = false;
     explicit WidgetWriteContext(FrogArrayStorageMode selectedMode) {
         mode=selectedMode;
     }
@@ -751,11 +753,14 @@ void appendDiagramNode(
     const bool geometryResultRank = geometry &&
         (geometry->kind == geometryRule::Kind::affineGrid || geometry->kind == geometryRule::Kind::col2im ||
          geometry->kind == geometryRule::Kind::einsum);
-    if (geometryResultRank || tensorRandomExplicitShape(node.type) || (tensorMath(node.type) && (tensorMath(node.type)->reduction || axisIndex::find(tensorMath(node.type)->catalog) && axisIndex::find(tensorMath(node.type)->catalog)->extreme() || tensorMath(node.type)->catalog=="array.tensor.constant-of-shape" || tensorMath(node.type)->catalog=="array.tensor.gather-nd" || tensorMath(node.type)->catalog=="array.tensor.sequence-at" || tensorMath(node.type)->catalog=="array.tensor.sequence-concat")) || tensorView(node.type) || tensorShapeIdentity(node.type) || node.type == "frog.studio.array.reshape" || node.type == "array.reshape") {
+    if (geometryResultRank || (tensorRandomExplicitShape(node.type) || tensorDequantizePacked(node.type)) || (tensorMath(node.type) && (tensorMath(node.type)->reduction || axisIndex::find(tensorMath(node.type)->catalog) && axisIndex::find(tensorMath(node.type)->catalog)->extreme() || tensorMath(node.type)->catalog=="array.tensor.constant-of-shape" || tensorMath(node.type)->catalog=="array.tensor.gather-nd" || tensorMath(node.type)->catalog=="array.tensor.sequence-at" || tensorMath(node.type)->catalog=="array.tensor.sequence-concat")) || tensorView(node.type) || tensorShapeIdentity(node.type) || node.type == "frog.studio.array.reshape" || node.type == "array.reshape") {
         appendJsonIntegerField(output, indent + 1, "reshape_array_dimensions", std::clamp(node.reshapeArrayDimensions, (tensorShapeIdentity(node.type) || tensorView(node.type) || tensorMath(node.type)) ? 0U : 1U, 16U));
     }
     if (node.arrayFunctionTerminals) {
-        appendJsonIntegerField(output, indent + 1, "array_function_terminals", std::clamp(node.arrayFunctionTerminals,1U,32U));
+        const auto arrayTerminalLimit = arrayPaletteTensorArity(arrayPaletteKind(node.type)) ?
+            arrayPaletteMaximum(node.type) : 32U;
+        appendJsonIntegerField(output, indent + 1, "array_function_terminals",
+            std::clamp(node.arrayFunctionTerminals, 1U, arrayTerminalLimit));
     }
     if (node.stringFunctionTerminals != 1U) {
         appendJsonIntegerField(output, indent + 1, "string_function_terminals", std::clamp(node.stringFunctionTerminals,1U,32U));
@@ -2142,7 +2147,25 @@ void appendWidgetPropertyOverrides(std::ostringstream &output, const WidgetInsta
             deferred.push_back({static_cast<std::size_t>(output.tellp()),
                 array->elementTemplate.get(),indent+1,false,{},{}});
         }
-        if (!array->elements.empty() && storageMode.mode == FrogArrayStorageMode::Readable) {
+        const bool compactableElement = document_internal::compactNumericArrayType(elementValueType) &&
+            !numericCanonicalValueTypeIsComplex(elementValueType);
+        const bool attemptCompactSnapshot = storageMode.compactOversizedValue && compactableElement;
+        auto denseStorage=static_cast<document_internal::ArrayStorageWriteContext>(storageMode);
+        if(attemptCompactSnapshot) {
+            denseStorage.mode=FrogArrayStorageMode::Automatic;
+            denseStorage.compress=document_internal::compressDocumentZstdChunk;
+        }
+        const auto dense=compactableElement && (!array->elementTemplate || isNumericWidget(*array->elementTemplate))?
+            document_internal::encodeDenseNumericWidgetElements(*array,elementValueType,denseStorage):std::nullopt;
+        if(dense) {
+            storageMode.remainingNumericWordsBytes=denseStorage.remainingNumericWordsBytes;
+            if(attemptCompactSnapshot)
+                storageMode.requiredStateRevision=(std::max)(storageMode.requiredStateRevision,
+                    kFrogExactIntegerStateDraftRevision);
+            appendCommaIfNeeded();
+            appendIndent(output,indent+1);
+            output << "\"elements\": " << *dense;
+        } else if (!array->elements.empty() && storageMode.mode == FrogArrayStorageMode::Readable && !attemptCompactSnapshot) {
             appendCommaIfNeeded();
             appendIndent(output, indent + 1);
             appendJsonString(output, "elements");
@@ -2204,8 +2227,7 @@ void appendWidgetPropertyOverrides(std::ostringstream &output, const WidgetInsta
             records.reserve(array->elements.size());
             // The existing compact record profile admits JSON numbers only.
             // Complex cells retain their complete readable lexical record.
-            bool numericOnly = document_internal::compactNumericArrayType(elementValueType) &&
-                !numericCanonicalValueTypeIsComplex(elementValueType);
+            bool numericOnly = compactableElement;
             std::ostringstream readable;
             readable << "[\n";
             for (std::size_t index = 0; index < array->elements.size(); ++index) {
@@ -2359,6 +2381,9 @@ void appendWidgetPropertyOverrides(std::ostringstream &output, const WidgetInsta
         // source may explicitly store the defaults, so keep them in both projections.
         appendNumber("instrument.tick_count", widget.instrumentTickCount);
         appendBool("instrument.scale_visible", widget.instrumentScaleVisible);
+        if (numeric_instrument::hasSliderThumbs(instrument)) {
+            appendString("instrument.thumb_shape", numeric_instrument::thumbShapeKey(widget.instrumentThumbShape));
+        }
         if (numeric_instrument::isSingleSlider(instrument)) {
             appendBool("instrument.cursor_visible", widget.instrumentCursorVisible);
         }
@@ -3056,8 +3081,24 @@ void appendWidgetTree(std::ostringstream &output, const SceneObject *object,
             const auto childComma=part.comma;
             pending.push_back({nullptr,child,childIndent,childComma,false,{},{},0,0});
         } else {
-            const auto compact=document_internal::encodeArrayStorage(part.records,storageMode,
+            const auto snapshotNeedsStorage = storageMode.compactOversizedValue &&
+                part.readable.size() >= data_operations::maximumBytes;
+            auto &arrayStorage = static_cast<document_internal::ArrayStorageWriteContext &>(storageMode);
+            const auto previousMode = arrayStorage.mode;
+            const auto previousCompressor = arrayStorage.compress;
+            if (snapshotNeedsStorage) {
+                arrayStorage.mode = FrogArrayStorageMode::Automatic;
+                arrayStorage.compress = document_internal::compressDocumentZstdChunk;
+            }
+            const auto compact=document_internal::encodeArrayStorage(part.records,arrayStorage,
                 "numeric-elements-json-le32-v1",part.readable.size());
+            arrayStorage.mode = previousMode;
+            arrayStorage.compress = previousCompressor;
+            if (snapshotNeedsStorage && compact) {
+                // This revision introduced the bounded standalone widget value envelope.
+                storageMode.requiredStateRevision = (std::max)(storageMode.requiredStateRevision,
+                    kFrogExactIntegerStateDraftRevision);
+            }
             output << (compact ? *compact : part.readable);
         }
     }
@@ -3128,6 +3169,27 @@ void appendProgramMetadata(
 void appendHostProperties(std::ostringstream &output, const FrogHostProperties &host) {
     output << "  \"host\": {\n";
     appendJsonIntegerField(output, 2, "version", (std::max)(1, host.version));
+    if (!host.menuMode.empty()) {
+        output << "    \"run_time_menu\": {\n";
+        appendJsonField(output, 3, "mode", host.menuMode);
+        appendJsonField(output, 3, "file", host.menuFile);
+        appendJsonField(output, 3, "definition", host.menuDefinition, false);
+        output << "    },\n";
+    }
+    if(!host.shortcutMenus.empty()) {
+        output << "    \"shortcut_menus\": [\n";
+        bool first=true;
+        for(const auto &[id,spec]:host.shortcutMenus) {
+            if(!first)output<<",\n";first=false;
+            output<<"      {\n";
+            appendJsonField(output,4,"source",id);
+            appendJsonField(output,4,"mode",spec.mode);
+            appendJsonField(output,4,"file",spec.file);
+            appendJsonField(output,4,"definition",spec.definition,false);
+            output<<"      }";
+        }
+        output<<"\n    ],\n";
+    }
     output << "    \"launch\": {\n";
     appendJsonField(output, 3, "trigger", host.launchTrigger, false);
     output << "    },\n";
@@ -3172,6 +3234,7 @@ std::string serializeStoredElementWidget(const WidgetInstance &widget, WidgetWri
 
 std::string serializeArrayElementWidget(const WidgetInstance &widget) {
     WidgetWriteContext storageMode{FrogArrayStorageMode::Readable};
+    storageMode.compactOversizedValue = true;
     std::ostringstream output;
     appendWidgetTree(output,nullptr,&widget,0,false,storageMode);
     if(!storageMode.requiredStateRevision)return output.str();
@@ -3202,6 +3265,8 @@ std::string serializeArrayElementValueWidget(const WidgetInstance &value,const W
             const auto [left,right]=pending.back();pending.pop_back();
             if(left->initialValue!=right->initialValue || left->numericValue!=right->numericValue ||
                 left->booleanValue!=right->booleanValue || left->supportTextValue!=right->supportTextValue ||
+                (isNumericWidget(*left) && left->valueType=="fxp" &&
+                 left->numericFixedPointOverflow!=right->numericFixedPointOverflow) ||
                 left->pathNotAPath!=right->pathNotAPath ||
                 left->referenceValue!=right->referenceValue || bool(left->collection)!=bool(right->collection) ||
                 (left->collection&&*left->collection!=*right->collection))return false;

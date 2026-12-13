@@ -38,27 +38,16 @@ def _inspect(candidate, cancelled):
         fail("library.origin", "/origin", "An explicit cache origin is required.")
     manifest, digest = inspect_archive_with_digest(candidate.path, cancelled)
     if manifest["profile"] != "library":
-        fail("library.profile", "/profile", "Offline library resolution requires a .bfrog package.")
+        fail("library.profile", "/profile", "Offline library resolution requires a FROG library package.")
     return manifest, _receipt(manifest, digest, candidate.origin)
 
 
-def resolve_library_lock(root, candidates, phase, *, expected=None, cancelled=None):
-    """Verify a bounded offline closure and return a deterministic lock receipt.
-
-    The 0.1 manifest names the exact requested version and admits a stable
-    interval around it. Resolution preserves the requested version, origin,
-    phase, location and scope. A host must supply the allowed origin of each
-    local file. Integrity does not establish publisher trust or activation.
-    """
-    if phase not in PHASES:
-        fail("library.phase", "/phase", "Unknown dependency consumption phase.")
-    root_manifest, root_receipt = _inspect(root, cancelled)
-    root_key = _identity(root_manifest)
-    root_reference = (*root_key, root.origin)
-    cache = {root_reference: (root_manifest, root_receipt)}
-    known_identities = {root_key}
-    known_packages = {root_key[:2]}
-    for candidate in candidates:
+def index_library_archives(root, candidates, *, cancelled=None):
+    """Verify every archive once and retain the path corresponding to each exact pin."""
+    from itertools import chain
+    cache = {}
+    root_reference = None
+    for candidate in chain((root,), candidates):
         if len(cache) >= MAX_LIBRARIES:
             fail("library.limit", "/dependencies", "Offline library cache exceeds the package limit.")
         manifest, receipt = _inspect(candidate, cancelled)
@@ -66,9 +55,27 @@ def resolve_library_lock(root, candidates, phase, *, expected=None, cancelled=No
         key = (*identity, candidate.origin)
         if key in cache:
             fail("library.duplicate", "/dependencies", "Multiple cache entries declare " + " / ".join(key))
-        cache[key] = manifest, receipt
-        known_identities.add(identity)
-        known_packages.add(identity[:2])
+        cache[key] = manifest, receipt, candidate
+        if root_reference is None:
+            root_reference = key
+    return root_reference, cache
+
+
+def resolve_library_lock(root, candidates, phase, *, expected=None, cancelled=None):
+    """Verify a bounded offline closure and return a deterministic lock receipt."""
+    if phase not in PHASES:
+        fail("library.phase", "/phase", "Unknown dependency consumption phase.")
+    root_reference, cache = index_library_archives(root, candidates, cancelled=cancelled)
+    return resolve_indexed_lock(root_reference, cache, phase, expected=expected, cancelled=cancelled)
+
+
+def resolve_indexed_lock(root_reference, cache, phase, *, expected=None, cancelled=None):
+    """Resolve the same verified cache for a particular member and consumption phase."""
+    if phase not in PHASES:
+        fail("library.phase", "/phase", "Unknown dependency consumption phase.")
+    known_identities = {key[:3] for key in cache}
+    known_packages = {key[:2] for key in cache}
+    root_receipt = cache[root_reference][1]
 
     selected = {}
     active = []
@@ -86,7 +93,7 @@ def resolve_library_lock(root, candidates, phase, *, expected=None, cancelled=No
                  f"Cannot select {' / '.join(key)} together with {' / '.join(previous)}.")
         selected[key[:2]] = key
         active.append(key)
-        manifest, receipt = cache[key]
+        manifest, receipt, _ = cache[key]
         for requirement in sorted(manifest["dependencies"], key=lambda entry: entry["id"]):
             if phase not in requirement["consumption_phases"]:
                 continue

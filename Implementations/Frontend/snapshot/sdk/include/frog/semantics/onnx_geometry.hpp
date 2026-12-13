@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
+#include "frog/semantics/onnx_arity.hpp"
 #include "frog/semantics/onnx_selection.hpp"
 
 namespace frog::semantics::onnx_geometry {
@@ -11,7 +12,7 @@ enum class Kind { affineGrid, centerCropPad, col2im, maxUnpool, roiAlign, upsamp
 
 struct Port { std::string_view id, type; bool required, output; };
 
-inline constexpr std::size_t maxEinsumOperands = 32;
+inline constexpr std::size_t maxEinsumOperands = onnx_arity::maximumTensorArity;
 
 inline std::optional<std::size_t> einsumOperand(std::string_view id) {
     if (id == "data") return 1;
@@ -169,20 +170,23 @@ inline bool real(std::string_view type) {
 inline bool accepts(Kind kind, std::string_view id, const Operand &operand) {
     const auto &leaf = operand.leaf;
     const auto rank = operand.rank;
+    const bool transportType = onnx_selection::supportedDense(leaf) || leaf == "c32" || leaf == "c64";
     switch (kind) {
     case Kind::affineGrid: return rank == 3 && real(leaf);
     case Kind::centerCropPad:
         if (id == "shape") return rank == 1 && (leaf == "i32" || leaf == "i64");
-        return rank <= 16 && onnx_selection::supportedDense(leaf);
+        return rank <= 16 && transportType;
     case Kind::col2im:
-        return rank == 3 && leaf != "bool" && leaf != "string" && onnx_selection::supportedDense(leaf);
+        return rank == 3 && transportType;
     case Kind::maxUnpool:
         return rank >= 3 && rank <= 16 && (id == "indices" ? leaf == "i64" : real(leaf));
     case Kind::roiAlign: return rank == (id == "rois" ? 2u : 4u) && real(leaf);
     case Kind::det:
     case Kind::lrn: return rank >= 2 && rank <= 16 && real(leaf);
     case Kind::maxRoiPool: return rank == (id == "rois" ? 2u : 4u) && real(leaf);
-    case Kind::tensorScatter: return rank >= 2 && rank <= 16 && onnx_selection::supportedDense(leaf);
+    case Kind::tensorScatter:
+        // Cache updates copy typed cells and do not apply numeric arithmetic.
+        return rank >= 2 && rank <= 16 && (transportType || numeric_cast::find(leaf));
     case Kind::rotaryEmbedding:
         if (id == "position_ids") return leaf == "i64" && rank == 2;
         if (leaf != "f32" && leaf != "f16" && leaf != "bf16") return false;
@@ -194,7 +198,7 @@ inline bool accepts(Kind kind, std::string_view id, const Operand &operand) {
         return leaf == "i32" || leaf == "i64";
     case Kind::einsum:
         return rank <= 16 && leaf != "bool" && leaf != "string" && onnx_selection::supportedDense(leaf);
-    case Kind::upsample: return rank >= 1 && rank <= 16 && onnx_selection::supportedDense(leaf);
+    case Kind::upsample: return rank >= 1 && rank <= 16 && transportType;
     }
     return false;
 }

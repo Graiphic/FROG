@@ -139,8 +139,23 @@ function(frog_verify_msvc_include_dependencies)
                 "Cannot decode the verified MSVC /showIncludes prefix for "
                 "CMake's Ninja generator (${decode_result}).\n${decode_error}")
         endif()
-        set(CMAKE_CXX_CL_SHOWINCLUDES_PREFIX "${CMAKE_MATCH_2}" PARENT_SCOPE)
-        set(CMAKE_CL_SHOWINCLUDES_PREFIX "${CMAKE_MATCH_2}" PARENT_SCOPE)
+        set(generator_prefix "${CMAKE_MATCH_2}")
+        # A UTF-8 terminal can produce UTF-8 /showIncludes output even when
+        # execute_process(AUTO) decodes the replay with the OEM code page.
+        # Only use the Ninja-tested bytes directly when the whole prefix
+        # survives a UTF-8 read up to the drive letter. Invalid sequences
+        # split a STRINGS record, leaving the native decoding path above.
+        foreach(stream IN ITEMS stdout stderr)
+            file(STRINGS "${probe_dir}/detect-ninja.${stream}" records ENCODING UTF-8)
+            foreach(record IN LISTS records)
+                string(FIND "${record}" "${include_prefix}" offset)
+                if(offset EQUAL 0 AND record MATCHES "frog_dependency_probe[.]hpp$")
+                    set(generator_prefix "${include_prefix}")
+                endif()
+            endforeach()
+        endforeach()
+        set(CMAKE_CXX_CL_SHOWINCLUDES_PREFIX "${generator_prefix}" PARENT_SCOPE)
+        set(CMAKE_CL_SHOWINCLUDES_PREFIX "${generator_prefix}" PARENT_SCOPE)
         message(STATUS "MSVC Ninja include dependencies and header-change rebuild verified")
         return()
     endif()

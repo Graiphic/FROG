@@ -58,6 +58,12 @@
       "node_type": "frog.studio.structures.in_place_element_structure",
       "canonical_type": "in_place_element_structure",
       "display_name": "In Place Element Structure"
+    },
+    {
+      "family": "type_specialization",
+      "node_type": "frog.studio.structures.type_specialization_structure",
+      "canonical_type": "type_specialization_structure",
+      "display_name": "Type Specialization Structure"
     }
   ]
 }

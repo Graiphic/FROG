@@ -22,7 +22,6 @@ std::span<const EventNotificationSpec> eventNotificationCatalog() noexcept {
     constexpr std::string_view drag="coords button mods platform_mods available_data_names";
     constexpr std::string_view shortcut="menu_ref item_tag item_path coords sub_object";
     constexpr std::string_view cursor="cursor_index graph_cursor_ref plot_index point_index cursor_location";
-    constexpr std::string_view unverified="No verified payload/response contract exists for this catalogue entry; common metadata is only an authoring subset.";
     static constexpr EventNotificationSpec specs[]{
         {"timeout", "Timeout", "Timing", application, C::Any, false, {}, {}, false, {}, "NI S05; FROG public common fields"},
         {"value_change", "Value Change", "Value", control, C::Any, false, "old_value new_value", {}, true, {}, "NI S06"},
@@ -39,31 +38,34 @@ std::span<const EventNotificationSpec> eventNotificationCatalog() noexcept {
         {"mouse_move", "Mouse Move", "Mouse", interactive, C::Any, false, "coords", {}, true, {}, "NI S19/S21"},
         {"mouse_up", "Mouse Up", "Mouse", interactive, C::Any, false, mouse, {}, true, {}, "NI S16"},
         {"mouse_wheel", "Mouse Wheel", "Mouse", interactive, C::Any, false, "coords delta orientation button_mods mods platform_mods", {}, true, {}, "NI S20"},
-        {"focus_gained", "Focus Gained", "Focus", control, C::Any, false, {}, {}, false, unverified, "FROG catalogue; NI contract unverified"},
-        {"focus_lost", "Focus Lost", "Focus", control, C::Any, false, {}, {}, false, unverified, "FROG catalogue; NI contract unverified"},
+        {"focus_gained", "Focus Gained", "Focus", control, C::Any, false, {}, {}, true, {}, "FROG window v1; source identity and timestamp"},
+        {"focus_lost", "Focus Lost", "Focus", control, C::Any, false, {}, {}, true, {}, "FROG window v1; source identity and timestamp"},
         {"drag_ended", "Drag Ended", "Drag", pane | control, C::Any, false, "drag_result", {}, true, {}, "NI S44"},
         {"drag_enter", "Drag Enter", "Drag", pane | control, C::Any, false, drag, "accepted", true, {}, "NI S39"},
         {"drag_leave", "Drag Leave", "Drag", pane | control, C::Any, false, "available_data_names", {}, true, {}, "NI S41"},
         {"drag_over", "Drag Over", "Drag", pane | control, C::Any, false, drag, "accepted", true, {}, "NI S40"},
         {"drag_source_update", "Drag Source Update", "Drag", control, C::Any, false, "drag_result", "drag_cursor", true, {}, "NI S43"},
         {"drop", "Drop", "Drag", pane | control, C::Any, false, drag, "accepted", true, {}, "NI S42"},
+        {"menu_activation_filter", "Menu Activation?", "Menu", vi, C::Any, true, "menu_ref", "discard", true, {}, "FROG run-time menubar"},
+        {"menu_selection_user", "Menu Selection (User)", "Menu", vi, C::Any, false, "item_tag item_path", {}, true, {}, "FROG run-time menubar"},
+        {"menu_selection_app", "Menu Selection (App)", "Menu", vi, C::Any, false, "item_tag item_path", {}, true, {}, "FROG run-time menubar"},
         {"shortcut_menu_activation_filter", "Shortcut Menu Activation?", "Shortcut Menu", pane | control, C::Any, true, "menu_ref coords sub_object", "discard", true, {}, "NI S33"},
-        {"shortcut_menu_dismissed", "Shortcut Menu Dismissed", "Shortcut Menu", pane | control, C::Any, false, {}, {}, false, unverified, "FROG catalogue; NI contract unverified"},
+        {"shortcut_menu_dismissed", "Shortcut Menu Dismissed", "Shortcut Menu", pane | control, C::Any, false, {}, {}, true, {}, "FROG window v1; source identity and timestamp"},
         {"shortcut_menu_selection_app_filter", "Shortcut Menu Selection? (App)", "Shortcut Menu", pane | control, C::Any, true, shortcut, "discard", true, {}, "NI S35"},
         {"shortcut_menu_selection_app", "Shortcut Menu Selection (App)", "Shortcut Menu", pane | control, C::Any, false, shortcut, {}, true, {}, "NI S34"},
-        {"shortcut_menu_selection_user", "Shortcut Menu Selection (User)", "Shortcut Menu", pane | control, C::Any, false, shortcut, {}, true, {}, "NI S36"},
+        {"shortcut_menu_selection_user", "Shortcut Menu Selection (User)", "Shortcut Menu", pane | control, C::Any, false, "item_tag item_path coords sub_object", {}, true, {}, "NI S36"},
         // NI documents this on Application, not on the activated VI. The
         // historical VI scope remains inspectable but cannot be newly bound.
         // Field labels/types are explicit FROG authoring mappings, not NI ABI.
         {"vi_activation", "FROG Activation", "Window", application | vi, C::Any, false,
             "program_name program_window program_application_ref", {}, true, {},
-            "NI Application/notify/viactivation; FROG program_window.v1 mapping; runtime unavailable"},
-        {"vi_deactivation", "FROG Deactivation", "Window", vi, C::Any, false, {}, {}, false, unverified, "FROG catalogue; NI contract unverified"},
+            "NI Application/notify/viactivation; FROG program_window.v1 mapping"},
+        {"vi_deactivation", "FROG Deactivation", "Window", vi, C::Any, false, {}, {}, true, {}, "FROG window v1; source identity and timestamp"},
         {"panel_close", "Panel Close", "Window", vi, C::Any, false, {}, {}, true, {}, "NI S25"},
         {"panel_close_filter", "Panel Close?", "Window", vi, C::Any, true, {}, "discard", true, {}, "NI S26"},
         {"panel_resize", "Panel Resize", "Window", vi, C::Any, false, "old_bounds new_bounds window_action previous_window_state", {}, true, {}, "NI S27"},
         {"pane_resize", "Pane Resize", "Pane", pane, C::Any, false, "old_bounds new_bounds", {}, true, {}, "NI S28"},
-        {"pane_origin_change", "Pane Origin Change", "Pane", pane, C::Any, false, {}, {}, false, unverified, "FROG catalogue; NI contract unverified"},
+        {"pane_origin_change", "Pane Origin Change", "Pane", pane, C::Any, false, {}, {}, true, {}, "FROG window v1; source identity and timestamp"},
         {"application_instance_close", "Application Instance Close", "Application", application, C::Any, false, {}, {}, true, {}, "NI S23"},
         {"application_instance_close_filter", "Application Instance Close?", "Application", application, C::Any, true, "silent_shutdown", "discard silent_shutdown", true, {}, "NI S24; FROG response policy v1 (preserve incoming when unwired)"},
         {"cursor_move", "Cursor Move", "Graph", control, C::WaveformGraph, false, cursor, {}, true, {}, "NI S56"},

@@ -3,6 +3,7 @@
 #include "frog_native_engine/ContextPathIdentity.hpp"
 #include "CanonicalComposedExecutionIr.hpp"
 #include "frog_native_engine/CanonicalFileNative.hpp"
+#include "CanonicalCursorOperations.hpp"
 #include "CanonicalBooleanTree.hpp"
 #include "CanonicalComparisonTree.hpp"
 #include "frog_native_engine/CanonicalNumericScalarPalette.hpp"
@@ -109,6 +110,16 @@ struct RawEdge {const Json *raw;std::string path,region,owner;};
 struct Builder {
     const FrogSourceDocument &source;const CanonicalIrReadOptions &options;Draft out;
     std::size_t remainingPackedLiteralBytes=document_internal::maximumDecodedNumericWordsBytes;
+    // The full schema spelling includes nominal fields, choices and labels.
+    // Reuse a successful round trip only inside this one FIR construction.
+    mutable std::map<std::string,binding::TypeRef,std::less<>> checkedSchemas;
+    std::optional<binding::TypeRef> checkedPortType(std::string_view bytes) const {
+        if (const auto found=checkedSchemas.find(bytes);found!=checkedSchemas.end()) return found->second;
+        auto type=canonicalObjectReferenceReadType(parse(bytes));
+        if (type && bytes.size()<=16384 && checkedSchemas.size()<128)
+            checkedSchemas.emplace(bytes,*type);
+        return type;
+    }
     void checkPackedLiteral(const Json &literal,const binding::TypeRef &schema,const std::string &path,unsigned depth=0) {
         if(depth>32)fail("IR_CONSTANT_SCHEMA","The literal exceeds its complete schema nesting limit.",path);
         if(schema.kind==binding::TypeKind::Array&&literal.member(document_internal::composedNumericArrayField)) {
@@ -198,6 +209,7 @@ struct Builder {
             const auto *kind=raw.raw->member("structure_type");
             if(kind&&(kind->string=="case"||kind->string=="event_structure"))return pid+"@"+edge.region;
         }
+        if(input && sid==edge.owner && pid.starts_with("event_response."))return pid+"@"+edge.region;
         if(!input&&sid==edge.owner&&pid.starts_with("event_data."))return pid+"@"+edge.region;
         return pid;
     }
@@ -246,7 +258,7 @@ struct Builder {
                 const auto identity=input?diagram_identity::tunnelInputId(id):diagram_identity::tunnelOutputId(id);
                 const auto port=std::find_if(target.ports.begin(),target.ports.end(),[&](const auto &p){return p.id==identity&&p.input==input;});
                 if(port==target.ports.end())return false;
-                const auto schema=canonicalObjectReferenceReadType(parse(port->fullTypeJson));
+                const auto schema=checkedPortType(port->fullTypeJson);
                 if(!schema||!binding::fullTypeEqual(*schema,targetType))return false;
             }
             if(std::string_view(side)=="outputs")++writers;else ++readers;
@@ -291,7 +303,7 @@ struct Builder {
                 if (!p.input) continue;
                 if (p.id == pid) inputs.push_back({p.id, sourceType});
                 else {
-                    const auto type = canonicalObjectReferenceReadType(parse(p.fullTypeJson));
+                    const auto type = checkedPortType(p.fullTypeJson);
                     if (!type) return false;
                     inputs.push_back({p.id, *type});
                 }
@@ -309,7 +321,7 @@ struct Builder {
         if(isExponentialIntegralsFunction(target.kind) && pid=="x") {
             std::vector<ExponentialIntegralsTypeEvidence> inputs{{"x",sourceType}};
             for(const auto &p:target.ports) if(p.input && p.id=="n") {
-                const auto type=canonicalObjectReferenceReadType(parse(p.fullTypeJson));
+                const auto type=checkedPortType(p.fullTypeJson);
                 if(!type)return false;
                 inputs.push_back({"n",*type});
             }
@@ -504,7 +516,7 @@ struct Builder {
                 if(n.ports.size()!=1||n.ports[0].input||n.ports[0].typeRef!=n.valueType)fail("IR_CONSTANT_SCHEMA","A constant must retain its exact single producer port.",p);
                 if(n.fullTypeJson.empty())n.fullTypeJson=n.ports[0].fullTypeJson;
                 if(!exact(parse(n.fullTypeJson),parse(n.ports[0].fullTypeJson)))fail("IR_CONSTANT_SCHEMA","The literal and its actual producer port must preserve the same complete nominal schema.",p);
-                const auto schema=canonicalObjectReferenceReadType(parse(n.fullTypeJson));
+                const auto schema=checkedPortType(n.fullTypeJson);
                 if(!schema)fail("IR_CONSTANT_SCHEMA","The complete literal schema is invalid.",p);
                 checkPackedLiteral(*literal,*schema,p+"/value");
             } else if(n.family=="widget_value") {
@@ -522,7 +534,7 @@ struct Builder {
                 if(tensorMath(n.kind) || tensorView(n.kind) || axisNormalization(n.kind) || tensorPadBatch(n.kind) || elementwiseDefinition(n.kind) || tensorPool(n.kind) || isTensorConv(n.kind) || tensorShapeIdentity(n.kind) || !tensorBinaryIdentity(n.kind).empty()) {
                     std::vector<CanonicalNumericAggregatePort> signature;
                     for(const auto &actual : n.ports) {
-                        const auto type = canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        const auto type = checkedPortType(actual.fullTypeJson);
                         if(!type) fail("IR_TENSOR_BINARY_SCHEMA","Missing tensor operand or result type.",p);
                         signature.push_back({actual.id,*type,actual.input,true});
                     }
@@ -532,13 +544,13 @@ struct Builder {
                 }
                 if(n.kind==canonicalNumericCoercionId)fail("IR_COERCION_OWNER","Numeric connector coercion is derived from a real admitted edge, not an authored substitute node.",p);
                 if(!canonicalNumericIeeeConstantMigrationIdentity(n.kind).empty()) {
-                    std::vector<CanonicalNumericAggregatePort> signature;for(const auto &actual:n.ports){const auto type=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));if(!type)fail("IR_FIXED_CONSTANT_SCHEMA","An IEEE constant lost its exact Source type.",p);signature.push_back({actual.id,*type,actual.input,true});}
+                    std::vector<CanonicalNumericAggregatePort> signature;for(const auto &actual:n.ports){const auto type=checkedPortType(actual.fullTypeJson);if(!type)fail("IR_FIXED_CONSTANT_SCHEMA","An IEEE constant lost its exact Source type.",p);signature.push_back({actual.id,*type,actual.input,true});}
                     std::string why,terminal;if(!canonicalNumericIeeeConstantSignatureValid(n.kind,signature,&why,&terminal))fail("IR_FIXED_CONSTANT_SIGNATURE",why,p+"/"+terminal);
                 }
                 if(comparison_source::contracts::supports(n.kind)) {
                     std::vector<CanonicalNumericAggregatePort> signature;
                     for(const auto &actual:n.ports) {
-                        const auto type=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        const auto type=checkedPortType(actual.fullTypeJson);
                         if(!type)fail("IR_COMPARISON_SCHEMA","A Comparison function lost its complete Source schema.",p);
                         signature.push_back({actual.id,*type,actual.input,true});
                     }
@@ -549,7 +561,7 @@ struct Builder {
                 if(boolean_source::contracts::supports(n.kind)) {
                     std::vector<CanonicalNumericAggregatePort> signature;
                     for(const auto &actual:n.ports) {
-                        const auto type=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        const auto type=checkedPortType(actual.fullTypeJson);
                         if(!type)fail("IR_BOOLEAN_SCHEMA","A logical function lost its complete Source schema.",p);
                         signature.push_back({actual.id,*type,actual.input,true});
                     }
@@ -557,21 +569,21 @@ struct Builder {
                     if(!canonicalBooleanTreeSignatureValid(n.kind,signature,&why,&terminal))fail("IR_BOOLEAN_SIGNATURE",why,p+(terminal.empty()?"":"/"+terminal));
                 }
                 if(!canonicalNumericBooleanConversionMigrationIdentity(n.kind).empty()) {
-                    std::vector<CanonicalNumericAggregatePort> signature;for(const auto &actual:n.ports){const auto type=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));if(!type)fail("IR_NUMERIC_BOOLEAN_SCHEMA","Boolean conversion lost its complete type.",p);signature.push_back({actual.id,*type,actual.input,true});}
+                    std::vector<CanonicalNumericAggregatePort> signature;for(const auto &actual:n.ports){const auto type=checkedPortType(actual.fullTypeJson);if(!type)fail("IR_NUMERIC_BOOLEAN_SCHEMA","Boolean conversion lost its complete type.",p);signature.push_back({actual.id,*type,actual.input,true});}
                     std::string why,terminal;if(!canonicalNumericBooleanConversionSignatureValid(n.kind,signature,&why,&terminal))fail("IR_NUMERIC_BOOLEAN_SIGNATURE",why,p+"/"+terminal);
                 }
                 if(!canonicalNumericTextMigrationIdentity(n.kind).empty()) {
-                    std::vector<CanonicalNumericAggregatePort> signature;for(const auto &actual:n.ports){const auto type=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));if(!type)fail("IR_NUMERIC_TEXT_SCHEMA","Numeric text lost its complete Source type.",p);signature.push_back({actual.id,*type,actual.input,true});}
+                    std::vector<CanonicalNumericAggregatePort> signature;for(const auto &actual:n.ports){const auto type=checkedPortType(actual.fullTypeJson);if(!type)fail("IR_NUMERIC_TEXT_SCHEMA","Numeric text lost its complete Source type.",p);signature.push_back({actual.id,*type,actual.input,true});}
                     std::string why,terminal;if(!canonicalNumericTextSignatureValid(n.kind,signature,&why,&terminal))fail("IR_NUMERIC_TEXT_SIGNATURE",why,p+"/"+terminal);
                 }
                 if(!canonicalNumericBitReinterpretationMigrationIdentity(n.kind).empty()) {
-                    std::vector<CanonicalNumericAggregatePort> signature;for(const auto &actual:n.ports){const auto type=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));if(!type)fail("IR_NUMERIC_BIT_REINTERPRETATION_SCHEMA","Bit reinterpretation lost its complete Source type.",p);signature.push_back({actual.id,*type,actual.input,true});}
+                    std::vector<CanonicalNumericAggregatePort> signature;for(const auto &actual:n.ports){const auto type=checkedPortType(actual.fullTypeJson);if(!type)fail("IR_NUMERIC_BIT_REINTERPRETATION_SCHEMA","Bit reinterpretation lost its complete Source type.",p);signature.push_back({actual.id,*type,actual.input,true});}
                     std::string why,terminal;if(!canonicalNumericBitReinterpretationSignatureValid(n.kind,signature,&why,&terminal))fail("IR_NUMERIC_BIT_REINTERPRETATION_SIGNATURE",why,p+"/"+terminal);
                 }
                 if (!canonicalNumericFixedPointIdentity(n.kind).empty()) {
                     std::vector<CanonicalNumericAggregatePort> signature;
                     for (const auto &actual : n.ports) {
-                        const auto type = canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        const auto type = checkedPortType(actual.fullTypeJson);
                         if (!type) fail("IR_FIXED_POINT_SCHEMA", "Fixed-point connector lost its exact type.", p);
                         signature.push_back({actual.id, *type, actual.input, true});
                     }
@@ -581,12 +593,12 @@ struct Builder {
                             p + (terminal.empty() ? "" : "/" + terminal));
                 }
                 if(!canonicalNumericCalibrationMigrationIdentity(n.kind).empty()) {
-                    std::vector<CanonicalNumericAggregatePort> signature;for(const auto &actual:n.ports){const auto type=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));if(!type)fail("IR_NUMERIC_CALIBRATION_SCHEMA","Calibration lost its complete Source type.",p);signature.push_back({actual.id,*type,actual.input,true});}
+                    std::vector<CanonicalNumericAggregatePort> signature;for(const auto &actual:n.ports){const auto type=checkedPortType(actual.fullTypeJson);if(!type)fail("IR_NUMERIC_CALIBRATION_SCHEMA","Calibration lost its complete Source type.",p);signature.push_back({actual.id,*type,actual.input,true});}
                     std::string why,terminal;if(!canonicalNumericCalibrationSignatureValid(n.kind,signature,&why,&terminal))fail("IR_NUMERIC_CALIBRATION_SIGNATURE",why,p+"/"+terminal);
                 }
                 if(n.kind==canonicalNumericAccumulateId) {
                     std::vector<CanonicalNumericAggregatePort> signature;
-                    for(const auto &actual:n.ports){const auto type=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                    for(const auto &actual:n.ports){const auto type=checkedPortType(actual.fullTypeJson);
                         if(!type)fail("IR_NUMERIC_ACCUMULATE_SCHEMA","Multiply Accumulate lost its complete plain scalar type.",p);
                         signature.push_back({actual.id,*type,actual.input,true});}
                     std::string why,terminal;if(!canonicalNumericAccumulateSignatureValid(n.kind,signature,&why,&terminal))
@@ -594,22 +606,22 @@ struct Builder {
                 }
                 if(canonicalNumericRandomOperation(n.kind)) {
                     std::vector<CanonicalNumericAggregatePort> signature;
-                    for(const auto &actual:n.ports){const auto type=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));if(!type)fail("IR_NUMERIC_RANDOM_SCHEMA","Random lost its complete plain type.",p);signature.push_back({actual.id,*type,actual.input,true});}
+                    for(const auto &actual:n.ports){const auto type=checkedPortType(actual.fullTypeJson);if(!type)fail("IR_NUMERIC_RANDOM_SCHEMA","Random lost its complete plain type.",p);signature.push_back({actual.id,*type,actual.input,true});}
                     std::string why,terminal;if(!canonicalNumericRandomSignatureValid(n.kind,signature,&why,&terminal))fail("IR_NUMERIC_RANDOM_SIGNATURE",why,p+"/"+terminal);
                 }
                 if(!canonicalNumericArrayReductionMigrationIdentity(n.kind).empty()) {
-                    std::vector<CanonicalNumericAggregatePort> signature;for(const auto &actual:n.ports){const auto type=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));if(!type)fail("IR_NUMERIC_REDUCTION_SCHEMA","Reduction lost its complete type.",p);signature.push_back({actual.id,*type,actual.input,true});}
+                    std::vector<CanonicalNumericAggregatePort> signature;for(const auto &actual:n.ports){const auto type=checkedPortType(actual.fullTypeJson);if(!type)fail("IR_NUMERIC_REDUCTION_SCHEMA","Reduction lost its complete type.",p);signature.push_back({actual.id,*type,actual.input,true});}
                     std::string why,terminal;if(!canonicalNumericArrayReductionSignatureValid(n.kind,signature,&why,&terminal))fail("IR_NUMERIC_REDUCTION_SIGNATURE",why,p+"/"+terminal);
                 }
                 if(canonicalNumericComplexContract(n.kind)) {
                     std::vector<CanonicalNumericAggregatePort> signature;
-                    for(const auto &actual:n.ports){const auto type=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));if(!type)fail("IR_NUMERIC_COMPLEX_SCHEMA","Complex operation lost its complete type schema.",p);signature.push_back({actual.id,*type,actual.input,true});}
+                    for(const auto &actual:n.ports){const auto type=checkedPortType(actual.fullTypeJson);if(!type)fail("IR_NUMERIC_COMPLEX_SCHEMA","Complex operation lost its complete type schema.",p);signature.push_back({actual.id,*type,actual.input,true});}
                     std::string why;if(!canonicalNumericComplexSignatureValid(n.kind,signature,&why))fail("IR_NUMERIC_COMPLEX_SIGNATURE",why,p);
                 }
                 if(runtime::numeric_aggregate::scalar_palette::supports(n.kind)||n.kind==canonicalNumericAggregateAddId) {
                     std::vector<CanonicalNumericAggregatePort> signature;
                     for(const auto &actual:n.ports) {
-                        const auto type=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        const auto type=checkedPortType(actual.fullTypeJson);
                         if(!type)fail("IR_NUMERIC_PALETTE_SIGNATURE","Numeric lost its complete Source schema.",p);
                         signature.push_back({actual.id,*type,actual.input,true});
                     }
@@ -632,7 +644,7 @@ struct Builder {
                 if(n.kind==canonicalNumericExactAbsId||!canonicalNumericConversionTarget(n.kind).empty()) {
                     std::vector<CanonicalNumericAggregatePort> signature;
                     for(const auto &actual:n.ports) {
-                        const auto type=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        const auto type=checkedPortType(actual.fullTypeJson);
                         if(!type)fail("IR_NUMERIC_SIGNATURE","The numeric operation lost its complete primitive schema.",p);
                         signature.push_back({actual.id,*type,actual.input,true});
                     }
@@ -650,7 +662,7 @@ struct Builder {
                     if(n.ports.size()!=n.nativeCall->ports.size())fail("IR_NATIVE_CALL_SIGNATURE","NativeCall lost a connector from its complete derived signature.",p);
                     for(std::size_t i=0;i<n.ports.size();++i) {
                         const auto &actual=n.ports[i];const auto &declared=n.nativeCall->ports[i];
-                        const auto expected=binding::parseType(declared.type);const auto schema=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        const auto expected=binding::parseType(declared.type);const auto schema=checkedPortType(actual.fullTypeJson);
                         if(actual.id!=declared.id||actual.input!=declared.input||actual.typeRef!=declared.type||!expected.valid()||!schema||*schema!=expected.type)
                             fail("IR_NATIVE_CALL_SIGNATURE","NativeCall connectors must retain their exact IDs, types and ABI-derived order.",p);
                     }
@@ -726,7 +738,7 @@ struct Builder {
                 if(!canonicalDiscreteArrayMigrationIdentity(n.kind).empty()||canonicalDifferentialDefinition(n.kind)||optimizationDefinition(n.kind)) {
                     std::vector<CanonicalNumericAggregatePort> signature;
                     for(const auto &actual:n.ports) {
-                        const auto type=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        const auto type=checkedPortType(actual.fullTypeJson);
                         if(!type)fail("IR_DIFFERENTIAL_SCHEMA","Differential connector lost its complete Source schema.",p+"/ports/"+actual.id);
                         signature.push_back({actual.id,*type,actual.input,true});
                     }
@@ -847,7 +859,7 @@ struct Builder {
                 if(n.kind=="frog.core.unbundle.by_name") {
                     const auto *version=v.member("selected_fields_version");
                     if(!version||version->type!=Json::Type::Number||version->string!="1")fail("IR_RECORD_SELECTION_VERSION","Record selection requires explicit stable field IDs version1.",p);
-                    const auto &input=port(n,"cluster",true,p);const auto type=canonicalObjectReferenceReadType(parse(input.fullTypeJson));
+                    const auto &input=port(n,"cluster",true,p);const auto type=checkedPortType(input.fullTypeJson);
                     if(!type||type->canonical()!=kNativeCallScalarErrorType)fail("IR_RECORD_SELECTION_SCHEMA","This composed immutable selector requires the complete scalar5 Error schema.",p);
                     std::set<std::string> selectedPorts;
                     for(const auto &selected:arrayAt(v.member("selected_fields"),p)) {
@@ -855,7 +867,7 @@ struct Builder {
                         const auto fieldIt=std::find(type->fieldIds.begin(),type->fieldIds.end(),field);
                         if(fieldIt==type->fieldIds.end()||!selectedPorts.insert(id).second)fail("IR_RECORD_SELECTION_FIELD","Record selection requires distinct actual output IDs and existing fields.",p);
                         const auto &output=port(n,id,false,p);const auto fieldType=type->children[static_cast<std::size_t>(fieldIt-type->fieldIds.begin())];
-                        const auto outputSchema=canonicalObjectReferenceReadType(parse(output.fullTypeJson));
+                        const auto outputSchema=checkedPortType(output.fullTypeJson);
                         if(output.typeRef!=canonicalObjectReferencePhysicalType(fieldType).canonical()||!outputSchema||*outputSchema!=fieldType)fail("IR_RECORD_SELECTION_TYPE","Record output must retain the exact selected field type.",p);
                         n.selectedFields.push_back(field);
                     }
@@ -869,7 +881,7 @@ struct Builder {
                     if(n.ports.size()!=3)fail("IR_SCALE_POWER_TWO_SIGNATURE","The local Scale By Power Of 2 profile has exactly x,n,result.",p);
                     for(const auto &[id,input]:std::array<std::pair<std::string,bool>,3>{{{"x",true},{"n",true},{"result",false}}}) {
                         const auto &actual=port(n,id,input,p);
-                        const auto schema=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        const auto schema=checkedPortType(actual.fullTypeJson);
                         if(actual.typeRef!="f64"||!schema||schema->canonical()!="f64"||
                            !canonicalObjectReferenceFullTypeEqual(*schema,binding::parseType("f64").type))
                             fail("IR_SCALE_POWER_TWO_SIGNATURE","The local Scale By Power Of 2 profile requires plain F64 connectors without promotion.",p);
@@ -885,7 +897,7 @@ struct Builder {
                     for(std::size_t i=0;i<signature.size();++i) {
                         const auto &[id,input]=signature[i];
                         const auto &actual=n.ports[i];
-                        const auto schema=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        const auto schema=checkedPortType(actual.fullTypeJson);
                         if(actual.id!=id||actual.input!=input||!schema)
                             fail("IR_EXPONENTIAL_SIGNATURE","Exponential requires ordered, fully typed connectors.",p);
                         if(input)inputs.push_back({actual.id,*schema});
@@ -903,13 +915,13 @@ struct Builder {
                     if(n.ports.size()<2||n.ports.size()>33||!count||count->type!=Json::Type::Number||
                        count->string!=std::to_string(n.ports.size()-1)||!concat||concat->type!=Json::Type::Boolean)
                         fail("IR_BUILD_ARRAY_CONFIGURATION","Build Array must retain its exact authored arity and mode.",p);
-                    const auto array=canonicalObjectReferenceReadType(parse(port(n,"result",false,p).fullTypeJson));
+                    const auto array=checkedPortType(port(n,"result",false,p).fullTypeJson);
                     if(!array||array->kind!=binding::TypeKind::Array||array->children.size()!=1||n.ports.back().id!="result"||n.ports.back().input)
                         fail("IR_BUILD_ARRAY_SIGNATURE","Build Array requires an ordered complete Array result.",p);
                     std::vector<int> ranks;
                     for(unsigned index=0;index<n.ports.size()-1;++index) {
                         const auto &input=n.ports[index];
-                        const auto schema=canonicalObjectReferenceReadType(parse(input.fullTypeJson));
+                        const auto schema=checkedPortType(input.fullTypeJson);
                         if(!input.input||input.id!=buildArrayInputId(index)||!schema)
                             fail("IR_BUILD_ARRAY_SIGNATURE","Build Array inputs must preserve their semantic order.",p);
                         ranks.push_back(schema->kind==binding::TypeKind::Array?schema->rank:0);
@@ -926,7 +938,7 @@ struct Builder {
                     const bool occurrenceArray=n.kind=="frog.studio.array.build.occurrence1d.v1";
                     const auto signatureCode=occurrenceArray?"IR_OCCURRENCE_ARRAY_SIGNATURE":rendezvousArray?"IR_RENDEZVOUS_ARRAY_SIGNATURE":"IR_NOTIFIER_ARRAY_SIGNATURE";
                     const auto &output=port(n,"result",false,p);
-                    const auto array=canonicalObjectReferenceReadType(parse(output.fullTypeJson));
+                    const auto array=checkedPortType(output.fullTypeJson);
                     if(!array||array->kind!=binding::TypeKind::Array||array->rank!=1||array->children.size()!=1||
                         (occurrenceArray?!isOccurrenceReference(array->children.front()):rendezvousArray?!isRendezvousReference(array->children.front()):!notifierReferenceElementType(array->children.front()))||n.ports.size()<2||n.ports.size()>33)
                         fail(signatureCode,"Build Array requires 1..32 complete references of its declared service family and a rank-one result.",p);
@@ -936,7 +948,7 @@ struct Builder {
                         fail(occurrenceArray?"IR_OCCURRENCE_ARRAY_CONFIGURATION":rendezvousArray?"IR_RENDEZVOUS_ARRAY_CONFIGURATION":"IR_NOTIFIER_ARRAY_CONFIGURATION","Build Array must retain its exact non-concatenating authored arity.",p);
                     for(unsigned index=0;index<n.ports.size()-1;++index) {
                         const auto &input=port(n,buildArrayInputId(index),true,p);
-                        const auto schema=canonicalObjectReferenceReadType(parse(input.fullTypeJson));
+                        const auto schema=checkedPortType(input.fullTypeJson);
                         if(!schema||!canonicalObjectReferenceFullTypeEqual(*schema,array->children.front()))
                             fail(signatureCode,"Every Build Array input must retain the same complete nominal reference.",p);
                     }
@@ -945,10 +957,10 @@ struct Builder {
                     const auto *definition=findFunctionBindingDefinition(std::string_view(n.kind).substr(std::string_view("frog.studio.").size()));
                     if(!definition||n.ports.size()!=definition->ports.size())fail("IR_QUEUE_SIGNATURE","A Queue operation requires all and only its exact typed connectors.",p);
                     std::vector<QueueTypeEvidence> evidence;
-                    for(const auto &actual:n.ports)if(actual.input)evidence.push_back({actual.id,*canonicalObjectReferenceReadType(parse(actual.fullTypeJson))});
+                    for(const auto &actual:n.ports)if(actual.input)evidence.push_back({actual.id,*checkedPortType(actual.fullTypeJson)});
                     for(const auto &declared:definition->ports) {
                         const auto &actual=port(n,declared.portId,declared.direction==FunctionPortDirection::Input,p);const auto expected=resolveQueueFunctionPort(n.kind,sid,declared.portId,evidence);
-                        const auto nominal=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        const auto nominal=checkedPortType(actual.fullTypeJson);
                         if(!expected.resolution.accepted()||!nominal||!canonicalObjectReferenceFullTypeEqual(*nominal,expected.resolution.type))fail("IR_QUEUE_SIGNATURE","A Queue connector differs from its exact invariant element or fixed option schema.",p);
                     }
                 }
@@ -967,14 +979,14 @@ struct Builder {
                         const auto *target=edge.raw->member("to");
                         return target&&target->member("node")&&target->member("port")&&target->member("node")->string==sid&&target->member("port")->string==actual.id;
                     })) {
-                        const auto type=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        const auto type=checkedPortType(actual.fullTypeJson);
                         if(!type)fail("IR_EVENT_FUNCTION_TYPE","An Event input lost its complete nominal schema.",p);
                         evidence.push_back({actual.id,*type});
                     }
                     for(const auto &expected:declared) {
                         const auto &actual=port(n,expected.id,!expected.output,p);
                         const auto resolved=resolveEventFunctionPort(owner,actual.id,evidence);
-                        const auto type=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        const auto type=checkedPortType(actual.fullTypeJson);
                         if(!resolved.resolution.accepted()||!type||!canonicalObjectReferenceFullTypeEqual(*type,resolved.resolution.type))
                             fail("IR_EVENT_FUNCTION_TYPE","An Event connector differs from the shared complete Event type contract.",p+"/ports/"+actual.id);
                     }
@@ -987,11 +999,11 @@ struct Builder {
                         fail("IR_NOTIFIER_SIGNATURE","A Notifier operation requires all and only its declared typed connectors.",p);
                     
                     std::vector<NotifierTypeEvidence> evidence;
-                    for(const auto &actual:n.ports)if(actual.input)evidence.push_back({actual.id,*canonicalObjectReferenceReadType(parse(actual.fullTypeJson))});
+                    for(const auto &actual:n.ports)if(actual.input)evidence.push_back({actual.id,*checkedPortType(actual.fullTypeJson)});
                     for(const auto &declared:definition->ports) {
                         const auto &actual=port(n,declared.portId,declared.direction==FunctionPortDirection::Input,p);
                         const auto expected=resolveNotifierFunctionPort(n.kind,sid,declared.portId,evidence);
-                        const auto actualType=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        const auto actualType=checkedPortType(actual.fullTypeJson);
                         if(!expected.resolution.accepted()||!actualType||!canonicalObjectReferenceFullTypeEqual(*actualType,expected.resolution.type))
                             fail("IR_NOTIFIER_SIGNATURE","A Notifier connector differs from its complete invariant notification schema.",p);
                     }
@@ -1004,11 +1016,11 @@ struct Builder {
                     
                     std::vector<SemaphoreTypeEvidence> evidence;
                     for(const auto &actual:n.ports)if(actual.input)
-                        evidence.push_back({actual.id,*canonicalObjectReferenceReadType(parse(actual.fullTypeJson))});
+                        evidence.push_back({actual.id,*checkedPortType(actual.fullTypeJson)});
                     for(const auto &declared:definition->ports) {
                         const auto &actual=port(n,declared.portId,declared.direction==FunctionPortDirection::Input,p);
                         const auto expected=resolveSemaphoreFunctionPort(n.kind,sid,declared.portId,evidence);
-                        const auto actualType=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        const auto actualType=checkedPortType(actual.fullTypeJson);
                         if(!expected.resolution.accepted() || !actualType ||
                             !canonicalObjectReferenceFullTypeEqual(*actualType,expected.resolution.type))
                             fail("IR_SEMAPHORE_SIGNATURE","A Semaphore connector differs from its fixed nominal signature.",p);
@@ -1022,11 +1034,11 @@ struct Builder {
                     
                     std::vector<RendezvousTypeEvidence> evidence;
                     for(const auto &actual:n.ports)if(actual.input)
-                        evidence.push_back({actual.id,*canonicalObjectReferenceReadType(parse(actual.fullTypeJson))});
+                        evidence.push_back({actual.id,*checkedPortType(actual.fullTypeJson)});
                     for(const auto &declared:definition->ports) {
                         const auto &actual=port(n,declared.portId,declared.direction==FunctionPortDirection::Input,p);
                         const auto expected=resolveRendezvousFunctionPort(n.kind,sid,declared.portId,evidence);
-                        const auto actualType=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        const auto actualType=checkedPortType(actual.fullTypeJson);
                         if(!expected.resolution.accepted() || !actualType ||
                             !canonicalObjectReferenceFullTypeEqual(*actualType,expected.resolution.type))
                             fail("IR_RENDEZVOUS_SIGNATURE","A Rendezvous connector differs from its fixed nominal signature.",p);
@@ -1040,11 +1052,11 @@ struct Builder {
                     
                     std::vector<OccurrenceTypeEvidence> evidence;
                     for(const auto &actual:n.ports)if(actual.input)
-                        evidence.push_back({actual.id,*canonicalObjectReferenceReadType(parse(actual.fullTypeJson))});
+                        evidence.push_back({actual.id,*checkedPortType(actual.fullTypeJson)});
                     for(const auto &declared:definition->ports) {
                         const auto &actual=port(n,declared.portId,declared.direction==FunctionPortDirection::Input,p);
                         const auto expected=resolveOccurrenceFunctionPort(n.kind,sid,declared.portId,evidence);
-                        const auto actualType=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        const auto actualType=checkedPortType(actual.fullTypeJson);
                         if(!expected.resolution.accepted() || !actualType ||
                             !canonicalObjectReferenceFullTypeEqual(*actualType,expected.resolution.type))
                             fail("IR_OCCURRENCE_SIGNATURE","An Occurrence connector differs from its fixed nominal signature.",p);
@@ -1081,9 +1093,9 @@ struct Builder {
                     if(!cfg.member("history"))fail("IR_FEEDBACK_CONFIGURATION","Feedback History mode must be explicit.",p);
                     state.history=flag(cfg.member("history"));
                     const auto &input=port(n,"value",true,p),&output=port(n,"result",false,p),&initial=port(n,"initial_value",true,p),&enable=port(n,"enable",true,p);
-                    const auto inType=canonicalObjectReferenceReadType(parse(input.fullTypeJson));
-                    const auto outType=canonicalObjectReferenceReadType(parse(output.fullTypeJson));
-                    const auto initType=canonicalObjectReferenceReadType(parse(initial.fullTypeJson));
+                    const auto inType=checkedPortType(input.fullTypeJson);
+                    const auto outType=checkedPortType(output.fullTypeJson);
+                    const auto initType=checkedPortType(initial.fullTypeJson);
                     if(!inType||!outType||!initType||!canonicalObjectReferenceFullTypeEqual(*inType,*outType)||input.typeRef!=output.typeRef)
                         fail("IR_FEEDBACK_TYPE","Feedback input and delayed output require the same complete state type.",p);
                     if((!state.history&&!canonicalObjectReferenceFullTypeEqual(*initType,*outType))||(state.history&&(initType->kind!=binding::TypeKind::Array||initType->rank!=1||initType->children.size()!=1||!canonicalObjectReferenceFullTypeEqual(initType->children.front(),*outType))))
@@ -1096,7 +1108,7 @@ struct Builder {
                     const auto *configuration=v.member("studio_collection");
                     std::vector<CanonicalCollectionPort> ports;
                     for(const auto &port:n.ports) {
-                        const auto schema=canonicalObjectReferenceReadType(parse(port.fullTypeJson));
+                        const auto schema=checkedPortType(port.fullTypeJson);
                         if(!schema)fail("IR_COLLECTION_SCHEMA","Collection requires a complete exact connector schema.",p);
                         ports.push_back({port.id,*schema,port.input,true});
                     }
@@ -1144,7 +1156,7 @@ struct Builder {
             const auto regional=source==e.owner?eventPorts.find({source,ap,e.region}):eventPorts.end();
             const auto &originalA=regional!=eventPorts.end()?regional->second:port(na,ap,false,e.path);
             const auto &originalB=port(nb,bp,true,e.path);
-            const auto typeA=canonicalObjectReferenceReadType(parse(originalA.fullTypeJson)),typeB=canonicalObjectReferenceReadType(parse(originalB.fullTypeJson));
+            const auto typeA=checkedPortType(originalA.fullTypeJson),typeB=checkedPortType(originalB.fullTypeJson);
             // Display field names and choice presentation remain attributed to
             // their own ports. They do not make a valid typed wire incompatible.
             // TypeRef equality retains Enum domain, representation and its
@@ -1349,7 +1361,7 @@ void Builder::structures() {
                     const auto field=std::string_view(port.id).substr(role.portPrefix.size());
                     const auto *spec=diagramStructureShelfFieldById(role.fields,field.substr(0,field.find('#')));
                     if(!spec||port.input!=(role.direction=="input"))fail("IR_TIMED_LOOP_PORT","Unknown timing field or direction.",p+":"+port.id);
-                    const auto actual=canonicalObjectReferenceReadType(parse(port.fullTypeJson));
+                    const auto actual=checkedPortType(port.fullTypeJson);
                     const auto expected=binding::parseType(timedLoopFieldValueType(timing.timingSource,role.role,*spec));
                     if(!actual||!expected.valid()||actual->canonical()!=expected.type.canonical())fail("IR_TIMED_LOOP_PORT_TYPE","Timing terminal lost its exact declared type.",p+":"+port.id);
                     known=true;break;
@@ -1389,13 +1401,13 @@ void Builder::structures() {
                 if(missingInput)n.ports.push_back({t.inputPortId,true,known.typeRef,known.fullTypeJson});
                 if(missingOutput)n.ports.push_back({t.outputPortId,false,known.typeRef,known.fullTypeJson});
                 const auto &a=port(n,t.inputPortId,true,p),&b=port(n,t.outputPortId,false,p);
-                if(a.typeRef!=b.typeRef||!canonicalObjectReferenceFullTypeEqual(*canonicalObjectReferenceReadType(parse(a.fullTypeJson)),*canonicalObjectReferenceReadType(parse(b.fullTypeJson))))
+                if(a.typeRef!=b.typeRef||!canonicalObjectReferenceFullTypeEqual(*checkedPortType(a.fullTypeJson),*checkedPortType(b.fullTypeJson)))
                     fail("IR_SEQUENCE_TRANSFER_TYPE","Both faces of a Sequence transfer preserve the same complete nominal schema.",p);
                 t.typeRef=a.typeRef;t.fullTypeJson=a.fullTypeJson;t.useDefaultIfUnwired=flag(entry.member("use_default_if_unwired"));
                 if(t.sourceRegionId.empty()&&t.useDefaultIfUnwired)fail("IR_SEQUENCE_INPUT_DEFAULT","An exterior input requires an actual source.",p);
                 unsigned declarations=0;
                 for(const auto side:{"inputs","outputs"})for(const auto &declared:arrayAt(boundary.member(side),p))if(text(declared.member("id"),p)==t.id) {
-                    ++declarations;const auto nominal=canonicalObjectReferenceReadType(parse(t.fullTypeJson));
+                    ++declarations;const auto nominal=checkedPortType(t.fullTypeJson);
                     if(!nominal||nominal->canonical()!=text(declared.member("type"),p))fail("IR_SEQUENCE_TRANSFER_TYPE","The saved boundary type differs from its actual connector schema.",p);
                 }
                 if(declarations!=1)fail("IR_SEQUENCE_BOUNDARY","Each Sequence transfer has exactly one authored boundary declaration.",p);
@@ -1490,12 +1502,12 @@ void Builder::structures() {
             const bool needInput=inputPort==n.ports.end(),needRead=readPort==n.ports.end();
             if(mode=="indexing"&&(needInput||needRead))fail("IR_TUNNEL_TYPE","Indexed tunnels require distinct complete schemas for both faces.",p);
             const auto known=!needInput?*inputPort:*readPort;
-            const auto nominal=canonicalObjectReferenceReadType(parse(known.fullTypeJson));
+            const auto nominal=checkedPortType(known.fullTypeJson);
             if(!nominal||nominal->canonical()!=text(entry.member("type"),p))fail("IR_TUNNEL_TYPE","The authored tunnel type and its complete source schema differ.",p);
             if(needInput)n.ports.push_back({input,true,known.typeRef,known.fullTypeJson});
             if(needRead)n.ports.push_back({read,false,known.typeRef,known.fullTypeJson});
-            const auto inputSchema=canonicalObjectReferenceReadType(parse(port(n,input,true,p).fullTypeJson));
-            const auto readSchema=canonicalObjectReferenceReadType(parse(port(n,read,false,p).fullTypeJson));
+            const auto inputSchema=checkedPortType(port(n,input,true,p).fullTypeJson);
+            const auto readSchema=checkedPortType(port(n,read,false,p).fullTypeJson);
             if(!inputSchema||!readSchema)fail("IR_TUNNEL_TYPE","A tunnel lost its exact face schemas.",p);
             if(mode=="indexing") {
                 const auto projected=diagramIndexedTunnelType(*inputSchema,output,policy=="atomic_elements"?DiagramTunnelIndexingPolicy::AtomicElements:DiagramTunnelIndexingPolicy::LeadingDimension);
@@ -1533,7 +1545,7 @@ void Builder::structures() {
                 if(conditional) {
                     tunnel.conditionPortId=diagramTunnelConditionPortId(tid);
                     const auto &condition=port(n,tunnel.conditionPortId,true,p);
-                    const auto schema=canonicalObjectReferenceReadType(parse(condition.fullTypeJson));
+                    const auto schema=checkedPortType(condition.fullTypeJson);
                     if(condition.typeRef!="bool"||!schema||schema->canonical()!="bool")
                         fail("IR_TUNNEL_CONDITION_TYPE","A conditional output requires an exact Boolean guard.",p+":"+tid);
                     const auto writer=std::find_if(out.connections.begin(),out.connections.end(),[&](const auto &e){return e.to.objectId==n.id&&e.to.portId==tunnel.conditionPortId;});
@@ -1617,6 +1629,30 @@ void Builder::structures() {
                     entry.object={{"id",string(field)},{"port",string(np.id)},{"type",string(np.typeRef)},{"studio_type_schema",parse(np.fullTypeJson)}};fields.array.push_back(std::move(entry));
                 }
                 c.object["fir_fields"]=std::move(fields);
+                // Reply rows belong to the selected case, just like Event Data.
+                // Keep the existing discard projection for saved menu plans.
+                auto replies=array();
+                std::set<std::string> wired;
+                for(const auto &port:n.ports)if(port.input && port.id.starts_with("event_response.") && port.id.ends_with("@"+rid)) {
+                    auto field=port.id.substr(15,port.id.size()-rid.size()-16);
+                    if(const auto occurrence=field.find('#');occurrence!=std::string::npos) {
+                        const auto suffix=std::string_view(field).substr(occurrence+1);
+                        std::size_t row=0;
+                        const auto parsed=std::from_chars(suffix.data(),suffix.data()+suffix.size(),row);
+                        if(parsed.ec!=std::errc{}||parsed.ptr!=suffix.data()+suffix.size())
+                            fail("IR_EVENT_RESPONSE","An Event response row occurrence must be a numeric index.",p);
+                        field.resize(occurrence);
+                    }
+                    if(field.empty() || !wired.insert(field).second)
+                        fail("IR_EVENT_RESPONSE","Each response field requires at most one wire per Event case.",p);
+                    if(field=="discard")c.object["fir_menu_discard"]=string(port.id);
+                    else {
+                        auto entry=object();
+                        entry.object={{"id",string(field)},{"port",string(port.id)},{"type",string(port.typeRef)},{"studio_type_schema",parse(port.fullTypeJson)}};
+                        replies.array.push_back(std::move(entry));
+                    }
+                }
+                if(!replies.array.empty())c.object["fir_responses"]=std::move(replies);
             }
             s.eventConfigurationJson=encode(event);
         }
@@ -1695,6 +1731,16 @@ void Builder::write() {
             attributes.object["effect"]=string("runtime_synchronization");
             attributes.object["state_access"]=string(isOccurrenceWaitFunction(n.kind)?"wait_occurrence":
                 n.kind=="frog.studio.synchronization.occurrences.generate"?"instance_signal_identity":"signal_occurrence");
+        }
+        if(n.kind.starts_with("frog.studio.dialog.menu.") && n.kind.ends_with(".v1") &&
+           canonicalMenuIdentity(std::string_view(n.kind).substr(0,n.kind.size()-3))==n.kind) {
+            attributes.object["effect"]=string("host_ui");
+            attributes.object["state_access"]=string("front_panel_menu");
+        }
+        if(n.kind.starts_with("frog.studio.dialog.cursor.") && n.kind.ends_with(".v1") &&
+           canonicalCursorIdentity(std::string_view(n.kind).substr(0,n.kind.size()-3))==n.kind) {
+            attributes.object["effect"]=string("host_ui");
+            attributes.object["state_access"]=string("front_panel_cursor");
         }
         if(std::find(canonicalFileNativeOperationIds().begin(),canonicalFileNativeOperationIds().end(),n.kind)!=canonicalFileNativeOperationIds().end()) {
             attributes.object["effect"]=string("external_filesystem_io");

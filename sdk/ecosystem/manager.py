@@ -75,7 +75,7 @@ def local_bridge_command(argv):
 
 
 def resolve_library_command(argv):
-    parser = argparse.ArgumentParser(description="Resolve a .bfrog dependency lock using only explicit local archives.")
+    parser = argparse.ArgumentParser(description="Resolve pinned FROG package dependencies using only explicit local archives.")
     parser.add_argument("archive", type=Path)
     parser.add_argument("--origin", required=True)
     parser.add_argument("--phase", choices=PHASES, required=True)
@@ -100,17 +100,18 @@ def source_library_command(argv):
     # Same codec/closure/reference implementation for a CLI author and Studio.
     # Listing is not installation, semantic admission or an execution claim.
     from sdk.ecosystem.source_library import capture_source_library
-    parser = argparse.ArgumentParser(description="Inspect pinned callable source-document exports in a local .bfrog.")
+    parser = argparse.ArgumentParser(description="Inspect pinned callable source-document exports in a local FROG package.")
     parser.add_argument("archive", type=Path)
     parser.add_argument("--origin", required=True)
     parser.add_argument("--phase", choices=PHASES, default="build")
     parser.add_argument("--candidate", metavar=("ORIGIN", "FILE"), action="append", nargs=2, default=[])
     parser.add_argument("--staging-parent", type=Path, required=True)
+    parser.add_argument("--target", nargs=2, metavar=("ID", "ABI"), help="Exact target and ABI accepted by the consumer.")
     args = parser.parse_args(argv)
     try:
         candidates = [LocalLibraryArchive(Path(file), origin) for origin, file in args.candidate]
         with capture_source_library(LocalLibraryArchive(args.archive, args.origin), args.staging_parent,
-                                    candidates, phase=args.phase) as captured:
+                                    candidates, phase=args.phase, target=args.target) as captured:
             result = captured.receipt()
         print(json.dumps(result, ensure_ascii=False, sort_keys=True))
         return 0
@@ -127,12 +128,15 @@ def source_library_command(argv):
 def install_source_library_command(argv):
     """Use the same verified codec, then the native owner's transaction engine."""
     import tempfile
-    from sdk.ecosystem.source_library import capture_source_library
-    parser = argparse.ArgumentParser(description="Install a self-contained source-document .bfrog locally.")
+    from sdk.ecosystem.source_library_closure import capture_installation
+    parser = argparse.ArgumentParser(description="Install a FROG package and its exact local dependencies.")
     parser.add_argument("archive", type=Path)
     parser.add_argument("--origin", required=True)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--native-installer", type=Path, required=True)
+    parser.add_argument("--target", nargs=2, metavar=("ID", "ABI"), help="Exact target and ABI requested from the native host.")
+    parser.add_argument("--candidate", metavar=("ORIGIN", "FILE"), action="append", nargs=2, default=[])
+    parser.add_argument("--phase", choices=PHASES, action="append")
     args = parser.parse_args(argv)
     try:
         if not args.root.is_absolute() or not args.native_installer.is_absolute() or not args.native_installer.is_file():
@@ -140,15 +144,12 @@ def install_source_library_command(argv):
         # Codec staging is owned OS scratch, never an author directory or the
         # destination package. The native engine performs all activation writes.
         with tempfile.TemporaryDirectory(prefix="frog-library-install-") as scratch:
-            with capture_source_library(LocalLibraryArchive(args.archive, args.origin), Path(scratch)) as captured:
-                if captured.manifest["dependencies"]:
-                    raise ContractError("library.install.dependency_profile_unsupported", "/dependencies", "The first local activation host accepts self-contained source libraries; P03's transitive resolver remains separate.")
-                receipt = captured.directory / "source-library-capture.json"
-                if receipt.exists():
-                    raise ContractError("library.install.reserved_path", "/files", "The package occupies a host capture metadata path.")
-                receipt.write_text(json.dumps(captured.receipt(), ensure_ascii=False, sort_keys=True), encoding="utf-8")
-                command = [str(args.native_installer), "install-source-library", "--source", str(captured.directory),
-                           "--root", str(args.root), "--manifest-sha256", captured.manifest_sha256]
+            candidates = [LocalLibraryArchive(Path(file), origin) for origin, file in args.candidate]
+            with capture_installation(LocalLibraryArchive(args.archive, args.origin), candidates, Path(scratch),
+                                      phases=args.phase or ("build", "run"), target=args.target) as (source, digest, closure):
+                action = "install-source-library-closure" if closure else "install-source-library"
+                command = [str(args.native_installer), action, "--source", str(source),
+                           "--root", str(args.root), "--manifest-sha256", digest]
                 completed = subprocess.run(command, shell=False, check=False, capture_output=True,
                                            encoding="utf-8", errors="strict", timeout=120)
                 if len(completed.stdout.encode()) > 1024 * 1024 or len(completed.stderr.encode()) > 1024 * 1024:
@@ -167,6 +168,9 @@ def install_source_library_command(argv):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "build-project-library":
+        from sdk.ecosystem.project_library_package import command
+        return command(sys.argv[2:])
     if len(sys.argv) > 1 and sys.argv[1] == "install-source-library":
         return install_source_library_command(sys.argv[2:])
     if len(sys.argv) > 1 and sys.argv[1] == "list-source-exports":

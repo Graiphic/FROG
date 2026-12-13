@@ -1,5 +1,6 @@
 #pragma once
 #include "frog_native_engine/BindingType.hpp"
+#include "frog/semantics/onnx_arity.hpp"
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -295,7 +296,8 @@ inline double reshapeArrayHeight(unsigned count) noexcept { return ReshapeArrayV
 inline double reshapeArrayDimensionY(unsigned dimension) noexcept { return ReshapeArrayVisualLayout::dimensionY(dimension); }
 
 enum class ArrayPaletteKind { None, Initialize, Interleave, Decimate, BuildMatrix,
-    GetDiagonal, GetElements, GetSubset, SetDiagonal, SetElements, SetSubset, Einsum };
+    GetDiagonal, GetElements, GetSubset, SetDiagonal, SetElements, SetSubset, Einsum, FeatureVectorizer,
+    TensorConcat, TensorSplit, TensorVariadic };
 inline bool isMatrixArrayPalette(ArrayPaletteKind kind) {
     return kind >= ArrayPaletteKind::BuildMatrix && kind <= ArrayPaletteKind::SetSubset;
 }
@@ -311,6 +313,17 @@ inline ArrayPaletteKind arrayPaletteKind(std::string_view id) {
     if(id=="array.interleave_1d") return ArrayPaletteKind::Interleave;
     if(id=="array.decimate_1d") return ArrayPaletteKind::Decimate;
     if(id=="array.tensor.einsum" || id=="frog.core.tensor.einsum.v1") return ArrayPaletteKind::Einsum;
+    if(id=="array.tensor.ml-feature-vectorizer" || id=="frog.core.tensor.ml-feature-vectorizer.v1") return ArrayPaletteKind::FeatureVectorizer;
+    if (id=="array.tensor.concat" || id=="frog.core.tensor.concat.v1") return ArrayPaletteKind::TensorConcat;
+    if (id=="array.tensor.split" || id=="frog.core.tensor.split.v1") return ArrayPaletteKind::TensorSplit;
+    for (const auto name : {"min", "max", "mean", "sum", "sequence-construct"}) {
+        constexpr std::string_view catalogPrefix = "array.tensor.";
+        constexpr std::string_view operationPrefix = "frog.core.tensor.";
+        if ((id.starts_with(catalogPrefix) && id.substr(catalogPrefix.size()) == name) ||
+            (id.starts_with(operationPrefix) && id.ends_with(".v1") &&
+             id.substr(operationPrefix.size(), id.size()-operationPrefix.size()-3) == name))
+            return ArrayPaletteKind::TensorVariadic;
+    }
     if(id=="array.matrix.build") return ArrayPaletteKind::BuildMatrix;
     if(id=="array.matrix.get_diagonal") return ArrayPaletteKind::GetDiagonal;
     if(id=="array.matrix.get_elements") return ArrayPaletteKind::GetElements;
@@ -321,12 +334,40 @@ inline ArrayPaletteKind arrayPaletteKind(std::string_view id) {
     return ArrayPaletteKind::None;
 }
 
+inline bool arrayPaletteTensorSettings(ArrayPaletteKind kind) {
+    return kind == ArrayPaletteKind::Einsum || kind == ArrayPaletteKind::FeatureVectorizer;
+}
+
+inline bool arrayPaletteTensorArity(ArrayPaletteKind kind) {
+    return kind == ArrayPaletteKind::TensorConcat || kind == ArrayPaletteKind::TensorSplit ||
+           kind == ArrayPaletteKind::TensorVariadic || arrayPaletteTensorSettings(kind);
+}
+
+inline std::string_view arrayPaletteEditablePortBase(ArrayPaletteKind kind, bool output) {
+    if (output) {
+        if (kind == ArrayPaletteKind::Decimate) return "first";
+        if (kind == ArrayPaletteKind::TensorSplit) return "result";
+        return {};
+    }
+    if (kind == ArrayPaletteKind::Interleave) return "array_a";
+    if (arrayPaletteTensorArity(kind) && kind != ArrayPaletteKind::TensorSplit) return "data";
+    return {};
+}
+
+inline std::string tensorArrayPortId(std::string_view base, unsigned group) {
+    if (!group) return std::string(base);
+    return std::string(base) + "_" + std::to_string(group + 1U);
+}
+
 inline unsigned arrayPaletteMaximum(std::string_view type) {
-    return arrayPaletteKind(type)==ArrayPaletteKind::Initialize ? 16U:32U;
+    const auto kind = arrayPaletteKind(type);
+    if (arrayPaletteTensorArity(kind)) return frog::semantics::onnx_arity::maximumTensorArity;
+    return kind == ArrayPaletteKind::Initialize ? 16U : 32U;
 }
 inline unsigned arrayPaletteCount(std::string_view type,unsigned terminals) {
     const auto k=arrayPaletteKind(type);
-    const unsigned legacy=k==ArrayPaletteKind::Interleave || k==ArrayPaletteKind::Decimate || k==ArrayPaletteKind::BuildMatrix ? 2U:1U;
+    const unsigned legacy=k==ArrayPaletteKind::Interleave || k==ArrayPaletteKind::Decimate ||
+        k==ArrayPaletteKind::BuildMatrix || (arrayPaletteTensorArity(k) && !arrayPaletteTensorSettings(k)) ? 2U:1U;
     return std::clamp(terminals ? terminals:legacy,1U,arrayPaletteMaximum(type));
 }
 
@@ -572,7 +613,13 @@ inline double arrayPalettePitch(std::string_view type) {
 
 inline double arrayPaletteHeight(std::string_view type,unsigned terminals) {
     const auto k=arrayPaletteKind(type);
-    if(k==ArrayPaletteKind::Einsum) return 34.0+18.0*arrayPaletteCount(type,terminals);
+    if (arrayPaletteTensorSettings(k)) return 34.0+18.0*arrayPaletteCount(type,terminals);
+    if (arrayPaletteTensorArity(k)) {
+        const auto count = arrayPaletteCount(type,terminals);
+        const auto rows = k == ArrayPaletteKind::TensorSplit ? (std::max)(5U,count) :
+            count + (k == ArrayPaletteKind::TensorConcat ? 1U : 0U);
+        return 16.0 + 18.0*rows;
+    }
     if(k==ArrayPaletteKind::BuildMatrix) return BuildMatrixVisualLayout::height(arrayPaletteCount(type,terminals));
     if(k==ArrayPaletteKind::GetDiagonal || k==ArrayPaletteKind::GetElements)
         return GetMatrixDiagonalVisualLayout::height(arrayPaletteCount(type,terminals));
@@ -597,12 +644,32 @@ inline std::vector<ArrayPalettePort> arrayPalettePorts(std::string_view type,uns
         ports.push_back({id.empty()?arrayPaletteGroupId(base,group):std::move(id),base,output,group,y});
     };
     if(k==ArrayPaletteKind::None) return ports;
-    if(k==ArrayPaletteKind::Einsum) {
-        add("equation",false,0,15);
-        for(unsigned i=0;i<count;++i)
-            add("data",false,i,33+18*i,i?"data_"+std::to_string(i+1):"data");
+    if (arrayPaletteTensorSettings(k)) {
+        add(k==ArrayPaletteKind::Einsum ? "equation" : "widths",false,0,15);
+        for (unsigned i=0; i<count; ++i)
+            add("data",false,i,33+18*i,tensorArrayPortId("data",i));
         add("result",true,0,arrayPaletteHeight(type,terminals)/2);
-    } else if(k==ArrayPaletteKind::Initialize) {
+        return ports;
+    }
+    if (arrayPaletteTensorArity(k)) {
+        const double outputY = arrayPaletteHeight(type,terminals)/2;
+        if (k == ArrayPaletteKind::TensorSplit) {
+            double inputY = 16;
+            for (const auto input : {"data", "sizes", "axis", "parts", "smaller_last"}) {
+                add(input,false,0,inputY);
+                inputY += 18;
+            }
+            for (unsigned i=0; i<count; ++i)
+                add("result",true,i,16+18*i,tensorArrayPortId("result",i));
+        } else {
+            for (unsigned i=0; i<count; ++i)
+                add("data",false,i,16+18*i,tensorArrayPortId("data",i));
+            if (k == ArrayPaletteKind::TensorConcat) add("axis",false,0,16+18*count);
+            add("result",true,0,outputY);
+        }
+        return ports;
+    }
+    if(k==ArrayPaletteKind::Initialize) {
         add("element",false,0,InitializeArrayVisualLayout::elementY); add("result",true,0,InitializeArrayVisualLayout::resultY);
         for(unsigned i=0;i<count;++i) add("size",false,i,InitializeArrayVisualLayout::sizeY(i),i?"input_"+std::to_string(i+2):"size");
     } else if(k==ArrayPaletteKind::BuildMatrix) {
@@ -706,12 +773,31 @@ inline std::optional<ArrayPalettePort> arrayPaletteDeclaredPort(std::string_view
         if(p.ec!=std::errc{} || p.ptr!=suffix.data()+suffix.size() || n<3 || n>limit) return {};
         return n;
     };
-    if(k==ArrayPaletteKind::Einsum) {
-        if(id=="equation" || id=="result") return make(id,id=="result");
-        if(id=="data") return make("data",false,0,33);
-        if(id=="data_2") return make("data",false,1,51);
-        if(const auto n=ordinal("data_",32)) return make("data",false,*n-1,33+18*(*n-1));
+    if (arrayPaletteTensorSettings(k)) {
+        if (id == (k == ArrayPaletteKind::Einsum ? "equation" : "widths") || id == "result")
+            return make(id,id == "result");
+        if (id == "data") return make("data",false,0,33);
+        if (id == "data_2") return make("data",false,1,51);
+        if (const auto n = ordinal("data_",arrayPaletteMaximum(type)))
+            return make("data",false,*n-1,33+18*(*n-1));
         return {};
+    }
+    if (arrayPaletteTensorArity(k)) {
+        const auto repeated = [&](std::string_view base, bool output) -> std::optional<ArrayPalettePort> {
+            if (id == base) return make(base,output);
+            const auto prefix = std::string(base) + "_";
+            if (id == prefix + "2") return make(base,output,1);
+            if (const auto n = ordinal(prefix,arrayPaletteMaximum(type))) return make(base,output,*n-1);
+            return {};
+        };
+        if (k == ArrayPaletteKind::TensorSplit) {
+            if (id=="data" || id=="sizes" || id=="axis" || id=="parts" || id=="smaller_last")
+                return make(id,false);
+            return repeated("result",true);
+        }
+        if (id=="result") return make(id,true);
+        if (k == ArrayPaletteKind::TensorConcat && id=="axis") return make(id,false);
+        return repeated("data",false);
     }
     if(k==ArrayPaletteKind::Initialize) {
         if(id=="element" || id=="result") return make(id,id=="result",0,

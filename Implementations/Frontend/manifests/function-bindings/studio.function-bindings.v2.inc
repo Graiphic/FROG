@@ -7032,6 +7032,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk2(std:
             FunctionPortBinding{ "dilations", "dilations", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "pads", "pads", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "padding_mode", "padding mode", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "kernel_shape", "kernel shape", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
@@ -7173,6 +7174,30 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk2(std:
     }
     {
         FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.expm1";
+        definition.definitionId = "frog.core.tensor.expm1.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.expm1.v1";
+        definition.providerRequirement = "frog.tensor.expm1@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx__Expm1.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
         definition.catalogId = "array.tensor.log";
         definition.definitionId = "frog.core.tensor.log.v1";
         definition.schemaVersion = 1U;
@@ -7180,6 +7205,30 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk2(std:
         definition.implementationId = "frog.core.tensor.log.v1";
         definition.providerRequirement = "frog.tensor.log@1";
         definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx__Log.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.log1p";
+        definition.definitionId = "frog.core.tensor.log1p.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.log1p.v1";
+        definition.providerRequirement = "frog.tensor.log1p@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx__Log1p.html";
         definition.variadicInputPrefix = "";
         definition.minimumInputCount = 0U;
         definition.maximumInputCount = 0U;
@@ -7768,6 +7817,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk2(std:
         };
         definitions.push_back(std::move(definition));
     }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk3(std::vector<FunctionBindingDefinition> &definitions) {
     {
         FunctionBindingDefinition definition;
         definition.catalogId = "array.tensor.log-softmax";
@@ -7820,8 +7871,6 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk2(std:
         };
         definitions.push_back(std::move(definition));
     }
-}
-FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk3(std::vector<FunctionBindingDefinition> &definitions) {
     {
         FunctionBindingDefinition definition;
         definition.catalogId = "array.tensor.expand";
@@ -8596,6 +8645,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk3(std:
         };
         definitions.push_back(std::move(definition));
     }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std::vector<FunctionBindingDefinition> &definitions) {
     {
         FunctionBindingDefinition definition;
         definition.catalogId = "array.tensor.sequence-at";
@@ -8648,8 +8699,6 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk3(std:
         };
         definitions.push_back(std::move(definition));
     }
-}
-FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std::vector<FunctionBindingDefinition> &definitions) {
     {
         FunctionBindingDefinition definition;
         definition.catalogId = "array.tensor.sequence-erase";
@@ -8726,6 +8775,54 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std:
             FunctionPortBinding{ "new_axis", "new axis", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "prototype", "prototype", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.optional-get";
+        definition.definitionId = "frog.core.tensor.optional-get.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.optional-get.v1";
+        definition.providerRequirement = "frog.tensor.optional-get@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx__OptionalGetElement.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.optional-has";
+        definition.definitionId = "frog.core.tensor.optional-has.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.optional-has.v1";
+        definition.providerRequirement = "frog.tensor.optional-has@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx__OptionalHasElement.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -8969,6 +9066,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std:
             FunctionPortBinding{ "pads", "pads", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "output_padding", "output padding", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "output_shape", "output shape", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "kernel_shape", "kernel shape", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
@@ -9382,6 +9480,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std:
         };
         definitions.push_back(std::move(definition));
     }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk5(std::vector<FunctionBindingDefinition> &definitions) {
     {
         FunctionBindingDefinition definition;
         definition.catalogId = "array.tensor.bitwise-xor";
@@ -9481,8 +9581,6 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std:
         };
         definitions.push_back(std::move(definition));
     }
-}
-FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk5(std::vector<FunctionBindingDefinition> &definitions) {
     {
         FunctionBindingDefinition definition;
         definition.catalogId = "array.tensor.is-inf";
@@ -9820,6 +9918,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk5(std:
         definition.ports = {
             FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "axes", "axes", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "centered", "centered", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "epsilon", "epsilon", FunctionPortDirection::Input, "f32", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
@@ -10226,6 +10326,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk5(std:
         };
         definitions.push_back(std::move(definition));
     }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std::vector<FunctionBindingDefinition> &definitions) {
     {
         FunctionBindingDefinition definition;
         definition.catalogId = "array.tensor.scatter-nd";
@@ -10339,8 +10441,6 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk5(std:
         };
         definitions.push_back(std::move(definition));
     }
-}
-FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std::vector<FunctionBindingDefinition> &definitions) {
     {
         FunctionBindingDefinition definition;
         definition.catalogId = "array.tensor.matmul-integer";
@@ -10533,7 +10633,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
             FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "roi", "roi", FunctionPortDirection::Input, "array<f32>", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "roi", "roi", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "scales", "scales", FunctionPortDirection::Input, "array<f32>", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "sizes", "sizes", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "axes", "axes", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
@@ -10603,7 +10703,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
             FunctionPortBinding{ "pads", "pads", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "padding_mode", "padding mode", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "ceil_mode", "ceil mode", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "p", "Order p", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "p", "Order p", FunctionPortDirection::Input, "P:any", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
@@ -10628,7 +10728,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
             FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "p", "Order p", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "p", "Order p", FunctionPortDirection::Input, "P:any", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
@@ -10917,6 +11017,170 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
     }
     {
         FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.dequantize-packed";
+        definition.definitionId = "frog.core.tensor.dequantize-packed.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.dequantize-packed.v1";
+        definition.providerRequirement = "frog.tensor.dequantize-packed@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx__DequantizePacked.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<u8>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "format", "format", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "shape", "shape", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "prototype", "output type", FunctionPortDirection::Input, "T:any", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.geglu";
+        definition.definitionId = "frog.core.tensor.geglu.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.geglu.v1";
+        definition.providerRequirement = "frog.tensor.geglu@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx__GeGLU.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "other", "other", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "approximate", "approximate", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.grouped-mat-mul";
+        definition.definitionId = "frog.core.tensor.grouped-mat-mul.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.grouped-mat-mul.v1";
+        definition.providerRequirement = "frog.tensor.grouped-mat-mul@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx__GroupedMatMul.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "weights", "weights", FunctionPortDirection::Input, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "group_indices", "group indices", FunctionPortDirection::Input, "T:any", "array<i64,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "bias", "bias", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "trans_b", "trans b", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.log-cum-sum-exp";
+        definition.definitionId = "frog.core.tensor.log-cum-sum-exp.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.log-cum-sum-exp.v1";
+        definition.providerRequirement = "frog.tensor.log-cum-sum-exp@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx__LogCumSumExp.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "axis", "axis", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.pack";
+        definition.definitionId = "frog.core.tensor.pack.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.pack.v1";
+        definition.providerRequirement = "frog.tensor.pack@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx__Pack.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<u8>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "bits", "bits", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "radix", "radix", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "group_size", "group_size", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "axis", "axis", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "prototype", "prototype", FunctionPortDirection::Input, "T:any", "u8", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<u8>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.unpack";
+        definition.definitionId = "frog.core.tensor.unpack.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.unpack.v1";
+        definition.providerRequirement = "frog.tensor.unpack@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx__Unpack.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<u8>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "count", "count", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "bits", "bits", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "radix", "radix", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "group_size", "group_size", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "axis", "axis", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<u8>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
         definition.catalogId = "array.tensor.compress";
         definition.definitionId = "frog.core.tensor.compress.v1";
         definition.schemaVersion = 1U;
@@ -10965,6 +11229,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
         };
         definitions.push_back(std::move(definition));
     }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk7(std::vector<FunctionBindingDefinition> &definitions) {
     {
         FunctionBindingDefinition definition;
         definition.catalogId = "array.tensor.one-hot";
@@ -11046,6 +11312,304 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
             FunctionPortBinding{ "indices", "indices", FunctionPortDirection::Output, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "inverse_indices", "inverse indices", FunctionPortDirection::Output, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "counts", "counts", FunctionPortDirection::Output, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.ml-label-encoder";
+        definition.definitionId = "frog.core.tensor.ml-label-encoder.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.ml-label-encoder.v1";
+        definition.providerRequirement = "frog.tensor.ml-label-encoder@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx_aionnxml_LabelEncoder.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "keys", "keys", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "values", "values", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "fallback", "fallback", FunctionPortDirection::Input, "T:any", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "bitwise_keys", "bitwise keys", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.ml-category-mapper";
+        definition.definitionId = "frog.core.tensor.ml-category-mapper.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.ml-category-mapper.v1";
+        definition.providerRequirement = "frog.tensor.ml-category-mapper@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx_aionnxml_CategoryMapper.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "keys", "keys", FunctionPortDirection::Input, "T:any", "array<string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "values", "values", FunctionPortDirection::Input, "T:any", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "fallback", "fallback", FunctionPortDirection::Input, "T:any", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.ml-one-hot-encoder";
+        definition.definitionId = "frog.core.tensor.ml-one-hot-encoder.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.ml-one-hot-encoder.v1";
+        definition.providerRequirement = "frog.tensor.ml-one-hot-encoder@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx_aionnxml_OneHotEncoder.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "categories", "categories", FunctionPortDirection::Input, "T:any", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "zeros", "zeros", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.ml-tree-ensemble";
+        definition.definitionId = "frog.core.tensor.ml-tree-ensemble.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.ml-tree-ensemble.v1";
+        definition.providerRequirement = "frog.tensor.ml-tree-ensemble@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx_aionnxml_TreeEnsemble.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "forest", "forest structure", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "values", "forest values", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.ml-tree-ensemble-regressor";
+        definition.definitionId = "frog.core.tensor.ml-tree-ensemble-regressor.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.ml-tree-ensemble-regressor.v1";
+        definition.providerRequirement = "frog.tensor.ml-tree-ensemble-regressor@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx_aionnxml_TreeEnsembleRegressor.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "forest", "forest structure", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "values", "forest values", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.ml-svm-regressor";
+        definition.definitionId = "frog.core.tensor.ml-svm-regressor.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.ml-svm-regressor.v1";
+        definition.providerRequirement = "frog.tensor.ml-svm-regressor@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx_aionnxml_SVMRegressor.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "config", "configuration", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "values", "model parameters", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.ml-linear-regressor";
+        definition.definitionId = "frog.core.tensor.ml-linear-regressor.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.ml-linear-regressor.v1";
+        definition.providerRequirement = "frog.tensor.ml-linear-regressor@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx_aionnxml_LinearRegressor.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "coefficients", "coefficients", FunctionPortDirection::Input, "array<f32>", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "intercepts", "intercepts", FunctionPortDirection::Input, "array<f32>", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "targets", "targets", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "post_transform", "post transform", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.ml-tree-ensemble-classifier";
+        definition.definitionId = "frog.core.tensor.ml-tree-ensemble-classifier.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.ml-tree-ensemble-classifier.v1";
+        definition.providerRequirement = "frog.tensor.ml-tree-ensemble-classifier@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx_aionnxml_TreeEnsembleClassifier.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "forest", "forest structure", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "values", "forest values", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "class_labels", "class labels", FunctionPortDirection::Input, "T:any", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "labels", "labels", FunctionPortDirection::Output, "T:any", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.ml-svm-classifier";
+        definition.definitionId = "frog.core.tensor.ml-svm-classifier.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.ml-svm-classifier.v1";
+        definition.providerRequirement = "frog.tensor.ml-svm-classifier@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx_aionnxml_SVMClassifier.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "config", "configuration", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "values", "model parameters", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "class_labels", "class labels", FunctionPortDirection::Input, "T:any", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "labels", "labels", FunctionPortDirection::Output, "T:any", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.ml-linear-classifier";
+        definition.definitionId = "frog.core.tensor.ml-linear-classifier.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.ml-linear-classifier.v1";
+        definition.providerRequirement = "frog.tensor.ml-linear-classifier@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx_aionnxml_LinearClassifier.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "coefficients", "coefficients", FunctionPortDirection::Input, "array<f32>", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "intercepts", "intercepts", FunctionPortDirection::Input, "array<f32>", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "class_labels", "class labels", FunctionPortDirection::Input, "T:any", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "multi_class", "multi class", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "post_transform", "post transform", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "labels", "labels", FunctionPortDirection::Output, "T:any", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.ml-feature-vectorizer";
+        definition.definitionId = "frog.core.tensor.ml-feature-vectorizer.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.ml-feature-vectorizer.v1";
+        definition.providerRequirement = "frog.tensor.ml-feature-vectorizer@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx_aionnxml_FeatureVectorizer.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "features", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "widths", "feature widths", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -11240,8 +11804,6 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
         };
         definitions.push_back(std::move(definition));
     }
-}
-FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk7(std::vector<FunctionBindingDefinition> &definitions) {
     {
         FunctionBindingDefinition definition;
         definition.catalogId = "array.tensor.deform-conv";
@@ -11587,11 +12149,15 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk7(std:
             FunctionPortBinding{ "update_rule", "update rule", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "scale", "scale", FunctionPortDirection::Input, "f32", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "chunk_size", "chunk size", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "v_num_heads", "value heads", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "result", "output", FunctionPortDirection::Output, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "present_state", "present state", FunctionPortDirection::Output, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "states", "states", FunctionPortDirection::Output, "T:any", "array<f32,rank=5>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk8(std::vector<FunctionBindingDefinition> &definitions) {
     {
         FunctionBindingDefinition definition;
         definition.catalogId = "array.tensor.causal-conv-with-state";
@@ -11616,6 +12182,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk7(std:
             FunctionPortBinding{ "bias", "bias", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "past_state", "past state", FunctionPortDirection::Input, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "activation", "activation", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "dilation", "dilation", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "result", "output", FunctionPortDirection::Output, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "present_state", "present state", FunctionPortDirection::Output, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
@@ -12009,6 +12576,301 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk7(std:
         };
         definitions.push_back(std::move(definition));
     }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.training-adagrad";
+        definition.definitionId = "frog.core.tensor.training-adagrad.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.training-adagrad.v1";
+        definition.providerRequirement = "frog.tensor.training-adagrad@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx_aionnxpreviewtraining_Adagrad.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "rate", "rate", FunctionPortDirection::Input, "T:any", "f32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "step", "step", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "gradient", "gradient", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "accumulator", "accumulator", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "norm_coefficient", "norm coefficient", FunctionPortDirection::Input, "f32", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "epsilon", "epsilon", FunctionPortDirection::Input, "f32", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "decay_factor", "decay factor", FunctionPortDirection::Input, "f32", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "next_accumulator", "next accumulator", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.training-adam";
+        definition.definitionId = "frog.core.tensor.training-adam.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.training-adam.v1";
+        definition.providerRequirement = "frog.tensor.training-adam@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx_aionnxpreviewtraining_Adam.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "rate", "rate", FunctionPortDirection::Input, "T:any", "f32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "step", "step", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "gradient", "gradient", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "momentum", "momentum", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "accumulator", "accumulator", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "norm_coefficient", "norm coefficient", FunctionPortDirection::Input, "f32", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "norm_coefficient_post", "norm coefficient post", FunctionPortDirection::Input, "f32", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "alpha", "alpha", FunctionPortDirection::Input, "f32", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "beta", "beta", FunctionPortDirection::Input, "f32", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "epsilon", "epsilon", FunctionPortDirection::Input, "f32", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "next_momentum", "next momentum", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "next_accumulator", "next accumulator", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.training-momentum";
+        definition.definitionId = "frog.core.tensor.training-momentum.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.training-momentum.v1";
+        definition.providerRequirement = "frog.tensor.training-momentum@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx_aionnxpreviewtraining_Momentum.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "rate", "rate", FunctionPortDirection::Input, "T:any", "f32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "step", "step", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "gradient", "gradient", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "momentum", "momentum", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "norm_coefficient", "norm coefficient", FunctionPortDirection::Input, "f32", "f32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "alpha", "alpha", FunctionPortDirection::Input, "f32", "f32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "beta", "beta", FunctionPortDirection::Input, "f32", "f32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "mode", "mode", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "next_momentum", "next momentum", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.regex-full-match";
+        definition.definitionId = "frog.core.tensor.regex-full-match.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.regex-full-match.v1";
+        definition.providerRequirement = "frog.tensor.regex-full-match@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx__RegexFullMatch.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "pattern", "pattern", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<bool>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.image-decoder";
+        definition.definitionId = "frog.core.tensor.image-decoder.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.image-decoder.v1";
+        definition.providerRequirement = "frog.tensor.image-decoder@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx__ImageDecoder.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "encoded_stream", "encoded stream", FunctionPortDirection::Input, "array<u8>", "array<u8>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "pixel_format", "pixel format", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "image", FunctionPortDirection::Output, "array<u8,rank=3>", "array<u8,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.abs";
+        definition.definitionId = "frog.core.tensor.abs.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.abs.v1";
+        definition.providerRequirement = "frog.tensor.abs@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx__Exp.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.sign";
+        definition.definitionId = "frog.core.tensor.sign.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.sign.v1";
+        definition.providerRequirement = "frog.tensor.sign@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx__Exp.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.neg";
+        definition.definitionId = "frog.core.tensor.neg.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.neg.v1";
+        definition.providerRequirement = "frog.tensor.neg@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx__Exp.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.ceil";
+        definition.definitionId = "frog.core.tensor.ceil.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.ceil.v1";
+        definition.providerRequirement = "frog.tensor.ceil@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx__Ceil.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.floor";
+        definition.definitionId = "frog.core.tensor.floor.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.floor.v1";
+        definition.providerRequirement = "frog.tensor.floor@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx__Floor.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "array.tensor.round";
+        definition.definitionId = "frog.core.tensor.round.v1";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.polymorphic.type-resolution@1";
+        definition.implementationId = "frog.core.tensor.round.v1";
+        definition.providerRequirement = "frog.tensor.round@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx__Round.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
 }
 void appendGeneratedArrayBindings(std::vector<FunctionBindingDefinition> &definitions) {
     appendGeneratedArrayBindingsChunk0(definitions);
@@ -12019,6 +12881,7 @@ void appendGeneratedArrayBindings(std::vector<FunctionBindingDefinition> &defini
     appendGeneratedArrayBindingsChunk5(definitions);
     appendGeneratedArrayBindingsChunk6(definitions);
     appendGeneratedArrayBindingsChunk7(definitions);
+    appendGeneratedArrayBindingsChunk8(definitions);
 }
 FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedPathBindings(std::vector<FunctionBindingDefinition> &definitions) {
     {
@@ -29804,6 +30667,376 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedDialogUserInterfaceBindi
         };
         definitions.push_back(std::move(definition));
     }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "dialog.cursor.create_cursor_from_file";
+        definition.definitionId = "frog.studio.dialog.cursor.create_cursor_from_file";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.dialog.cursor.create_cursor_from_file.v1";
+        definition.providerRequirement = "graphical_front_panel";
+        definition.documentationUrl = "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/vi-lib/utility/cursorutil-llb/create-cursor-from-file-vi.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "path", "cursor file", FunctionPortDirection::Input, "path", "path", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "cursor", "cursor", FunctionPortDirection::Output, "ref<frog.cursor>", "ref<frog.cursor>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "dialog.cursor.set_cursor";
+        definition.definitionId = "frog.studio.dialog.cursor.set_cursor";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.dialog.cursor.type-resolution@1";
+        definition.implementationId = "frog.studio.dialog.cursor.set_cursor.v1";
+        definition.providerRequirement = "graphical_front_panel";
+        definition.documentationUrl = "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/vi-lib/utility/cursorutil-llb/set-cursor-cursor-id-vi.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "target", "target FROG", FunctionPortDirection::Input, "ref<frog.program>", "ref<frog.program>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "cursor", "cursor", FunctionPortDirection::Input, "T:any", "u16", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "previous_cursor", "previous cursor", FunctionPortDirection::Output, "ref<frog.cursor>", "ref<frog.cursor>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "dialog.cursor.destroy_cursor";
+        definition.definitionId = "frog.studio.dialog.cursor.destroy_cursor";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.dialog.cursor.destroy_cursor.v1";
+        definition.providerRequirement = "graphical_front_panel";
+        definition.documentationUrl = "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/vi-lib/utility/cursorutil-llb/destroy-cursor-vi.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "cursor", "cursor", FunctionPortDirection::Input, "ref<frog.cursor>", "ref<frog.cursor>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "dialog.cursor.set_busy";
+        definition.definitionId = "frog.studio.dialog.cursor.set_busy";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.dialog.cursor.set_busy.v1";
+        definition.providerRequirement = "graphical_front_panel";
+        definition.documentationUrl = "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/vi-lib/utility/cursorutil-llb/set-busy-vi.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "target", "target FROG", FunctionPortDirection::Input, "ref<frog.program>", "ref<frog.program>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "cursor", "cursor", FunctionPortDirection::Input, "ref<frog.cursor>", "ref<frog.cursor>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "disable_click", "Disable click?", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "previous_cursor", "previous cursor", FunctionPortDirection::Output, "ref<frog.cursor>", "ref<frog.cursor>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "dialog.cursor.unset_busy";
+        definition.definitionId = "frog.studio.dialog.cursor.unset_busy";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.dialog.cursor.unset_busy.v1";
+        definition.providerRequirement = "graphical_front_panel";
+        definition.documentationUrl = "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/vi-lib/utility/cursorutil-llb/unset-busy-vi.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "target", "target FROG", FunctionPortDirection::Input, "ref<frog.program>", "ref<frog.program>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "dialog.menu.current_frog_menubar";
+        definition.definitionId = "frog.studio.dialog.menu.current_frog_menubar";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.dialog.menu.current_frog_menubar.v1";
+        definition.providerRequirement = "graphical_front_panel";
+        definition.documentationUrl = "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/current-vi-s-menubar.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "menu_out", "menu out", FunctionPortDirection::Output, "ref<frog.menu>", "ref<frog.menu>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "dialog.menu.get_menu_selection";
+        definition.definitionId = "frog.studio.dialog.menu.get_menu_selection";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.dialog.menu.get_menu_selection.v1";
+        definition.providerRequirement = "graphical_front_panel";
+        definition.documentationUrl = "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/get-menu-selection.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "menu", "menu", FunctionPortDirection::Input, "ref<frog.menu>", "ref<frog.menu>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "timeout_ms", "timeout ms", FunctionPortDirection::Input, "i32", "i32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "block_menu", "block menu", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "menu_out", "menu out", FunctionPortDirection::Output, "ref<frog.menu>", "ref<frog.menu>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "item_tag", "item tag", FunctionPortDirection::Output, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "item_path", "item path", FunctionPortDirection::Output, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "timed_out", "timed out", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "dialog.menu.enable_menu_tracking";
+        definition.definitionId = "frog.studio.dialog.menu.enable_menu_tracking";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.dialog.menu.enable_menu_tracking.v1";
+        definition.providerRequirement = "graphical_front_panel";
+        definition.documentationUrl = "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/enable-menu-tracking.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "menu", "menu", FunctionPortDirection::Input, "ref<frog.menu>", "ref<frog.menu>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "enabled", "enabled", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "menu_out", "menu out", FunctionPortDirection::Output, "ref<frog.menu>", "ref<frog.menu>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "dialog.menu.insert_menu_items";
+        definition.definitionId = "frog.studio.dialog.menu.insert_menu_items";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.dialog.menu.insert_menu_items.v1";
+        definition.providerRequirement = "graphical_front_panel";
+        definition.documentationUrl = "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/insert-menu-items.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "menu", "menu", FunctionPortDirection::Input, "ref<frog.menu>", "ref<frog.menu>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "parent_tag", "parent tag", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "before_tag", "before tag", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "index", "index", FunctionPortDirection::Input, "i32", "i32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "names", "names", FunctionPortDirection::Input, "array<string,rank=1>", "array<string,rank=1>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "tags", "tags", FunctionPortDirection::Input, "array<string,rank=1>", "array<string,rank=1>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "submenus", "submenus", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "menu_out", "menu out", FunctionPortDirection::Output, "ref<frog.menu>", "ref<frog.menu>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "created_tags", "created tags", FunctionPortDirection::Output, "array<string,rank=1>", "array<string,rank=1>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "dialog.menu.delete_menu_items";
+        definition.definitionId = "frog.studio.dialog.menu.delete_menu_items";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.dialog.menu.delete_menu_items.v1";
+        definition.providerRequirement = "graphical_front_panel";
+        definition.documentationUrl = "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/delete-menu-items.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "menu", "menu", FunctionPortDirection::Input, "ref<frog.menu>", "ref<frog.menu>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "parent_tag", "parent tag", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "tags", "tags", FunctionPortDirection::Input, "array<string,rank=1>", "array<string,rank=1>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "index", "index", FunctionPortDirection::Input, "i32", "i32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "count", "count", FunctionPortDirection::Input, "i32", "i32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "menu_out", "menu out", FunctionPortDirection::Output, "ref<frog.menu>", "ref<frog.menu>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "dialog.menu.get_menu_item_info";
+        definition.definitionId = "frog.studio.dialog.menu.get_menu_item_info";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.dialog.menu.get_menu_item_info.v1";
+        definition.providerRequirement = "graphical_front_panel";
+        definition.documentationUrl = "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/get-menu-item-info.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "menu", "menu", FunctionPortDirection::Input, "ref<frog.menu>", "ref<frog.menu>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "item_tag", "item tag", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "menu_out", "menu out", FunctionPortDirection::Output, "ref<frog.menu>", "ref<frog.menu>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "label", "label", FunctionPortDirection::Output, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "shortcut", "shortcut", FunctionPortDirection::Output, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "enabled", "enabled", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "checked", "checked", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "item_path", "item path", FunctionPortDirection::Output, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "children", "children", FunctionPortDirection::Output, "array<string,rank=1>", "array<string,rank=1>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "dialog.menu.set_menu_item_info";
+        definition.definitionId = "frog.studio.dialog.menu.set_menu_item_info";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.dialog.menu.set_menu_item_info.v1";
+        definition.providerRequirement = "graphical_front_panel";
+        definition.documentationUrl = "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/set-menu-item-info.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "menu", "menu", FunctionPortDirection::Input, "ref<frog.menu>", "ref<frog.menu>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "item_tag", "item tag", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "label", "label", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "shortcut", "shortcut", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "enabled", "enabled", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "checked", "checked", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "menu_out", "menu out", FunctionPortDirection::Output, "ref<frog.menu>", "ref<frog.menu>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "dialog.menu.get_menu_shortcut_info";
+        definition.definitionId = "frog.studio.dialog.menu.get_menu_shortcut_info";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.dialog.menu.get_menu_shortcut_info.v1";
+        definition.providerRequirement = "graphical_front_panel";
+        definition.documentationUrl = "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/get-menu-short-cut-info.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "menu", "menu", FunctionPortDirection::Input, "ref<frog.menu>", "ref<frog.menu>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "shortcut", "shortcut", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "menu_out", "menu out", FunctionPortDirection::Output, "ref<frog.menu>", "ref<frog.menu>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "item_tag", "item tag", FunctionPortDirection::Output, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "item_path", "item path", FunctionPortDirection::Output, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
 }
 FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedCollectionBindings(std::vector<FunctionBindingDefinition> &definitions) {
     {
@@ -30349,10 +31582,87 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedCollectionBindings(std::
         };
         definitions.push_back(std::move(definition));
     }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "collection.onnx.cast_map";
+        definition.definitionId = "frog.studio.collection.onnx.cast_map";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.collection.type-resolution@1";
+        definition.implementationId = "frog.collection.onnx.cast_map";
+        definition.providerRequirement = "frog.studio.collection@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx_aionnxml_CastMap.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "M:any", "unknown", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "prototype", "prototype", FunctionPortDirection::Input, "T:any", "unknown", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "sparse_width", "sparse width", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "unknown", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "collection.onnx.dict_vectorizer";
+        definition.definitionId = "frog.studio.collection.onnx.dict_vectorizer";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.collection.type-resolution@1";
+        definition.implementationId = "frog.collection.onnx.dict_vectorizer";
+        definition.providerRequirement = "frog.studio.collection@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx_aionnxml_DictVectorizer.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "M:any", "unknown", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "vocabulary", "vocabulary", FunctionPortDirection::Input, "T:any", "unknown", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "prototype", "prototype", FunctionPortDirection::Input, "T:any", "unknown", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "unknown", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "collection.onnx.zip_map";
+        definition.definitionId = "frog.studio.collection.onnx.zip_map";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.collection.type-resolution@1";
+        definition.implementationId = "frog.collection.onnx.zip_map";
+        definition.providerRequirement = "frog.studio.collection@1";
+        definition.documentationUrl = "https://onnx.ai/onnx/operators/onnx_aionnxml_ZipMap.html";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "unknown", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "class_labels", "class labels", FunctionPortDirection::Input, "T:any", "unknown", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "unknown", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+        };
+        definitions.push_back(std::move(definition));
+    }
 }
 std::vector<FunctionBindingDefinition> generatedFunctionBindingDefinitions() {
     std::vector<FunctionBindingDefinition> definitions;
-    definitions.reserve(1127U);
+    definitions.reserve(1175U);
     appendGeneratedStructuresBindings(definitions);
     appendGeneratedNumericBindings(definitions);
     appendGeneratedBooleanBindings(definitions);
@@ -39871,7 +41181,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk1(std
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
         contract.behaviorSummary = "Preserve data type and flattened order. Zero copies the corresponding input extent.";
-        contract.blockers = std::vector<std::string>{ "The current native profile covers dense Boolean and numeric values up to rank 16." };
+        contract.blockers = std::vector<std::string>{ "The current native profile covers dense Boolean, numeric and String values up to rank 16." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.reshape.v1.json", "https://onnx.ai/onnx/operators/onnx__Reshape.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<i64>" };
@@ -39909,7 +41219,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk1(std
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
         contract.behaviorSummary = "Preserve data type and flattened order. Zero requests a literal empty dimension.";
-        contract.blockers = std::vector<std::string>{ "The current native profile covers dense Boolean and numeric values up to rank 16." };
+        contract.blockers = std::vector<std::string>{ "The current native profile covers dense Boolean, numeric and String values up to rank 16." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.reshape-literal-zero.v1.json", "https://onnx.ai/onnx/operators/onnx__Reshape.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<i64>" };
@@ -39947,7 +41257,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk1(std
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
         contract.behaviorSummary = "Preserve data type and flattened order. Insert singleton dimensions at the requested axes.";
-        contract.blockers = std::vector<std::string>{ "The current native profile covers dense Boolean and numeric values up to rank 16." };
+        contract.blockers = std::vector<std::string>{ "The current native profile covers dense Boolean, numeric and String values up to rank 16." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.unsqueeze.v1.json", "https://onnx.ai/onnx/operators/onnx__Unsqueeze.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<i64>" };
@@ -39990,7 +41300,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk2(std
         contract.blockers = std::vector<std::string>{ "The native profile covers dense FLOAT and DOUBLE rank 3..16." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.conv.v1.json", "https://onnx.ai/onnx/operators/onnx__Conv.html" };
         contract.overload.policy = "custom_resolver";
-        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "T:any", "T:any", "i64", "array<i64>", "array<i64>", "array<i64>", "i64" };
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "T:any", "T:any", "i64", "array<i64>", "array<i64>", "array<i64>", "i64", "array<i64>" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
         contract.overload.description = "Compute grouped N-dimensional cross-correlation with an optional channel bias.";
@@ -40002,7 +41312,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk2(std
         contract.arrayPolicy.lifting = "none";
         contract.arrayPolicy.description = "Compute grouped N-dimensional cross-correlation with an optional channel bias.";
         contract.variadicity.inputCount.declared = true;
-        contract.variadicity.inputCount.value = 8U;
+        contract.variadicity.inputCount.value = 9U;
         contract.arrayPolicy.accepted.declared = true;
         contract.arrayPolicy.accepted.value = true;
         contract.runtimeAvailability.available = false;
@@ -40020,6 +41330,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk2(std
             FunctionPortAliases{ "dilations", std::vector<std::string>{  } },
             FunctionPortAliases{ "pads", std::vector<std::string>{  } },
             FunctionPortAliases{ "padding_mode", std::vector<std::string>{  } },
+            FunctionPortAliases{ "kernel_shape", std::vector<std::string>{  } },
             FunctionPortAliases{ "result", std::vector<std::string>{  } },
         };
         contracts.push_back(std::move(contract));
@@ -40226,6 +41537,43 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk2(std
     }
     {
         FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.expm1";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.expm1.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Compute the exponential minus one elementwise. Preserve floating input type and shape.";
+        contract.blockers = std::vector<std::string>{ "Qualified dense element types: f32, f64" };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.expm1.v1.json", "https://onnx.ai/onnx/operators/onnx__Expm1.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Compute the exponential minus one elementwise. Preserve floating input type and shape.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named elementwise connectors.";
+        contract.arrayPolicy.shapeRule = "preserve_input_shape";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Compute the exponential minus one elementwise. Preserve floating input type and shape.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.expm1.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.expm1@1";
+        contract.runtimeAvailability.notes = "Compute the exponential minus one elementwise. Preserve floating input type and shape.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
         contract.catalogId = "array.tensor.log";
         contract.profileId = "frog.studio.polymorphic.array.tensor.log.v1";
         contract.contractStatus = "partial";
@@ -40255,6 +41603,43 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk2(std
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.log@1";
         contract.runtimeAvailability.notes = "Log applied element by element, preserving data type and shape.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.log1p";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.log1p.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Compute the natural logarithm of one plus the input elementwise. Preserve floating input type and shape.";
+        contract.blockers = std::vector<std::string>{ "Qualified dense element types: f32, f64" };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.log1p.v1.json", "https://onnx.ai/onnx/operators/onnx__Log1p.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Compute the natural logarithm of one plus the input elementwise. Preserve floating input type and shape.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named elementwise connectors.";
+        contract.arrayPolicy.shapeRule = "preserve_input_shape";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Compute the natural logarithm of one plus the input elementwise. Preserve floating input type and shape.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.log1p.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.log1p@1";
+        contract.runtimeAvailability.notes = "Compute the natural logarithm of one plus the input elementwise. Preserve floating input type and shape.";
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "result", std::vector<std::string>{  } },
@@ -41133,6 +42518,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk2(std
         };
         contracts.push_back(std::move(contract));
     }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk3(std::vector<FunctionBindingContract> &contracts) {
     {
         FunctionBindingContract contract;
         contract.catalogId = "array.tensor.log-softmax";
@@ -41211,8 +42598,6 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk2(std
         };
         contracts.push_back(std::move(contract));
     }
-}
-FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk3(std::vector<FunctionBindingContract> &contracts) {
     {
         FunctionBindingContract contract;
         contract.catalogId = "array.tensor.expand";
@@ -42377,6 +43762,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk3(std
         };
         contracts.push_back(std::move(contract));
     }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk4(std::vector<FunctionBindingContract> &contracts) {
     {
         FunctionBindingContract contract;
         contract.catalogId = "array.tensor.sequence-at";
@@ -42455,8 +43842,6 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk3(std
         };
         contracts.push_back(std::move(contract));
     }
-}
-FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk4(std::vector<FunctionBindingContract> &contracts) {
     {
         FunctionBindingContract contract;
         contract.catalogId = "array.tensor.sequence-erase";
@@ -42571,6 +43956,80 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk4(std
             FunctionPortAliases{ "axis", std::vector<std::string>{  } },
             FunctionPortAliases{ "new_axis", std::vector<std::string>{  } },
             FunctionPortAliases{ "prototype", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.optional-get";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.optional-get.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read the typed payload of a present Optional, or pass through an ordinary tensor or sequence.";
+        contract.blockers = std::vector<std::string>{ "A connected tensor or sequence, directly or in the FROG Optional carrier. Reading an absent value fails at execution." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.optional-get.v1.json", "https://onnx.ai/onnx/operators/onnx__OptionalGetElement.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Read the typed payload of a present Optional, or pass through an ordinary tensor or sequence.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Read the typed payload of a present Optional, or pass through an ordinary tensor or sequence.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.optional-get.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.optional-get@1";
+        contract.runtimeAvailability.notes = "Read the typed payload of a present Optional, or pass through an ordinary tensor or sequence.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.optional-has";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.optional-has.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Test for a present Optional or any connected tensor or sequence, including an empty one.";
+        contract.blockers = std::vector<std::string>{ "The connected input must be a supported tensor, sequence, or native Optional carrier." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.optional-has.v1.json", "https://onnx.ai/onnx/operators/onnx__OptionalHasElement.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Test for a present Optional or any connected tensor or sequence, including an empty one.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Test for a present Optional or any connected tensor or sequence, including an empty one.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.optional-has.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.optional-has@1";
+        contract.runtimeAvailability.notes = "Test for a present Optional or any connected tensor or sequence, including an empty one.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "result", std::vector<std::string>{  } },
         };
         contracts.push_back(std::move(contract));
@@ -42896,23 +44355,23 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk4(std
         contract.profileId = "frog.studio.polymorphic.array.tensor.conv-transpose.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Compute the grouped N-dimensional transpose convolution, optionally prescribing the output shape.";
+        contract.behaviorSummary = "Compute the grouped N-dimensional transpose convolution, optionally prescribing the output shape. A supplied kernel shape must match the spatial dimensions of the weights.";
         contract.blockers = std::vector<std::string>{ "Dense typed operands within the configured rank and storage limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.conv-transpose.v1.json", "https://onnx.ai/onnx/operators/onnx__ConvTranspose.html" };
         contract.overload.policy = "custom_resolver";
-        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "T:any", "T:any", "i64", "i64", "array<i64>", "array<i64>", "array<i64>", "array<i64>", "array<i64>" };
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "T:any", "T:any", "i64", "i64", "array<i64>", "array<i64>", "array<i64>", "array<i64>", "array<i64>", "array<i64>" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Compute the grouped N-dimensional transpose convolution, optionally prescribing the output shape.";
+        contract.overload.description = "Compute the grouped N-dimensional transpose convolution, optionally prescribing the output shape. A supplied kernel shape must match the spatial dimensions of the weights.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Compute the grouped N-dimensional transpose convolution, optionally prescribing the output shape.";
+        contract.arrayPolicy.description = "Compute the grouped N-dimensional transpose convolution, optionally prescribing the output shape. A supplied kernel shape must match the spatial dimensions of the weights.";
         contract.variadicity.inputCount.declared = true;
-        contract.variadicity.inputCount.value = 10U;
+        contract.variadicity.inputCount.value = 11U;
         contract.arrayPolicy.accepted.declared = true;
         contract.arrayPolicy.accepted.value = true;
         contract.runtimeAvailability.available = false;
@@ -42920,7 +44379,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk4(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.conv-transpose.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.conv-transpose@1";
-        contract.runtimeAvailability.notes = "Compute the grouped N-dimensional transpose convolution, optionally prescribing the output shape.";
+        contract.runtimeAvailability.notes = "Compute the grouped N-dimensional transpose convolution, optionally prescribing the output shape. A supplied kernel shape must match the spatial dimensions of the weights.";
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "weights", std::vector<std::string>{  } },
@@ -42932,6 +44391,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk4(std
             FunctionPortAliases{ "pads", std::vector<std::string>{  } },
             FunctionPortAliases{ "output_padding", std::vector<std::string>{  } },
             FunctionPortAliases{ "output_shape", std::vector<std::string>{  } },
+            FunctionPortAliases{ "kernel_shape", std::vector<std::string>{  } },
             FunctionPortAliases{ "result", std::vector<std::string>{  } },
         };
         contracts.push_back(std::move(contract));
@@ -43553,6 +45013,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk4(std
         };
         contracts.push_back(std::move(contract));
     }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk5(std::vector<FunctionBindingContract> &contracts) {
     {
         FunctionBindingContract contract;
         contract.catalogId = "array.tensor.bitwise-xor";
@@ -43704,8 +45166,6 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk4(std
         };
         contracts.push_back(std::move(contract));
     }
-}
-FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk5(std::vector<FunctionBindingContract> &contracts) {
     {
         FunctionBindingContract contract;
         contract.catalogId = "array.tensor.is-inf";
@@ -44188,7 +45648,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk5(std
         contract.blockers = std::vector<std::string>{ "Dense typed operands within the configured rank and storage limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.mean-variance-normalization.v1.json", "https://onnx.ai/onnx/operators/onnx__MeanVarianceNormalization.html" };
         contract.overload.policy = "custom_resolver";
-        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<i64>" };
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<i64>", "bool", "f32" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
         contract.overload.description = "Normalize values using the mean and variance along the specified axes.";
@@ -44200,7 +45660,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk5(std
         contract.arrayPolicy.lifting = "none";
         contract.arrayPolicy.description = "Normalize values using the mean and variance along the specified axes.";
         contract.variadicity.inputCount.declared = true;
-        contract.variadicity.inputCount.value = 2U;
+        contract.variadicity.inputCount.value = 4U;
         contract.arrayPolicy.accepted.declared = true;
         contract.arrayPolicy.accepted.value = true;
         contract.runtimeAvailability.available = false;
@@ -44212,6 +45672,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk5(std
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "axes", std::vector<std::string>{  } },
+            FunctionPortAliases{ "centered", std::vector<std::string>{  } },
+            FunctionPortAliases{ "epsilon", std::vector<std::string>{  } },
             FunctionPortAliases{ "result", std::vector<std::string>{  } },
         };
         contracts.push_back(std::move(contract));
@@ -44813,6 +46275,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk5(std
         };
         contracts.push_back(std::move(contract));
     }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk6(std::vector<FunctionBindingContract> &contracts) {
     {
         FunctionBindingContract contract;
         contract.catalogId = "array.tensor.scatter-nd";
@@ -44978,8 +46442,6 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk5(std
         };
         contracts.push_back(std::move(contract));
     }
-}
-FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk6(std::vector<FunctionBindingContract> &contracts) {
     {
         FunctionBindingContract contract;
         contract.catalogId = "array.tensor.matmul-integer";
@@ -45227,7 +46689,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk6(std
         contract.blockers = std::vector<std::string>{ "Real tensors within the native memory and sampling budgets." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.resize.v1.json", "https://onnx.ai/onnx/operators/onnx__Resize.html" };
         contract.overload.policy = "custom_resolver";
-        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<f32>", "array<f32>", "array<i64>", "array<i64>", "string", "string", "string", "string", "f32", "f32", "bool", "bool" };
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "T:any", "array<f32>", "array<i64>", "array<i64>", "string", "string", "string", "string", "f32", "f32", "bool", "bool" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
         contract.overload.description = "Resample a real tensor along selected axes.";
@@ -45314,10 +46776,10 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk6(std
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
         contract.behaviorSummary = "Take the Lp norm over each strided and dilated spatial window.";
-        contract.blockers = std::vector<std::string>{ "Real arrays with positive integral p, bounded by the native payload and work budgets." };
+        contract.blockers = std::vector<std::string>{ "Real arrays with finite positive I64 or F64 p, bounded by the native payload and work budgets." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.lp-pool.v1.json", "https://onnx.ai/onnx/operators/onnx__LpPool.html" };
         contract.overload.policy = "custom_resolver";
-        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<i64>", "array<i64>", "array<i64>", "array<i64>", "i64", "i64", "i64" };
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<i64>", "array<i64>", "array<i64>", "array<i64>", "i64", "i64", "i64", "f64" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
         contract.overload.description = "Take the Lp norm over each strided and dilated spatial window.";
@@ -45358,10 +46820,10 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk6(std
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
         contract.behaviorSummary = "Take the Lp norm over the spatial axes of each channel.";
-        contract.blockers = std::vector<std::string>{ "Real arrays with positive integral p, bounded by the native payload and work budgets." };
+        contract.blockers = std::vector<std::string>{ "Real arrays with finite positive I64 or F64 p, bounded by the native payload and work budgets." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.global-lp-pool.v1.json", "https://onnx.ai/onnx/operators/onnx__GlobalLpPool.html" };
         contract.overload.policy = "custom_resolver";
-        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "i64" };
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "i64", "f64" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
         contract.overload.description = "Take the Lp norm over the spatial axes of each channel.";
@@ -45816,6 +47278,248 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk6(std
     }
     {
         FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.dequantize-packed";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.dequantize-packed.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Decode UINT8 GGUF blocks to a floating-point tensor of the specified shape.";
+        contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.dequantize-packed.v1.json", "https://onnx.ai/onnx/operators/onnx__DequantizePacked.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "string", "array<i64>", "T:any" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Decode UINT8 GGUF blocks to a floating-point tensor of the specified shape.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Decode UINT8 GGUF blocks to a floating-point tensor of the specified shape.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.dequantize-packed.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.dequantize-packed@1";
+        contract.runtimeAvailability.notes = "Decode UINT8 GGUF blocks to a floating-point tensor of the specified shape.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "format", std::vector<std::string>{  } },
+            FunctionPortAliases{ "shape", std::vector<std::string>{  } },
+            FunctionPortAliases{ "prototype", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.geglu";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.geglu.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Apply GELU to the gate and multiply by the value tensor of the same shape.";
+        contract.blockers = std::vector<std::string>{ "Dense typed operands within the configured rank and storage limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.geglu.v1.json", "https://onnx.ai/onnx/operators/onnx__GeGLU.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "T:any", "string" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Apply GELU to the gate and multiply by the value tensor of the same shape.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Apply GELU to the gate and multiply by the value tensor of the same shape.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.geglu.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.geglu@1";
+        contract.runtimeAvailability.notes = "Apply GELU to the gate and multiply by the value tensor of the same shape.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "other", std::vector<std::string>{  } },
+            FunctionPortAliases{ "approximate", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.grouped-mat-mul";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.grouped-mat-mul.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Multiply each token by the selected weight matrices and add their optional biases.";
+        contract.blockers = std::vector<std::string>{ "Dense typed operands within the configured rank and storage limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.grouped-mat-mul.v1.json", "https://onnx.ai/onnx/operators/onnx__GroupedMatMul.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "T:any", "T:any", "T:any", "i64" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Multiply each token by the selected weight matrices and add their optional biases.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Multiply each token by the selected weight matrices and add their optional biases.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 5U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.grouped-mat-mul.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.grouped-mat-mul@1";
+        contract.runtimeAvailability.notes = "Multiply each token by the selected weight matrices and add their optional biases.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "weights", std::vector<std::string>{  } },
+            FunctionPortAliases{ "group_indices", std::vector<std::string>{  } },
+            FunctionPortAliases{ "bias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "trans_b", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.log-cum-sum-exp";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.log-cum-sum-exp.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Compute stable inclusive prefixes of log-sum-exp along an axis.";
+        contract.blockers = std::vector<std::string>{ "Dense typed operands within the configured rank and storage limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.log-cum-sum-exp.v1.json", "https://onnx.ai/onnx/operators/onnx__LogCumSumExp.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "i64" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Compute stable inclusive prefixes of log-sum-exp along an axis.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Compute stable inclusive prefixes of log-sum-exp along an axis.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.log-cum-sum-exp.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.log-cum-sum-exp@1";
+        contract.runtimeAvailability.notes = "Compute stable inclusive prefixes of log-sum-exp along an axis.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "axis", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.pack";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.pack.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Pack UINT8 digits into UINT8 or UINT32 words along one axis.";
+        contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.pack.v1.json", "https://onnx.ai/onnx/operators/onnx__Pack.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "i64", "i64", "i64", "i64", "T:any" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Pack UINT8 digits into UINT8 or UINT32 words along one axis.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Pack UINT8 digits into UINT8 or UINT32 words along one axis.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 6U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.pack.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.pack@1";
+        contract.runtimeAvailability.notes = "Pack UINT8 digits into UINT8 or UINT32 words along one axis.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "bits", std::vector<std::string>{  } },
+            FunctionPortAliases{ "radix", std::vector<std::string>{  } },
+            FunctionPortAliases{ "group_size", std::vector<std::string>{  } },
+            FunctionPortAliases{ "axis", std::vector<std::string>{  } },
+            FunctionPortAliases{ "prototype", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.unpack";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.unpack.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Recover a requested count of UINT8 digits from packed words along one axis.";
+        contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.unpack.v1.json", "https://onnx.ai/onnx/operators/onnx__Unpack.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "i64", "i64", "i64", "i64", "i64" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Recover a requested count of UINT8 digits from packed words along one axis.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Recover a requested count of UINT8 digits from packed words along one axis.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 6U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.unpack.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.unpack@1";
+        contract.runtimeAvailability.notes = "Recover a requested count of UINT8 digits from packed words along one axis.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "count", std::vector<std::string>{  } },
+            FunctionPortAliases{ "bits", std::vector<std::string>{  } },
+            FunctionPortAliases{ "radix", std::vector<std::string>{  } },
+            FunctionPortAliases{ "group_size", std::vector<std::string>{  } },
+            FunctionPortAliases{ "axis", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
         contract.catalogId = "array.tensor.compress";
         contract.profileId = "frog.studio.polymorphic.array.tensor.compress.v1";
         contract.contractStatus = "partial";
@@ -45890,6 +47594,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk6(std
         };
         contracts.push_back(std::move(contract));
     }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std::vector<FunctionBindingContract> &contracts) {
     {
         FunctionBindingContract contract;
         contract.catalogId = "array.tensor.one-hot";
@@ -46010,6 +47716,447 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk6(std
             FunctionPortAliases{ "indices", std::vector<std::string>{  } },
             FunctionPortAliases{ "inverse_indices", std::vector<std::string>{  } },
             FunctionPortAliases{ "counts", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.ml-label-encoder";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.ml-label-encoder.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Replace each element using a typed table of keys and values.";
+        contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.ml-label-encoder.v1.json", "https://onnx.ai/onnx/operators/onnx_aionnxml_LabelEncoder.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "bool" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Replace each element using a typed table of keys and values.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Replace each element using a typed table of keys and values.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 5U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.ml-label-encoder.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.ml-label-encoder@1";
+        contract.runtimeAvailability.notes = "Replace each element using a typed table of keys and values.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "keys", std::vector<std::string>{  } },
+            FunctionPortAliases{ "values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "fallback", std::vector<std::string>{  } },
+            FunctionPortAliases{ "bitwise_keys", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.ml-category-mapper";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.ml-category-mapper.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Map categories between strings and 64-bit integers.";
+        contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.ml-category-mapper.v1.json", "https://onnx.ai/onnx/operators/onnx_aionnxml_CategoryMapper.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Map categories between strings and 64-bit integers.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Map categories between strings and 64-bit integers.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.ml-category-mapper.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.ml-category-mapper@1";
+        contract.runtimeAvailability.notes = "Map categories between strings and 64-bit integers.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "keys", std::vector<std::string>{  } },
+            FunctionPortAliases{ "values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "fallback", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.ml-one-hot-encoder";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.ml-one-hot-encoder.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Encode each category on an additional final axis of float values.";
+        contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.ml-one-hot-encoder.v1.json", "https://onnx.ai/onnx/operators/onnx_aionnxml_OneHotEncoder.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "bool" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Encode each category on an additional final axis of float values.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Encode each category on an additional final axis of float values.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.ml-one-hot-encoder.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.ml-one-hot-encoder@1";
+        contract.runtimeAvailability.notes = "Encode each category on an additional final axis of float values.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "categories", std::vector<std::string>{  } },
+            FunctionPortAliases{ "zeros", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.ml-tree-ensemble";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.ml-tree-ensemble.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Traverse a decision forest and reduce its leaf votes by target.";
+        contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.ml-tree-ensemble.v1.json", "https://onnx.ai/onnx/operators/onnx_aionnxml_TreeEnsemble.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<i64>", "array<f64>" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Traverse a decision forest and reduce its leaf votes by target.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Traverse a decision forest and reduce its leaf votes by target.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.ml-tree-ensemble.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.ml-tree-ensemble@1";
+        contract.runtimeAvailability.notes = "Traverse a decision forest and reduce its leaf votes by target.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "forest", std::vector<std::string>{  } },
+            FunctionPortAliases{ "values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.ml-tree-ensemble-regressor";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.ml-tree-ensemble-regressor.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Traverse a decision forest and reduce its leaf votes by target.";
+        contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.ml-tree-ensemble-regressor.v1.json", "https://onnx.ai/onnx/operators/onnx_aionnxml_TreeEnsembleRegressor.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<i64>", "array<f64>" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Traverse a decision forest and reduce its leaf votes by target.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Traverse a decision forest and reduce its leaf votes by target.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.ml-tree-ensemble-regressor.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.ml-tree-ensemble-regressor@1";
+        contract.runtimeAvailability.notes = "Traverse a decision forest and reduce its leaf votes by target.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "forest", std::vector<std::string>{  } },
+            FunctionPortAliases{ "values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.ml-svm-regressor";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.ml-svm-regressor.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Score a support vector machine using editable kernel, coefficients and calibration parameters.";
+        contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.ml-svm-regressor.v1.json", "https://onnx.ai/onnx/operators/onnx_aionnxml_SVMRegressor.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<i64>", "array<f64>" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Score a support vector machine using editable kernel, coefficients and calibration parameters.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Score a support vector machine using editable kernel, coefficients and calibration parameters.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.ml-svm-regressor.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.ml-svm-regressor@1";
+        contract.runtimeAvailability.notes = "Score a support vector machine using editable kernel, coefficients and calibration parameters.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "config", std::vector<std::string>{  } },
+            FunctionPortAliases{ "values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.ml-linear-regressor";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.ml-linear-regressor.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Calculate one score per regression target and sample.";
+        contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.ml-linear-regressor.v1.json", "https://onnx.ai/onnx/operators/onnx_aionnxml_LinearRegressor.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<f32>", "i64", "string" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 5U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.ml-linear-regressor.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.ml-linear-regressor@1";
+        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "coefficients", std::vector<std::string>{  } },
+            FunctionPortAliases{ "intercepts", std::vector<std::string>{  } },
+            FunctionPortAliases{ "targets", std::vector<std::string>{  } },
+            FunctionPortAliases{ "post_transform", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.ml-tree-ensemble-classifier";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.ml-tree-ensemble-classifier.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Traverse a decision forest and reduce its leaf votes by target.";
+        contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.ml-tree-ensemble-classifier.v1.json", "https://onnx.ai/onnx/operators/onnx_aionnxml_TreeEnsembleClassifier.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<i64>", "array<f64>" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Traverse a decision forest and reduce its leaf votes by target.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Traverse a decision forest and reduce its leaf votes by target.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.ml-tree-ensemble-classifier.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.ml-tree-ensemble-classifier@1";
+        contract.runtimeAvailability.notes = "Traverse a decision forest and reduce its leaf votes by target.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "forest", std::vector<std::string>{  } },
+            FunctionPortAliases{ "values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "class_labels", std::vector<std::string>{  } },
+            FunctionPortAliases{ "labels", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.ml-svm-classifier";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.ml-svm-classifier.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Score a support vector machine using editable kernel, coefficients and calibration parameters.";
+        contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.ml-svm-classifier.v1.json", "https://onnx.ai/onnx/operators/onnx_aionnxml_SVMClassifier.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<i64>", "array<f64>" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Score a support vector machine using editable kernel, coefficients and calibration parameters.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Score a support vector machine using editable kernel, coefficients and calibration parameters.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.ml-svm-classifier.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.ml-svm-classifier@1";
+        contract.runtimeAvailability.notes = "Score a support vector machine using editable kernel, coefficients and calibration parameters.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "config", std::vector<std::string>{  } },
+            FunctionPortAliases{ "values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "class_labels", std::vector<std::string>{  } },
+            FunctionPortAliases{ "labels", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.ml-linear-classifier";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.ml-linear-classifier.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Calculate scores and choose the label for each sample.";
+        contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.ml-linear-classifier.v1.json", "https://onnx.ai/onnx/operators/onnx_aionnxml_LinearClassifier.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<f32>", "bool", "string" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 6U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.ml-linear-classifier.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.ml-linear-classifier@1";
+        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "coefficients", std::vector<std::string>{  } },
+            FunctionPortAliases{ "intercepts", std::vector<std::string>{  } },
+            FunctionPortAliases{ "class_labels", std::vector<std::string>{  } },
+            FunctionPortAliases{ "multi_class", std::vector<std::string>{  } },
+            FunctionPortAliases{ "post_transform", std::vector<std::string>{  } },
+            FunctionPortAliases{ "labels", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.ml-feature-vectorizer";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.ml-feature-vectorizer.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Join feature columns in input order, truncating or zero-padding each input to its selected width.";
+        contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.ml-feature-vectorizer.v1.json", "https://onnx.ai/onnx/operators/onnx_aionnxml_FeatureVectorizer.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<i64>" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Join feature columns in input order, truncating or zero-padding each input to its selected width.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "The authored terminal count supplies ordered feature inputs.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Join feature columns in input order, truncating or zero-padding each input to its selected width.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.ml-feature-vectorizer.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.ml-feature-vectorizer@1";
+        contract.runtimeAvailability.notes = "Join feature columns in input order, truncating or zero-padding each input to its selected width.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "widths", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
         };
         contracts.push_back(std::move(contract));
     }
@@ -46295,8 +48442,6 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk6(std
         };
         contracts.push_back(std::move(contract));
     }
-}
-FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std::vector<FunctionBindingContract> &contracts) {
     {
         FunctionBindingContract contract;
         contract.catalogId = "array.tensor.deform-conv";
@@ -46764,7 +48909,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.arrayPolicy.lifting = "none";
         contract.arrayPolicy.description = "Apply packed-head linear attention and emit its updated recurrent state.";
         contract.variadicity.inputCount.declared = true;
-        contract.variadicity.inputCount.value = 11U;
+        contract.variadicity.inputCount.value = 12U;
         contract.arrayPolicy.accepted.declared = true;
         contract.arrayPolicy.accepted.value = true;
         contract.runtimeAvailability.available = false;
@@ -46785,11 +48930,15 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
             FunctionPortAliases{ "update_rule", std::vector<std::string>{  } },
             FunctionPortAliases{ "scale", std::vector<std::string>{  } },
             FunctionPortAliases{ "chunk_size", std::vector<std::string>{  } },
+            FunctionPortAliases{ "v_num_heads", std::vector<std::string>{  } },
             FunctionPortAliases{ "result", std::vector<std::string>{  } },
             FunctionPortAliases{ "present_state", std::vector<std::string>{  } },
+            FunctionPortAliases{ "states", std::vector<std::string>{  } },
         };
         contracts.push_back(std::move(contract));
     }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk8(std::vector<FunctionBindingContract> &contracts) {
     {
         FunctionBindingContract contract;
         contract.catalogId = "array.tensor.causal-conv-with-state";
@@ -46800,7 +48949,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.causal-conv-with-state.v1.json", "https://onnx.ai/onnx/operators/onnx__CausalConvWithState.html" };
         contract.overload.policy = "custom_resolver";
-        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "string" };
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "string", "i64" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
         contract.overload.description = "Apply depthwise causal convolution to a chunk and return the input history for the next chunk.";
@@ -46812,7 +48961,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.arrayPolicy.lifting = "none";
         contract.arrayPolicy.description = "Apply depthwise causal convolution to a chunk and return the input history for the next chunk.";
         contract.variadicity.inputCount.declared = true;
-        contract.variadicity.inputCount.value = 5U;
+        contract.variadicity.inputCount.value = 6U;
         contract.arrayPolicy.accepted.declared = true;
         contract.arrayPolicy.accepted.value = true;
         contract.runtimeAvailability.available = false;
@@ -46827,6 +48976,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
             FunctionPortAliases{ "bias", std::vector<std::string>{  } },
             FunctionPortAliases{ "past_state", std::vector<std::string>{  } },
             FunctionPortAliases{ "activation", std::vector<std::string>{  } },
+            FunctionPortAliases{ "dilation", std::vector<std::string>{  } },
             FunctionPortAliases{ "result", std::vector<std::string>{  } },
             FunctionPortAliases{ "present_state", std::vector<std::string>{  } },
         };
@@ -47402,6 +49552,444 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         };
         contracts.push_back(std::move(contract));
     }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.training-adagrad";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.training-adagrad.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Compute one Adagrad update. Read the previous optimizer state and return the new parameter and state.";
+        contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.training-adagrad.v1.json", "https://onnx.ai/onnx/operators/onnx_aionnxpreviewtraining_Adagrad.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "i64", "f32" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Compute one Adagrad update. Read the previous optimizer state and return the new parameter and state.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = true;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Compute one Adagrad update. Read the previous optimizer state and return the new parameter and state.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 8U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.training-adagrad.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.training-adagrad@1";
+        contract.runtimeAvailability.notes = "Compute one Adagrad update. Read the previous optimizer state and return the new parameter and state.";
+        contract.portAliases = {
+            FunctionPortAliases{ "rate", std::vector<std::string>{  } },
+            FunctionPortAliases{ "step", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "gradient", std::vector<std::string>{  } },
+            FunctionPortAliases{ "accumulator", std::vector<std::string>{  } },
+            FunctionPortAliases{ "norm_coefficient", std::vector<std::string>{  } },
+            FunctionPortAliases{ "epsilon", std::vector<std::string>{  } },
+            FunctionPortAliases{ "decay_factor", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+            FunctionPortAliases{ "next_accumulator", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.training-adam";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.training-adam.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Compute one Adam update. Read the previous optimizer state and return the new parameter and state.";
+        contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.training-adam.v1.json", "https://onnx.ai/onnx/operators/onnx_aionnxpreviewtraining_Adam.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "i64", "f32" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Compute one Adam update. Read the previous optimizer state and return the new parameter and state.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = true;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Compute one Adam update. Read the previous optimizer state and return the new parameter and state.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 11U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.training-adam.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.training-adam@1";
+        contract.runtimeAvailability.notes = "Compute one Adam update. Read the previous optimizer state and return the new parameter and state.";
+        contract.portAliases = {
+            FunctionPortAliases{ "rate", std::vector<std::string>{  } },
+            FunctionPortAliases{ "step", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "gradient", std::vector<std::string>{  } },
+            FunctionPortAliases{ "momentum", std::vector<std::string>{  } },
+            FunctionPortAliases{ "accumulator", std::vector<std::string>{  } },
+            FunctionPortAliases{ "norm_coefficient", std::vector<std::string>{  } },
+            FunctionPortAliases{ "norm_coefficient_post", std::vector<std::string>{  } },
+            FunctionPortAliases{ "alpha", std::vector<std::string>{  } },
+            FunctionPortAliases{ "beta", std::vector<std::string>{  } },
+            FunctionPortAliases{ "epsilon", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+            FunctionPortAliases{ "next_momentum", std::vector<std::string>{  } },
+            FunctionPortAliases{ "next_accumulator", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.training-momentum";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.training-momentum.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Compute one Momentum update. Read the previous optimizer state and return the new parameter and state.";
+        contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.training-momentum.v1.json", "https://onnx.ai/onnx/operators/onnx_aionnxpreviewtraining_Momentum.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "i64", "f32", "string" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Compute one Momentum update. Read the previous optimizer state and return the new parameter and state.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = true;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Compute one Momentum update. Read the previous optimizer state and return the new parameter and state.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 9U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.training-momentum.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.training-momentum@1";
+        contract.runtimeAvailability.notes = "Compute one Momentum update. Read the previous optimizer state and return the new parameter and state.";
+        contract.portAliases = {
+            FunctionPortAliases{ "rate", std::vector<std::string>{  } },
+            FunctionPortAliases{ "step", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "gradient", std::vector<std::string>{  } },
+            FunctionPortAliases{ "momentum", std::vector<std::string>{  } },
+            FunctionPortAliases{ "norm_coefficient", std::vector<std::string>{  } },
+            FunctionPortAliases{ "alpha", std::vector<std::string>{  } },
+            FunctionPortAliases{ "beta", std::vector<std::string>{  } },
+            FunctionPortAliases{ "mode", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+            FunctionPortAliases{ "next_momentum", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.regex-full-match";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.regex-full-match.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Test whether each UTF-8 string fully matches a RE2 pattern and keep the input shape.";
+        contract.blockers = std::vector<std::string>{ "Dense UTF-8 tensor inputs in the declared rank and configured size limits" };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.regex-full-match.v1.json", "https://onnx.ai/onnx/operators/onnx__RegexFullMatch.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "string" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Test whether each UTF-8 string fully matches a RE2 pattern and keep the input shape.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Test whether each UTF-8 string fully matches a RE2 pattern and keep the input shape.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.regex-full-match.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.regex-full-match@1";
+        contract.runtimeAvailability.notes = "Test whether each UTF-8 string fully matches a RE2 pattern and keep the input shape.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "pattern", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.image-decoder";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.image-decoder.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Decode a U8 image stream into height, width and RGB, BGR or Grayscale channels.";
+        contract.blockers = std::vector<std::string>{ "Supported raster formats and configured tensor size limits" };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.image-decoder.v1.json", "https://onnx.ai/onnx/operators/onnx__ImageDecoder.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "array<u8>", "string" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Decode a U8 image stream into height, width and RGB, BGR or Grayscale channels.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Decode a U8 image stream into height, width and RGB, BGR or Grayscale channels.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.image-decoder.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.image-decoder@1";
+        contract.runtimeAvailability.notes = "Decode a U8 image stream into height, width and RGB, BGR or Grayscale channels.";
+        contract.portAliases = {
+            FunctionPortAliases{ "encoded_stream", std::vector<std::string>{  } },
+            FunctionPortAliases{ "pixel_format", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.abs";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.abs.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Abs applied element by element, preserving data type and shape.";
+        contract.blockers = std::vector<std::string>{ "Qualified dense element types: f32, f64" };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.abs.v1.json", "https://onnx.ai/onnx/operators/onnx__Exp.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Abs applied element by element, preserving data type and shape.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named elementwise connectors.";
+        contract.arrayPolicy.shapeRule = "preserve_input_shape";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Abs applied element by element, preserving data type and shape.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.abs.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.abs@1";
+        contract.runtimeAvailability.notes = "Abs applied element by element, preserving data type and shape.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.sign";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.sign.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Sign applied element by element, preserving data type and shape.";
+        contract.blockers = std::vector<std::string>{ "Qualified dense element types: f32, f64" };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.sign.v1.json", "https://onnx.ai/onnx/operators/onnx__Exp.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Sign applied element by element, preserving data type and shape.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named elementwise connectors.";
+        contract.arrayPolicy.shapeRule = "preserve_input_shape";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Sign applied element by element, preserving data type and shape.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.sign.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.sign@1";
+        contract.runtimeAvailability.notes = "Sign applied element by element, preserving data type and shape.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.neg";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.neg.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Abs applied element by element, preserving data type and shape.";
+        contract.blockers = std::vector<std::string>{ "Qualified dense element types: f32, f64" };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.neg.v1.json", "https://onnx.ai/onnx/operators/onnx__Exp.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Abs applied element by element, preserving data type and shape.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named elementwise connectors.";
+        contract.arrayPolicy.shapeRule = "preserve_input_shape";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Abs applied element by element, preserving data type and shape.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.neg.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.neg@1";
+        contract.runtimeAvailability.notes = "Abs applied element by element, preserving data type and shape.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.ceil";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.ceil.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Round toward positive infinity. Preserve floating input type and shape.";
+        contract.blockers = std::vector<std::string>{ "Qualified dense element types: f16, bf16, f32, f64" };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.ceil.v1.json", "https://onnx.ai/onnx/operators/onnx__Ceil.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Round toward positive infinity. Preserve floating input type and shape.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named elementwise connectors.";
+        contract.arrayPolicy.shapeRule = "preserve_input_shape";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Round toward positive infinity. Preserve floating input type and shape.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.ceil.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.ceil@1";
+        contract.runtimeAvailability.notes = "Round toward positive infinity. Preserve floating input type and shape.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.floor";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.floor.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Round toward negative infinity. Preserve floating input type and shape.";
+        contract.blockers = std::vector<std::string>{ "Qualified dense element types: f16, bf16, f32, f64" };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.floor.v1.json", "https://onnx.ai/onnx/operators/onnx__Floor.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Round toward negative infinity. Preserve floating input type and shape.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named elementwise connectors.";
+        contract.arrayPolicy.shapeRule = "preserve_input_shape";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Round toward negative infinity. Preserve floating input type and shape.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.floor.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.floor@1";
+        contract.runtimeAvailability.notes = "Round toward negative infinity. Preserve floating input type and shape.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "array.tensor.round";
+        contract.profileId = "frog.studio.polymorphic.array.tensor.round.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Round to the nearest integer, with ties to even. Preserve floating input type and shape.";
+        contract.blockers = std::vector<std::string>{ "Qualified dense element types: f16, bf16, f32, f64" };
+        contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.round.v1.json", "https://onnx.ai/onnx/operators/onnx__Round.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any" };
+        contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Round to the nearest integer, with ties to even. Preserve floating input type and shape.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.description = "Fixed named elementwise connectors.";
+        contract.arrayPolicy.shapeRule = "preserve_input_shape";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Round to the nearest integer, with ties to even. Preserve floating input type and shape.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.core.tensor.round.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.tensor.round@1";
+        contract.runtimeAvailability.notes = "Round to the nearest integer, with ties to even. Preserve floating input type and shape.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
 }
 void appendGeneratedArrayContracts(std::vector<FunctionBindingContract> &contracts) {
     appendGeneratedArrayContractsChunk0(contracts);
@@ -47412,6 +50000,7 @@ void appendGeneratedArrayContracts(std::vector<FunctionBindingContract> &contrac
     appendGeneratedArrayContractsChunk5(contracts);
     appendGeneratedArrayContractsChunk6(contracts);
     appendGeneratedArrayContractsChunk7(contracts);
+    appendGeneratedArrayContractsChunk8(contracts);
 }
 FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedPathContracts(std::vector<FunctionBindingContract> &contracts) {
     {
@@ -73021,6 +75610,493 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedDialogUserInterfaceContr
         };
         contracts.push_back(std::move(contract));
     }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "dialog.cursor.create_cursor_from_file";
+        contract.profileId = "frog.studio.dialog.cursor.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Load a .cur or .ani file with its hotspot. Returns a cursor reference for this Run.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/vi-lib/utility/cursorutil-llb/create-cursor-from-file-vi.html" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "path", "cluster<status:bool,code:i32,source:string>" };
+        contract.overload.result = "ref<frog.cursor>;cluster<status:bool,code:i32,source:string>";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Load a .cur or .ani file with its hotspot. Returns a cursor reference for this Run.";
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Scalar operation on a Front Panel.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.dialog.cursor.create_cursor_from_file.v1";
+        contract.runtimeAvailability.availabilityScope = "Windows graphical host";
+        contract.runtimeAvailability.providerRequirement = "graphical_front_panel";
+        contract.runtimeAvailability.notes = "Requires an active Front Panel and its UI thread.";
+        contract.portAliases = {
+            FunctionPortAliases{ "path", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "cursor", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "dialog.cursor.set_cursor";
+        contract.profileId = "frog.studio.dialog.cursor.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Set a system or custom cursor on the target Front Panel and return its previous cursor. The default target is the current FROG.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/vi-lib/utility/cursorutil-llb/set-cursor-cursor-id-vi.html" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<frog.program>", "u16", "cluster<status:bool,code:i32,source:string>", "ref<frog.cursor>" };
+        contract.overload.result = "resolve:frog.studio.dialog.cursor.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Set a system or custom cursor on the target Front Panel and return its previous cursor. The default target is the current FROG.";
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Scalar operation on a Front Panel.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.dialog.cursor.set_cursor.v1";
+        contract.runtimeAvailability.availabilityScope = "Windows graphical host";
+        contract.runtimeAvailability.providerRequirement = "graphical_front_panel";
+        contract.runtimeAvailability.notes = "Requires an active Front Panel and its UI thread.";
+        contract.portAliases = {
+            FunctionPortAliases{ "target", std::vector<std::string>{  } },
+            FunctionPortAliases{ "cursor", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "previous_cursor", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "dialog.cursor.destroy_cursor";
+        contract.profileId = "frog.studio.dialog.cursor.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Restore the panels using this custom cursor and release the cursor reference.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/vi-lib/utility/cursorutil-llb/destroy-cursor-vi.html" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<frog.cursor>", "cluster<status:bool,code:i32,source:string>" };
+        contract.overload.result = "cluster<status:bool,code:i32,source:string>";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Restore the panels using this custom cursor and release the cursor reference.";
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Scalar operation on a Front Panel.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.dialog.cursor.destroy_cursor.v1";
+        contract.runtimeAvailability.availabilityScope = "Windows graphical host";
+        contract.runtimeAvailability.providerRequirement = "graphical_front_panel";
+        contract.runtimeAvailability.notes = "Requires an active Front Panel and its UI thread.";
+        contract.portAliases = {
+            FunctionPortAliases{ "cursor", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "dialog.cursor.set_busy";
+        contract.profileId = "frog.studio.dialog.cursor.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Show the wait cursor or the supplied cursor. Disable click? blocks panel controls by default. Stop remains available. Returns the previous cursor.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/vi-lib/utility/cursorutil-llb/set-busy-vi.html" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<frog.program>", "ref<frog.cursor>", "bool", "cluster<status:bool,code:i32,source:string>" };
+        contract.overload.result = "ref<frog.cursor>;cluster<status:bool,code:i32,source:string>";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Show the wait cursor or the supplied cursor. Disable click? blocks panel controls by default. Stop remains available. Returns the previous cursor.";
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Scalar operation on a Front Panel.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.dialog.cursor.set_busy.v1";
+        contract.runtimeAvailability.availabilityScope = "Windows graphical host";
+        contract.runtimeAvailability.providerRequirement = "graphical_front_panel";
+        contract.runtimeAvailability.notes = "Requires an active Front Panel and its UI thread.";
+        contract.portAliases = {
+            FunctionPortAliases{ "target", std::vector<std::string>{  } },
+            FunctionPortAliases{ "cursor", std::vector<std::string>{  } },
+            FunctionPortAliases{ "disable_click", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "previous_cursor", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "dialog.cursor.unset_busy";
+        contract.profileId = "frog.studio.dialog.cursor.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Restore the automatic cursor and enable panel controls, even when error in contains an error. Pass the original error to error out.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/vi-lib/utility/cursorutil-llb/unset-busy-vi.html" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<frog.program>", "cluster<status:bool,code:i32,source:string>" };
+        contract.overload.result = "cluster<status:bool,code:i32,source:string>";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Restore the automatic cursor and enable panel controls, even when error in contains an error. Pass the original error to error out.";
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Scalar operation on a Front Panel.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.dialog.cursor.unset_busy.v1";
+        contract.runtimeAvailability.availabilityScope = "Windows graphical host";
+        contract.runtimeAvailability.providerRequirement = "graphical_front_panel";
+        contract.runtimeAvailability.notes = "Requires an active Front Panel and its UI thread.";
+        contract.portAliases = {
+            FunctionPortAliases{ "target", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "dialog.menu.current_frog_menubar";
+        contract.profileId = "frog.studio.dialog.menu.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Return the bar of this running FROG instance.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/current-vi-s-menubar.html" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<status:bool,code:i32,source:string>" };
+        contract.overload.result = "ref<frog.menu>;cluster<status:bool,code:i32,source:string>";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Return the bar of this running FROG instance.";
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Menu operations use ordered lists of strings for item names and tags.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.dialog.menu.current_frog_menubar.v1";
+        contract.runtimeAvailability.availabilityScope = "Windows graphical host";
+        contract.runtimeAvailability.providerRequirement = "graphical_front_panel";
+        contract.runtimeAvailability.notes = "Requires a running graphical Front Panel.";
+        contract.portAliases = {
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "menu_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "dialog.menu.get_menu_selection";
+        contract.profileId = "frog.studio.dialog.menu.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Wait up to 200 ms by default. A timeout of -1 waits until a selection or Stop. Block menu suspends tracking after delivery.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/get-menu-selection.html" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<frog.menu>", "i32", "bool", "cluster<status:bool,code:i32,source:string>" };
+        contract.overload.result = "ref<frog.menu>;string;string;bool;cluster<status:bool,code:i32,source:string>";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Wait up to 200 ms by default. A timeout of -1 waits until a selection or Stop. Block menu suspends tracking after delivery.";
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Menu operations use ordered lists of strings for item names and tags.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.dialog.menu.get_menu_selection.v1";
+        contract.runtimeAvailability.availabilityScope = "Windows graphical host";
+        contract.runtimeAvailability.providerRequirement = "graphical_front_panel";
+        contract.runtimeAvailability.notes = "Requires a running graphical Front Panel.";
+        contract.portAliases = {
+            FunctionPortAliases{ "menu", std::vector<std::string>{  } },
+            FunctionPortAliases{ "timeout_ms", std::vector<std::string>{  } },
+            FunctionPortAliases{ "block_menu", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "menu_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "item_tag", std::vector<std::string>{  } },
+            FunctionPortAliases{ "item_path", std::vector<std::string>{  } },
+            FunctionPortAliases{ "timed_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "dialog.menu.enable_menu_tracking";
+        contract.profileId = "frog.studio.dialog.menu.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Enable interaction by default, or suspend it until re-enabled.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/enable-menu-tracking.html" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<frog.menu>", "bool", "cluster<status:bool,code:i32,source:string>" };
+        contract.overload.result = "ref<frog.menu>;cluster<status:bool,code:i32,source:string>";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Enable interaction by default, or suspend it until re-enabled.";
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Menu operations use ordered lists of strings for item names and tags.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.dialog.menu.enable_menu_tracking.v1";
+        contract.runtimeAvailability.availabilityScope = "Windows graphical host";
+        contract.runtimeAvailability.providerRequirement = "graphical_front_panel";
+        contract.runtimeAvailability.notes = "Requires a running graphical Front Panel.";
+        contract.portAliases = {
+            FunctionPortAliases{ "menu", std::vector<std::string>{  } },
+            FunctionPortAliases{ "enabled", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "menu_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "dialog.menu.insert_menu_items";
+        contract.profileId = "frog.studio.dialog.menu.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Insert names and optional tags at a zero-based index or before an item. A hyphen creates a separator.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/insert-menu-items.html" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<frog.menu>", "string", "string", "i32", "array<string,rank=1>", "array<string,rank=1>", "bool", "cluster<status:bool,code:i32,source:string>" };
+        contract.overload.result = "ref<frog.menu>;array<string,rank=1>;cluster<status:bool,code:i32,source:string>";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Insert names and optional tags at a zero-based index or before an item. A hyphen creates a separator.";
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Menu operations use ordered lists of strings for item names and tags.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 8U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.dialog.menu.insert_menu_items.v1";
+        contract.runtimeAvailability.availabilityScope = "Windows graphical host";
+        contract.runtimeAvailability.providerRequirement = "graphical_front_panel";
+        contract.runtimeAvailability.notes = "Requires a running graphical Front Panel.";
+        contract.portAliases = {
+            FunctionPortAliases{ "menu", std::vector<std::string>{  } },
+            FunctionPortAliases{ "parent_tag", std::vector<std::string>{  } },
+            FunctionPortAliases{ "before_tag", std::vector<std::string>{  } },
+            FunctionPortAliases{ "index", std::vector<std::string>{  } },
+            FunctionPortAliases{ "names", std::vector<std::string>{  } },
+            FunctionPortAliases{ "tags", std::vector<std::string>{  } },
+            FunctionPortAliases{ "submenus", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "menu_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "created_tags", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "dialog.menu.delete_menu_items";
+        contract.profileId = "frog.studio.dialog.menu.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Delete selected tags or consecutive children by index. With neither selector, remove all children.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/delete-menu-items.html" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<frog.menu>", "string", "array<string,rank=1>", "i32", "i32", "cluster<status:bool,code:i32,source:string>" };
+        contract.overload.result = "ref<frog.menu>;cluster<status:bool,code:i32,source:string>";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Delete selected tags or consecutive children by index. With neither selector, remove all children.";
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Menu operations use ordered lists of strings for item names and tags.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 6U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.dialog.menu.delete_menu_items.v1";
+        contract.runtimeAvailability.availabilityScope = "Windows graphical host";
+        contract.runtimeAvailability.providerRequirement = "graphical_front_panel";
+        contract.runtimeAvailability.notes = "Requires a running graphical Front Panel.";
+        contract.portAliases = {
+            FunctionPortAliases{ "menu", std::vector<std::string>{  } },
+            FunctionPortAliases{ "parent_tag", std::vector<std::string>{  } },
+            FunctionPortAliases{ "tags", std::vector<std::string>{  } },
+            FunctionPortAliases{ "index", std::vector<std::string>{  } },
+            FunctionPortAliases{ "count", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "menu_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "dialog.menu.get_menu_item_info";
+        contract.profileId = "frog.studio.dialog.menu.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read the item and its immediate child tags. An empty tag reads the root.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/get-menu-item-info.html" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<frog.menu>", "string", "cluster<status:bool,code:i32,source:string>" };
+        contract.overload.result = "ref<frog.menu>;string;string;bool;bool;string;array<string,rank=1>;cluster<status:bool,code:i32,source:string>";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Read the item and its immediate child tags. An empty tag reads the root.";
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Menu operations use ordered lists of strings for item names and tags.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.dialog.menu.get_menu_item_info.v1";
+        contract.runtimeAvailability.availabilityScope = "Windows graphical host";
+        contract.runtimeAvailability.providerRequirement = "graphical_front_panel";
+        contract.runtimeAvailability.notes = "Requires a running graphical Front Panel.";
+        contract.portAliases = {
+            FunctionPortAliases{ "menu", std::vector<std::string>{  } },
+            FunctionPortAliases{ "item_tag", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "menu_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "label", std::vector<std::string>{  } },
+            FunctionPortAliases{ "shortcut", std::vector<std::string>{  } },
+            FunctionPortAliases{ "enabled", std::vector<std::string>{  } },
+            FunctionPortAliases{ "checked", std::vector<std::string>{  } },
+            FunctionPortAliases{ "item_path", std::vector<std::string>{  } },
+            FunctionPortAliases{ "children", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "dialog.menu.set_menu_item_info";
+        contract.profileId = "frog.studio.dialog.menu.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Change only wired attributes of the selected user item. Its tag remains stable.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/set-menu-item-info.html" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<frog.menu>", "string", "string", "string", "bool", "bool", "cluster<status:bool,code:i32,source:string>" };
+        contract.overload.result = "ref<frog.menu>;cluster<status:bool,code:i32,source:string>";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Change only wired attributes of the selected user item. Its tag remains stable.";
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Menu operations use ordered lists of strings for item names and tags.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 7U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.dialog.menu.set_menu_item_info.v1";
+        contract.runtimeAvailability.availabilityScope = "Windows graphical host";
+        contract.runtimeAvailability.providerRequirement = "graphical_front_panel";
+        contract.runtimeAvailability.notes = "Requires a running graphical Front Panel.";
+        contract.portAliases = {
+            FunctionPortAliases{ "menu", std::vector<std::string>{  } },
+            FunctionPortAliases{ "item_tag", std::vector<std::string>{  } },
+            FunctionPortAliases{ "label", std::vector<std::string>{  } },
+            FunctionPortAliases{ "shortcut", std::vector<std::string>{  } },
+            FunctionPortAliases{ "enabled", std::vector<std::string>{  } },
+            FunctionPortAliases{ "checked", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "menu_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "dialog.menu.get_menu_shortcut_info";
+        contract.profileId = "frog.studio.dialog.menu.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Find the enabled action and its path for a keyboard shortcut.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/functions/get-menu-short-cut-info.html" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<frog.menu>", "string", "cluster<status:bool,code:i32,source:string>" };
+        contract.overload.result = "ref<frog.menu>;string;string;cluster<status:bool,code:i32,source:string>";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Find the enabled action and its path for a keyboard shortcut.";
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Menu operations use ordered lists of strings for item names and tags.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.dialog.menu.get_menu_shortcut_info.v1";
+        contract.runtimeAvailability.availabilityScope = "Windows graphical host";
+        contract.runtimeAvailability.providerRequirement = "graphical_front_panel";
+        contract.runtimeAvailability.notes = "Requires a running graphical Front Panel.";
+        contract.portAliases = {
+            FunctionPortAliases{ "menu", std::vector<std::string>{  } },
+            FunctionPortAliases{ "shortcut", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "menu_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "item_tag", std::vector<std::string>{  } },
+            FunctionPortAliases{ "item_path", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
 }
 FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedCollectionContracts(std::vector<FunctionBindingContract> &contracts) {
     {
@@ -73782,10 +76858,117 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedCollectionContracts(std:
         };
         contracts.push_back(std::move(contract));
     }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "collection.onnx.cast_map";
+        contract.profileId = "frog.studio.collection.onnx.cast_map.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Cast the values of an integer-keyed Map to a tensor. The prototype supplies element type and rank. A width of -1 selects dense packing.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{  };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "M:any", "T:any", "i64" };
+        contract.overload.result = "resolve:frog.studio.collection.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Cast the values of an integer-keyed Map to a tensor. The prototype supplies element type and rank. A width of -1 selects dense packing.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "data", "prototype", "sparse_width" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Nested Array/Cluster/Enum/reference metadata is preserved according to CollectionBinding and the shared comparator domain. No scalar lift, flattening or implicit conversion is authorized.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.collection.onnx.cast_map";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.collection@1";
+        contract.runtimeAvailability.notes = "Cast the values of an integer-keyed Map to a tensor. The prototype supplies element type and rank. A width of -1 selects dense packing.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "prototype", std::vector<std::string>{  } },
+            FunctionPortAliases{ "sparse_width", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "collection.onnx.dict_vectorizer";
+        contract.profileId = "frog.studio.collection.onnx.dict_vectorizer.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Place Map values at their vocabulary indices. The prototype supplies the result rank.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{  };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "M:any", "T:any", "T:any" };
+        contract.overload.result = "resolve:frog.studio.collection.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Place Map values at their vocabulary indices. The prototype supplies the result rank.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "data", "vocabulary", "prototype" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Nested Array/Cluster/Enum/reference metadata is preserved according to CollectionBinding and the shared comparator domain. No scalar lift, flattening or implicit conversion is authorized.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.collection.onnx.dict_vectorizer";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.collection@1";
+        contract.runtimeAvailability.notes = "Place Map values at their vocabulary indices. The prototype supplies the result rank.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "vocabulary", std::vector<std::string>{  } },
+            FunctionPortAliases{ "prototype", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "collection.onnx.zip_map";
+        contract.profileId = "frog.studio.collection.onnx.zip_map.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Pair every row of an SGL tensor with the I64 or String class labels to produce an array of Maps.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{  };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "T:any" };
+        contract.overload.result = "resolve:frog.studio.collection.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Pair every row of an SGL tensor with the I64 or String class labels to produce an array of Maps.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "data", "class_labels" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Nested Array/Cluster/Enum/reference metadata is preserved according to CollectionBinding and the shared comparator domain. No scalar lift, flattening or implicit conversion is authorized.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.collection.onnx.zip_map";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.collection@1";
+        contract.runtimeAvailability.notes = "Pair every row of an SGL tensor with the I64 or String class labels to produce an array of Maps.";
+        contract.portAliases = {
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "class_labels", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
 }
 std::vector<FunctionBindingContract> generatedFunctionBindingContracts() {
     std::vector<FunctionBindingContract> contracts;
-    contracts.reserve(1127U);
+    contracts.reserve(1175U);
     appendGeneratedStructuresContracts(contracts);
     appendGeneratedNumericContracts(contracts);
     appendGeneratedBooleanContracts(contracts);

@@ -48,7 +48,7 @@ std::optional<std::size_t> functionBindingInputPortOrdinal(
     portId = canonicalFunctionBindingPortId(definition.catalogId, portId);
     if(arrayPaletteKind(definition.catalogId)!=ArrayPaletteKind::None) {
         std::size_t ordinal=0;
-        for(const auto &p:arrayPalettePorts(definition.catalogId,32U)) if(!p.output) {
+        for(const auto &p:arrayPalettePorts(definition.catalogId,arrayPaletteMaximum(definition.catalogId))) if(!p.output) {
             if(p.id==portId) return ordinal;
             ++ordinal;
         }

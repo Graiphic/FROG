@@ -7,6 +7,10 @@
 #include <cmath>
 #include <limits>
 #include <utility>
+#include <algorithm>
+#if defined(__SSE2__) || defined(_M_X64)
+#include <emmintrin.h>
+#endif
 
 namespace frog::native_engine::source {
 namespace {
@@ -301,6 +305,27 @@ private:
 
         std::string result;
         while (index_ < source_.size()) {
+#if defined(__SSE2__) || defined(_M_X64)
+            // Copy complete runs of printable ASCII together. Stop before any
+            // escape, delimiter, control byte or UTF-8 lead/continuation byte.
+            // The scalar path retains all diagnostics and byte-limit offsets.
+            if (result.size() >= 16 && source_.size() - index_ >= 16 && source_[index_] != '"' && source_[index_] != '\\') {
+                const auto begin = index_;
+                const auto available = (std::min)(source_.size() - index_, kMaximumFrogJsonStringBytes - result.size());
+                while (index_ - begin + 16 <= available) {
+                    const auto block = _mm_loadu_si128(reinterpret_cast<const __m128i*>(source_.data()+index_));
+                    const auto special = _mm_or_si128(_mm_cmplt_epi8(block, _mm_set1_epi8(32)),
+                        _mm_or_si128(_mm_cmpeq_epi8(block, _mm_set1_epi8('"')),
+                                     _mm_cmpeq_epi8(block, _mm_set1_epi8('\\'))));
+                    if (_mm_movemask_epi8(special)) break;
+                    index_ += 16;
+                }
+                if (index_ > begin) {
+                    result.append(source_.data()+begin, index_-begin);
+                    if (index_ == source_.size()) break;
+                }
+            }
+#endif
             const auto ch = static_cast<unsigned char>(source_[index_++]);
             if (ch == '"') {
                 return result;

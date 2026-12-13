@@ -21,6 +21,11 @@ SUFFIXES = {"library": ".frp", "project": ".pfrog", "example": ".efrog",
 MAX_MANIFEST_BYTES = 4 * 1024 * 1024
 
 
+def matches_profile_suffix(profile: str, suffix: str) -> bool:
+    suffix = suffix.lower()
+    return suffix == SUFFIXES[profile] or (profile == "library" and suffix == ".bfrog")
+
+
 class ContractError(ValueError):
     def __init__(self, code: str, path: str, message: str):
         super().__init__(message)
@@ -124,9 +129,7 @@ def validate_manifest(value: dict, suffix: str) -> dict:
     if value.get("format_version") != "0.1":
         fail("contract.format_version", "/format_version", "Unsupported distribution format version.")
     validate_schema(value, "manifest")
-    profile = value["profile"]
-    suffix = suffix.lower()
-    if suffix != SUFFIXES[profile] and (profile, suffix) != ("library", ".bfrog"):
+    if not matches_profile_suffix(value["profile"], suffix):
         fail("contract.suffix_profile", "/profile", "Suffix and manifest profile disagree.")
     unique(value["files"], lambda f: f["path"].casefold(), "/files")
     unique(value["contributions"], lambda c: c["id"], "/contributions")

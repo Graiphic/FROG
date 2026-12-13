@@ -2430,6 +2430,16 @@
             "legacy_aliases": []
           },
           {
+            "id": "disable_buffering",
+            "display_name": "disable buffering",
+            "type": "bool",
+            "default_value_type": "bool",
+            "requirement": "optional",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          },
+          {
             "id": "error_in",
             "display_name": "error in",
             "type": "cluster<status:bool,code:i32,source:string>",
@@ -2478,18 +2488,20 @@
         "accepted_operands": [
           "path",
           "string",
+          "bool",
           "cluster<status:bool,code:i32,source:string>"
         ],
         "result": "resolve:frog.studio.file.type-resolution@1",
         "implicit_coercion": false,
-        "description": "Atomically creates and opens a free filename, inserting default suffix (%d) before the extension starting at 1. The caller must close the returned reference."
+        "description": "Creates the requested path atomically. On a collision, tries a decimal suffix before the extension starting at 1. The caller must close the returned reference."
       },
       "variadicity": {
         "enabled": false,
-        "input_count": 3,
+        "input_count": 4,
         "port_order": [
           "path",
           "suffix_format",
+          "disable_buffering",
           "error_in"
         ]
       },
@@ -2498,7 +2510,7 @@
         "lifting": "none",
         "description": "Arrays are accepted only by the function-specific data connector; file paths and references are never lifted."
       },
-      "behavior_summary": "Atomically creates and opens a free filename, inserting default suffix (%d) before the extension starting at 1. The caller must close the returned reference.",
+      "behavior_summary": "Creates the requested path atomically. On a collision, tries a decimal suffix before the extension starting at 1. The caller must close the returned reference.",
       "runtime_availability": {
         "available": false,
         "implementation_kind": "none",
@@ -3242,6 +3254,16 @@
             "legacy_aliases": []
           },
           {
+            "id": "path_out",
+            "display_name": "path out",
+            "type": "path",
+            "default_value_type": "path",
+            "requirement": "recommended",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          },
+          {
             "id": "error_out",
             "display_name": "error out",
             "type": "cluster<status:bool,code:i32,source:string>",
@@ -3468,6 +3490,16 @@
             "legacy_aliases": []
           },
           {
+            "id": "prompt",
+            "display_name": "prompt",
+            "type": "string",
+            "default_value_type": "string",
+            "requirement": "optional",
+            "cardinality": "single",
+            "connection_policy": "exact",
+            "legacy_aliases": []
+          },
+          {
             "id": "error_in",
             "display_name": "error in",
             "type": "cluster<status:bool,code:i32,source:string>",
@@ -3515,6 +3547,7 @@
         "policy": "custom_resolver",
         "accepted_operands": [
           "path",
+          "string",
           "cluster<status:bool,code:i32,source:string>"
         ],
         "result": "resolve:frog.studio.file.type-resolution@1",
@@ -3523,9 +3556,10 @@
       },
       "variadicity": {
         "enabled": false,
-        "input_count": 2,
+        "input_count": 3,
         "port_order": [
           "path",
+          "prompt",
           "error_in"
         ]
       },

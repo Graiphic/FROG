@@ -27,7 +27,9 @@ struct ApiFailure { frog_frontend_status status; };
 [[nodiscard]] bool validUtf8(std::string_view) noexcept;
 // Embedded hosts may allocate an artifact identity only after the immutable
 // common preparation is known. This callback has no semantic/configuration
-// authority and cannot replace the prepared source or FIR.
+// authority and cannot replace the prepared source or FIR. With this callback,
+// the embedded caller consumes the typed owners; no duplicate FIR or resolved
+// Source JSON buffers are returned. The FIR bytes still count against limits.
 using PreparedSourceCallback=std::function<std::string(
     std::shared_ptr<const native_engine::FrogSourceDocument>,
     std::shared_ptr<const native_engine::DraftFrontendPreparation>,std::string_view)>;

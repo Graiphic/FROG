@@ -41,6 +41,14 @@ struct ArrayStorageWriteContext {
 [[nodiscard]] bool decodeDiagramArrayStorage(const source::JsonValue &configuration,
     DiagramArrayValues &, std::string_view type, std::size_t &remainingBytes, std::string &error,
     std::size_t *remainingNumericWordsBytes = nullptr);
+// Dense widget cells imply row-major coordinates and the default cell flags.
+inline constexpr std::size_t minimumDenseNumericWidgetCells=65536;
+[[nodiscard]] std::optional<std::string> encodeDenseNumericWidgetElements(
+    const ArrayContainerState &,std::string_view type,ArrayStorageWriteContext &);
+[[nodiscard]] bool hasDenseNumericWidgetElements(const source::JsonValue &properties);
+[[nodiscard]] std::optional<source::JsonValue> projectDenseNumericWidgetValue(const source::JsonValue &snapshot);
+[[nodiscard]] bool decodeDenseNumericWidgetElements(const source::JsonValue &properties,
+    std::string_view type,std::vector<ArrayElementValue> &,std::string &error);
 // Derived Source retains the same lossless private draft with its existing
 // Array encoding when embedding a second scalar tree would exceed the budget.
 [[nodiscard]] std::size_t boundedDocumentJsonValueCount(const source::JsonValue &);

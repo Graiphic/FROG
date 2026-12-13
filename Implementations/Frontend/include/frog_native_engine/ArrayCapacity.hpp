@@ -60,8 +60,8 @@ inline bool arrayAllocationFitsBudget(std::size_t count,
     return !bytesPerElement || count <= (availableBytes - extraBytes) / bytesPerElement;
 }
 
-// Admission uses the current OS commit/address-space availability, not a
-// fixed element quota. Callers must still catch allocation failures: memory
+// The host can supply current commit and address-space availability in
+// addition to the portable limits. Callers must handle allocation failure: memory
 // can change between this check and the allocator's request.
 bool arrayAllocationFits(std::size_t count, std::size_t bytesPerElement,
     std::size_t extraBytes = 0) noexcept;

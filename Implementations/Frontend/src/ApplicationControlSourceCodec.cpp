@@ -281,7 +281,15 @@ source::JsonValue writeConfiguration(const ApplicationControlNode &cfg){
     bytes.erase(last,1);bytes+="}\n";auto root=source::parseJson(bytes,nullptr,source::JsonNumberPolicy::PreserveLexeme);
     if(!root||!root->member("studio_application_control"))throw std::logic_error("ApplicationControl codec lost its object.");return *root->member("studio_application_control");
 }
-source::JsonValue writeType(const binding::TypeRef &type){ApplicationControlNode cfg;cfg.valueType=type;return *writeConfiguration(cfg).member("value_schema");}
+source::JsonValue writeType(const binding::TypeRef &type) {
+    // Use the very same schema writer as appendConfiguration. A type-only
+    // validation has no target, invocation rows or event configuration to read.
+    std::ostringstream out;
+    appendType(out,type,2);
+    auto value=source::parseJson(out.str(),nullptr,source::JsonNumberPolicy::PreserveLexeme);
+    if (!value) throw std::logic_error("ApplicationControl codec lost its type schema.");
+    return std::move(*value);
+}
 std::optional<binding::TypeRef> readType(const JsonValue &value,std::string *error,ReadPolicy policy){
     if(policy==ReadPolicy::ExactLocalProfile && !ConfigurationBudget{&value,error}.visit(value,Part::Type,0,0))return {};
     binding::TypeRef type;std::string why;

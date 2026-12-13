@@ -6,11 +6,13 @@ import math
 import struct
 
 from pylabview import LVdatafill, LVdatatype, LVheap, LVmisc, LVparts
-from import_labview_interfaces import ExactRead, InterfaceTypes, fixed_point_format
+from import_labview_interfaces import ExactRead, F64_WAVEFORM_TYPE, InterfaceTypes, fixed_point_format
 from import_labview_profile import (
     TYPES, ProfileRefusal, children, constant_value, decode_constant_value, field, heap_root, identity, initial_value, items,
     kind, number, one_section, primitive_code, require, tag, text,
 )
+
+WAVEFORM_ATTRIBUTE_PRIMITIVES = frozenset({(8207, 377), (8208, 378)})
 
 
 @dataclass(frozen=True)
@@ -42,6 +44,11 @@ class Terminal:
     parameter: int | None
     override: int | None
     cluster_fields: tuple = ()
+    waveform_source_type: str | None = None
+
+    @property
+    def waveform(self):
+        return self.waveform_source_type == F64_WAVEFORM_TYPE
 
     @property
     def source(self):
@@ -112,12 +119,19 @@ class Graph:
 
 STRUCTURES = {"flatSequence", "sequenceFrame", "forLoop", "select", "whileLoop"}
 FORMAT_NODES = {"printf", "scanf"}
-EXPANDABLE_NODES = frozenset({"aBuild", "aIndx", "aReplace", "mux", "demux", "nMux", "subset", "concat", "Class0189", "Class018B",
+EXPANDABLE_NODES = frozenset({"aBuild", "cABuild", "aIndx", "aReplace", "mux", "demux", "nMux", "subset", "concat", "Class0189", "Class018B",
                               "aInit", "aReshape", "aDelete", "aInsert", "decimate", "interLeave", "cpdArith"})
 BOUNDARIES = {"seqTun", "flatSeqTun", "lMax", "lCnt", "lSR", "rSR", "lpTun", "lTst", "caseSel", "selTun"}
-TERM_BINDINGS = BOUNDARIES | {"fPDCO", "bDConstDCO", "parm", "overridableParm", "aBuildDCO",
+TERM_BINDINGS = BOUNDARIES | {"fPDCO", "bDConstDCO", "parm", "overridableParm", "aBuildDCO", "cABuildDCO",
                               "mxDCO", "dmxDCO", "nmxDCO", "aIDCO", "aRepDCO", "subsetDCO", "concatDCO", "Class018A", "Class018C",
                               "aInitDCO", "aReshapeDCO", "aDelDCO", "aInsDCO", "decimateDCO", "interLeaveDCO", "cpdArithDCO"}
+
+DATE_FIELDS = ("fractional second", "second", "minute", "hour", "day of month", "month", "year",
+               "day of week", "day of year", "DST")
+DATE_TYPES = ("f64", *("i32",) * 9)
+DATE_RECORD_NI = "cluster<" + ",".join(f'"{name}":{dtype}' for name, dtype in zip(DATE_FIELDS, DATE_TYPES)) + ">"
+DATE_RECORD_NATIVE = "cluster<" + ",".join(
+    f'"{name.lower().replace(" ", "_")}":{dtype}' for name, dtype in zip(DATE_FIELDS, DATE_TYPES)) + ">"
 
 
 def members(node, name, location, optional=False):
@@ -145,7 +159,21 @@ def rect(node, name, location, optional=False):
 
 
 class HeapTypes(InterfaceTypes):
+    waveform_attributes = False
+
+    def native_type(self, dtype, location):
+        return self.describe(dtype, location).native_type(
+            self.encoding, waveform_attributes=self.waveform_attributes)
+
+    def is_date_record(self, dtype, native):
+        return (getattr(dtype.fullType(), "name", "") == "TypeDef" and tuple(dtype.labels) == (b"LVDateTimeRec.ctl",)
+                and dtype.flag1 == 0 and native == DATE_RECORD_NI)
+
     def scalar_cluster_fields(self, td, location):
+        if (getattr(td.fullType(), "name", "") == "TypeDef" and
+                self.is_date_record(td, self.native_type(td, location))):
+            return tuple((name.lower().replace(" ", "_"), name, dtype)
+                         for name, dtype in zip(DATE_FIELDS, DATE_TYPES, strict=True))
         if td.fullType() != LVdatatype.TD_FULL_TYPE.Cluster:
             return ()
         schema = self.describe(td, location)
@@ -166,12 +194,12 @@ class HeapTypes(InterfaceTypes):
                 "Missing, cyclic or excessively nested value type.", location)
         family = getattr(dtype.fullType(), "name", "unknown")
         if dtype.fullType() == 0x74:
-            native = self.describe(dtype, location).native_type(self.encoding)
+            native = self.native_type(dtype, location)
             require(native and native.startswith("map<"), "map_type",
                     "The Map key and element types must both have a native representation.", location)
             return native
         if dtype.fullType() == 0x73:
-            native = self.describe(dtype, location).native_type(self.encoding)
+            native = self.native_type(dtype, location)
             if native:
                 return native
             element = self.descriptor(self.set_element(dtype, location), location, (*ancestry, id(dtype)))
@@ -180,12 +208,12 @@ class HeapTypes(InterfaceTypes):
             return f"set<{element}>"
         if family in ("Path", "LVVariant", "Refnum", "TypeDef", "UnitUInt8", "UnitUInt16", "UnitUInt32",
                        "MeasureData", "NumFloatExt", "NumComplex64", "NumComplex128"):
-            native = self.describe(dtype, location).native_type(self.encoding)
+            native = self.native_type(dtype, location)
             require(native, "unsupported_type", f"Unsupported {family} descriptor.", location)
-            return native
+            return DATE_RECORD_NATIVE if self.is_date_record(dtype, native) else native
         if family == "Cluster":
             require(0 < len(dtype.clients) <= 32, "cluster_type", "The positional Cluster has no supported arity.", location)
-            named = self.describe(dtype, location).native_type(self.encoding)
+            named = self.native_type(dtype, location)
             if named and named.startswith("cluster<"):
                 return named
             fields = []
@@ -203,8 +231,10 @@ class HeapTypes(InterfaceTypes):
                 "array_type", "The array must declare a dynamic rank-one or rank-two shape.", location)
             item = self._child(dtype.clients[0])
             require(item is not None, "array_type", "The array has no resolved element type.", location)
-            element = self.describe(item, location).native_type(self.encoding)
+            element = self.native_type(item, location)
             require(element, "array_type", "The array element has no supported native representation.", location)
+            if self.is_date_record(item, element):
+                element = DATE_RECORD_NATIVE
             if rank == 1 and element in TYPES.values():
                 return "array:" + element
             return f"array<{element},rank=2>" if rank == 2 else f"array<{element}>"
@@ -236,11 +266,46 @@ def empty_numeric_array_element(types, descriptor, display, location):
     return None
 
 
-def waveform_display(body, dtype, role, location, encoding):
+def strip_chart(body, types, location):
+    # NI's Waveform Chart Data Types and Update Modes example encodes
+    # Strip as graphType 103 (Scope 102, Sweep 101). Only the single-plot
+    # scalar layout below has a verified native projection.
+    plots = members(body, "GraphMPlot2013", location)
+    require(flags(body, location) == 0x16440001
+            and field(body, "GraphFlags", location).content == b"\x40\x00\x00\x00"
+            and number(body, "GraphMinPlotNum", location) == 1
+            and number(body, "GraphActivePlot", location) == 0
+            and len(plots) == 1 and kind(plots[0]) == "PlotData"
+            and number(plots[0], "cnt", location) == number(plots[0], "plotFlags", location) == 0
+            and field(body, "histTDOffset", location, optional=True) is None,
+            "chart_mode", "Unsupported Waveform Chart update mode or plot layout.", location)
+
+    # The history type contains two matching DBL rings. The X scale describes
+    # only the visible interval and must never be used to infer capacity.
+    history = types.describe(types.heap(body, "histTD", location), location)
+    message = "Expected two matching fixed-size DBL buffers in the Waveform Chart history."
+    require(history.complete and history.family == "Cluster"
+            and tuple(t.family for t in history.children) ==
+            ("Cluster", "NumInt32", "NumInt16", "NumInt16", "NumUInt32", "Cluster")
+            and history.children[0] == history.children[-1], "chart_history", message, location)
+    ring = history.children[0]
+    require(tuple(t.family for t in ring.children) == ("NumInt32", "NumInt32", "NumInt32", "Array"),
+            "chart_history", message, location)
+    array = ring.children[-1]
+    require(tuple(t.family for t in array.children) == ("NumFloat64",) and len(array.detail) == 1
+            and array.detail[0][0] == 128 and 0 < array.detail[0][1] <= 1_000_000,
+            "chart_history", message, location)
+    return {"history_length": array.detail[0][1], "update_mode": 0, "transpose": False, "stack_plots": False,
+            "x_scroll": False, "digital_display": False}
+
+
+def waveform_display(body, dtype, role, location, encoding, types):
     graph_type = optional_number(body, "graphType", location)
-    require(graph_type == 1 and dtype == "array:f64" and role == "indicator", "panel_widget",
+    require(role == "indicator" and (graph_type, dtype) in {(1, "array:f64"), (103, "f64")}, "panel_widget",
             f"Unsupported stdGraph variant {graph_type} with {dtype} ({role}).", location)
     settings = {"profile": "WFG-1-linear"}
+    if graph_type == 103:
+        settings["chart"] = strip_chart(body, types, location)
     axes = set()
     for scale in members(body, "partsList", location):
         if kind(scale) != "scale":
@@ -444,7 +509,7 @@ def read_widgets(vi, types):
             family = "Class0185"
         waveform = None
         if kind(body) == "stdGraph":
-            waveform = waveform_display(body, dtype, role, location, vi.textEncoding)
+            waveform = waveform_display(body, dtype, role, location, vi.textEncoding, types)
         else:
             require(kind(body) == family, "panel_widget", f"Unsupported display class '{kind(body)}'.", location)
         require(types.of(body, location) == dtype, "panel_type",
@@ -524,6 +589,13 @@ class DiagramReader:
                     or (owner_kind in FORMAT_NODES and binding_kind == owner_kind + "Arg"), "terminal_descriptor",
                     f"Unsupported terminal descriptor '{binding_kind}'.", location)
             dtype = self.types.of(descriptor, location)
+            saved_dtype = None
+            if self.types.waveform_attributes and "variant" in dtype:
+                td = self.types.heap(descriptor, "typeDesc", location)
+                schema = self.types.describe(td, location)
+                original = schema.native_type(self.types.encoding)
+                if original and original != schema.native_type(self.types.encoding, waveform_attributes=True):
+                    saved_dtype = original
             if binding_kind == "lpTun" and flags(descriptor, location) & 0x01000000 and owner_kind == "sRN":
                 if dtype.startswith("array:"):
                     dtype = dtype[6:]
@@ -533,6 +605,8 @@ class DiagramReader:
                             and not dtype.endswith(",rank=2>"), "loop_tunnel_type",
                             "An indexing tunnel must connect a rank-one Array to its element.", location)
                     dtype = dtype[len("array<"):-1]
+                if saved_dtype is not None:
+                    saved_dtype = saved_dtype[len("array<"):-1]
             value = None
             position = rect(descriptor, "termBounds", location, optional=True)
             if binding_kind == "bDConstDCO":
@@ -599,7 +673,7 @@ class DiagramReader:
             term = Terminal(uid, kind(item), diagram, owner, terminal_flags, dtype, binding_kind,
                             binding_uid, position, value, flags(descriptor, location),
                             optional_number(descriptor, "parmIndex", location),
-                            optional_number(descriptor, "override", location), cluster_fields)
+                            optional_number(descriptor, "override", location), cluster_fields, saved_dtype)
         self.terms[uid] = term
         return uid
 
@@ -640,9 +714,12 @@ class DiagramReader:
             result = identity(aggregate, location)
             if category in {"mux", "demux"}:
                 td = self.types.heap(self.resolve(aggregate, location), "typeDesc", location)
-                require(td.fullType().name == "Cluster", "cluster_type",
-                        "The aggregate terminal must have a Cluster descriptor.", location)
-                cluster_fields = tuple(self.types.descriptor(self.types._child(child), location) for child in td.clients)
+                if self.types.is_date_record(td, self.types.native_type(td, location)):
+                    cluster_fields = DATE_TYPES
+                else:
+                    require(td.fullType().name == "Cluster", "cluster_type",
+                            "The aggregate terminal must have a Cluster descriptor.", location)
+                    cluster_fields = tuple(self.types.descriptor(self.types._child(child), location) for child in td.clients)
         if category == "aBuild":
             incoming = [self.terms[term].binding_uid for term in terms if not self.terms[term].source]
             outgoing = [self.terms[term].binding_uid for term in terms if self.terms[term].source]
@@ -670,6 +747,9 @@ class DiagramReader:
                 "signal_scope", "A signal crosses an unresolved diagram boundary.", location)
         sources = [term for term in terminals if term.source]
         targets = [term for term in terminals if not term.source]
+        if any(term.waveform_source_type is not None for term in terminals):
+            require(len({term.waveform_source_type for term in terminals}) == 1, "waveform_signal_type",
+                    "The saved Waveform carriers disagree on their original type.", location)
         # LV marks an integral wire coerced at the input to floating Divide.
         # Admit the flag only on the decoded operation, direction and representation.
         coerced_divide = any(term.flags & 0x40000 and term.dtype == "i32" and term.binding_kind == "parm"
@@ -682,7 +762,16 @@ class DiagramReader:
             and self.nodes[sources[0].owner].primitive == (1167, 69)
             and self.nodes[targets[0].owner].primitive == (1050, 103)
         )
-        require(state in (1, 33) or state in (17, 49) and (coerced_divide or boolean_count), "signal_state",
+        # A byte extracted from a String may be widened at an I32 Add input.
+        # The structured projection checks the complete signature and emits the cast.
+        byte_add = (
+            self.major_version == 20 and len(sources) == 1 and len(targets) == 1
+            and sources[0].binding_kind == "aIDCO" and targets[0].binding_kind == "parm"
+            and sources[0].dtype == targets[0].dtype == "u8"
+            and targets[0].flags & 0x40000
+            and self.nodes[targets[0].owner].primitive == (1050, 103)
+        )
+        require(state in (1, 33) or state in (17, 49) and (coerced_divide or boolean_count or byte_add), "signal_state",
                 "The saved wire state is outside the verified profile.", location)
         target_ids = tuple(term.uid for term in targets)
         require(len(sources) == 1 and targets and len(set(target_ids)) == len(target_ids)
@@ -772,26 +861,50 @@ def decode_graph(vi):
     types = HeapTypes(vi)
     widgets = read_widgets(vi, types)
     reader = DiagramReader(vi, types, widgets)
+    if any(kind(item) == "prim" and primitive_code(item, "BDHb") in WAVEFORM_ATTRIBUTE_PRIMITIVES
+           for item in reader.definitions.values()):
+        types.waveform_attributes = True
+        adapted_widgets = read_widgets(vi, types)
+        require(widgets == adapted_widgets, "waveform_panel",
+                "The waveform-attribute profile does not change saved panel types.", "FPHb")
     root = reader.read_diagram(field(heap_root(vi, b"BDHb"), "root", "BDHb"), 0)
     boundaries = reader.read_boundaries()
     owners = {}
     resources = {}
     from import_labview_editable import (BindingTypes, _RESOURCE_PRIMITIVES, _VALUE_PRIMITIVES,
-                                         formatted_string, named_cluster_operation, resource_primitive)
+                                         cluster_array_build, formatted_string,
+                                         named_cluster_operation, resource_primitive)
     mapped_primitives = _RESOURCE_PRIMITIVES.keys() | _VALUE_PRIMITIVES.keys()
-    if any(n.kind in {"select", "whileLoop", "nMux"} | FORMAT_NODES or n.primitive in mapped_primitives
+    if any(n.kind in {"select", "whileLoop", "nMux", "cABuild"} | FORMAT_NODES or n.primitive in mapped_primitives
            for n in reader.nodes.values()):
         from import_labview_source_diagram import decode_source_diagram
         from import_labview_regions import project_region_owner, loop_tunnel_modes
         decoded = decode_source_diagram(vi)
-        binding_types = BindingTypes(vi)
+        binding_types = BindingTypes(vi, waveform_attributes=types.waveform_attributes)
         modes = loop_tunnel_modes(decoded, binding_types)
         for n in decoded.nodes.values():
             if n.kind == "nMux":
-                named = named_cluster_operation(n, decoded, binding_types)
-                require(named is not None, "cluster_fields", "The saved named rows do not resolve to unique typed fields.",
-                        f"BDHb/uid:{n.uid}")
-                resources[n.uid] = named
+                member = reader.nodes[n.uid]
+                if not any(reader.terms[tid].waveform for tid in member.terms):
+                    named = named_cluster_operation(n, decoded, binding_types)
+                    require(named is not None, "cluster_fields", "The saved named rows do not resolve to unique typed fields.",
+                             f"BDHb/uid:{n.uid}")
+                    resources[n.uid] = named
+                else:
+                    document = f"BDHb/uid:{n.uid}"
+                    row, = member.operand_bindings if len(member.operand_bindings) == 1 else (None,)
+                    binding = decoded.bindings.get(row)
+                    index = binding.fields.get("i") if binding else None
+                    require(index is not None and index.value == 2, "waveform_build_row",
+                            "Only Build Waveform with the saved Y samples row is qualified.", document)
+            if n.kind == "cABuild":
+                wired = {tid for sid in decoded.diagrams[n.diagram].signals for tid in decoded.signals[sid].endpoints}
+                require(reader.major_version == 20 and n.flags == 0x1000, "cluster_array_form",
+                        "Only the indexed LV20 Cluster Array form is supported here.", f"BDHb/uid:{n.uid}")
+                translated = cluster_array_build(n, decoded, binding_types, wired, indexed_views=True)
+                require(translated is not None, "cluster_array_signature",
+                        "Unverified ordered Index & Bundle Cluster Array.", f"BDHb/uid:{n.uid}")
+                resources[n.uid] = translated
             primitive = reader.nodes[n.uid].primitive
             if n.kind in FORMAT_NODES or primitive in mapped_primitives:
                 wired = {tid for sid in decoded.diagrams[n.diagram].signals for tid in decoded.signals[sid].endpoints}

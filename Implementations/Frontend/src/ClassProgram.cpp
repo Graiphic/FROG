@@ -111,9 +111,6 @@ CapturedClassProgram captureClassProgram(std::span<const ClassDependencyRoot> ro
                 issue("class.member_connector","The actual member connector is invalid.",captured.canonicalUri,"/interface");continue;
             }
             ClassImplementationInterface connector{member->implementationId,member->revision,{}};
-            if(std::any_of(actual.ports.begin(),actual.ports.end(),[](const auto &p){return p.input&&p.connection!="required";})) {
-                issue("class.method_connector","Member inputs require actual caller producers; optional/default inputs are outside the by-value member profile.",captured.canonicalUri,"/interface/inputs");continue;
-            }
             for(const auto &port:actual.ports) {
                 const auto &type=port.parsedType.type;
                 if(type.kind==binding::TypeKind::Object)
@@ -126,6 +123,16 @@ CapturedClassProgram captureClassProgram(std::span<const ClassDependencyRoot> ro
                 failure.relatedPointer="/interface";result.issues.push_back(std::move(failure));
             }
             if(!failures.empty())continue;
+            const auto nonRequired = std::find_if(actual.ports.begin(), actual.ports.end(), [](const auto &port) {
+                return port.input && port.connection != "required";
+            });
+            if (nonRequired != actual.ports.end()) {
+                issue("class.method_connector", "Connector of " + owner->name + "." + method.name + " (" +
+                    method.implementation.path + "), input '" + nonRequired->id + "' has connection requirement '" +
+                    nonRequired->connection + "'. Expected 'required' for a class method input.",
+                    captured.canonicalUri, "/interface/inputs");
+                continue;
+            }
             // A call in a contingent region cannot discharge an unconditional obligation.
             if (purpose == ClassCapturePurpose::Execution && result.classes.hierarchy->requiresParentCall(target) &&
                 std::none_of(document->diagramNodes.begin(), document->diagramNodes.end(), [&](const auto &node) {

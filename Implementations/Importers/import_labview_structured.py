@@ -16,6 +16,8 @@ SCALAR_PORTS = {
     (1302, 165): ("structures.wait", ("millisecond_timer_value",), ("milliseconds_to_wait",)),
     (1327, 166): ("structures.wait_until_next", ("millisecond_timer_value",), ("millisecond_multiple",)),
     (1077, 31): ("path.to_string", ("result",), ("value",)),
+    (1309, 134): ("timestamp.to_date_time", ("date_time_rec",), ("to_utc", "time_stamp")),
+    (1308, 133): ("timestamp.from_date_time", ("time_stamp",), ("is_utc", "date_time_rec")),
     (1538, 120): ("string.search_split", ("offset_of_match", "match_and_rest", "substring_before_match"),
                   ("offset", "search_string", "value")),
     (1083, 380): ("synchronization.first_call", ("result",), ()),
@@ -185,6 +187,9 @@ OPERATIONS = {
 
 def matches_operation_types(primitive, inputs, output):
     _, _, dtype, result_type, parameters = OPERATIONS[primitive]
+    if primitive == (1110, 113) and output == "array:bool":
+        # Element-wise Greater? with a scalar threshold. Parameter IDs keep x and y ordered.
+        return sorted(inputs) == ["array:i32", "i32"]
     if primitive == (1050, 103) and output == "array:i32":
         return sorted(inputs) == ["array:i32", "i32"]
     if output in ("array:f64", "array:u32"):
@@ -251,13 +256,18 @@ def declaration(uid, source):
     origin_x = 32 if role == "control" else 350
     id_ = f"lv-widget-{uid}"
     if source.waveform is not None:
-        require(dtype == "array:f64" and role == "indicator", "panel_widget",
-                "The Waveform Graph requires a rank-one double indicator.", f"FPHb/uid:{uid}")
+        chart = "chart" in source.waveform
+        require(dtype == ("f64" if chart else "array:f64") and role == "indicator", "panel_widget",
+                "Expected a scalar DBL Chart or rank-one DBL Graph indicator.", f"FPHb/uid:{uid}")
         x, y, right, bottom = source.bounds
-        return {"id": id_, "classId": "frog.widgets.waveform_graph", "role": role, "label": source.label,
-                "valueType": "array<f64>", "bounds": bounds(x, y, right - x, bottom - y),
-                "props": {"label.visible": True, "waveform_graph": {**source.waveform, "datatype": "array<f64>",
-                          "typed_initial_data": source.value}}}
+        widget = "frog.widgets.waveform_chart" if chart else "frog.widgets.waveform_graph"
+        value_type = "f64" if chart else "array<f64>"
+        design = {**source.waveform, "datatype": value_type, "typed_initial_data": source.value}
+        if chart:
+            design.update(datatype_explicit=False, initial_data=[])
+        return {"id": id_, "classId": widget, "role": role, "label": source.label,
+                "valueType": value_type, "bounds": bounds(x, y, right - x, bottom - y),
+                "props": {"label.visible": True, "waveform_graph": design}}
     if dtype.startswith("set<"):
         require(dtype == "set<string>" and source.value == [], "panel_set",
                 "The Set display requires a verified element type and empty default.", f"FPHb/uid:{uid}")
@@ -320,22 +330,28 @@ def empty_array_constant(id_, element, shape=(0,)):
 
 
 def append_ports(flags, operands, result, terminals):
-    """Map ordered scalar/scalar or array/scalar rows to a rank-one Build Array."""
-    if len(operands) != 2 or len(set((*operands, result))) != 3 or len(terminals) != 3:
+    """Map exact ordered scalar rows or the admitted array/scalar append."""
+    count = len(operands)
+    if not 1 <= count <= 32 or len(set((*operands, result))) != count + 1 or len(terminals) != count + 1:
         return None
     by_binding = {binding: (uid, dtype, config, output) for uid, binding, kind, dtype, config, output in terminals
                   if kind == "aBuildDCO"}
     if by_binding.keys() != {*operands, result}:
         return None
-    first, second, aggregate = (by_binding[b] for b in (*operands, result))
-    scalar = second[1]
+    rows = [by_binding[binding] for binding in operands]
+    aggregate = by_binding[result]
+    scalar = rows[-1][1]
     array = f"array<{scalar}>"
-    if scalar not in ("i32", "f64") or second[2:] != (0, False) or aggregate[1:] != (array, 1, True):
+    if scalar not in ("i32", "f64") or aggregate[1:] != (array, 1, True):
         return None
-    if not ((flags == 0x10000 and first[1:] == (array, 0x50000, False)) or
-            (not flags and first[1:] == (scalar, 0, False))):
+    if flags in (None, 0, 0x1000):
+        if any(row[1:] != (scalar, 0, False) for row in rows):
+            return None
+    elif (flags != 0x10000 or count != 2 or rows[0][1:] != (array, 0x50000, False)
+          or rows[1][1:] != (scalar, 0, False)):
         return None
-    return {first[0]: "array_a", second[0]: "array_b", aggregate[0]: "result"}
+    return {**{row[0]: ("array_a" if index == 1 else "array_b" if index == 2 else f"input_{index}")
+               for index, row in enumerate(rows, 1)}, aggregate[0]: "result"}
 
 
 def tunnel_type(dtype):
@@ -675,6 +691,50 @@ class Projection:
                               "studio_title": "", "studio_subdiagram_label_text": ""} for frame in frames]
         return tuple(frame.regions[0] for frame in frames)
 
+    def build_waveform(self, member):
+        from import_labview_editable import timestamp_literal
+        from import_labview_interfaces import F64_WAVEFORM_TYPE
+
+        terms = [self.graph.terms[uid] for uid in member.terms]
+        inputs = [term for term in terms if not term.source]
+        outputs = [term for term in terms if term.source]
+        wired = [term for term in outputs if self.is_wired(term.uid)]
+        require(member.flags == 0xC1000 and len(inputs) == len(wired) == 1
+                and len(outputs) == 2 and len(member.operand_bindings) == 1
+                and inputs[0].binding_uid == member.operand_bindings[0]
+                and inputs[0].dtype == "array:f64" and self.is_wired(inputs[0].uid)
+                and all(term.binding_kind == "nmxDCO" and term.binding_flags == int(term.source) for term in terms)
+                and all(term.waveform and term.binding_uid == member.result_binding for term in outputs),
+                "waveform_build_signature", "Expected a DBL Waveform with only Y supplied.", f"BDHb/uid:{member.uid}")
+        prefix = f"lv-waveform-{member.uid}"
+        model, bundle, boxed = (prefix + suffix for suffix in ("-model", "-set-samples", "-build"))
+        diagram = member.diagram
+        self.node(diagram, member.uid, operation(model, "frog.studio.cluster.constant", "cluster.constant",
+                                                 cluster_constant_collapsed=True),
+                  adaptation="default DBL Waveform payload")
+        for order, (key, literal) in enumerate((
+            ("t0", timestamp_literal(prefix, bytes(16))),
+            ("dt", convert_constant(prefix + "-dt", "f64", 1.0, 0, 0)),
+            ("Y", empty_array_constant(prefix + "-empty-samples", "f64")),
+        )):
+            literal.update(constant_owner_node_id=model, constant_field_id=key, constant_field_order=order,
+                           label=key, label_visible=False)
+            self.node(diagram, member.uid, literal, adaptation="default DBL Waveform field")
+        self.node(diagram, member.uid, operation(bundle, "frog.studio.cluster.bundle_by_name", "cluster.bundle_by_name",
+                                                 cluster_function_terminals=1, cluster_field_names=["Y"],
+                                                 cluster_field_id_paths=[["Y"]]))
+        self.node(diagram, member.uid, operation(boxed, "frog.studio.variant.to_variant", "variant.to_variant"),
+                  member.bounds, adaptation="DBL Waveform with a separate attribute namespace")
+        for suffix, start, end in (
+            ("schema", Connector(model, "value", F64_WAVEFORM_TYPE, True),
+             Connector(bundle, "cluster", F64_WAVEFORM_TYPE, False)),
+            ("samples", Connector(bundle, "result", F64_WAVEFORM_TYPE, True),
+             Connector(boxed, "data", F64_WAVEFORM_TYPE, False)),
+        ):
+            self.add_adaptation_edge(diagram, prefix + "-" + suffix, start, end)
+        self.port(inputs[0].uid, bundle, "element1", inputs[0].dtype, False)
+        self.port(wired[0].uid, boxed, "variant", "variant", True)
+
     def primitive(self, member):
         location = f"BDHb/uid:{member.uid}"
         if member.primitive == (1166, 160):
@@ -889,8 +949,9 @@ class Projection:
                         continue
                     self.port(tid, node, port, t.dtype, t.source)
             return
-        if member.primitive in ((8205,375), (8204,374)):
-            get = member.primitive == (8205,375)
+        if member.primitive in ((8205,375), (8204,374), (8207,377), (8208,378)):
+            get = member.primitive in ((8205,375), (8208,378))
+            waveform = member.primitive in ((8207,377), (8208,378))
             slots = {0:"error_out", 2:"found" if get else "replaced", 3:"duplicate_variant" if get else "result", 4:"error_in",
                      5:"default_value" if get else "value", 6:"name", 7:"variant"}
             if get:
@@ -902,9 +963,24 @@ class Projection:
                     all(t.binding_kind == "parm" and bool(t.binding_flags & 1) == (slot <= 3)
                         for slot, t in terms.items()), "variant_signature",
                     "The saved Variant attribute signature is inconsistent.", location)
+            if waveform:
+                error = 'cluster<"status":bool,"code":i32,"source":string>'
+                require(member.flags == 0x1000 and terms[3].waveform and terms[7].waveform
+                        and terms[0].dtype == terms[4].dtype == error and terms[2].dtype == "bool"
+                        and terms[5].dtype == "i32" and (not get or terms[1].dtype == "i32")
+                        and all(self.is_wired(terms[slot].uid) for slot in (5, 6, 7))
+                        and not any(self.is_wired(terms[slot].uid) for slot in (0, 4))
+                        and (not get or not self.is_wired(terms[3].uid)), "waveform_attribute_signature",
+                        "Expected exact I32 Waveform attribute ports without wired Error or duplicate ports.", location)
+            else:
+                require(not any(term.waveform for term in terms.values()), "waveform_attribute_signature",
+                        "Waveform attributes require the Waveform primitive and its saved signature.", location)
             op = "variant.get_attribute" if get else "variant.set_attribute"
             id_ = f"lv-operation-{member.uid}"
             self.node(member.diagram, member.uid, operation(id_, "frog.studio."+op,op), member.bounds)
+            if waveform:
+                self.source_nodes[-1].update(source_operation="waveform.attribute.get" if get else "waveform.attribute.set",
+                                             primitive_identity=list(member.primitive))
             for slot, t in terms.items():
                 if self.is_wired(t.uid):
                     self.port(t.uid,id_,slots[slot],t.dtype,slot<=3)
@@ -931,6 +1007,13 @@ class Projection:
                     continue
                 term = slots[slot]
                 output = slot in source_slots
+                if member.primitive in ((1309, 134), (1308, 133)):
+                    from import_labview_heap_graph import DATE_RECORD_NATIVE
+                    expected = ((DATE_RECORD_NATIVE, "bool", "f64") if member.primitive == (1309, 134)
+                                else ("timestamp", "bool", DATE_RECORD_NATIVE))
+                    require(member.flags == 0x1200 and term.dtype == expected[slot]
+                            and term.override is None and self.is_wired(term.uid), "calendar_signature",
+                            "The saved calendar terminals differ from the qualified DBL/record/UTC signature.", location)
                 if op == "array.sort_1d":
                     require(member.flags == 0x1000 and term.dtype == "array:i32"
                             and term.source == output and term.override is None,
@@ -984,7 +1067,7 @@ class Projection:
         inputs = [term for term in terms if not term.source]
         widened = {term.uid for term in inputs
                    if member.primitive == (1050, 103) and len(outputs) == 1 and outputs[0].dtype == "i32"
-                   and term.dtype == "i16" and term.flags & 0x40000}
+                   and term.dtype in ("i16", "u8") and term.flags & 0x40000}
         input_types = ["i32" if term.uid in widened else term.dtype for term in inputs]
         require(len(outputs) == 1 and matches_operation_types(member.primitive, input_types, outputs[0].dtype),
                 "primitive_signature", "Saved terminals do not match the qualified operation's exact type and directions.", location)
@@ -1008,8 +1091,8 @@ class Projection:
                 cast = f"lv-widen-{term.uid}"
                 self.node(member.diagram, term.uid,
                           operation(cast, "frog.studio.numeric.conversion.to_i32", "numeric.conversion.to_i32"),
-                          adaptation="Saved I16 to I32 Add input coercion")
-                self.port(term.uid, cast, "value", "i16", False)
+                          adaptation=f"Saved {term.dtype.upper()} to I32 Add input coercion")
+                self.port(term.uid, cast, "value", term.dtype, False)
                 self.add_adaptation_edge(member.diagram, cast + "-edge",
                                          Connector(cast, "result", "i32", True),
                                          Connector(id_, name, "i32", False))
@@ -1105,10 +1188,10 @@ class Projection:
                              [(t.uid, t.binding_uid, t.binding_kind, tunnel_type(t.dtype), t.binding_flags, t.source)
                               for t in terms])
         require(ports, "build_array_signature",
-                "Build Array requires two compatible ordered inputs and a rank-one numeric result.", location)
+                "Build Array requires 1..32 same-type scalars or a matching array/scalar pair, with a rank-one result.", location)
         id_ = f"lv-build-array-{member.uid}"
         self.node(member.diagram, member.uid, operation(id_, "frog.studio.array.build", "array.build",
-                  build_array_inputs=2, build_array_concatenate=False), member.bounds)
+                  build_array_inputs=len(member.operand_bindings), build_array_concatenate=False), member.bounds)
         self.source_nodes[-1].update(source_operation="array.build", operand_bindings=list(member.operand_bindings))
         for term in terms:
             self.port(term.uid, id_, ports[term.uid], term.dtype, term.source)
@@ -1150,8 +1233,24 @@ class Projection:
                 == member.operand_bindings,
                 "array_access", "The source is not a single indexed element access.", location)
         array_type = roles[0x20000].dtype
-        require(array_type.startswith("array:") and roles[0x600000].dtype == "i32" and
-                roles[1].dtype == (array_type if replace else array_type[6:]) and
+        element_type = array_type[6:] if array_type.startswith("array:") else None
+        if not replace:
+            from import_labview_heap_graph import DATE_RECORD_NATIVE
+
+            item = roles[1].dtype
+            cluster_index = (member.kind == "aIndx" and member.flags == 0x81000 and item.startswith("cluster<")
+                             and all(t.binding_kind == "aIDCO" and t.override is None
+                                     and t.source == (role == 1) for role, t in roles.items()))
+            if (item in ("path", DATE_RECORD_NATIVE) or cluster_index) and array_type == f"array<{item}>":
+                element_type = item
+        if not replace and array_type == "array<variant>" and roles[1].waveform:
+            from import_labview_interfaces import F64_WAVEFORM_TYPE
+
+            require(roles[0x20000].waveform_source_type == f"array<{F64_WAVEFORM_TYPE}>", "waveform_index_signature",
+                    "Index Array must select a Waveform from a saved Waveform Array.", location)
+            element_type = "variant"
+        require(element_type is not None and roles[0x600000].dtype == "i32" and
+                roles[1].dtype == (array_type if replace else element_type) and
                 (not replace or roles[0x40000].dtype == array_type[6:]
                      or (member.flags == 0x41000 and array_type == "array:i32"
                          and roles[0x40000].dtype == array_type
@@ -1390,6 +1489,8 @@ class Projection:
                 projected["regions"] = [{"id": "body", "diagram": self.diagrams[body]}]
                 self.shift_registers(member, projected)
                 self.project_diagram(body)
+            elif member.kind == "nMux" and member.uid not in self.graph.resource_nodes:
+                self.build_waveform(member)
             elif member.kind == "prim" or member.uid in self.graph.resource_nodes:
                 self.primitive(member)
             elif member.kind == "exprNode":
@@ -1472,19 +1573,28 @@ class Projection:
             elif member.kind == "concat":
                 parts = {self.graph.terms[i].binding_uid:self.graph.terms[i] for i in member.terms}
                 ordered = (*member.operand_bindings, member.result_binding)
-                require(len(parts) == len(ordered) == 3 and set(ordered) == parts.keys()
-                        and member.flags in (0, 0x1000)
-                        and all(parts[key].binding_kind == "concatDCO" and parts[key].binding_flags == 0
+                require(len(parts) == len(ordered) == len(set(ordered)) and 3 <= len(ordered) <= 17
+                        and set(ordered) == parts.keys()
+                        and (member.flags in (0, 0x1000, 0x11000)
+                             # The saved 0x10000 form requires wired, non-overridden
+                             # scalar String inputs. Check the actual DCOs below.
+                             or (member.flags == 0x10000
+                                 and all(parts[key].binding_flags == 0x40000 for key in ordered[:-1])))
+                        and all(parts[key].binding_kind == "concatDCO"
+                                and (parts[key].binding_flags == 0 or
+                                     (parts[key].binding_flags == 0x40000 and parts[key].dtype == "string"
+                                      and parts[key].override is None and self.is_wired(parts[key].uid)))
                                 and not parts[key].source and parts[key].dtype in ("string", "array:string")
                                 for key in ordered[:-1])
                         and parts[ordered[-1]].binding_kind == "concatDCO"
                         and parts[ordered[-1]].binding_flags == 1 and parts[ordered[-1]].source
                         and parts[ordered[-1]].dtype == "string", "concatenate_signature",
-                        "Expected two ordered String or rank-one String Array inputs and a String output.",
+                        "Expected 2 to 16 ordered String or rank-one String Array inputs and a String output.",
                         f"BDHb/uid:{member.uid}")
                 id_ = f"lv-concat-{member.uid}"
                 self.node(uid, member.uid, operation(id_, "frog.studio.string.concatenate", "string.concatenate"), member.bounds)
-                for key, name in zip(ordered, ("a", "b", "result")):
+                inputs = ("a", "b", *(f"input_{i}" for i in range(3, len(ordered))))
+                for key, name in zip(ordered, (*inputs, "result"), strict=True):
                     self.port(parts[key].uid, id_, name, parts[key].dtype, name == "result")
             elif member.kind in ("aIndx", "aReplace", "subset"):
                 self.array_access(member)

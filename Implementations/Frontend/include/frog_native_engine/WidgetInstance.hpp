@@ -8,6 +8,7 @@
 #include "frog_native_engine/ApplicationControlTypes.hpp"
 #include "frog_native_engine/CollectionAuthoringState.hpp"
 #include "frog_native_engine/HeapOptional.hpp"
+#include "frog_native_engine/HorizontalSlider.hpp"
 #include "frog_native_engine/ListboxState.hpp"
 #include "frog_native_engine/TypeDefinitionLink.hpp"
 #include "frog_native_engine/graph/WaveformGraph.hpp"
@@ -430,6 +431,7 @@ struct WidgetInstance {
     bool instrumentScaleVisible = true;
     bool instrumentFillOutside = false;
     bool instrumentCursorVisible = true;
+    numeric_instrument::ThumbShape instrumentThumbShape = numeric_instrument::ThumbShape::RoundedRectangle;
 
     // Not A Path is distinct from both an empty absolute Path and filename text.
     bool pathNotAPath = false;

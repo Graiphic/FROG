@@ -2,6 +2,7 @@ set(FROG_FRONTEND_PRODUCTION_SOURCES
     src/ApplicationControlMemberContract.cpp
     src/ApplicationControlSchema.cpp
     src/ApplicationControlSourceCodec.cpp
+    src/ArrayCapacity.cpp
     src/BesselBindingSemantics.cpp
     src/BindingType.cpp
     src/BindingTypeResolution.cpp

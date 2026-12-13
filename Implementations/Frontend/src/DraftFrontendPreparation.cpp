@@ -185,7 +185,10 @@ void attributeDraftSourceDiagnostic(DocumentDiagnostic &diagnostic,FrogDraftData
         }
         if(diagnostic.edgeId.empty()&&!diagnostic.portId.empty()) {
             const DiagramEdge *driver=nullptr;bool unique=true;
+            const bool innerTerminal = diagnostic.ownerStructureId == node->id && !diagnostic.regionId.empty();
             for(const auto &edge:document.diagramEdges)if(edge.to.nodeId==node->id&&edge.to.portId==diagnostic.portId) {
+                if (innerTerminal && (edge.diagramOwnerStructureId != node->id ||
+                    edge.diagramOwnerRegionId != diagnostic.regionId)) continue;
                 if(driver)unique=false;else driver=&edge;
             }
             if(unique&&driver)diagnostic.edgeId=driver->id;

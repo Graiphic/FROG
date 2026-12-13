@@ -64,11 +64,12 @@ def layout(rectangle, width=72, height=32):
 
 
 class BindingTypes:
-    def __init__(self, vi):
+    def __init__(self, vi, *, waveform_attributes=False):
         self.table = InterfaceTypes(vi)
         self.encoding = vi.textEncoding
         self.cache = {}
         self.enums = {}
+        self.waveform_attributes = waveform_attributes
 
     def schema(self, binding):
         if binding is None or binding.type_id is None:
@@ -91,7 +92,8 @@ class BindingTypes:
             source_type = field.native_type(self.encoding, self.enums)
             if source_type:
                 return f'ref<"frog.events.registration",cluster<"source_1:user_event":{source_type}>>'
-        return schema.native_type(self.encoding, self.enums) or "unknown"
+        return schema.native_type(self.encoding, self.enums,
+                                  waveform_attributes=self.waveform_attributes) or "unknown"
 
 
 def named_cluster_fields(schema, prefix, encoding, id_prefix=()):
@@ -803,8 +805,9 @@ def array_to_cluster(node, graph, types, wired):
             {out_uid: (owner, "cluster"), in_uid: (owner, "array")})
 
 
-def cluster_array_build(node, graph, types, wired):
-    if node.kind != "cABuild" or (node.flags or 0) not in (0, 0x10000):
+def cluster_array_build(node, graph, types, wired, *, indexed_views=False):
+    compact = indexed_views and node.flags == 0x1000
+    if node.kind != "cABuild" or (not compact and (node.flags or 0) not in (0, 0x10000)):
         return None
     if set(node.fields) - {"clumpNum", "dcoAgg", "dcoList", "shortCount"}:
         return None
@@ -813,9 +816,11 @@ def cluster_array_build(node, graph, types, wired):
         return None
     rows = [field.uid for field in inputs.children]
     count = node.fields.get("shortCount")
-    if not 1 <= len(rows) <= 32 or (count and count.value != len(rows)):
-        return None
+    # The LV20 indexed form counts two entries per terminal including the aggregate.
     order = [agg.uid, *rows]
+    expected_count = 2 * len(order) if compact else len(rows)
+    if not 1 <= len(rows) <= 32 or (compact and not count) or (count and count.value != expected_count):
+        return None
     if None in order or len(set(order)) != len(order) or len(node.terminals) != len(order):
         return None
     terminals = {graph.terminals[uid].binding: graph.terminals[uid] for uid in node.terminals}
@@ -829,28 +834,37 @@ def cluster_array_build(node, graph, types, wired):
                 or term.uid not in wired or term.direction != ("sink" if index else "source")):
             return None
         schema = types.schema(binding)
-        if not schema or not schema.native_type(types.encoding):
+        if not schema:
+            return None
+        # A saved SubArray is a view, not a standalone native carrier. Its
+        # rank and exact element descriptor are checked against the result.
+        if compact and index and schema.family == "SubArray":
+            if len(schema.children) != 1 or not schema.children[0].native_type(types.encoding):
+                return None
+        elif not schema.native_type(types.encoding):
             return None
         schemas.append(schema)
         ports[term.uid] = (owner, f"element{index}" if index else "array")
 
     def element(schema):
-        if schema.family == "Array" and schema.detail == ((255, 0xFFFFFF),) and len(schema.children) == 1:
+        if (schema.family in ("Array", "SubArray") and schema.detail == ((255, 0xFFFFFF),)
+                and len(schema.children) == 1):
             return schema.children[0]
         return None
 
     cluster = element(schemas[0])
-    indexed = not node.flags
+    indexed = compact or not node.flags
     if not cluster or cluster.family != "Cluster" or len(cluster.children) != (len(rows) if indexed else 1):
         return None
     for i, schema in enumerate(schemas[1:]):
         operand = element(schema) if indexed else schema
         if not operand or operand.representation() != cluster.children[i if indexed else 0].representation():
             return None
-    ids = cluster.named_cluster_ids(types.encoding)
+    ids = cluster.cluster_ids(types.encoding) if compact else cluster.named_cluster_ids(types.encoding)
     if not ids:
         return None
-    labels = [c.field_label().decode(types.encoding) for c in cluster.children]
+    labels = [child.field_label().decode(types.encoding) if child.field_label() else key
+              for key, child in zip(ids, cluster.children, strict=True)]
     catalog = "cluster.index_build_array" if indexed else "cluster.build_array"
     return ({"id": owner, "kind": "primitive", "type": "frog.studio." + catalog, "palette_catalog_id": catalog,
              "cluster_function_terminals": len(rows), "cluster_field_names": labels,
@@ -1491,7 +1505,7 @@ def append_array(node, graph, types):
         return None
     node_id = f"lv-node-{node.uid}"
     return ({"id": node_id, "kind": "primitive", "type": "frog.studio.array.build", "palette_catalog_id": "array.build",
-             "build_array_inputs": 2, "build_array_concatenate": False, "label_visible": False},
+             "build_array_inputs": len(operands.children), "build_array_concatenate": False, "label_visible": False},
             {uid: (node_id, port) for uid, port in ports.items()})
 
 

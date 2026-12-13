@@ -422,6 +422,10 @@ struct Projection {
     }
     if(physical->name=="c32"||physical->name=="c64") {
       const auto lexical=widgetNumericComplexValueLexeme(widget);
+      if (lexical && numeric_value::parseComplexIeeeWords(*lexical,physical->name)) {
+        addBytes(lexical->size());
+        return string(*lexical);
+      }
       const auto parts=lexical?numeric_value::parseComplexNumber(*lexical,physical->name):std::nullopt;
       if(!parts)throw std::runtime_error("The complex widget lost one of its exact finite components.");
       const auto component=[&](double value) {

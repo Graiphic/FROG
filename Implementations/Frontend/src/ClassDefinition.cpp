@@ -563,20 +563,41 @@ std::vector<ClassIssue> validateClassImplementation(const ClassDefinition &defin
         return issues;
     }
     const auto &method = definition.methods[methodIndex];
+    const auto connector = "Connector of " + definition.name + "." + method.name + " (" + method.implementation.path + ")";
     if (method.implementation.id != implementation.id || method.implementation.revision != implementation.revision)
         report("class.method_dependency", "/implementation", "The captured member identity or revision does not match.");
-    if (method.ports.size() != implementation.ports.size())
-        report("class.method_connector", "/ports", "The captured member has a different number of public ports.");
+    if (method.ports.size() != implementation.ports.size()) {
+        auto message = connector + " has " + std::to_string(implementation.ports.size()) +
+            " public ports. The class declares " + std::to_string(method.ports.size()) + ".";
+        const auto extra = std::find_if(implementation.ports.begin(), implementation.ports.end(), [&](const auto &actual) {
+            return std::none_of(method.ports.begin(), method.ports.end(), [&](const auto &declared) {
+                return actual.id == declared.publicPortId;
+            });
+        });
+        if (extra != implementation.ports.end()) message += " Undeclared public port '" + extra->id + "'.";
+        report("class.method_connector", "/ports", std::move(message));
+    }
     for (std::size_t i = 0; i < method.ports.size(); ++i) {
         const auto &declared = method.ports[i];
         const auto match = [&](const ClassImplementationPort &port) { return port.id == declared.publicPortId; };
         const auto found = std::find_if(implementation.ports.begin(), implementation.ports.end(), match);
-        if (found == implementation.ports.end() ||
-            std::find_if(found + 1, implementation.ports.end(), match) != implementation.ports.end() ||
-            found->input != declared.input || found->kind != declared.kind ||
-            (declared.kind == ClassPortKind::Object ? found->objectClassId != definition.id :
-                !binding::fullTypeEqual(declared.dataType, found->dataType)))
-            report("class.method_connector", "/ports/" + std::to_string(i), "Member public port identity, direction or type differs from the declaration.");
+        std::string mismatch;
+        if (found == implementation.ports.end()) mismatch = "is missing.";
+        else if (std::find_if(found + 1, implementation.ports.end(), match) != implementation.ports.end())
+            mismatch = "occurs more than once.";
+        else if (found->input != declared.input)
+            mismatch = declared.input ? "must be an input." : "must be an output.";
+        else if (found->kind != declared.kind || (declared.kind == ClassPortKind::Object
+            ? found->objectClassId != definition.id : !binding::fullTypeEqual(declared.dataType, found->dataType))) {
+            const auto expected = declared.kind == ClassPortKind::Object
+                ? binding::TypeRef::object(definition.id).canonical() : declared.dataType.canonical();
+            const auto actual = found->kind == ClassPortKind::Object
+                ? binding::TypeRef::object(found->objectClassId).canonical() : found->dataType.canonical();
+            mismatch = "has type " + actual + ". Expected " + expected + ".";
+        }
+        if (!mismatch.empty())
+            report("class.method_connector", "/ports/" + std::to_string(i), connector + ", port '" + declared.slot +
+                "' (" + declared.publicPortId + ") " + mismatch);
     }
     return issues;
 }

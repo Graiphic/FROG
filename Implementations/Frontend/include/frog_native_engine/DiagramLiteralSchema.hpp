@@ -19,6 +19,8 @@ inline bool isDiagramLiteralConstant(const DiagramNode &node) noexcept {
     if(node.classOperation)return node.kind=="frog_call" && node.callDocumentPath.empty() &&
         node.classOperation->kind==ClassOperationKind::Default;
     if(node.applicationControl)return isDiagramReferenceConstant(node);
+    // ConstantOfShape computes its result from an input shape.
+    if(node.type=="frog.core.tensor.constant-of-shape.v1")return false;
     return node.kind=="primitive"&&(node.type.find("constant")!=std::string::npos||
         node.type=="numeric"||node.type=="string"||node.type=="bool");
 }

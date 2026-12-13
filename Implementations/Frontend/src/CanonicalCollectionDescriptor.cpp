@@ -1,3 +1,4 @@
+#include "frog/semantics/onnx_ml_map_contract.hpp"
 #include "frog_native_engine/CanonicalCollectionDescriptor.hpp"
 #include "frog_native_engine/CanonicalObjectReferenceDescriptor.hpp"
 #include "CanonicalJsonSupport.hpp"
@@ -7,6 +8,7 @@
 
 namespace frog::native_engine {
 namespace {
+namespace mlmap = frog::semantics::onnx_ml_map;
 using Type=binding::TypeRef;
 using Kind=binding::TypeKind;
 using Json=source::JsonValue;
@@ -19,6 +21,7 @@ constexpr std::array<std::string_view,17> operations{
     "frog.collection.set.difference","frog.collection.set.symmetric_difference"};
 }
 std::string_view canonicalCollectionOperationId(std::string_view authored) noexcept {
+    if (const auto op = mlmap::operationId(authored); !op.empty()) return op;
     if(authored.starts_with("frog.studio."))authored.remove_prefix(12);
     for(const auto id:operations)if(authored==id||authored==id.substr(5))return id;
     return {};
@@ -62,6 +65,36 @@ std::optional<CanonicalCollectionDescriptor> canonicalCollectionDescribe(std::st
     const auto add=[&](std::string id,Type type,bool input,bool required=true) {
         result.ports.push_back({std::move(id),std::move(type),input,required});
     };
+    if (!mlmap::operationId(op).empty()) {
+        const auto physical = [&](std::string_view id, bool input) {
+            const auto *type = find(id, input);
+            if (!type) return mlmap::Type{};
+            return mlmap::Type{type->canonical(), type->kind == Kind::Array && type->children.size() == 1
+                ? type->children.front().canonical() : std::string{}, type->rank};
+        };
+        const auto dataType = physical("data", true);
+        const auto resultType = physical("result", false);
+        const auto valid = [&] {
+            if (op == mlmap::castId)
+                return mlmap::castSignature(dataType, physical("prototype", true), physical("sparse_width", true), resultType);
+            if (op == mlmap::dictId)
+                return mlmap::dictSignature(dataType, physical("vocabulary", true), physical("prototype", true), resultType);
+            return mlmap::zipSignature(dataType, physical("class_labels", true), resultType);
+        }();
+        const auto inputCount = op == mlmap::zipId ? std::size_t{2} : std::size_t{3};
+        if (!valid || actual.size() != inputCount + 1)
+            return fail("The ONNX Map primitive requires its exact Collection and tensor connectors.");
+        add("data", *find("data", true), true);
+        if (op == mlmap::zipId) {
+            add("class_labels", *find("class_labels", true), true);
+        } else {
+            add("prototype", *find("prototype", true), true);
+            const auto parameter = op == mlmap::castId ? "sparse_width" : "vocabulary";
+            add(parameter, *find(parameter, true), true);
+        }
+        add("result", *find("result", false), false);
+        return result;
+    }
     const auto boolean=Type::primitive("bool");
     if(op.starts_with("frog.collection.map.")) {
         const auto *map=find("map",!mapBuild);

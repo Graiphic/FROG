@@ -54,9 +54,9 @@ inline constexpr Spec operations[]{
     {Kind::ArgMin, "array.tensor.arg-min", "|f32|u8|i8|u16|i16|i32|i64|f16|f64|u32|u64|bf16|"},
     {Kind::CumSum, "array.tensor.cum-sum", "|f32|i32|i64|f16|f64|u32|u64|bf16|"},
     {Kind::CumProd, "array.tensor.cum-prod", "|f32|i32|i64|f16|f64|u32|u64|bf16|"},
-    {Kind::Trilu, "array.tensor.trilu", "|f32|u8|i8|u16|i16|i32|i64|string|bool|f16|f64|u32|u64|bf16|"},
+    {Kind::Trilu, "array.tensor.trilu", "|f32|u8|i8|u16|i16|i32|i64|string|bool|f16|f64|u32|u64|bf16|c32|c64|"},
     {Kind::TopK, "array.tensor.top-k", "|f32|u8|i8|u16|i16|i32|i64|f16|f64|u32|u64|bf16|"},
-    {Kind::ReverseSequence, "array.tensor.reverse-sequence", "|f32|u8|i8|u16|i16|i32|i64|string|bool|f16|f64|u32|u64|bf16|"},
+    {Kind::ReverseSequence, "array.tensor.reverse-sequence", "|f32|u8|i8|u16|i16|i32|i64|string|bool|f16|f64|u32|u64|bf16|c32|c64|"},
 };
 inline constexpr const Spec* find(std::string_view catalog) {
     for (const auto& spec:operations) if (spec.catalog==catalog) return &spec;

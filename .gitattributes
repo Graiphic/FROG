@@ -873,3 +873,15 @@ Implementations/Frontend/src/MathVariantLookup.hpp -text
 Implementations/Frontend/include/frog_native_engine/ApplicationControlMemberLookup.hpp -text
 Implementations/Frontend/include/frog_native_engine/HorizontalSlider.hpp -text
 Implementations/Frontend/src/graph/WaveformSampleProjection.hpp -text
+
+# Preserve exact bytes for additional reconstruction inputs.
+Implementations/Frontend/snapshot/sdk/include/frog/sdk/runtime_ordered_integers.hpp -text
+Implementations/Frontend/snapshot/sdk/include/frog/sdk/system_array_capacity.hpp -text
+Implementations/Frontend/snapshot/sdk/include/frog/semantics/onnx_arity.hpp -text
+Implementations/Frontend/snapshot/sdk/include/frog/semantics/onnx_ml_map_contract.hpp -text
+Implementations/Frontend/src/ArrayCapacity.cpp -text
+Implementations/Frontend/src/CanonicalCursorOperations.hpp -text
+sdk/cpp/cmake/generate_menu_casefold.py -text
+sdk/cpp/include/frog/sdk/runtime_menu_casefold.hpp -text
+sdk/cpp/include/frog/sdk/runtime_menu_casefold_data.inc -text
+sdk/cpp/include/frog/sdk/runtime_menu_model.hpp -text
