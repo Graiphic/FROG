@@ -37,7 +37,7 @@ immutable and add a separate case for the new behavior.
 
 The [coverage matrix](../../docs/studio-source-compatibility.md#coverage-matrix)
 lists additional qualified profiles and historical evidence.
-The [focused workflow](../../.github/workflows/source-compatibility.yml)
+The [focused workflow](https://github.com/Graiphic/FROG/blob/main/.github/workflows/source-compatibility.yml)
 builds the shared Frontend from this checkout. It checks the sealed inputs
 against the schemas and replays the declared semantic validations and version
 refusals. Local equivalent, with the repository's

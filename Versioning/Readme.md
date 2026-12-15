@@ -1400,4 +1400,4 @@ these changes establishes a portable Source 0.2 boundary.
 
 See the [GS compatibility matrix](../docs/studio-source-compatibility.md#coverage-matrix),
 the [sealed fixtures and provenance](../Conformance/studio-save-open/Readme.md)
-and the [focused CI workflow](../.github/workflows/source-compatibility.yml).
+and the [focused CI workflow](https://github.com/Graiphic/FROG/blob/main/.github/workflows/source-compatibility.yml).
