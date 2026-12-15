@@ -1,14 +1,26 @@
-# occurrence : référence nulle correctement typée
+# Invalid occurrence reference
 
-occurrence : référence nulle correctement typée
+[Open the diagram](main.frog)
 
-La constante porte la classe nominale exacte ; elle ne contient aucun handle vivant. Une référence invalide ne doit jamais créer une attente infinie. timed_out=True. Semaphore et Rendezvous renvoient également leur erreur locale ; Occurrence n'a pas de terminaux d'erreur.
+Check the empty reference without creating an occurrence.
 
-occurrence : référence nulle correctement typée
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-timed_out (bool) = true
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` wait-ignore `` (`` bool ``) = `` false ``
+
+## What to check
+
+- `` timed_out `` (`` bool ``) = `` true ``  
+  Exact match
+
+## Reference
+
+- Example `` sync.occurrence.typed_null ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` synchronization.occurrences.wait ``, `` application_control.reference ``

@@ -1,14 +1,26 @@
 # Trim Whitespace
 
-With value = "  Maple  ", Run displays result = "Maple".
+[Open the diagram](trim_whitespace.frog)
 
 With value = "  Maple  ", Run displays result = "Maple".
 
-With value = "  Maple  ", Run displays result = "Maple".
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (string) = "Maple"
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](trim_whitespace.frog).
+- `` input-value `` (`` string ``) = `` "  Maple  " ``
+
+## What to check
+
+- `` result `` (`` string ``) = `` "Maple" ``  
+  Exact match
+
+## Reference
+
+- Example `` string.trim_whitespace.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.trim_whitespace ``

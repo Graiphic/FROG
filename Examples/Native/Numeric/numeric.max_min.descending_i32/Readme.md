@@ -1,17 +1,29 @@
 # Max & Min — descending i32
 
-Compatible comparable x,y -> max/min of the common type.
+[Open the diagram](main.frog)
 
-Max/Min conserve les types exacts et publient les deux sorties de la même activation. Le profil authored v2 ignore un seul NaN; le profil explicite historique exact.v1 reste séparé.
-Entrées : x (i32) = 7; y (i32) = 2.
-Résultats attendus : max (i32) = 7; min (i32) = 2.
+Compare both inputs and inspect the minimum and maximum in the common type.
 
-Compatible comparable x,y -> max/min of the common type.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-max (i32) = 7
-output-min (i32) = 2
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-x `` (`` i32 ``) = `` 7 ``
+- `` input-y `` (`` i32 ``) = `` 2 ``
+
+## What to check
+
+- `` output-max `` (`` i32 ``) = `` 7 ``  
+  Exact match
+- `` output-min `` (`` i32 ``) = `` 2 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.max_min.descending_i32 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.max_min ``

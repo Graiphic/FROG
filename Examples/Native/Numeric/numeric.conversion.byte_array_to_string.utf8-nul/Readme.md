@@ -1,14 +1,26 @@
-# Numeric byte Array to String
+# Numeric byte Array to String — utf8 nul
 
-The Numeric palette alias uses the existing native raw-byte operation. The persisted endpoints remain value/result. NUL is data; no character decoding or numeric conversion occurs.
+[Open the diagram](main.frog)
 
-The Numeric palette alias uses the existing native raw-byte operation. The persisted endpoints remain value/result. NUL is data; no character decoding or numeric conversion occurs.
+Inspect the raw bytes. A NUL byte belongs to the data and contributes to the length.
 
-The Numeric palette alias uses the existing native raw-byte operation. The persisted endpoints remain value/result. NUL is data; no character decoding or numeric conversion occurs.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.string.raw-bytes@1; Numeric alias of existing byte conversion.
-Expected:
-result (string) = "é\u0000A"
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-value `` (`` u8 ``) = `` {"shape":[4],"values":["195","169","0","65"]} ``
+
+## What to check
+
+- `` result `` (`` string ``) = `` "é\u0000A" ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.conversion.byte_array_to_string.utf8-nul ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.conversion.byte_array_to_string ``

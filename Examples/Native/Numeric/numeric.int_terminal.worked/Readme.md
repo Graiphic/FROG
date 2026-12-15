@@ -1,14 +1,26 @@
-# Essais en face avant
+# Display a trial count
 
-Modifier la commande et suivre son terminal sur le diagramme.
+[Open the diagram](essais-en-face-avant.frog)
 
-Modifier la commande et suivre son terminal sur le diagramme.
+Change the count and follow the integer wire from the control.
 
-Modifier la commande et suivre son terminal sur le diagramme.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-value (i32) = 3
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](essais-en-face-avant.frog).
+- `` Trials `` (`` i32 ``) = `` 3 ``
+
+## What to check
+
+- `` Value `` [`` value ``] (`` i32 ``) = `` 3 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.int_terminal.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.int_terminal ``

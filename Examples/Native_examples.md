@@ -1,7 +1,9 @@
 # Native Studio example documents
 
-Local documentation proposal, 25 October 2026. Publication and product
-qualification are separate from the presence of these sources.
+Start with the [catalog by family](Native/README.md). Each entry links to a
+program and its instructions. Check the execution mode and expected result
+before running a copy. Some entries demonstrate editing or an expected
+diagnostic.
 
 The [versioned example index](index.v1.json) connects actual `.frog` documents,
 their explanations, object IDs, expected results and backend requirements. Its

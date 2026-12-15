@@ -1,16 +1,26 @@
 # Inverse Erf — reference 1
 
-Solves erf(y)=q; this inverse function is not the reciprocal 1/erf(q).
+[Open the diagram](main.frog)
 
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : x (f64) = -0.9999999999999999.
-Résultats attendus : result (f64) = 5.8635847487551676.
+Solves erf(y)=q. This inverse function is not the reciprocal 1/erf(q).
 
-Solves erf(y)=q; this inverse function is not the reciprocal 1/erf(q).
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-result (f64) = 5.8635847487551676
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-x `` (`` f64 ``) = `` -0.9999999999999999 ``
+
+## What to check
+
+- `` output-result `` (`` f64 ``) = `` 5.8635847487551676 ``  
+  Absolute tolerance 2e-13, relative tolerance 2e-13
+
+## Reference
+
+- Example `` math.special.error_functions.erfinv.reference_1 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.special.error_functions.erfinv ``

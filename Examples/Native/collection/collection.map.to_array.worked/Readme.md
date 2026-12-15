@@ -1,14 +1,22 @@
-# Parcourir les deux entrées d’une Map
+# Visit two map entries
 
-Lire le nombre d’éléments après le passage dans la structure.
+[Open the diagram](parcourir-les-deux-entrees-d-une-map.frog)
 
-Lire le nombre d’éléments après le passage dans la structure.
+Count the entries after the loop has visited both keys.
 
-Lire le nombre d’éléments après le passage dans la structure.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-size (i32) = 2
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](parcourir-les-deux-entrees-d-une-map.frog).
+- `` Items `` [`` size ``] (`` i32 ``) = `` 2 ``  
+  Exact match
+
+## Reference
+
+- Example `` collection.map.to_array.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` collection.map.to_array ``

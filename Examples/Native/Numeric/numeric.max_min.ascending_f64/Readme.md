@@ -1,17 +1,29 @@
 # Max & Min — ascending f64
 
-Compatible comparable x,y -> max/min of the common type.
+[Open the diagram](main.frog)
 
-Max/Min conserve les types exacts et publient les deux sorties de la même activation. Le profil authored v2 ignore un seul NaN; le profil explicite historique exact.v1 reste séparé.
-Entrées : x (f64) = 2; y (f64) = 7.
-Résultats attendus : max (f64) = 7; min (f64) = 2.
+Compare both inputs and inspect the minimum and maximum in the common type.
 
-Compatible comparable x,y -> max/min of the common type.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-max (f64) = 7
-output-min (f64) = 2
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-x `` (`` f64 ``) = `` 2 ``
+- `` input-y `` (`` f64 ``) = `` 7 ``
+
+## What to check
+
+- `` output-max `` (`` f64 ``) = `` 7 ``  
+  Matching ieee bits
+- `` output-min `` (`` f64 ``) = `` 2 ``  
+  Matching ieee bits
+
+## Reference
+
+- Example `` numeric.max_min.ascending_f64 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.max_min ``

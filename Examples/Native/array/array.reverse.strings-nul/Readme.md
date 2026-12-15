@@ -1,14 +1,26 @@
 # Reverse String elements without altering bytes
 
-Array reversal changes element order only. The embedded NUL and UTF-8 bytes inside each String remain unchanged.
+[Open the diagram](main.frog)
 
 Array reversal changes element order only. The embedded NUL and UTF-8 bytes inside each String remain unchanged.
 
-Array reversal changes element order only. The embedded NUL and UTF-8 bytes inside each String remain unchanged.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.array.owned@1.
-Expected:
-result (array<string>) = ["FROG","é","A\u0000B"]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-array `` (`` string ``) = `` {"shape":[3],"values":["A\u0000B","é","FROG"]} ``
+
+## What to check
+
+- `` result `` (`` array<string> ``) = `` ["FROG","é","A\u0000B"] ``  
+  Exact match
+
+## Reference
+
+- Example `` array.reverse.strings-nul ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` array.reverse_1d ``

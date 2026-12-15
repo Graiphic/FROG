@@ -1,14 +1,26 @@
-# Boolean Array To Number
+# Boolean Array To Number — Array
+
+[Open the diagram](boolean_array_to_number.frog)
 
 Read the least-significant bit first. The array [true, false, true] represents 5.
 
-Read the least-significant bit first. The array [true, false, true] represents 5.
+## Try it
 
-Read the least-significant bit first. The array [true, false, true] represents 5.
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-number (u32) = 5
+## Saved controls and constants
 
+- `` input-array `` (`` bool ``) = `` {"shape":[3],"values":["true","false","true"]} ``
 
-[Open the actual FROG document](boolean_array_to_number.frog).
+## What to check
+
+- `` number `` (`` u32 ``) = `` 5 ``  
+  Exact match
+
+## Reference
+
+- Example `` array.conversion.boolean_array_to_number.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` array.conversion.boolean_array_to_number ``

@@ -1,14 +1,26 @@
 # Normalize End Of Line
 
-With value = "A\rB\nC\r\n", Run displays result = "A\r\nB\r\nC\r\n".
+[Open the diagram](normalize_end_of_line.frog)
 
 With value = "A\rB\nC\r\n", Run displays result = "A\r\nB\r\nC\r\n".
 
-With value = "A\rB\nC\r\n", Run displays result = "A\r\nB\r\nC\r\n".
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (string) = "A\u000d\u000aB\u000d\u000aC\u000d\u000a"
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](normalize_end_of_line.frog).
+- `` input-value `` (`` string ``) = `` "A\rB\nC\r\n" ``
+
+## What to check
+
+- `` result `` (`` string ``) = `` "A\u000d\u000aB\u000d\u000aC\u000d\u000a" ``  
+  Exact match
+
+## Reference
+
+- Example `` string.normalize_end_of_line.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.normalize_end_of_line ``

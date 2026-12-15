@@ -1,7 +1,21 @@
-# Édition uniquement — Examiner le type d’un Variant vide
+# Edit only — Inspect an empty Variant
 
-Relier le Variant à l’inspection de type et suivre le nom déclaré.
+[Open the diagram](examiner-le-type-d-un-variant-vide.frog)
 
-Relier le Variant à l’inspection de type et suivre le nom déclaré. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.
+Trace the Variant to the type name output.
 
-[Open the actual FROG document](examiner-le-type-d-un-variant-vide.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` variant.constant.worked ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` variant.constant ``, `` variant.data_type_analysis.get_type_info ``

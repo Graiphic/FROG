@@ -1,14 +1,26 @@
-# Lire la valeur RVB d’une couleur
+# Read an RGB color
 
-Suivre la valeur sélectionnée jusqu’à l’indicateur.
+[Open the diagram](lire-la-valeur-rvb-d-une-couleur.frog)
 
-Suivre la valeur sélectionnée jusqu’à l’indicateur.
+Compare the selected color with its numeric representation.
 
-Suivre la valeur sélectionnée jusqu’à l’indicateur.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-value (u32) = 3368601
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](lire-la-valeur-rvb-d-une-couleur.frog).
+- `` operation `` (`` u32 ``) = `` 3368601 ``
+
+## What to check
+
+- `` Value `` [`` value ``] (`` u32 ``) = `` 3368601 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.color_box_constant.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.color_box_constant ``

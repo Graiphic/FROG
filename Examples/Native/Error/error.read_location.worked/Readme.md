@@ -1,14 +1,26 @@
 # Read Location
 
-With error_in = {"status": true, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays location = "read-sensor".
+[Open the diagram](read_location.frog)
 
 With error_in = {"status": true, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays location = "read-sensor".
 
-With error_in = {"status": true, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays location = "read-sensor".
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-location (string) = "read-sensor"
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](read_location.frog).
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":true,"code":41,"source":"<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"} ``
+
+## What to check
+
+- `` location `` (`` string ``) = `` "read-sensor" ``  
+  Exact match
+
+## Reference
+
+- Example `` error.read_location.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` error.read_location ``

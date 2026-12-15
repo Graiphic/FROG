@@ -1,16 +1,33 @@
 # Bundle — replace-middle
 
-An incoming Cluster retains every unwired field. Replacement rows keep their semantic positions even when preceding or intervening rows are unwired.
+[Open the diagram](main.frog)
 
 An incoming Cluster retains every unwired field. Replacement rows keep their semantic positions even when preceding or intervening rows are unwired.
 
-An incoming Cluster retains every unwired field. Replacement rows keep their semantic positions even when preceding or intervening rows are unwired.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-number (i64) = 9007199254740993
-text (string) = "changed"
-flag (bool) = true
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-element1 `` (`` i64 ``) = `` 9007199254740993 ``
+- `` input-element2 `` (`` string ``) = `` "FROG" ``
+- `` input-element3 `` (`` bool ``) = `` true ``
+- `` middle `` (`` string ``) = `` "changed" ``
+
+## What to check
+
+- `` number `` (`` i64 ``) = `` 9007199254740993 ``  
+  Exact match
+- `` text `` (`` string ``) = `` "changed" ``  
+  Exact match
+- `` flag `` (`` bool ``) = `` true ``  
+  Exact match
+
+## Reference
+
+- Example `` cluster.bundle.replace-middle ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` cluster.bundle ``, `` cluster.unbundle ``

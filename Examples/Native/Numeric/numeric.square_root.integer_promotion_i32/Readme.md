@@ -1,16 +1,26 @@
 # Square Root — integer promotion i32
 
-Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
+[Open the diagram](main.frog)
 
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : in (i32) = 9.
-Résultats attendus : result (f64) = 3.
+Apply the operation to each numeric value. Compare the input and result shapes.
 
-Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-result (f64) = 3
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-in `` (`` i32 ``) = `` 9 ``
+
+## What to check
+
+- `` output-result `` (`` f64 ``) = `` 3 ``  
+  Matching ieee bits
+
+## Reference
+
+- Example `` numeric.square_root.integer_promotion_i32 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.square_root ``

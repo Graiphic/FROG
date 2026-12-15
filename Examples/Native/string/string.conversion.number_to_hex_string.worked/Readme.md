@@ -1,14 +1,26 @@
-# Number To Hex String
+# Number To Hex String — String
+
+[Open the diagram](number_to_hex_string.frog)
 
 With value = 255, Run displays result = "FF".
 
-With value = 255, Run displays result = "FF".
+## Try it
 
-With value = 255, Run displays result = "FF".
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (string) = "FF"
+## Saved controls and constants
 
+- `` input-value `` (`` i32 ``) = `` 255 ``
 
-[Open the actual FROG document](number_to_hex_string.frog).
+## What to check
+
+- `` result `` (`` string ``) = `` "FF" ``  
+  Exact match
+
+## Reference
+
+- Example `` string.conversion.number_to_hex_string.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.conversion.number_to_hex_string ``

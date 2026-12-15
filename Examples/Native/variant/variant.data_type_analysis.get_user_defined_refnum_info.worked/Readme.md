@@ -1,14 +1,27 @@
-# Reconnaître une référence personnalisée incompatible
+# Detect an incompatible custom reference
 
-Examiner la donnée typée et son diagnostic.
+[Open the diagram](reference-typee.frog)
 
-Examiner la donnée typée et son diagnostic.
+Check the returned diagnostic for a mismatched reference type.
 
-Examiner la donnée typée et son diagnostic.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-error_out (cluster<"status":bool,"code":i32,"source":string>) = {"code":678210,"source":"Get User-Defined Refnum Information requires an installed foreign resource type with authoritative class/type/user-data metadata; an ordinary GS reference is not a NI user-defined refnum.","status":true}
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](reference-typee.frog).
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` input-variant `` (`` f64 ``) = `` 12.5 ``
+
+## What to check
+
+- `` error out `` [`` error_out ``] (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"code":678210,"source":"Get User-Defined Refnum Information requires an installed foreign resource type with authoritative class/type/user-data metadata; an ordinary GS reference is not a NI user-defined refnum.","status":true} ``  
+  Exact match
+
+## Reference
+
+- Example `` variant.data_type_analysis.get_user_defined_refnum_info.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` variant.data_type_analysis.get_user_defined_refnum_info ``, `` variant.to_variant ``

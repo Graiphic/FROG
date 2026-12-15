@@ -31,7 +31,21 @@
       "type": "object"
     },
     "interface": {
-      "type": "object"
+      "type": "object",
+      "properties": {
+        "map": {
+          "type": "object",
+          "properties": {
+            "widget_port_owners": {
+              "type": "object",
+              "additionalProperties": {"type": "string"}
+            },
+            "binding_map_profile": {"type": "string"},
+            "layout_pattern_id": {"type": "string"},
+            "visual_transforms": {"type": "array"}
+          }
+        }
+      }
     },
     "interface_map": {
       "type": "object"
@@ -67,7 +81,19 @@
       "$ref": "#/$defs/graph"
     },
     "host": {
-      "type": "object"
+      "type": "object",
+      "properties": {
+        "run_time_menu": {"$ref": "#/$defs/menuAssociation"},
+        "shortcut_menus": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {"$ref": "#/$defs/menuAssociation"},
+              {"type": "object", "required": ["source"], "properties": {"source": {"type": "string"}}}
+            ]
+          }
+        }
+      }
     },
     "execution_policy": {
       "type": "object"
@@ -477,6 +503,14 @@
       },
       "additionalProperties": true
     },
+    "menuAssociation": {
+      "type": "object",
+      "properties": {
+        "mode": {"type": "string"},
+        "file": {"type": "string"},
+        "definition": {"type": "string"}
+      }
+    },
     "binding": {
       "type": "object",
       "properties": {
@@ -787,6 +821,15 @@
         "kind"
       ],
       "properties": {
+        "feedback_node_configuration": {
+          "enum": ["inverse", "direct", "inverse_activated", "direct_activated"]
+        },
+        "feedback_delay": {"type": "integer", "minimum": 1, "maximum": 4294967295, "default": 1},
+        "feedback_initialization": {"type": "string", "default": "compile_or_load"},
+        "feedback_initialization_explicit": {"type": "boolean"},
+        "feedback_initializer_loop_id": {"type": "string"},
+        "feedback_history": {"type": "boolean"},
+        "feedback_z_transform": {"type": "boolean"},
         "id": {
           "type": "string"
         },

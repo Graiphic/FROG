@@ -1,14 +1,27 @@
-# Add: empty i32
+# Add — empty i32
 
-A typed empty Array has shape[0], retains its type and creates no element. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+[Open the diagram](main.frog)
 
-A typed empty Array has shape[0], retains its type and creates no element. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+Check that the empty result retains its type and has zero elements.
 
-A typed empty Array has shape[0], retains its type and creates no element. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.numeric.aggregate-left-fold@1; finite owned numeric promotion.
-Expected:
-output-result (array<i32>) = []
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` a `` (`` i32 ``) = `` 10 ``
+- `` Array `` (`` frog.array<i32,rank=1> ``) = `` saved control value ``
+
+## What to check
+
+- `` Array `` [`` output-result ``] (`` array<i32> ``) = `` [] ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.add.native_owned_empty_i32 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.add ``

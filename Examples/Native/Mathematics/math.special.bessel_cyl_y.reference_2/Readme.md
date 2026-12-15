@@ -1,16 +1,27 @@
 # Bessel Y — reference 2
 
-Cylindrical Bessel function of the second kind (Neumann), real order v.
-
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : x (f64) = 1.0; v (f64) = -0.5.
-Résultats attendus : value (f64) = 0.6713967071418031.
+[Open the diagram](main.frog)
 
 Cylindrical Bessel function of the second kind (Neumann), real order v.
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-value (f64) = 0.6713967071418031
+## Try it
 
+Run the example with the saved inputs.
 
-[Open the actual FROG document](main.frog).
+## Saved controls and constants
+
+- `` input-x `` (`` f64 ``) = `` 1 ``
+- `` input-v `` (`` f64 ``) = `` -0.5 ``
+
+## What to check
+
+- `` output-value `` (`` f64 ``) = `` 0.6713967071418031 ``  
+  Absolute tolerance 5e-11, relative tolerance 5e-11
+
+## Reference
+
+- Example `` math.special.bessel_cyl_y.reference_2 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.special.bessel_cyl_y ``

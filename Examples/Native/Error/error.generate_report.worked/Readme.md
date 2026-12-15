@@ -1,14 +1,27 @@
 # Generate Error Report
 
-Generate a readable report for an incoming cluster without an error. The string indicator displays Success.
+[Open the diagram](generate_report.frog)
 
 Generate a readable report for an incoming cluster without an error. The string indicator displays Success.
 
-Generate a readable report for an incoming cluster without an error. The string indicator displays Success.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-error_report (string) = "Success"
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](generate_report.frog).
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` input-include_divider_line `` (`` bool ``) = `` false ``
+
+## What to check
+
+- `` error_report `` (`` string ``) = `` "Success" ``  
+  Exact match
+
+## Reference
+
+- Example `` error.generate_report.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` error.generate_report ``

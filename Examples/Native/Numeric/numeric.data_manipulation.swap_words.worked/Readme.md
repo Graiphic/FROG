@@ -1,14 +1,26 @@
 # Swap Words
 
-With x = 65538, Run displays result = 131073.
+[Open the diagram](swap_words.frog)
 
 With x = 65538, Run displays result = 131073.
 
-With x = 65538, Run displays result = 131073.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (u32) = 131073
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](swap_words.frog).
+- `` input-x `` (`` u32 ``) = `` 65538 ``
+
+## What to check
+
+- `` result `` (`` u32 ``) = `` 131073 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.data_manipulation.swap_words.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.data_manipulation.swap_words ``

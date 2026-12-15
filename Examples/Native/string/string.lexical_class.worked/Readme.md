@@ -1,14 +1,26 @@
 # Lexical Class
 
-With value = 97, Run displays result = 5.
+[Open the diagram](lexical_class.frog)
 
 With value = 97, Run displays result = 5.
 
-With value = 97, Run displays result = 5.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (i16) = 5
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](lexical_class.frog).
+- `` input-value `` (`` f64 ``) = `` 97 ``
+
+## What to check
+
+- `` result `` (`` i16 ``) = `` 5 ``  
+  Exact match
+
+## Reference
+
+- Example `` string.lexical_class.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.lexical_class ``

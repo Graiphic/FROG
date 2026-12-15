@@ -1,14 +1,28 @@
-# Array To Spreadsheet String
+# Array To Spreadsheet String — Array
+
+[Open the diagram](array_to_spreadsheet_string.frog)
 
 With array = [9007199254740993, 18446744073709551615], format = "%u", delimiter = ",", Run displays string = "9007199254740993,18446744073709551615\r\n".
 
-With array = [9007199254740993, 18446744073709551615], format = "%u", delimiter = ",", Run displays string = "9007199254740993,18446744073709551615\r\n".
+## Try it
 
-With array = [9007199254740993, 18446744073709551615], format = "%u", delimiter = ",", Run displays string = "9007199254740993,18446744073709551615\r\n".
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-string (string) = "9007199254740993,18446744073709551615\u000d\u000a"
+## Saved controls and constants
 
+- `` input-array `` (`` u64 ``) = `` {"shape":[2],"values":["9007199254740993","18446744073709551615"]} ``
+- `` input-format `` (`` string ``) = `` "%u" ``
+- `` input-delimiter `` (`` string ``) = `` "," ``
 
-[Open the actual FROG document](array_to_spreadsheet_string.frog).
+## What to check
+
+- `` string `` (`` string ``) = `` "9007199254740993,18446744073709551615\u000d\u000a" ``  
+  Exact match
+
+## Reference
+
+- Example `` array.conversion.array_to_spreadsheet_string.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` array.conversion.array_to_spreadsheet_string ``

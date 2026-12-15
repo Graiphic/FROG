@@ -1,16 +1,26 @@
 # Inverse Hyperbolic Tangent — real identity
 
-Returns y such that tanh(y)=x, using the principal branch for a complex input.
-
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : x (f64) = 0.
-Résultats attendus : result (f64) = 0.
+[Open the diagram](main.frog)
 
 Returns y such that tanh(y)=x, using the principal branch for a complex input.
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-result (f64) = 0
+## Try it
 
+Run the example with the saved inputs.
 
-[Open the actual FROG document](main.frog).
+## Saved controls and constants
+
+- `` input-x `` (`` f64 ``) = `` 0 ``
+
+## What to check
+
+- `` output-result `` (`` f64 ``) = `` 0 ``  
+  Absolute tolerance 3e-14, relative tolerance 3e-14
+
+## Reference
+
+- Example `` math.hyperbolic.atanh.real_identity ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.hyperbolic.atanh ``

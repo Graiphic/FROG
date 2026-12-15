@@ -1,14 +1,27 @@
 # Test Matrix Type
 
-Test whether the diagonal matrix diag(1,0) is positive semidefinite. The result is true despite its zero eigenvalue.
+[Open the diagram](test_matrix_type.frog)
 
 Test whether the diagonal matrix diag(1,0) is positive semidefinite. The result is true despite its zero eigenvalue.
 
-Test whether the diagonal matrix diag(1,0) is positive semidefinite. The result is true despite its zero eigenvalue.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (bool) = true
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](test_matrix_type.frog).
+- `` input-a `` (`` f64 ``) = `` {"shape":[2,2],"values":["1","0","0","0"]} ``
+- `` input-matrix_type `` (`` i32 ``) = `` 6 ``
+
+## What to check
+
+- `` result `` (`` bool ``) = `` true ``  
+  Exact match
+
+## Reference
+
+- Example `` math.linear_algebra.test_matrix_type.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.linear_algebra.test_matrix_type ``

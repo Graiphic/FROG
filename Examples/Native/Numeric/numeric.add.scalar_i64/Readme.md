@@ -1,16 +1,27 @@
 # Add — scalar i64
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+[Open the diagram](main.frog)
 
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : a (i64) = 2; b (i64) = 3.
-Résultats attendus : result (i64) = 5.
+Add the two inputs and check the sum in the same numeric type.
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-result (i64) = 5
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-a `` (`` i64 ``) = `` 2 ``
+- `` input-b `` (`` i64 ``) = `` 3 ``
+
+## What to check
+
+- `` output-result `` (`` i64 ``) = `` 5 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.add.scalar_i64 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.add ``

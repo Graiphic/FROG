@@ -1,14 +1,26 @@
 # To SGL
 
-With value = 42, Run displays result = 42.
+[Open the diagram](to_sgl.frog)
 
 With value = 42, Run displays result = 42.
 
-With value = 42, Run displays result = 42.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (f32) = 42
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](to_sgl.frog).
+- `` input-value `` (`` i32 ``) = `` 42 ``
+
+## What to check
+
+- `` result `` (`` f32 ``) = `` 42 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.conversion.to_sgl.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.conversion.to_sgl ``

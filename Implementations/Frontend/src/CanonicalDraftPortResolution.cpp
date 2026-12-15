@@ -3,6 +3,7 @@
 #include "frog_native_engine/CanonicalScalarNative.hpp"
 #include "frog_native_engine/ArrayPaletteSemantics.hpp"
 #include "frog_native_engine/BuildArrayBinding.hpp"
+#include "frog_native_engine/IndexArrayBinding.hpp"
 #include "frog_native_engine/CanonicalDraftPortResolution.hpp"
 #include "frog_native_engine/ApplicationControlSchema.hpp"
 #include "frog_native_engine/CanonicalObjectReferenceDescriptor.hpp"
@@ -18,6 +19,7 @@
 #include "frog_native_engine/InPlaceStructure.hpp"
 #include "frog_native_engine/NativeCall.hpp"
 #include "frog_native_engine/CollectionBinding.hpp"
+#include "frog_native_engine/ConnectivityCatalog.hpp"
 #include "frog_native_engine/EventFunctionBinding.hpp"
 #include "frog_native_engine/StructureTunnelMode.hpp"
 #include "frog_native_engine/DiagramStructureCatalog.hpp"
@@ -189,7 +191,7 @@ std::vector<CanonicalDraftMigrationDiagnostic> appendCanonicalDraftComposedPorts
             if(binding::isCase(node)) {
                 addEndpoint(node,std::string(binding::caseBindingDefinition().selectorOuterPort),true);
                 addEndpoint(node,std::string(binding::caseBindingDefinition().selectorInnerPort),false);
-            } else if(node.type=="frog.studio.structures.while_loop") {
+            } else if(node.type=="frog.studio.structures.while_loop" || node.type=="frog.studio.structures.timed_loop") {
                 addEndpoint(node,"iteration",false,binding::TypeRef::primitive("i64"));
                 addEndpoint(node,"condition",true,binding::TypeRef::primitive("bool"));
             } else if(node.type=="frog.studio.structures.for_loop") {
@@ -254,6 +256,20 @@ std::vector<CanonicalDraftMigrationDiagnostic> appendCanonicalDraftComposedPorts
             for(const auto &p:eventFunctionPorts(node))addEndpoint(node,p.id,!p.output);
             continue;
         }
+        // The U32 registry instance has a different data port. Project its
+        // actual ports once, rather than adding the STR fallback to the FIR.
+        if(const auto *fn=findConnectivityFunction(node.type);fn &&
+            (fn->catalogId=="connectivity.registry.read_value_simple" ||
+             fn->catalogId=="connectivity.registry.write_value_simple")) {
+            std::vector<ConnectivityTypeEvidence> evidence;
+            for(const auto &edge:document.diagramEdges)if(edge.to.nodeId==node.id) {
+                const auto source=resolver.resolveSource(edge);
+                if(source.resolution.accepted())evidence.push_back({edge.to.portId,source.resolution.type});
+            }
+            for(const auto &p:connectivityNodePorts(node,evidence))
+                addEndpoint(node,p.id,!p.output,p.valueType);
+            continue;
+        }
         if(isCollectionFunction(node.type)) {
             const auto input=[&](std::string_view id)->binding::BindingResult {
                 const auto edge=std::find_if(document.diagramEdges.begin(),document.diagramEdges.end(),[&](const auto &e){return e.to.nodeId==node.id&&e.to.portId==id;});
@@ -284,6 +300,13 @@ std::vector<CanonicalDraftMigrationDiagnostic> appendCanonicalDraftComposedPorts
         if(isErrorPaletteFunction(node.type)) {
             for(const auto &port:errorPalettePorts(node,true))addEndpoint(node,port.id,!port.output);
             continue;
+        }
+        if(isIndexArray(node)) {
+            // An unwired group still advances the last selected coordinate.
+            // Keep each authored result with the rank inferred by the shared resolver.
+            // The common definition below supplies the first group and the default index.
+            for(unsigned group=1;group<indexArrayOutputCount(node);++group)
+                addEndpoint(node,indexArrayOutputId(group),false);
         }
         if(arrayPaletteKind(node.type)==ArrayPaletteKind::Decimate) {
             // The configured output count determines the stride even when

@@ -1,14 +1,27 @@
-# Add: i64 direct f32 round
+# Add — i64 direct f32 round
 
-Exact integer is1 above the binary32 halfway value: direct nearest-even conversion gives bits0x5e800001. A double intermediate would incorrectly return0x5e800000 for PromotionV1. Adding binary32zero preserves this finite result. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+[Open the diagram](main.frog)
 
-Exact integer is1 above the binary32 halfway value: direct nearest-even conversion gives bits0x5e800001. A double intermediate would incorrectly return0x5e800000 for PromotionV1. Adding binary32zero preserves this finite result. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+Direct rounding to binary32 gives 0x5e800001. Rounding via binary64 would change the low bit.
 
-Exact integer is1 above the binary32 halfway value: direct nearest-even conversion gives bits0x5e800001. A double intermediate would incorrectly return0x5e800000 for PromotionV1. Adding binary32zero preserves this finite result. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.numeric.aggregate-left-fold@1; finite owned numeric promotion.
-Expected:
-output-result (array<f32>) = [4611686568183201792]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` Array `` (`` frog.array<i64,rank=1> ``) = `` [4611686293305294849] ``
+- `` b `` (`` f32 ``) = `` 0 ``
+
+## What to check
+
+- `` Array `` [`` output-result ``] (`` array<f32> ``) = `` [4611686568183201792] ``  
+  Matching ieee bits
+
+## Reference
+
+- Example `` numeric.add.native_owned_i64_direct_f32_round ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.add ``

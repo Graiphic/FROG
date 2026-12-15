@@ -1,16 +1,27 @@
 # Less? — exact i64
 
-Tests whether x is less than y.
-
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : x (i64) = 9007199254740993; y (i64) = 9007199254740992.
-Résultats attendus : result (bool) = false.
+[Open the diagram](main.frog)
 
 Tests whether x is less than y.
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-result (bool) = false
+## Try it
 
+Run the example with the saved inputs.
 
-[Open the actual FROG document](main.frog).
+## Saved controls and constants
+
+- `` input-x `` (`` i64 ``) = `` {"initial_value":"9007199254740993","numeric_value_present":true} ``
+- `` input-y `` (`` i64 ``) = `` {"initial_value":"9007199254740992","numeric_value_present":true} ``
+
+## What to check
+
+- `` output-result `` (`` bool ``) = `` false ``  
+  Exact match
+
+## Reference
+
+- Example `` comparison.less.exact_i64 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` comparison.less ``

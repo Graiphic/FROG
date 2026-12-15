@@ -1,15 +1,30 @@
-# Hex String To Number
+# Hex String To Number — String
+
+[Open the diagram](hex_string_to_number.frog)
 
 With value = "x 7!", offset = 2, default_value = 1, Run displays result = 7, offset_past_number = 3.
 
-With value = "x 7!", offset = 2, default_value = 1, Run displays result = 7, offset_past_number = 3.
+## Try it
 
-With value = "x 7!", offset = 2, default_value = 1, Run displays result = 7, offset_past_number = 3.
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (i32) = 7
-offset_past_number (i32) = 3
+## Saved controls and constants
 
+- `` input-value `` (`` string ``) = `` "x 7!" ``
+- `` input-offset `` (`` i32 ``) = `` 2 ``
+- `` input-default_value `` (`` i32 ``) = `` 1 ``
 
-[Open the actual FROG document](hex_string_to_number.frog).
+## What to check
+
+- `` result `` (`` i32 ``) = `` 7 ``  
+  Exact match
+- `` offset_past_number `` (`` i32 ``) = `` 3 ``  
+  Exact match
+
+## Reference
+
+- Example `` string.conversion.hex_string_to_number.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.conversion.hex_string_to_number ``

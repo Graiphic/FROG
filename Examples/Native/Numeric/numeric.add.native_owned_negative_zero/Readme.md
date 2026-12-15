@@ -1,14 +1,27 @@
-# Add: negative zero
+# Add — negative zero
 
-IEEE sum of two negative zeros remains negative zero in the ordinary nearest mode. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+[Open the diagram](main.frog)
 
-IEEE sum of two negative zeros remains negative zero in the ordinary nearest mode. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+Check the sign bit when adding two negative zeros.
 
-IEEE sum of two negative zeros remains negative zero in the ordinary nearest mode. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.numeric.aggregate-left-fold@1; finite owned numeric promotion.
-Expected:
-output-result (array<f64>) = [-0]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` Array `` (`` frog.array<f64,rank=1> ``) = `` [-0.0] ``
+- `` b `` (`` f64 ``) = `` -0.0 ``
+
+## What to check
+
+- `` Array `` [`` output-result ``] (`` array<f64> ``) = `` [-0] ``  
+  Matching ieee bits
+
+## Reference
+
+- Example `` numeric.add.native_owned_negative_zero ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.add ``

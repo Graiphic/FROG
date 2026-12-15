@@ -1,7 +1,28 @@
-# Édition uniquement — Associer un type et un créateur à une copie
+# Edit only — Set type and creator metadata
 
-Le chemin relatif releves/acquisition.tsv est fictif. Modifier ce chemin sur la face avant et suivre son fil jusqu’à la fonction.
+[Open the diagram](associer-un-type-et-un-createur-a-une-copie.frog)
 
-Le chemin relatif releves/acquisition.tsv est fictif. Modifier ce chemin sur la face avant et suivre son fil jusqu’à la fonction. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.
+Inspect the sample path and the two metadata codes.
 
-[Open the actual FROG document](associer-un-type-et-un-createur-a-une-copie.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## Saved controls and constants
+
+- `` Working path `` (`` path ``) = `` "releves/acquisition.tsv" ``
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` input-type `` (`` string ``) = `` "TEXT" ``
+- `` input-creator `` (`` string ``) = `` "FROG" ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` file.set_type_creator.worked ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` file.set_type_creator ``

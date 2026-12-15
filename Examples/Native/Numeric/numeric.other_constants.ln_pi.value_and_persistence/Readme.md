@@ -1,16 +1,22 @@
 # Ln Pi — value and persistence
 
-Emits the fixed f64 value currently catalogued by Studio.
+[Open the diagram](main.frog)
 
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : aucune; constante typée.
-Résultats attendus : value (f64) = 1.1447298858494002.
+Read the constant as a double and check its stored precision.
 
-Emits the fixed f64 value currently catalogued by Studio.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-value (f64) = 1.1447298858494002
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](main.frog).
+- `` output-value `` (`` f64 ``) = `` 1.1447298858494002 ``  
+  Absolute tolerance 2.2894597716988005e-15, relative tolerance 2.2894597716988005e-15
+
+## Reference
+
+- Example `` numeric.other_constants.ln_pi.value_and_persistence ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.other_constants.ln_pi ``

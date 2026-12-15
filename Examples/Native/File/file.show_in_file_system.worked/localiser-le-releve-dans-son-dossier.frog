@@ -1,17 +1,24 @@
 {
   "format": "frog.document.draft",
   "draft_revision": 3,
-  "storage": {"version": 1, "array_mode": "automatic"},
+  "storage": {
+    "version": 1,
+    "array_mode": "automatic"
+  },
   "language": "FROG",
-  "title": "Édition uniquement — Localiser le relevé dans son dossier",
+  "title": "Edit only — Locate a measurement in its folder",
   "metadata": {
-    "name": "Édition uniquement — Localiser le relevé dans son dossier",
+    "name": "Edit only — Locate a measurement in its folder",
     "name_source": "document",
-    "description": "Le chemin relatif releves/acquisition.tsv est fictif. Modifier ce chemin sur la face avant et suivre son fil jusqu’à la fonction. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.",
+    "description": "Follow the example path into the file selection operation.\nEdit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.",
     "author": "",
     "automatic_versioning": false,
     "program_version": "0.0.0.0",
-    "tags": ["editor-only", "synthetic-data", "example"],
+    "tags": [
+      "editor-only",
+      "synthetic-data",
+      "example"
+    ],
     "documentation_uri": ""
   },
   "host": {
@@ -57,7 +64,7 @@
         "classId": "frog.widgets.path_control",
         "role": "control",
         "valueType": "path",
-        "label": "Chemin de travail",
+        "label": "Working path",
         "bounds": {
           "x": 32,
           "y": 40,
@@ -111,7 +118,7 @@
               "field_id": "status",
               "technical_name": "status",
               "logical_order": 0,
-              "widget":               {
+              "widget": {
                 "id": "error_in.field.0",
                 "classId": "frog.widgets.boolean_control",
                 "role": "control",
@@ -163,7 +170,7 @@
               "field_id": "code",
               "technical_name": "code",
               "logical_order": 1,
-              "widget":               {
+              "widget": {
                 "id": "error_in.field.1",
                 "classId": "frog.widgets.numeric_control",
                 "role": "control",
@@ -214,7 +221,7 @@
               "field_id": "source",
               "technical_name": "source",
               "logical_order": 2,
-              "widget":               {
+              "widget": {
                 "id": "error_in.field.2",
                 "classId": "frog.widgets.string_control",
                 "role": "control",
@@ -294,7 +301,7 @@
               "field_id": "status",
               "technical_name": "status",
               "logical_order": 0,
-              "widget":               {
+              "widget": {
                 "id": "error_out.field.0",
                 "classId": "frog.widgets.boolean_indicator",
                 "role": "indicator",
@@ -346,7 +353,7 @@
               "field_id": "code",
               "technical_name": "code",
               "logical_order": 1,
-              "widget":               {
+              "widget": {
                 "id": "error_out.field.1",
                 "classId": "frog.widgets.numeric_indicator",
                 "role": "indicator",
@@ -397,7 +404,7 @@
               "field_id": "source",
               "technical_name": "source",
               "logical_order": 2,
-              "widget":               {
+              "widget": {
                 "id": "error_out.field.2",
                 "classId": "frog.widgets.string_indicator",
                 "role": "indicator",
@@ -459,8 +466,8 @@
   "diagram": {
     "zoom_percent": 100,
     "viewport_origin": {
-      "x": 30,
-      "y": -25
+      "x": -100,
+      "y": 27
     },
     "nodes": [
       {
@@ -523,7 +530,7 @@
         "group": "",
         "layout": {
           "x": 80,
-          "y": 175,
+          "y": 171.125,
           "width": 66.3,
           "height": 29.75
         }
@@ -533,7 +540,7 @@
         "kind": "widget_value",
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
         "widget": "error_in",
-        "label_visible": true,
+        "label_visible": false,
         "label_auto_size": true,
         "label_vertical_arrangement": "none",
         "label_offset": {
@@ -565,7 +572,7 @@
         "kind": "widget_value",
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
         "widget": "error_out",
-        "label_visible": true,
+        "label_visible": false,
         "label_auto_size": true,
         "label_vertical_arrangement": "none",
         "label_offset": {
@@ -596,7 +603,7 @@
         "id": "example-explanation",
         "kind": "comment",
         "comment_auto_size": false,
-        "text": "Édition uniquement — Localiser le relevé dans son dossier\nLe chemin relatif releves/acquisition.tsv est fictif. Modifier ce chemin sur la face avant et suivre son fil jusqu’à la fonction.",
+        "text": "Edit only — Locate a measurement in its folder\nFollow the example path into the file selection operation.\nCheck the wiring after saving and reopening a copy.",
         "vertical_arrangement": "none",
         "font": {
           "family": "",
@@ -610,9 +617,9 @@
         "group": "",
         "layout": {
           "x": 50,
-          "y": -5,
-          "width": 780,
-          "height": 140
+          "y": 45,
+          "width": 613,
+          "height": 90
         }
       }
     ],

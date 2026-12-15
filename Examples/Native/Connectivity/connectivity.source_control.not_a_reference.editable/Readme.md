@@ -1,7 +1,25 @@
-# Édition uniquement — Examiner la référence de projet
+# Edit only — Inspect a project reference
 
-Suivre la référence du projet et le fil d’erreur depuis l’ouverture jusqu’à la fermeture. Le diagramme montre le contrat de l’opération sans lancer de client de gestion de sources.
+[Open the diagram](not_a_reference.frog)
 
-Déplacer un élément ou modifier une constante, puis sauvegarder et rouvrir le montage. La validation porte sur le document et ses connexions. Le fournisseur d’exécution de cette rubrique reste indisponible dans Studio.
+Follow the project reference from acquisition through cleanup.
 
-[Open the actual FROG document](not_a_reference.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## Saved controls and constants
+
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` connectivity.source_control.not_a_reference.editable ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` connectivity.source_control.not_a_reference ``, `` connectivity.source_control.open_project ``, `` connectivity.source_control.close_project ``

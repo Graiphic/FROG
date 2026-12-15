@@ -1,15 +1,29 @@
 # Poly LCM
 
-With p = [2, -3, 1], q = [0], Run displays result = [0], error = 0.
+[Open the diagram](lcm.frog)
 
 With p = [2, -3, 1], q = [0], Run displays result = [0], error = 0.
 
-With p = [2, -3, 1], q = [0], Run displays result = [0], error = 0.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (array<f64>) = [0]
-error (i32) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](lcm.frog).
+- `` input-p `` (`` f64 ``) = `` {"shape":[3],"values":["2","-3","1"]} ``
+- `` input-q `` (`` f64 ``) = `` {"shape":[1],"values":["0"]} ``
+
+## What to check
+
+- `` result `` (`` array<f64> ``) = `` [0] ``  
+  Exact match
+- `` error `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` math.polynomial.lcm.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.polynomial.lcm ``

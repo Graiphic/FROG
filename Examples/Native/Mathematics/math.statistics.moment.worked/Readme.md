@@ -1,15 +1,29 @@
 # Moment about Mean
 
-With x = [1, 3], order = 2, Run displays moment = 1, error = 0.
+[Open the diagram](moment.frog)
 
 With x = [1, 3], order = 2, Run displays moment = 1, error = 0.
 
-With x = [1, 3], order = 2, Run displays moment = 1, error = 0.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-moment (f64) = 1
-error (i32) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](moment.frog).
+- `` input-x `` (`` f64 ``) = `` {"shape":[2],"values":["1","3"]} ``
+- `` input-order `` (`` i32 ``) = `` 2 ``
+
+## What to check
+
+- `` moment `` (`` f64 ``) = `` 1 ``  
+  Exact match
+- `` error `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` math.statistics.moment.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.statistics.moment ``

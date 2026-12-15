@@ -35,6 +35,8 @@ constexpr std::array ownedContracts{
     std::pair<std::string_view,std::string_view>{"array.matrix.size","frog.studio.array.matrix.size.owned.v1"},
     std::pair<std::string_view,std::string_view>{"array.matrix.reshape","frog.studio.array.matrix.reshape.owned.v1"},
     std::pair<std::string_view,std::string_view>{"array.matrix.transpose","frog.studio.array.matrix.transpose.owned.v1"},
+    std::pair<std::string_view,std::string_view>{"math.matrix.array_to_matrix","frog.studio.math.matrix.array_to_matrix.owned.v1"},
+    std::pair<std::string_view,std::string_view>{"math.matrix.matrix_to_array","frog.studio.math.matrix.matrix_to_array.owned.v1"},
     std::pair<std::string_view,std::string_view>{"array.matrix.get_diagonal","frog.studio.array.matrix.get_diagonal.owned.v1"},
     std::pair<std::string_view,std::string_view>{"array.matrix.get_elements","frog.studio.array.matrix.get_elements.owned.v1"},
     std::pair<std::string_view,std::string_view>{"array.matrix.get_subset","frog.studio.array.matrix.get_subset.owned.v1"},

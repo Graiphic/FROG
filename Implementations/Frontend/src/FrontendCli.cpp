@@ -5,6 +5,8 @@
 #include "frog_native_engine/FrogJson.hpp"
 #include "frog_native_engine/TypeDefinitionSemantics.hpp"
 #include "CanonicalJsonSupport.hpp"
+#include "FrogDocumentArrayStorage.hpp"
+#include "frog_native_engine/BindingType.hpp"
 #include <algorithm>
 #include <atomic>
 #include <charconv>
@@ -108,6 +110,7 @@ void atomicWrite(const fs::path &destination,std::string_view bytes) {
     std::error_code ec;fs::rename(pending.file,destination,ec);if(ec)throw Failure(64,"Cannot publish a complete output file.");
 }
 void usage() {std::cerr<<"Usage: frog-frontend describe [--descriptor-output FILE]\n"
+    <<"       frog-frontend unpack-numeric-arrays REQUEST.json\n"
     <<"       frog-frontend validate|derive --source FILE --source-uri URI --document-id SOURCE_ID\n"
     <<"         --fir-document-id FIR_ID\n"
     <<"         --source-format ID --source-version VERSION --fir-version VERSION\n"
@@ -121,6 +124,52 @@ struct Result {frog_frontend_result *value=nullptr;~Result(){frog_frontend_resul
 int run(const std::vector<std::string> &args) {
     if(args.size()==2&&(args[1]=="--help"||args[1]=="-h")){usage();return 0;}
     if(args.size()<2)throw Failure(64,"An explicit operation is required.");const auto &operation=args[1];
+    if(operation=="unpack-numeric-arrays") {
+        // Explicit CLI adapter for already derived literals. Decode with the document
+        // codec, including its validated spelling overrides and checksum checks.
+        using namespace frog::native_engine;
+        if(args.size()!=3)throw Failure(64,"Usage: unpack-numeric-arrays REQUEST.json");
+        std::string error;
+        auto request=source::parseJson(read(path(args[2]),16U*1024U*1024U),&error,
+                                       source::JsonNumberPolicy::PreserveLexeme);
+        if(!request || request->type!=Json::Type::Array || request->array.empty() || request->array.size()>1024)
+            throw Failure(2,"Expected a bounded list of packed numeric arrays.");
+        std::size_t budget=8U*1024U*1024U;
+        std::string output;
+        constexpr char hex[]="0123456789abcdef";
+        for(const auto &item:request->array) {
+            if(interrupted)throw Failure(4,"Array decoding cancelled.");
+            const auto *type=item.member("type"),*value=item.member("value");
+            if(!type || type->type!=Json::Type::String || type->string.size()>96 || !value || item.object.size()!=2)
+                throw Failure(2,"Expected a numeric Array type and its exact literal.");
+            const auto schema=binding::parseType(type->string);
+            if(!schema.valid() || schema.type.canonical()!=type->string ||
+               schema.type.kind!=binding::TypeKind::Array || schema.type.children.size()!=1)
+                throw Failure(2,"A canonical Array type is required.");
+            DiagramArrayValues cells;
+            std::vector<std::uint32_t> extents;
+            std::vector<std::pair<std::size_t,std::uint64_t>> spellings;
+            if(!document_internal::decodeComposedPackedNumericArray(*value,schema.type,cells,extents,
+                                                                    spellings,budget,error))
+                throw Failure(2,"Invalid packed numeric Array: "+error);
+            const auto width=DiagramArrayValues::numericWordBytes(schema.type.children.front().name);
+            if(!width || width>8 || cells.size()>131072U)
+                throw Failure(5,"Packed numeric Array exceeds the export limit.");
+            auto spelling=spellings.begin();
+            for(std::size_t i=0;i<cells.size();++i) {
+                if((i&4095U)==0 && interrupted)throw Failure(4,"Array decoding cancelled.");
+                auto bits=cells.numericWordAt(i);
+                if(spelling!=spellings.end() && spelling->first==i)bits=(spelling++)->second;
+                for(unsigned j=0;j<width;++j,bits>>=8) {
+                    output.push_back(hex[(bits>>4)&15]);
+                    output.push_back(hex[bits&15]);
+                }
+            }
+            output.push_back('\n');
+        }
+        std::cout<<output;
+        return std::cout ? 0 : 64;
+    }
     if(operation=="typedef-link") {
         // Importers must use the authoring owner's schema correspondence and
         // fingerprint when a source control refers to a separate definition.

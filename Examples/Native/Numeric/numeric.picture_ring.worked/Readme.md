@@ -1,14 +1,26 @@
-# Associer une image à un mode
+# Associate an image with a mode
 
-Suivre la valeur sélectionnée jusqu’à l’indicateur.
+[Open the diagram](associer-une-image-a-un-mode.frog)
 
-Suivre la valeur sélectionnée jusqu’à l’indicateur.
+Follow the selected picture to the corresponding output value.
 
-Suivre la valeur sélectionnée jusqu’à l’indicateur.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-value (u16) = 1
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](associer-une-image-a-un-mode.frog).
+- `` operation `` (`` u16 ``) = `` 1 ``
+
+## What to check
+
+- `` Value `` [`` value ``] (`` u16 ``) = `` 1 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.picture_ring.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.picture_ring ``

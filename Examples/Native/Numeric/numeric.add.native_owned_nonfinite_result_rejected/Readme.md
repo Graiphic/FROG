@@ -1,13 +1,26 @@
-# Add: nonfinite result rejected
+# Diagnostic — Add — nonfinite result rejected
 
-The finite owned SDK profile cannot carry+Infinity; reject atomically rather than publish an empty Array or zero. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+[Open the diagram](main.frog)
 
-The finite owned SDK profile cannot carry+Infinity; reject atomically rather than publish an empty Array or zero. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+The sum exceeds the finite range. Check the diagnostic before reading any output.
 
-The finite owned SDK profile cannot carry+Infinity; reject atomically rather than publish an empty Array or zero. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+## Try it
 
-Mode: expected-diagnostic. Profile: studio-draft. Capability: frog.studio.numeric.aggregate-left-fold@1; finite owned numeric promotion.
-Expected:
-Diagnostic: native.numeric.nonfinite_result
+Start the indicated check and look for native.numeric.nonfinite_result. The diagnostic is the expected outcome.
 
-[Open the actual FROG document](main.frog).
+## Saved controls and constants
+
+- `` Array `` (`` frog.array<f64,rank=1> ``) = `` [1e+308] ``
+- `` b `` (`` f64 ``) = `` 1e+308 ``
+
+## What to check
+
+Look for `` native.numeric.nonfinite_result ``.
+
+## Reference
+
+- Example `` numeric.add.native_owned_nonfinite_result_rejected ``
+- Profile `` studio-draft ``
+- Mode `` expected-diagnostic ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.add ``

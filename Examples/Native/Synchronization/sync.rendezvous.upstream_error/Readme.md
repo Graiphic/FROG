@@ -1,18 +1,35 @@
-# Rendezvous : erreur standard et exception de destruction
+# Destroy a rendezvous after an error
 
-Rendezvous : erreur standard et exception de destruction
+[Open the diagram](main.frog)
 
-Avec l'erreur amont 77, Wait ne s'inscrit pas et Resize n'applique pas +1 : le seuil reste 2 et waiting=0. Destroy s'exécute malgré l'erreur et conserve l'erreur prioritaire. Ces règles diffèrent de celles d'Acquire/Release Semaphore.
+Error 77 prevents waiting and resizing. Destroy still releases the resource.
 
-Rendezvous : erreur standard et exception de destruction
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-timed_out (bool) = true
-size (i32) = 2
-waiting (i32) = 0
-error_status (bool) = true
-error_code (i32) = 77
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` wait-timeout `` (`` i32 ``) = `` -1 ``
+- `` delta `` (`` i32 ``) = `` 1 ``
+
+## What to check
+
+- `` timed_out `` (`` bool ``) = `` true ``  
+  Exact match
+- `` size `` (`` i32 ``) = `` 2 ``  
+  Exact match
+- `` waiting `` (`` i32 ``) = `` 0 ``  
+  Exact match
+- `` error_status `` (`` bool ``) = `` true ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 77 ``  
+  Exact match
+
+## Reference
+
+- Example `` sync.rendezvous.upstream_error ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` synchronization.rendezvous.wait ``, `` synchronization.rendezvous.resize ``, `` synchronization.rendezvous.destroy ``, `` synchronization.rendezvous.status ``

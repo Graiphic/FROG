@@ -1,14 +1,27 @@
-# Scale by a rounded power of two
+# Scale by a rounded power of two — above half
 
-The exact scalar signature is x:F64,n:F64 -> result:F64. With x=8, floating n rounds to the nearest even integer before scaling. The exponent's type remains F64; no implicit promotion or integer shift is claimed.
+[Open the diagram](main.frog)
 
-The exact scalar signature is x:F64,n:F64 -> result:F64. With x=8, floating n rounds to the nearest even integer before scaling. The exponent's type remains F64; no implicit promotion or integer shift is claimed.
+Round the exponent to the nearest integer, breaking ties toward even. Scale 8 by the corresponding power of two.
 
-The exact scalar signature is x:F64,n:F64 -> result:F64. With x=8, floating n rounds to the nearest even integer before scaling. The exponent's type remains F64; no implicit promotion or integer shift is claimed.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.numeric.scale-power-two-even@1.
-Expected:
-result (f64) = 16
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-x `` (`` f64 ``) = `` 8 ``
+- `` input-n `` (`` f64 ``) = `` 0.51 ``
+
+## What to check
+
+- `` result `` (`` f64 ``) = `` 16 ``  
+  Matching ieee bits
+
+## Reference
+
+- Example `` numeric.scale_power_two.above-half ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.scale_power_two ``

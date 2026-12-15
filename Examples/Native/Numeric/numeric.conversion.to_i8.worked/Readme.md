@@ -1,14 +1,26 @@
 # To I8
 
-With value = 42, Run displays result = 42.
+[Open the diagram](to_i8.frog)
 
 With value = 42, Run displays result = 42.
 
-With value = 42, Run displays result = 42.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (i8) = 42
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](to_i8.frog).
+- `` input-value `` (`` i32 ``) = `` 42 ``
+
+## What to check
+
+- `` result `` (`` i8 ``) = `` 42 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.conversion.to_i8.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.conversion.to_i8 ``

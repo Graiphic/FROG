@@ -153,9 +153,9 @@
             const bool point=leaf.kind==TypeKind::Cluster && leaf.children.size()==2 &&
                 std::all_of(leaf.children.begin(),leaf.children.end(),realNumber);
             if(!realNumber(leaf) && !point) return invalid("Interpolation accepts 1D real numeric arrays or 1D arrays of two-real-number point clusters.");
-            auto element=leaf;
-            if(point) element.children.assign(2,TypeRef::primitive("f64")); else element=TypeRef::primitive("f64");
-            if(port=="array") return known(TypeRef::array(element));
+            // The interpolation service promotes each coordinate to DBL when read.
+            // Rewriting the record here would require an implicit cluster conversion.
+            if(port=="array") return known(point ? t : TypeRef::array(TypeRef::primitive("f64")));
         }
         if(declared->direction==FunctionPortDirection::Input && port!="array")
             return known(TypeRef::primitive(interpolation && port!="start_index"?"f64":"i32"));

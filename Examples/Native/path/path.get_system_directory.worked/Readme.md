@@ -1,14 +1,27 @@
-# Trouver un dossier système
+# Find a system directory
 
-Tester si le chemin renvoyé est renseigné. Son emplacement dépend du poste.
+[Open the diagram](trouver-un-dossier-systeme.frog)
 
-Tester si le chemin renvoyé est renseigné. Son emplacement dépend du poste.
+Check that the path is populated. Its location depends on the computer.
 
-Tester si le chemin renvoyé est renseigné. Son emplacement dépend du poste.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (bool) = true
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](trouver-un-dossier-systeme.frog).
+- `` input-directory_type `` (`` i32 ``) = `` 0 ``
+- `` input-create_directory `` (`` bool ``) = `` false ``
+
+## What to check
+
+- `` Result `` [`` result ``] (`` bool ``) = `` true ``  
+  Exact match
+
+## Reference
+
+- Example `` path.get_system_directory.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` path.get_system_directory ``, `` path.is_not_empty ``

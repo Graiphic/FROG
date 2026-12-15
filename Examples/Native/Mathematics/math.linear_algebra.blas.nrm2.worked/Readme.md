@@ -1,14 +1,26 @@
 # nrm2
 
-With x = [3, 4], Run displays result = 5.
+[Open the diagram](nrm2.frog)
 
 With x = [3, 4], Run displays result = 5.
 
-With x = [3, 4], Run displays result = 5.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (f64) = 5
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](nrm2.frog).
+- `` input-x `` (`` f64 ``) = `` {"shape":[2],"values":["3","4"]} ``
+
+## What to check
+
+- `` result `` (`` f64 ``) = `` 5 ``  
+  Absolute tolerance 2e-12, relative tolerance 2e-12
+
+## Reference
+
+- Example `` math.linear_algebra.blas.nrm2.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.linear_algebra.blas.nrm2 ``

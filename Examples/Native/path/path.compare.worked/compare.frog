@@ -1,17 +1,25 @@
 {
   "format": "frog.document.draft",
   "draft_revision": 3,
-  "storage": {"version": 1, "array_mode": "automatic"},
+  "storage": {
+    "version": 1,
+    "array_mode": "automatic"
+  },
   "language": "FROG",
   "title": "Compare Paths",
   "metadata": {
     "name": "Compare Paths",
     "name_source": "document",
-    "description": "Compare the paths C:/data and C:/data/logs. The child lies inside the parent and the relative path is logs.\n\nCompare the paths C:/data and C:/data/logs. The child lies inside the parent and the relative path is logs.\n\nMode: execution. Profile: studio-draft. Capability: studio.native.composed@1.\nExpected:\nrelative_path (path) = \"logs\"\npath_2_relative_to_path_1 (bool) = true\nerror_out (cluster<\"status\":bool,\"code\":i32,\"source\":string>) = {\"code\":0,\"source\":\"\",\"status\":false}\n",
+    "description": "Compare the paths C:/data and C:/data/logs. The child lies inside the parent and the relative path is logs.\nRun the example with the saved inputs.\nCheck relative_path = \"logs\", path_2_relative_to_path_1 = true, error_out = no error",
     "author": "",
     "automatic_versioning": false,
     "program_version": "0.0.0.0",
-    "tags": ["typed", "deterministic", "path", "example"],
+    "tags": [
+      "typed",
+      "deterministic",
+      "path",
+      "example"
+    ],
     "documentation_uri": ""
   },
   "host": {
@@ -59,8 +67,8 @@
         "valueType": "cluster:bool|i32|string",
         "label": "error in",
         "bounds": {
-          "x": 20,
-          "y": 25,
+          "x": 36,
+          "y": 40,
           "width": 174,
           "height": 173
         },
@@ -75,7 +83,7 @@
               "field_id": "status",
               "technical_name": "status",
               "logical_order": 0,
-              "widget":               {
+              "widget": {
                 "id": "error_in.field.0",
                 "classId": "frog.widgets.boolean_control",
                 "role": "control",
@@ -127,7 +135,7 @@
               "field_id": "code",
               "technical_name": "code",
               "logical_order": 1,
-              "widget":               {
+              "widget": {
                 "id": "error_in.field.1",
                 "classId": "frog.widgets.numeric_control",
                 "role": "control",
@@ -178,7 +186,7 @@
               "field_id": "source",
               "technical_name": "source",
               "logical_order": 2,
-              "widget":               {
+              "widget": {
                 "id": "error_in.field.2",
                 "classId": "frog.widgets.string_control",
                 "role": "control",
@@ -242,8 +250,8 @@
         "valueType": "path",
         "label": "relative_path",
         "bounds": {
-          "x": 30,
-          "y": 150,
+          "x": 250,
+          "y": 40,
           "width": 320,
           "height": 32
         },
@@ -265,8 +273,8 @@
         "valueType": "bool",
         "label": "path_2_relative_to_path_1",
         "bounds": {
-          "x": 30,
-          "y": 260,
+          "x": 250,
+          "y": 112,
           "width": 46.2,
           "height": 46.2
         },
@@ -297,8 +305,8 @@
         "valueType": "cluster:bool|i32|string",
         "label": "error_out",
         "bounds": {
-          "x": 30,
-          "y": 370,
+          "x": 250,
+          "y": 198.2,
           "width": 174,
           "height": 173
         },
@@ -313,7 +321,7 @@
               "field_id": "status",
               "technical_name": "status",
               "logical_order": 0,
-              "widget":               {
+              "widget": {
                 "id": "error_out.field.0",
                 "classId": "frog.widgets.boolean_indicator",
                 "role": "indicator",
@@ -365,7 +373,7 @@
               "field_id": "code",
               "technical_name": "code",
               "logical_order": 1,
-              "widget":               {
+              "widget": {
                 "id": "error_out.field.1",
                 "classId": "frog.widgets.numeric_indicator",
                 "role": "indicator",
@@ -416,7 +424,7 @@
               "field_id": "source",
               "technical_name": "source",
               "logical_order": 2,
-              "widget":               {
+              "widget": {
                 "id": "error_out.field.2",
                 "classId": "frog.widgets.string_indicator",
                 "role": "indicator",
@@ -478,8 +486,8 @@
   "diagram": {
     "zoom_percent": 100,
     "viewport_origin": {
-      "x": -44,
-      "y": -29
+      "x": -100,
+      "y": 23
     },
     "nodes": [
       {
@@ -628,7 +636,7 @@
         "group": "",
         "layout": {
           "x": 80,
-          "y": 250,
+          "y": 210.0,
           "width": 120,
           "height": 32
         }
@@ -638,7 +646,7 @@
         "kind": "widget_value",
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
         "widget": "error_in",
-        "label_visible": true,
+        "label_visible": false,
         "label_auto_size": true,
         "label_vertical_arrangement": "none",
         "label_offset": {
@@ -692,7 +700,7 @@
         "group": "",
         "layout": {
           "x": 700,
-          "y": 172,
+          "y": 172.125,
           "width": 66.3,
           "height": 29.75
         }
@@ -724,7 +732,7 @@
         "group": "",
         "layout": {
           "x": 892,
-          "y": 195,
+          "y": 195.125,
           "width": 66.3,
           "height": 29.75
         }
@@ -734,7 +742,7 @@
         "kind": "widget_value",
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
         "widget": "error_out",
-        "label_visible": true,
+        "label_visible": false,
         "label_auto_size": true,
         "label_vertical_arrangement": "none",
         "label_offset": {
@@ -765,7 +773,7 @@
         "id": "example-explanation",
         "kind": "comment",
         "comment_auto_size": false,
-        "text": "Compare Paths\nCompare the paths C:/data and C:/data/logs. The child lies inside the parent and the relative path is logs.\nEntrées -> opération -> indicateurs. Résultat attendu : relative_path (path) = \"logs\"\npath_2_relative_to_path_1 (bool) = true\nerror_out (cluster<\"status\":bool,\"code\":i32,\"source\":string>) = {\"code\":0,\"source\":\"\",\"status\":false}\n",
+        "text": "Compare Paths\nCompare the paths C:/data and C:/data/logs.\nCheck relative_path = \"logs\", path_2_relative_to_path_1 = true, error_out = no error",
         "vertical_arrangement": "none",
         "font": {
           "family": "",
@@ -779,9 +787,9 @@
         "group": "",
         "layout": {
           "x": -24,
-          "y": -9,
-          "width": 780,
-          "height": 140
+          "y": 41,
+          "width": 875,
+          "height": 90
         }
       }
     ],
@@ -809,12 +817,12 @@
         },
         "bends": [
           {
-            "x": 229,
-            "y": 266
+            "x": 229.0,
+            "y": 226.0
           },
           {
-            "x": 229,
-            "y": 198
+            "x": 229.0,
+            "y": 198.0
           }
         ]
       },

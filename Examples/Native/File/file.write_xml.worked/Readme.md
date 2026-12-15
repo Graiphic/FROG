@@ -1,14 +1,32 @@
-# Écrire un relevé XML
+# Write an XML measurement
 
-Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic. Choisir un nouveau nom de fichier .xml.
+[Open the diagram](ecrire-un-releve-xml.frog)
 
-Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic. Choisir un nouveau nom de fichier .xml.
+Choose a new .xml path and inspect the measurement written to it.
 
-Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic. Choisir un nouveau nom de fichier .xml.
+## Try it
 
-Mode: interactive. Profile: studio-draft. Capability: studio.private-simulation.aggregate-text@1.
-Expected:
-error_out (cluster<"status":bool,"code":i32,"source":string>) = {"code":0,"source":"","status":false}
+Use absolute paths and disposable data in a writable practice folder. Check the file and error output with the simulation runner. Studio cannot run Write to XML File in this diagram.
 
+## Saved controls and constants
 
-[Open the actual FROG document](ecrire-un-releve-xml.frog).
+- `` Working path `` (`` path ``) = `` "" ``
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` input-xml `` (`` string ``) = `` "<DBL><Name>Tension</Name><Val>12.5</Val></DBL>" ``
+- `` input-encoding `` (`` string ``) = `` "UTF-8" ``
+- `` input-standalone `` (`` bool ``) = `` true ``
+
+## What to check
+
+- `` error out `` [`` error_out ``] (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"code":0,"source":"","status":false} ``  
+  Exact match
+
+Values depending on the selected file or drive can vary. Use the specified fixture for a repeatable comparison.
+
+## Reference
+
+- Example `` file.write_xml.worked ``
+- Profile `` studio-draft ``
+- Mode `` interactive ``
+- Backends `` simulation ``
+- Palette `` file.write_xml ``

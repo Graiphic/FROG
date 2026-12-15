@@ -1,7 +1,28 @@
-# Édition uniquement — Écrire une valeur
+# Edit only — Write a registry value
 
-Suivre la référence de clé depuis son obtention jusqu’à Close Key. Le chemin et les noms sont des valeurs pédagogiques. Ce montage est destiné à l’édition.
+[Open the diagram](write_value_simple.frog)
 
-Déplacer un élément ou modifier une constante, puis sauvegarder et rouvrir le montage. La validation porte sur le document et ses connexions. Le fournisseur d’exécution de cette rubrique reste indisponible dans Studio.
+Identify the target key, value name and sample payload.
 
-[Open the actual FROG document](write_value_simple.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## Saved controls and constants
+
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` create_key-subkey `` (`` string ``) = `` "Software\\ExerciceFROG" ``
+- `` write_value_simple-value `` (`` string ``) = `` "Unité" ``
+- `` write_value_simple-string_binary_data `` (`` string ``) = `` "mV" ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` connectivity.registry.write_value_simple.editable ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` connectivity.registry.write_value_simple ``, `` connectivity.registry.create_key ``, `` connectivity.registry.close_key ``

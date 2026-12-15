@@ -1,17 +1,28 @@
 # Airy Ai, Bi — reference 2
 
-Returns both Airy functions on independent real F64 outputs ai and bi.
-
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : x (f64) = 1.0.
-Résultats attendus : ai (f64) = 0.13529241631288141; bi (f64) = 1.2074235949528713.
+[Open the diagram](main.frog)
 
 Returns both Airy functions on independent real F64 outputs ai and bi.
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-ai (f64) = 0.13529241631288141
-output-bi (f64) = 1.2074235949528713
+## Try it
 
+Run the example with the saved inputs.
 
-[Open the actual FROG document](main.frog).
+## Saved controls and constants
+
+- `` input-x `` (`` f64 ``) = `` 1 ``
+
+## What to check
+
+- `` output-ai `` (`` f64 ``) = `` 0.13529241631288141 ``  
+  Absolute tolerance 5e-11, relative tolerance 5e-11
+- `` output-bi `` (`` f64 ``) = `` 1.2074235949528713 ``  
+  Absolute tolerance 5e-11, relative tolerance 5e-11
+
+## Reference
+
+- Example `` math.special.airy_ai_bi.reference_2 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.special.airy_ai_bi ``

@@ -1,15 +1,28 @@
 # Create Orthogonal Polynomial
 
-With order = 3, Run displays result = [0, -3, 0, 4], error = 0.
+[Open the diagram](orthogonal.frog)
 
 With order = 3, Run displays result = [0, -3, 0, 4], error = 0.
 
-With order = 3, Run displays result = [0, -3, 0, 4], error = 0.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (array<f64>) = [0,-3,0,4]
-error (i32) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](orthogonal.frog).
+- `` input-order `` (`` i32 ``) = `` 3 ``
+
+## What to check
+
+- `` result `` (`` array<f64> ``) = `` [0,-3,0,4] ``  
+  Exact match
+- `` error `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` math.polynomial.orthogonal.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.polynomial.orthogonal ``

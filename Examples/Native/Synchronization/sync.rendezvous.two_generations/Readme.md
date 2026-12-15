@@ -1,19 +1,42 @@
-# Rendezvous : trois participants, deux générations
+# Three participants and two rounds
 
-Rendezvous : trois participants, deux générations
+[Open the diagram](main.frog)
 
-Run this document. Each of three independent branches crosses generation 1, then generation 2 on the same reference. Cleanup waits for all second-generation outcomes. The scheduler may choose any branch first; this model does not manufacture a prescribed timing gap between participants.
+All three branches must finish both rounds before the rendezvous closes.
 
-Rendezvous : trois participants, deux générations
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-timed_out_0_0 (bool) = false
-timed_out_0_1 (bool) = false
-timed_out_1_0 (bool) = false
-timed_out_1_1 (bool) = false
-timed_out_2_0 (bool) = false
-timed_out_2_1 (bool) = false
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` create-size `` (`` i32 ``) = `` 3 ``
+- `` wait-0-0-timeout `` (`` i32 ``) = `` -1 ``
+- `` wait-0-1-timeout `` (`` i32 ``) = `` -1 ``
+- `` wait-1-0-timeout `` (`` i32 ``) = `` -1 ``
+- `` wait-1-1-timeout `` (`` i32 ``) = `` -1 ``
+- `` wait-2-0-timeout `` (`` i32 ``) = `` -1 ``
+- `` wait-2-1-timeout `` (`` i32 ``) = `` -1 ``
+
+## What to check
+
+- `` timed_out_0_0 `` (`` bool ``) = `` false ``  
+  Exact match
+- `` timed_out_0_1 `` (`` bool ``) = `` false ``  
+  Exact match
+- `` timed_out_1_0 `` (`` bool ``) = `` false ``  
+  Exact match
+- `` timed_out_1_1 `` (`` bool ``) = `` false ``  
+  Exact match
+- `` timed_out_2_0 `` (`` bool ``) = `` false ``  
+  Exact match
+- `` timed_out_2_1 `` (`` bool ``) = `` false ``  
+  Exact match
+
+## Reference
+
+- Example `` sync.rendezvous.two_generations ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` synchronization.rendezvous.wait ``, `` synchronization.rendezvous.create ``, `` synchronization.rendezvous.destroy ``

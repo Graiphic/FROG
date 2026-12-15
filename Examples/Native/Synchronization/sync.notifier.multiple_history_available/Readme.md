@@ -1,17 +1,34 @@
-# Notifier : Multiple History conserve les identités de source
+# Keep source identities in notification history
 
-Notifier : Multiple History conserve les identités de source
+[Open the diagram](main.frog)
 
-Les sources A puis B publient 10 et 20 avant l'attente. Le tableau de références contient [A,B,A] : une source répétée ne crée pas une seconde notification. Avec timeout=0 et ignore_previous=False, les valeurs disponibles sont [10,20] dans l'ordre des sources, sans exiger qu'un nouveau signal arrive après le démarrage de Wait.
+Compare the returned references with the input order A, B, A.
 
-Notifier : Multiple History conserve les identités de source
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-notifications (array<f64>) = [10,20]
-timed_out (bool) = false
-error_status (bool) = false
-error_code (i32) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` ten `` (`` f64 ``) = `` 10 ``
+- `` twenty `` (`` f64 ``) = `` 20 ``
+- `` wait-timeout `` (`` i32 ``) = `` 0 ``
+
+## What to check
+
+- `` notifications `` (`` array<f64> ``) = `` [10,20] ``  
+  Exact match
+- `` timed_out `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_status `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` sync.notifier.multiple_history_available ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` synchronization.notifier.obtain ``, `` synchronization.notifier.send ``, `` synchronization.notifier.wait_multiple_history ``, `` synchronization.notifier.release ``, `` array.build ``

@@ -1,7 +1,26 @@
-# Édition uniquement — Consulter le statut
+# Edit only — Check file status
 
-Suivre la référence du projet et le fil d’erreur depuis l’ouverture jusqu’à la fermeture. Le diagramme montre le contrat de l’opération sans lancer de client de gestion de sources.
+[Open the diagram](file_status.frog)
 
-Déplacer un élément ou modifier une constante, puis sauvegarder et rouvrir le montage. La validation porte sur le document et ses connexions. Le fournisseur d’exécution de cette rubrique reste indisponible dans Studio.
+Locate the status output and the project reference used to request it.
 
-[Open the actual FROG document](file_status.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## Saved controls and constants
+
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` files `` (`` path ``) = `` {"shape":[1],"values":["exercice.frog"]} ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` connectivity.source_control.file_status.editable ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` connectivity.source_control.file_status ``, `` connectivity.source_control.open_project ``, `` connectivity.source_control.close_project ``

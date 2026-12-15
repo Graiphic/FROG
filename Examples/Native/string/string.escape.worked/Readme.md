@@ -1,14 +1,27 @@
 # Escape String
 
-With value = "A+B", escapes = 2 array, Run displays result = "1+22".
+[Open the diagram](escape.frog)
 
 With value = "A+B", escapes = 2 array, Run displays result = "1+22".
 
-With value = "A+B", escapes = 2 array, Run displays result = "1+22".
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (string) = "1+22"
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](escape.frog).
+- `` input-value `` (`` string ``) = `` "A+B" ``
+- `` input-escapes `` (`` cluster<"String":string,"Escape":string> ``) = `` {"shape":[2],"values":["{\"array_cell_value\":1,\"valueType\":\"cluster<\\\"String\\\":string,\\\"Escape\\\":string>\",\"value\":{\"fields\":[{\"field_id\":\"String\",\"value\":{\"array_cell_value\":1,\"valueType\":\"string\",\"value\":{\n  \"id\": \"input-escapes-element.field.0\",\n  \"classId\": \"frog.widgets.string_control\",\n  \"role\": \"control\",\n  \"valueType\": \"string\",\n  \"label\": \"String\",\n  \"bounds\": {\n    \"x\": 8,\n    \"y\": 8,\n    \"width\": 120,\n    \"height\": 32\n  },\n  \"props\": {\n    \"layout.aura_band_px\": 4,\n    \"text.value\": \"A\",\n    \"display.string.style\": \"normal\",\n    \"text.horizontal_alignment\": \"left\",\n    \"display.string.style_selector_visible\": false,\n    \"interaction.text.single_line\": true,\n    \"interaction.text.wrap_at_word_breaks\": true,\n    \"interaction.text.update_while_typing\": true,\n    \"display.vertical_scrollbar_visible\": false,\n    \"display.horizontal_scrollbar_visible\": false,\n    \"layout.size_to_text\": false\n  },\n  \"runtime\": {\n    \"sourceExample\": \"Examples/07_string_value_roundtrip/main.frog\",\n    \"wfrog\": \"Examples/07_string_value_roundtrip/ui/string_panel.wfrog\",\n    \"realization\": \"Libraries/Realizations/Default/string.default.wfrog\",\n    \"asset\": \"asset:string_rectangular_svg\",\n    \"defaultSvg\": \"Libraries/Realizations/Default/assets/string/templates/string_rectangular.svg\"\n  },\n  \"typography\": {\n    \"inheritanceVersion\": 1\n  }\n}\n}},{\"field_id\":\"Escape\",\"value\":{\"array_cell_value\":1,\"valueType\":\"string\",\"value\":{\n  \"id\": \"input-escapes-element.field.1\",\n  \"classId\": \"frog.widgets.string_control\",\n  \"role\": \"control\",\n  \"valueType\": \"string\",\n  \"label\": \"Escape\",\n  \"bounds\": {\n    \"x\": 8,\n    \"y\": 53,\n    \"width\": 120,\n    \"height\": 32\n  },\n  \"props\": {\n    \"layout.aura_band_px\": 4,\n    \"text.value\": \"1\",\n    \"display.string.style\": \"normal\",\n    \"text.horizontal_alignment\": \"left\",\n    \"display.string.style_selector_visible\": false,\n    \"interaction.text.single_line\": true,\n    \"interaction.text.wrap_at_word_breaks\": true,\n    \"interaction.text.update_while_typing\": true,\n    \"display.vertical_scrollbar_visible\": false,\n    \"display.horizontal_scrollbar_visible\": false,\n    \"layout.size_to_text\": false\n  },\n  \"runtime\": {\n    \"sourceExample\": \"Examples/07_string_value_roundtrip/main.frog\",\n    \"wfrog\": \"Examples/07_string_value_roundtrip/ui/string_panel.wfrog\",\n    \"realization\": \"Libraries/Realizations/Default/string.default.wfrog\",\n    \"asset\": \"asset:string_rectangular_svg\",\n    \"defaultSvg\": \"Libraries/Realizations/Default/assets/string/templates/string_rectangular.svg\"\n  },\n  \"typography\": {\n    \"inheritanceVersion\": 1\n  }\n}\n}}]}}","{\"array_cell_value\":1,\"valueType\":\"cluster<\\\"String\\\":string,\\\"Escape\\\":string>\",\"value\":{\"fields\":[{\"field_id\":\"String\",\"value\":{\"array_cell_value\":1,\"valueType\":\"string\",\"value\":{\n  \"id\": \"input-escapes-element.field.0\",\n  \"classId\": \"frog.widgets.string_control\",\n  \"role\": \"control\",\n  \"valueType\": \"string\",\n  \"label\": \"String\",\n  \"bounds\": {\n    \"x\": 8,\n    \"y\": 8,\n    \"width\": 120,\n    \"height\": 32\n  },\n  \"props\": {\n    \"layout.aura_band_px\": 4,\n    \"text.value\": \"B\",\n    \"display.string.style\": \"normal\",\n    \"text.horizontal_alignment\": \"left\",\n    \"display.string.style_selector_visible\": false,\n    \"interaction.text.single_line\": true,\n    \"interaction.text.wrap_at_word_breaks\": true,\n    \"interaction.text.update_while_typing\": true,\n    \"display.vertical_scrollbar_visible\": false,\n    \"display.horizontal_scrollbar_visible\": false,\n    \"layout.size_to_text\": false\n  },\n  \"runtime\": {\n    \"sourceExample\": \"Examples/07_string_value_roundtrip/main.frog\",\n    \"wfrog\": \"Examples/07_string_value_roundtrip/ui/string_panel.wfrog\",\n    \"realization\": \"Libraries/Realizations/Default/string.default.wfrog\",\n    \"asset\": \"asset:string_rectangular_svg\",\n    \"defaultSvg\": \"Libraries/Realizations/Default/assets/string/templates/string_rectangular.svg\"\n  },\n  \"typography\": {\n    \"inheritanceVersion\": 1\n  }\n}\n}},{\"field_id\":\"Escape\",\"value\":{\"array_cell_value\":1,\"valueType\":\"string\",\"value\":{\n  \"id\": \"input-escapes-element.field.1\",\n  \"classId\": \"frog.widgets.string_control\",\n  \"role\": \"control\",\n  \"valueType\": \"string\",\n  \"label\": \"Escape\",\n  \"bounds\": {\n    \"x\": 8,\n    \"y\": 53,\n    \"width\": 120,\n    \"height\": 32\n  },\n  \"props\": {\n    \"layout.aura_band_px\": 4,\n    \"text.value\": \"22\",\n    \"display.string.style\": \"normal\",\n    \"text.horizontal_alignment\": \"left\",\n    \"display.string.style_selector_visible\": false,\n    \"interaction.text.single_line\": true,\n    \"interaction.text.wrap_at_word_breaks\": true,\n    \"interaction.text.update_while_typing\": true,\n    \"display.vertical_scrollbar_visible\": false,\n    \"display.horizontal_scrollbar_visible\": false,\n    \"layout.size_to_text\": false\n  },\n  \"runtime\": {\n    \"sourceExample\": \"Examples/07_string_value_roundtrip/main.frog\",\n    \"wfrog\": \"Examples/07_string_value_roundtrip/ui/string_panel.wfrog\",\n    \"realization\": \"Libraries/Realizations/Default/string.default.wfrog\",\n    \"asset\": \"asset:string_rectangular_svg\",\n    \"defaultSvg\": \"Libraries/Realizations/Default/assets/string/templates/string_rectangular.svg\"\n  },\n  \"typography\": {\n    \"inheritanceVersion\": 1\n  }\n}\n}}]}}"]} ``
+
+## What to check
+
+- `` result `` (`` string ``) = `` "1+22" ``  
+  Exact match
+
+## Reference
+
+- Example `` string.escape.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.escape ``

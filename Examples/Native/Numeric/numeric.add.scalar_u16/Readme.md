@@ -1,16 +1,27 @@
 # Add — scalar u16
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+[Open the diagram](main.frog)
 
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : a (u16) = 2; b (u16) = 3.
-Résultats attendus : result (u16) = 5.
+Add the two inputs and check the sum in the same numeric type.
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: explicit private Simulation; not a compiled-native claim.
-Expected:
-output-result (u16) = 5
+Run the example with the simulation runner.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-a `` (`` u16 ``) = `` 2 ``
+- `` input-b `` (`` u16 ``) = `` 3 ``
+
+## What to check
+
+- `` output-result `` (`` u16 ``) = `` 5 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.add.scalar_u16 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` simulation ``
+- Palette `` numeric.add ``

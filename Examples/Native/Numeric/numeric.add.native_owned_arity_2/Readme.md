@@ -1,14 +1,27 @@
-# Add: arity 2
+# Add — arity 2 — native owned arity 2
 
-The true ordered operands1..N sum toN(N+1)/2 in the first element; only the first Array element of the second position differs by+1. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+[Open the diagram](main.frog)
 
-The true ordered operands1..N sum toN(N+1)/2 in the first element; only the first Array element of the second position differs by+1. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+Sum 2 inputs in port order. Compare the first two elements of the resulting array.
 
-The true ordered operands1..N sum toN(N+1)/2 in the first element; only the first Array element of the second position differs by+1. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.numeric.aggregate-left-fold@1; finite owned numeric promotion.
-Expected:
-output-result (array<i32>) = [3,4]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` Array `` (`` frog.array<i32,rank=1> ``) = `` [1,2] ``
+- `` b `` (`` i32 ``) = `` 2 ``
+
+## What to check
+
+- `` Array `` [`` output-result ``] (`` array<i32> ``) = `` [3,4] ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.add.native_owned_arity_2 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.add ``

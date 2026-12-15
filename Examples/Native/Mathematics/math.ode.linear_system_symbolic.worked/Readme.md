@@ -1,15 +1,29 @@
-# Résoudre deux décroissances symboliquement
+# Solve two independent decays
 
-Les deux états décroissent indépendamment aux taux 1 et 2.
+[Open the diagram](resoudre-deux-decroissances-symboliquement.frog)
 
-Les deux états décroissent indépendamment aux taux 1 et 2.
+Compare the two rates of decay, 1 and 2.
 
-Les deux états décroissent indépendamment aux taux 1 et 2.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-formula (string) = "(1)*exp((-1)*t)\u000a(1)*exp((-2)*t)"
-error (i32) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](resoudre-deux-decroissances-symboliquement.frog).
+- `` input-matrix `` (`` f64 ``) = `` {"shape":[2,2],"values":["-1","0","0","-2"]} ``
+- `` input-initial_values `` (`` f64 ``) = `` {"shape":[2],"values":["1","1"]} ``
+
+## What to check
+
+- `` Solution `` [`` formula ``] (`` string ``) = `` "(1)*exp((-1)*t)\u000a(1)*exp((-2)*t)" ``  
+  Exact match
+- `` Diagnostic code `` [`` error ``] (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` math.ode.linear_system_symbolic.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.ode.linear_system_symbolic ``

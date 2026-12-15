@@ -1,14 +1,26 @@
-# Acquisition active en face avant
+# Display acquisition status
 
-Modifier la commande et suivre son terminal sur le diagramme.
+[Open the diagram](acquisition-active-en-face-avant.frog)
 
-Modifier la commande et suivre son terminal sur le diagramme.
+Toggle the Boolean control and follow its value to the indicator.
 
-Modifier la commande et suivre son terminal sur le diagramme.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-value (bool) = true
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](acquisition-active-en-face-avant.frog).
+- `` Acquiring `` (`` bool ``) = `` true ``
+
+## What to check
+
+- `` Value `` [`` value ``] (`` bool ``) = `` true ``  
+  Exact match
+
+## Reference
+
+- Example `` boolean.terminal.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` boolean.terminal ``

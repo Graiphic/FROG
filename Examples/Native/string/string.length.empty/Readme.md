@@ -1,14 +1,22 @@
 # String Length — empty
 
-Length counts bytes, including NUL. UTF-8 é occupies two bytes; this example does not count Unicode characters.
+[Open the diagram](main.frog)
 
-Length counts bytes, including NUL. UTF-8 é occupies two bytes; this example does not count Unicode characters.
+Length counts bytes, including NUL. UTF-8 é occupies two bytes. This example does not count Unicode characters.
 
-Length counts bytes, including NUL. UTF-8 é occupies two bytes; this example does not count Unicode characters.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.string.raw-bytes@1.
-Expected:
-result (i32) = 0
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](main.frog).
+- `` result `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` string.length.empty ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.length ``

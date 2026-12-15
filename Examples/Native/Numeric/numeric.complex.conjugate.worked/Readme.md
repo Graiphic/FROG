@@ -1,14 +1,26 @@
 # Complex Conjugate
 
-With z = "3+4i", Run displays result = {"real": 3, "imaginary": -4}.
+[Open the diagram](conjugate.frog)
 
 With z = "3+4i", Run displays result = {"real": 3, "imaginary": -4}.
 
-With z = "3+4i", Run displays result = {"real": 3, "imaginary": -4}.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (c64) = {"imaginary":-4,"real":3}
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](conjugate.frog).
+- `` input-z `` (`` c64 ``) = `` 3+4i ``
+
+## What to check
+
+- `` result `` (`` c64 ``) = `` {"imaginary":-4,"real":3} ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.complex.conjugate.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.complex.conjugate ``

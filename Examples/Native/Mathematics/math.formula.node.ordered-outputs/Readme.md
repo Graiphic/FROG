@@ -1,15 +1,31 @@
 # Evaluate assignments with ordered outputs
 
-Input names [x,z,q] bind [3,4,5]. The requested output order [p,y] yields [25,10], independently of assignment order.
+[Open the diagram](main.frog)
 
 Input names [x,z,q] bind [3,4,5]. The requested output order [p,y] yields [25,10], independently of assignment order.
 
-Input names [x,z,q] bind [3,4,5]. The requested output order [p,y] yields [25,10], independently of assignment order.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.formula.evaluation@1; compiled owned-value service.
-Expected:
-output-output_values (array<f64>) = [25,10]
-output-error (cluster<"status":bool,"code":i32,"source":string>) = {"status":false,"code":0,"source":""}
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-formula `` (`` string ``) = `` "y=2*x+z; p=q^2;" ``
+- `` input-input_variables `` (`` string ``) = `` {"shape":[3],"values":["x","z","q"]} ``
+- `` input-input_values `` (`` f64 ``) = `` {"shape":[3],"values":["3","4","5"]} ``
+- `` input-output_variables `` (`` string ``) = `` {"shape":[2],"values":["p","y"]} ``
+
+## What to check
+
+- `` output-output_values `` (`` array<f64> ``) = `` [25,10] ``  
+  Absolute tolerance 1e-12, relative tolerance 1e-12
+- `` output-error `` (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"status":false,"code":0,"source":""} ``  
+  Exact match
+
+## Reference
+
+- Example `` math.formula.node.ordered-outputs ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.formula.node ``

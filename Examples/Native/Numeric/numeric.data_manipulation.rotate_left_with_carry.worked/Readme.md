@@ -1,15 +1,29 @@
 # Rotate Left With Carry
 
-With value_in = 2147483649, carry = true, Run displays value_out = 3, carry_out = true.
+[Open the diagram](rotate_left_with_carry.frog)
 
 With value_in = 2147483649, carry = true, Run displays value_out = 3, carry_out = true.
 
-With value_in = 2147483649, carry = true, Run displays value_out = 3, carry_out = true.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-value_out (u32) = 3
-carry_out (bool) = true
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](rotate_left_with_carry.frog).
+- `` input-value_in `` (`` u32 ``) = `` 2147483649 ``
+- `` input-carry `` (`` bool ``) = `` true ``
+
+## What to check
+
+- `` value_out `` (`` u32 ``) = `` 3 ``  
+  Exact match
+- `` carry_out `` (`` bool ``) = `` true ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.data_manipulation.rotate_left_with_carry.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.data_manipulation.rotate_left_with_carry ``

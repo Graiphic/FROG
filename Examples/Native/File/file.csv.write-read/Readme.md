@@ -1,15 +1,34 @@
 # CSV — write and read a spreadsheet
 
-Choose an absolute base filename in a writable folder (for example, readings.csv), then run in Simulation. Create Incrementing reserves a new file. Write two rows separated by semicolons, read the four numbers back, then delete the file that this example created. An existing file with the chosen name is preserved.
+[Open the diagram](spreadsheet.frog)
 
-Choose an absolute base filename in a writable folder (for example, readings.csv), then run in Simulation. Create Incrementing reserves a new file. Write two rows separated by semicolons, read the four numbers back, then delete the file that this example created. An existing file with the chosen name is preserved.
+Write two rows to a new CSV file, read them back and compare the four measurements.
 
-Choose an absolute base filename in a writable folder (for example, readings.csv), then run in Simulation. Create Incrementing reserves a new file. Write two rows separated by semicolons, read the four numbers back, then delete the file that this example created. An existing file with the chosen name is preserved.
+## Try it
 
-Mode: interactive. Profile: studio-draft. Capability: Studio File I/O in Simulation, with a user-selected writable path.
-Expected:
-readings (array<f64,rank=2>) = {"shape":[2,2],"elements":[1.25,2.5,3.75,4]}
-error-out (cluster<"status":bool,"code":i32,"source":string>) = {"status":false,"code":0,"source":""}
+Use absolute paths and disposable data in a writable practice folder. Check the file and error output with the simulation runner. Studio cannot run Close File in this diagram.
 
+## Saved controls and constants
 
-[Open the actual FROG document](spreadsheet.frog).
+- `` Base filename `` (`` path ``) = `` "" ``
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` samples `` (`` f64 ``) = `` {"shape":[2,2],"values":["1.25","2.5","3.75","4"]} ``
+- `` separator `` (`` string ``) = `` ";" ``
+- `` no-confirmation `` (`` bool ``) = `` false ``
+
+## What to check
+
+- `` readings `` (`` array<f64,rank=2> ``) = `` {"shape":[2,2],"elements":[1.25,2.5,3.75,4]} ``  
+  Exact match
+- `` error-out `` (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"status":false,"code":0,"source":""} ``  
+  Exact match
+
+Values depending on the selected file or drive can vary. Use the specified fixture for a repeatable comparison.
+
+## Reference
+
+- Example `` file.csv.write-read ``
+- Profile `` studio-draft ``
+- Mode `` interactive ``
+- Backends `` simulation ``
+- Palette `` file.spreadsheet_write ``, `` file.spreadsheet_read ``, `` file.create_incrementing ``, `` file.close ``, `` file.delete ``

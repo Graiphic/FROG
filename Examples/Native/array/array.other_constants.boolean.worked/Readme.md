@@ -1,14 +1,26 @@
 # Boolean Array Constant
 
-Run displays the built-in value value = [true, false, true].
+[Open the diagram](boolean.frog)
 
 Run displays the built-in value value = [true, false, true].
 
-Run displays the built-in value value = [true, false, true].
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-value (array<bool>) = [true,false,true]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](boolean.frog).
+- `` operation `` (`` bool ``) = `` {"shape":[3],"values":["true","false","true"]} ``
+
+## What to check
+
+- `` value `` (`` array<bool> ``) = `` [true,false,true] ``  
+  Exact match
+
+## Reference
+
+- Example `` array.other_constants.boolean.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` array.other_constants.boolean ``, `` array.other_terminals.boolean ``

@@ -1,16 +1,28 @@
 # Add — left fold f64
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+[Open the diagram](main.frog)
 
-L'ordre public FROG est (a+b)+input_3. Avec 10^16, -10^16 puis 1, le résultat vaut 1; réassocier a+(b+input_3) donnerait 0. L'exemple contrôle une vraie réduction, pas seulement une somme mathématique.
-Entrées : a (f64) = 1e+16; b (f64) = -1e+16; input_3 (f64) = 1.
-Résultats attendus : result (f64) = 1.
+After conversion to the result type, add the inputs in their wired order.
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-result (f64) = 1
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-a `` (`` f64 ``) = `` 1e+16 ``
+- `` input-b `` (`` f64 ``) = `` -1e+16 ``
+- `` input-input_3 `` (`` f64 ``) = `` 1 ``
+
+## What to check
+
+- `` output-result `` (`` f64 ``) = `` 1 ``  
+  Matching ieee bits
+
+## Reference
+
+- Example `` numeric.add.left_fold_f64 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.add ``

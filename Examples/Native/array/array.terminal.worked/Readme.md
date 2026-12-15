@@ -1,14 +1,26 @@
-# Mesures en face avant
+# Count front panel measurements
 
-La commande contient les mesures 12, 14 et 18. Son terminal alimente Array Size. Ajouter une quatrième mesure en face avant fait passer le compte de 3 à 4.
+[Open the diagram](mesures-en-face-avant.frog)
 
-La commande contient les mesures 12, 14 et 18. Son terminal alimente Array Size. Ajouter une quatrième mesure en face avant fait passer le compte de 3 à 4.
+Add a fourth value to [12, 14, 18] and watch the array size change.
 
-La commande contient les mesures 12, 14 et 18. Son terminal alimente Array Size. Ajouter une quatrième mesure en face avant fait passer le compte de 3 à 4.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-size (i32) = 3
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](mesures-en-face-avant.frog).
+- `` Readings `` (`` frog.array<i32,rank=1> ``) = `` [12,14,18] ``
+
+## What to check
+
+- `` Items `` [`` size ``] (`` i32 ``) = `` 3 ``  
+  Exact match
+
+## Reference
+
+- Example `` array.terminal.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` array.terminal ``, `` array.size ``

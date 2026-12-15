@@ -1,15 +1,28 @@
 # Insert Into Set — new element
 
-Set insertion preserves exact element type and reports whether the element was already included. Repeated insertion does not duplicate it.
+[Open the diagram](main.frog)
 
 Set insertion preserves exact element type and reports whether the element was already included. Repeated insertion does not duplicate it.
 
-Set insertion preserves exact element type and reports whether the element was already included. Repeated insertion does not duplicate it.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.collection@1.
-Expected:
-result (set<i32>) = {"elements":[1,2,3,4]}
-already (bool) = false
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-element `` (`` i32 ``) = `` 4 ``
+
+## What to check
+
+- `` result `` (`` set<i32> ``) = `` {"elements":[1,2,3,4]} ``  
+  Exact match
+- `` already `` (`` bool ``) = `` false ``  
+  Exact match
+
+## Reference
+
+- Example `` collection.set.insert.new ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` collection.set.insert ``, `` collection.set.constant ``

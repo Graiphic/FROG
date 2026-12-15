@@ -12,6 +12,9 @@
 #include "frog_native_engine/TimedLoopConfiguration.hpp"
 #include "frog_native_engine/DiagramStructureShelfCatalog.hpp"
 #include "frog_native_engine/CanonicalObjectReferenceDescriptor.hpp"
+#include "frog_native_engine/CanonicalPiGpio.hpp"
+#include "frog_native_engine/CanonicalPiStream.hpp"
+#include "frog_native_engine/CanonicalPiBoard.hpp"
 #include "frog_native_engine/CanonicalNativeCallScalar.hpp"
 #include "frog_native_engine/CanonicalInPlaceDescriptor.hpp"
 #include "frog_native_engine/CanonicalCollectionDescriptor.hpp"
@@ -28,6 +31,7 @@
 #include "frog_native_engine/CanonicalNumericText.hpp"
 #include "frog_native_engine/CanonicalNumericComplex.hpp"
 #include "frog_native_engine/CanonicalScalarNative.hpp"
+#include "frog_native_engine/CanonicalComposedMathNative.hpp"
 #include "frog_native_engine/CollectionAuthoringState.hpp"
 #include "frog_native_engine/CollectionBinding.hpp"
 #include "frog_native_engine/IndexedTunnelType.hpp"
@@ -54,6 +58,7 @@
 #include "frog_native_engine/ErrorFunctionsBinding.hpp"
 #include "frog_native_engine/ExponentialIntegralsBinding.hpp"
 #include "frog_native_engine/EllipticBinding.hpp"
+#include "frog_native_engine/EllipticParabolicBinding.hpp"
 #include "frog_native_engine/HypergeometricBinding.hpp"
 #include "frog_native_engine/FunctionPortIdentities.hpp"
 #include "frog_native_engine/CanonicalArrayNative.hpp"
@@ -314,6 +319,8 @@ struct Builder {
             if (declaredNumericArray) *declaredNumericArray = plainNumericArray(sourceType) && plainNumericArray(targetType);
             return true;
         };
+        if (isEllipticParabolicFunction(target.kind))
+            return acceptsPromotedInputs.template operator()<EllipticParabolicTypeEvidence>(resolveEllipticParabolicPort);
         if (isEllipticFunction(target.kind))
             return acceptsPromotedInputs.template operator()<EllipticTypeEvidence>(resolveEllipticPort);
         if (isHypergeometricFunction(target.kind))
@@ -651,6 +658,22 @@ struct Builder {
                     std::string why,at;
                     if(!canonicalNumericAggregateSignatureValid(n.kind,signature,&why,&at))
                         fail(n.kind==canonicalNumericExactAbsId?"IR_NUMERIC_EXACT_ABS_SIGNATURE":"IR_NUMERIC_CONVERSION_SIGNATURE",why,p+(at.empty()?"":"/"+at));
+                }
+                const auto *stream=pi_stream::findOperation(n.kind);
+                const auto *board=pi_board::findOperation(n.kind);
+                if(const auto *hardware=board?board:stream?stream:pi_gpio::findOperation(n.kind)) {
+                    const auto *code=board?"IR_PI_BOARD_SIGNATURE":stream?"IR_PI_STREAM_SIGNATURE":"IR_PI_GPIO_SIGNATURE";
+                    if(n.ports.size()!=hardware->ports.size())
+                        fail(code,"A Raspberry Pi operation requires every declared connector and no additional connectors.",p);
+                    for(const auto &actual:n.ports) {
+                        const auto *declared=hardware->findPort(actual.id,actual.input);
+                        if(!declared || actual.typeRef!=declared->type)
+                            fail(code,"A Raspberry Pi connector differs from its fixed identity, direction or type.",p+"/"+actual.id);
+                        const auto expected=binding::parseType(declared->type);
+                        const auto schema=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        if(!expected.valid() || !schema || !canonicalObjectReferenceFullTypeEqual(*schema,expected.type))
+                            fail(code,"A Raspberry Pi connector differs from its complete nominal type.",p+"/"+actual.id);
+                    }
                 }
                 if(n.kind==kNativeCallScalarOperationId) {
                     if(text(v.member("native_call_profile"),p)!=kNativeCallScalarProfile)
@@ -1137,6 +1160,109 @@ struct Builder {
             map(encodedId("map-node",sid),out.nodes.back().family=="structure"?"structure":"diagram_node",p,out.nodes.back().id);
         }
     }
+    // The editor and Source keep their declared types. Real64 providers
+    // require DBL at execution. Preserve the narrower result before fan-out
+    // so even a DBL consumer of a single-precision result sees the rounding.
+    std::set<std::string> roundedResults;
+    void adaptRealMathProviders() {
+        struct Adapter {
+            std::string source, type, schema, region, id;
+        };
+        std::map<std::tuple<std::string,std::string,bool>,Adapter> ports;
+        const auto narrow=[](const auto &t) {
+            return t=="i8" || t=="u8" || t=="i16" || t=="u16" ||
+                   t=="i32" || t=="u32" || t=="f32";
+        };
+        const auto dbl=binding::TypeRef::primitive("f64");
+        const auto wide=encode(canonicalObjectReferenceWriteType(dbl));
+        for(auto &n:out.nodes) {
+            if(n.family!="primitive" || !(n.kind.starts_with("frog.studio.math.trigonometric.") ||
+                n.kind.starts_with("frog.studio.math.hyperbolic.") || n.kind.starts_with("frog.studio.math.gating.")) ||
+                n.kind!=canonicalComposedMathMigrationIdentity(n.kind))continue;
+            if(!std::any_of(n.ports.begin(),n.ports.end(),[&](const auto &p){return p.input&&narrow(p.typeRef);} ))continue;
+            const auto &path=rawNodes.at(n.sourceNodeId).path;
+            std::vector<CanonicalComposedMathPort> actual;
+            for(const auto &p:n.ports) {
+                const auto type=canonicalObjectReferenceReadType(parse(p.fullTypeJson));
+                if(!type || !(narrow(p.typeRef)||p.typeRef=="f64"||p.typeRef=="i64"||p.typeRef=="u64") ||
+                   !binding::fullTypeEqual(*type,binding::TypeRef::primitive(p.typeRef)))
+                    fail("IR_MATH_PROVIDER_SCHEMA","The Real64 adapter requires plain scalar operands.",path);
+                actual.push_back({p.id,*type,p.input,true});
+            }
+            std::string why,at;
+            if(!canonicalComposedMathSignatureValid(n.kind,actual,&why,&at))
+                fail("IR_MATH_PROVIDER_SIGNATURE",why,path+"/"+at);
+            for(auto &p:n.ports) {
+                if(!narrow(p.typeRef))continue; // Retain provider I64/U64 promotion.
+                if(!p.input && p.typeRef!="f32")fail("IR_MATH_PROVIDER_RESULT","Unexpected output type.",path);
+                ports.emplace(std::make_tuple(n.id,p.id,p.input),Adapter{n.sourceNodeId,p.typeRef,p.fullTypeJson,n.regionId,{}});
+                p.typeRef="f64";p.fullTypeJson=wide;
+            }
+        }
+        if(ports.empty())return;
+        std::map<std::string,const RawEdge*> edgesById;
+        for(const auto &e:rawEdges)edgesById.emplace(text(e.raw->member("id"),e.path),&e);
+        const auto count=out.connections.size();
+        for(std::size_t i=0;i<count;++i)for(const bool input:{false,true}) {
+            const auto endpoint=input?out.connections[i].to:out.connections[i].from;
+            auto it=ports.find({endpoint.objectId,endpoint.portId,input});
+            if(it==ports.end())continue;
+            auto &a=it->second;
+            if(!a.id.empty()) {
+                if(input)fail("IR_MULTIPLE_DRIVERS","Multiple real operands on one input.",rawNodes.at(a.source).path);
+                out.connections[i].from={a.id,"result"};
+                continue;
+            }
+            const auto wire=out.connections[i].sourceEdgeId;
+            const auto &e=*edgesById.at(wire);
+            if(a.region!=e.region)fail("IR_MATH_PROVIDER_REGION","Conversion is outside its owning region.",e.path);
+            if(out.nodes.size()>=options.limits.maximumNodes || out.connections.size()>=options.limits.maximumEdges)
+                fail("IR_RESOURCE_LIMIT","Real64 adaptation exceeds the FIR budget.",e.path,true);
+            const auto key=std::string(input?"math-in":"math-out");
+            const auto edge=encodedId("edge-"+key,wire);
+            a.id=encodedId("node-"+key,wire);
+            if(a.id.size()>options.limits.maximumIrIdBytes||edge.size()>options.limits.maximumIrIdBytes)
+                fail("IR_RESOURCE_LIMIT","Real64 adaptation exceeds the FIR ID budget.",e.path,true);
+            const auto src=input?a.type:"f64", dst=input?"f64":a.type;
+            const auto s=binding::TypeRef::primitive(src), t=binding::TypeRef::primitive(dst);
+            std::vector<CanonicalNumericAggregatePort> signature{{"in",s,true,true},{"result",t,false,true}};
+            std::string why,at;
+            if(!canonicalNumericScalarCoercionSupported(s,t) ||
+               !canonicalNumericAggregateSignatureValid(canonicalNumericCoercionId,signature,&why,&at))
+                fail("IR_NUMERIC_COERCION_SIGNATURE","Unavailable Real64 adaptation. "+why,e.path);
+            CanonicalIrNode cast;
+            cast.id=a.id;cast.sourceNodeId=a.source;cast.regionId=a.region;
+            cast.family="primitive";cast.role="data";cast.kind=canonicalNumericCoercionId;
+            cast.valueType=dst;cast.fullTypeJson=input?wide:a.schema;
+            cast.ports={{"in",true,src,input?a.schema:wide},{"result",false,dst,cast.fullTypeJson}};
+            auto config=object();
+            config.object={{"profile",string(std::string(canonicalNumericCoercionProfile))},
+                {"source_edge_id",string(wire)},{"source_type",string(src)},{"target_type",string(dst)},
+                {input?"receiver_node_id":"producer_node_id",string(a.source)},
+                {input?"receiver_port_id":"producer_port_id",string(endpoint.portId)}};
+            cast.configurationJson=encode(config);
+            if(input) {
+                out.connections[i].to={a.id,"in"};
+                out.connections.push_back({edge,wire,{a.id,"result"},endpoint});
+            } else {
+                out.connections[i].from={a.id,"result"};
+                out.connections.push_back({edge,wire,endpoint,{a.id,"in"}});
+                roundedResults.insert(a.id);
+            }
+            map(encodedId("map-wire-"+key,wire),"diagram_edge",e.path,edge,"connection","support_only");
+            map(encodedId("map-"+key,wire),"diagram_edge",e.path,a.id,"support_object","support_only");
+            map(encodedId("map-op-"+key,wire),"diagram_node",rawNodes.at(a.source).path,a.id,"support_object","support_only");
+            if(!a.region.empty()) {
+                auto where=std::find_if(out.regions.begin(),out.regions.end(),[&](const auto &r){return r.id==a.region;});
+                if(where==out.regions.end())fail("IR_MATH_PROVIDER_REGION","Missing conversion region.",e.path);
+                where->memberNodeIds.push_back(a.id);
+            }
+            coercionOrigins.emplace(a.id,&e);
+            out.nodes.push_back(std::move(cast));
+        }
+        for(const auto &[key,a]:ports)if(std::get<2>(key)&&a.id.empty())
+            fail("IR_MATH_PROVIDER_DRIVER","A promoted operand requires a connected wire.",rawNodes.at(a.source).path);
+    }
     void edges() {
         std::set<std::pair<std::string,std::string>> drivers;
         for(const auto &e:rawEdges) {
@@ -1277,11 +1403,27 @@ struct Builder {
         // An explicit shift register is state, whereas a cycle wholly inside
         // a region remains invalid. Owner boundary projections are excluded.
         std::map<std::string,std::vector<std::string>> scopes;
-        for(const auto &n:out.nodes)scopes[n.regionId].push_back(n.id);
+        // The graph is frozen for this pass. Use the final IR identifiers,
+        // not nodeIndex (source IDs, without synthetic conversion nodes).
+        std::map<std::string_view,const CanonicalIrNode*> byId;
+        std::map<std::string_view,const CanonicalIrStructure*> sequences;
+        std::map<std::string_view,const std::string*> owners;
+        for(const auto &n:out.nodes) {
+            scopes[n.regionId].push_back(n.id);
+            byId.emplace(n.id,&n);
+        }
+        for(const auto &s:out.structures)if(s.kind=="sequence_structure")sequences.emplace(s.nodeId,&s);
+        for(const auto &r:out.regions)owners.emplace(r.id,&r.ownerNodeId);
+        const auto findNode=[&](std::string_view id)->const CanonicalIrNode* {
+            const auto found=byId.find(id);
+            return found==byId.end()?nullptr:found->second;
+        };
+        std::map<std::string_view,std::vector<std::size_t>> regionConnections;
+        bool indexed=false;
         for(const auto &[region,ids]:scopes) {
             const auto sequence=[&](const std::string &id)->const CanonicalIrStructure* {
-                const auto found=std::find_if(out.structures.begin(),out.structures.end(),[&](const auto &s){return s.nodeId==id&&s.kind=="sequence_structure";});
-                return found==out.structures.end()?nullptr:&*found;
+                const auto found=sequences.find(id);
+                return found==sequences.end()?nullptr:found->second;
             };
             const bool hasSequence=std::any_of(ids.begin(),ids.end(),[&](const auto &id){return sequence(id)!=nullptr;});
             if(hasSequence) {
@@ -1289,13 +1431,14 @@ struct Builder {
                 std::set<Activity> activities;
                 for(const auto &id:ids)if(const auto *s=sequence(id))for(const auto &frame:s->regionIds)activities.emplace(id,frame);else activities.emplace(id,std::string{});
                 const auto project=[&](const CanonicalIrEndpoint &endpoint,bool input)->std::optional<Activity> {
-                    auto id=endpoint.objectId;auto current=std::find_if(out.nodes.begin(),out.nodes.end(),[&](const auto &n){return n.id==id;});
+                    auto id=endpoint.objectId;auto current=findNode(id);
                     std::string childRegion;
-                    while(current!=out.nodes.end()&&current->regionId!=region&&!current->regionId.empty()) {
-                        childRegion=current->regionId;const auto owner=std::find_if(out.regions.begin(),out.regions.end(),[&](const auto &r){return r.id==childRegion;});
-                        if(owner==out.regions.end())return {};id=owner->ownerNodeId;current=std::find_if(out.nodes.begin(),out.nodes.end(),[&](const auto &n){return n.id==id;});
+                    while(current&&current->regionId!=region&&!current->regionId.empty()) {
+                        childRegion=current->regionId;const auto owner=owners.find(childRegion);
+                        if(owner==owners.end())return {};
+                        id=*owner->second;current=findNode(id);
                     }
-                    if(current==out.nodes.end()||current->regionId!=region)return {};
+                    if(!current||current->regionId!=region)return {};
                     if(const auto *s=sequence(id)) {
                         if(id!=endpoint.objectId)return Activity{id,childRegion};
                         const auto transfer=std::find_if(s->sequenceTransfers.begin(),s->sequenceTransfers.end(),[&](const auto &t){return input?t.inputPortId==endpoint.portId:t.outputPortId==endpoint.portId;});
@@ -1312,8 +1455,8 @@ struct Builder {
                 const auto dependency=[&](const Activity &a,const Activity &b){if(a!=b&&activities.contains(a)&&activities.contains(b)&&next[a].insert(b).second)++indegree[b];};
                 for(const auto &id:ids)if(const auto *s=sequence(id))for(std::size_t i=1;i<s->regionIds.size();++i)dependency({id,s->regionIds[i-1]},{id,s->regionIds[i]});
                 for(const auto &e:out.connections) {
-                    const auto target=std::find_if(out.nodes.begin(),out.nodes.end(),[&](const auto &n){return n.id==e.to.objectId;});
-                    if(target!=out.nodes.end()&&target->feedback&&(e.to.portId=="value"||e.to.portId=="enable"))continue;
+                    const auto *target=findNode(e.to.objectId);
+                    if(target&&target->feedback&&(e.to.portId=="value"||e.to.portId=="enable"))continue;
                     const auto a=project(e.from,false),b=project(e.to,true);if(a&&b)dependency(*a,*b);
                 }
                 std::deque<Activity> ready;for(const auto &[id,count]:indegree)if(!count)ready.push_back(id);std::size_t seen=0;
@@ -1323,13 +1466,21 @@ struct Builder {
             }
             std::map<std::string,unsigned> indegree;std::map<std::string,std::vector<std::string>> next;
             for(const auto &id:ids)indegree[id]=0;
-            for(const auto &e:out.connections)if(edgeRegions.at(e.sourceEdgeId)==region&&indegree.contains(e.from.objectId)) {
-                const auto target=std::find_if(out.nodes.begin(),out.nodes.end(),[&](const auto &n){return n.id==e.to.objectId;});
+            // Sequence scopes above still project all cross-region dependencies.
+            if(!indexed) {
+                for(std::size_t i=0;i<out.connections.size();++i)
+                    regionConnections[edgeRegions.at(out.connections[i].sourceEdgeId)].push_back(i);
+                indexed=true;
+            }
+            for(const auto i:regionConnections[region]) {
+                const auto &e=out.connections[i];
+                if(!indegree.contains(e.from.objectId))continue;
+                const auto *target=findNode(e.to.objectId);
                 // Only future-state writes cross the temporal boundary. An
                 // initializer is still required before the previous-state read.
-                if(target!=out.nodes.end()&&target->feedback&&(e.to.portId=="value"||e.to.portId=="enable"))continue;
+                if(target&&target->feedback&&(e.to.portId=="value"||e.to.portId=="enable"))continue;
                 auto targetId=e.to.objectId;
-                if(target!=out.nodes.end()&&target->feedback&&e.to.portId=="initial_value"&&target->feedback->initialization=="loop_entry"&&!indegree.contains(targetId))targetId=target->feedback->initializerLoopId;
+                if(target&&target->feedback&&e.to.portId=="initial_value"&&target->feedback->initialization=="loop_entry"&&!indegree.contains(targetId))targetId=target->feedback->initializerLoopId;
                 if(indegree.contains(targetId)){next[e.from.objectId].push_back(targetId);++indegree[targetId];}
             }
             std::deque<std::string> ready;for(const auto &[id,count]:indegree)if(!count)ready.push_back(id);std::size_t seen=0;
@@ -1674,7 +1825,7 @@ void Builder::write() {
         const RawEdge *supportEdge=coercion!=coercionOrigins.end()?coercion->second:
             errorBridge!=errorBridgeOrigins.end()?errorBridge->second.edge:nullptr;
         const bool support=supportEdge!=nullptr;
-        const bool sourceEndpoint=errorBridge!=errorBridgeOrigins.end()&&errorBridge->second.sourceEndpoint;
+        const bool sourceEndpoint=roundedResults.contains(n.id)||(errorBridge!=errorBridgeOrigins.end()&&errorBridge->second.sourceEndpoint);
         classification.object={{"primary_or_support",string(support?"support":"primary")},{"profile_id",string(std::string(composedSourceProfile))}};
         attributes.object={{"source_node_id",string(n.sourceNodeId)},{"region_id",string(n.regionId)},{"value_type",string(n.valueType)},{"authored_type",string(n.authoredKind)}};
         if(support)attributes.object["source_edge_id"]=*supportEdge->raw->member("id");
@@ -1709,6 +1860,18 @@ void Builder::write() {
             // actual visit of this node in its execution data-space.
             attributes.object["effect"]=string("runtime_instance_state");
             attributes.object["state_access"]=string("read_consume");
+        }
+        if(pi_gpio::findOperation(n.kind)) {
+            attributes.object["effect"]=string("external_hardware_io");
+            attributes.object["state_access"]=string("gpio_resource_operation");
+        }
+        if(pi_board::findOperation(n.kind)) {
+            attributes.object["effect"]=string("external_hardware_io");
+            attributes.object["state_access"]=string("board_telemetry_read");
+        }
+        if(pi_stream::findOperation(n.kind)) {
+            attributes.object["effect"]=string("external_hardware_io");
+            attributes.object["state_access"]=string("stream_task_operation");
         }
         if(isEventFunction(n.kind)) {
             attributes.object["effect"]=string("runtime_synchronization");
@@ -1755,7 +1918,14 @@ void Builder::write() {
             attributes.object["feedback"]=std::move(feedback);
         }
         for(const auto &p:n.ports) {auto v=object(),metadata=object();
-            const auto originalPort=support?text(supportEdge->raw->member(sourceEndpoint?"from":"to")->member("port"),supportEdge->path):p.id.substr(0,p.id.find('@'));
+            auto originalPort=support?text(supportEdge->raw->member(sourceEndpoint?"from":"to")->member("port"),supportEdge->path):p.id.substr(0,p.id.find('@'));
+            // A legacy connector keeps its authored identity for source-level Highlight.
+            if(!support&&!p.input) {
+                if((n.authoredKind=="frog.studio.cluster.build"||n.authoredKind=="cluster.build")&&originalPort=="result")
+                    originalPort="cluster";
+                if((n.authoredKind=="frog.studio.cluster.properties"||n.authoredKind=="cluster.properties")&&originalPort=="element1")
+                    originalPort="value";
+            }
             metadata.object={{"source_node_id",string(n.sourceNodeId)},{"source_port_id",string(originalPort)}};
             if(support)metadata.object["source_edge_id"]=*supportEdge->raw->member("id");
             v.object={{"id",string(p.id)},{"direction",string(p.input?"in":"out")},{"type_ref",string(p.typeRef)},{"studio_type_schema",parse(p.fullTypeJson)},{"metadata",std::move(metadata)}};ports.array.push_back(std::move(v));}
@@ -1827,7 +1997,7 @@ std::optional<Draft> buildComposed(const FrogSourceDocument &s,std::string_view 
         if(!composed(s)||s.envelopeStatus()!=FrogSourceEnvelopeStatus::Recognized||!s.diagnostics().empty())fail("IR_COMPOSED_SOURCE","A recognized internally consistent composed Source is required.","/");
         Builder b{s,options};b.out.documentId=documentId;b.out.unitId="unit:main";b.out.hash="sha256:"+hashing::sha256Hex(s.originalUtf8());
         {const CanonicalFrontendPhaseScope semantic(options.metrics,CanonicalFrontendPhase::Semantics);
-            b.declarations();b.index(objectAt(s.section("diagram"),"/diagram"),"/diagram");b.nodes();b.edges();b.validateFileConfigurations();b.structures();b.validateScopes();}
+            b.declarations();b.index(objectAt(s.section("diagram"),"/diagram"),"/diagram");b.nodes();b.edges();b.adaptRealMathProviders();b.validateFileConfigurations();b.structures();b.validateScopes();}
         {const CanonicalFrontendPhaseScope construction(options.metrics,CanonicalFrontendPhase::FirConstruction);b.write();}
         return std::move(b.out);
     } catch(const Failure &f){if(diagnostics)diagnostics->push_back(f.diagnostic);return {};}

@@ -1,14 +1,27 @@
-# Number To Decimal String
+# Number To Decimal String — String
+
+[Open the diagram](number_to_decimal_string.frog)
 
 With value = 3, width = 2, Run displays result = " 3".
 
-With value = 3, width = 2, Run displays result = " 3".
+## Try it
 
-With value = 3, width = 2, Run displays result = " 3".
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (string) = " 3"
+## Saved controls and constants
 
+- `` input-value `` (`` i32 ``) = `` 3 ``
+- `` input-width `` (`` i32 ``) = `` 2 ``
 
-[Open the actual FROG document](number_to_decimal_string.frog).
+## What to check
+
+- `` result `` (`` string ``) = `` " 3" ``  
+  Exact match
+
+## Reference
+
+- Example `` string.conversion.number_to_decimal_string.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.conversion.number_to_decimal_string ``

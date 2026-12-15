@@ -1,15 +1,30 @@
 # Lin. Evaluation
 
-With x = [-1, 0, 4], a = 2, b = -3, Run displays result = [-5, -3, 5], error = 0.
+[Open the diagram](linear_evaluate.frog)
 
 With x = [-1, 0, 4], a = 2, b = -3, Run displays result = [-5, -3, 5], error = 0.
 
-With x = [-1, 0, 4], a = 2, b = -3, Run displays result = [-5, -3, 5], error = 0.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (array<f64>) = [-5,-3,5]
-error (i32) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](linear_evaluate.frog).
+- `` input-x `` (`` f64 ``) = `` {"shape":[3],"values":["-1","0","4"]} ``
+- `` input-a `` (`` f64 ``) = `` 2 ``
+- `` input-b `` (`` f64 ``) = `` -3 ``
+
+## What to check
+
+- `` result `` (`` array<f64> ``) = `` [-5,-3,5] ``  
+  Exact match
+- `` error `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` math.polynomial.linear_evaluate.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.polynomial.linear_evaluate ``

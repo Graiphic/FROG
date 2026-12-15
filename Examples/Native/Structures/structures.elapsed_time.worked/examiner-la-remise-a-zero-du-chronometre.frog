@@ -1,17 +1,25 @@
 {
   "format": "frog.document.draft",
   "draft_revision": 3,
-  "storage": {"version": 1, "array_mode": "automatic"},
+  "storage": {
+    "version": 1,
+    "array_mode": "automatic"
+  },
   "language": "FROG",
-  "title": "Examiner la remise à zéro du chronomètre",
+  "title": "Reset an elapsed time check",
   "metadata": {
-    "name": "Examiner la remise à zéro du chronomètre",
+    "name": "Reset an elapsed time check",
     "name_source": "document",
-    "description": "Réinitialiser le chronomètre avec une cible de dix secondes. Le seuil ne doit pas être atteint à l’initialisation.\n\nRéinitialiser le chronomètre avec une cible de dix secondes. Le seuil ne doit pas être atteint à l’initialisation.\n\nMode: execution. Profile: studio-draft. Capability: studio.native.composed@1.\nExpected:\ntime_has_elapsed (bool) = false\n",
+    "description": "Reset the timer with a ten-second target. The target should still be pending.\nRun the example with the saved inputs.\nCheck Target met = false",
     "author": "",
     "automatic_versioning": false,
     "program_version": "0.0.0.0",
-    "tags": ["typed", "deterministic", "structures", "example"],
+    "tags": [
+      "typed",
+      "deterministic",
+      "structures",
+      "example"
+    ],
     "documentation_uri": ""
   },
   "host": {
@@ -57,7 +65,7 @@
         "classId": "frog.widgets.boolean_indicator",
         "role": "indicator",
         "valueType": "bool",
-        "label": "Seuil atteint",
+        "label": "Target met",
         "bounds": {
           "x": 32,
           "y": 40,
@@ -89,8 +97,8 @@
   "diagram": {
     "zoom_percent": 100,
     "viewport_origin": {
-      "x": 60,
-      "y": -40
+      "x": -70,
+      "y": 12
     },
     "nodes": [
       {
@@ -155,11 +163,12 @@
         "locked": false,
         "group": "",
         "layout": {
-          "x": 80,
-          "y": 175,
-          "width": 120,
-          "height": 32
-        }
+          "x": 124.0,
+          "y": 182.5,
+          "width": 32,
+          "height": 25
+        },
+        "constant_text_bounds_automatic": false
       },
       {
         "id": "input-reset",
@@ -232,7 +241,7 @@
         "id": "example-explanation",
         "kind": "comment",
         "comment_auto_size": false,
-        "text": "Examiner la remise à zéro du chronomètre\nRéinitialiser le chronomètre avec une cible de dix secondes. Le seuil ne doit pas être atteint à l’initialisation.\nEntrées -> opération -> indicateurs. Résultat attendu : time_has_elapsed (bool) = false\n",
+        "text": "Reset an elapsed time check\nReset the timer with a ten-second target.\nCheck Target met = false",
         "vertical_arrangement": "none",
         "font": {
           "family": "",
@@ -246,9 +255,9 @@
         "group": "",
         "layout": {
           "x": 80,
-          "y": -20,
-          "width": 780,
-          "height": 140
+          "y": 30,
+          "width": 441,
+          "height": 90
         }
       }
     ],

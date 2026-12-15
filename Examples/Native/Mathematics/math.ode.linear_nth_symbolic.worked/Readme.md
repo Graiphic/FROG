@@ -1,15 +1,29 @@
-# Trouver l’expression d’une décroissance exponentielle
+# Solve an exponential decay symbolically
 
-Examiner la solution symbolique de la décroissance de valeur initiale 1.
+[Open the diagram](trouver-l-expression-d-une-decroissance-exponentielle.frog)
 
-Examiner la solution symbolique de la décroissance de valeur initiale 1.
+Inspect the expression for a decay starting at 1.
 
-Examiner la solution symbolique de la décroissance de valeur initiale 1.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-formula (string) = "(1)*exp((-1)*t)"
-error (i32) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](trouver-l-expression-d-une-decroissance-exponentielle.frog).
+- `` input-coefficients `` (`` f64 ``) = `` {"shape":[1],"values":["1"]} ``
+- `` input-initial_values `` (`` f64 ``) = `` {"shape":[1],"values":["1"]} ``
+
+## What to check
+
+- `` Solution `` [`` formula ``] (`` string ``) = `` "(1)*exp((-1)*t)" ``  
+  Exact match
+- `` Diagnostic code `` [`` error ``] (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` math.ode.linear_nth_symbolic.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.ode.linear_nth_symbolic ``

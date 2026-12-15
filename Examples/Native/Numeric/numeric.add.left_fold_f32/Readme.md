@@ -1,16 +1,28 @@
 # Add — left fold f32
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+[Open the diagram](main.frog)
 
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : a (f32) = 16777216; b (f32) = 1; input_3 (f32) = -16777216.
-Résultats attendus : result (f32) = 0.
+After conversion to the result type, add the inputs in their wired order.
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: explicit private Simulation; not a compiled-native claim.
-Expected:
-output-result (f32) = 0
+Run the example with the simulation runner.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-a `` (`` f32 ``) = `` 16777216.0 ``
+- `` input-b `` (`` f32 ``) = `` 1 ``
+- `` input-input_3 `` (`` f32 ``) = `` -16777216.0 ``
+
+## What to check
+
+- `` output-result `` (`` f32 ``) = `` 0 ``  
+  Matching ieee bits
+
+## Reference
+
+- Example `` numeric.add.left_fold_f32 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` simulation ``
+- Palette `` numeric.add ``

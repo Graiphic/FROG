@@ -1,16 +1,26 @@
 # Natural Logarithm — real identity
 
-Computes the natural logarithm of x.
-
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : x (f64) = 1.
-Résultats attendus : result (f64) = 0.
+[Open the diagram](main.frog)
 
 Computes the natural logarithm of x.
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-result (f64) = 0
+## Try it
 
+Run the example with the saved inputs.
 
-[Open the actual FROG document](main.frog).
+## Saved controls and constants
+
+- `` input-x `` (`` f64 ``) = `` 1 ``
+
+## What to check
+
+- `` output-result `` (`` f64 ``) = `` 0 ``  
+  Absolute tolerance 2e-14, relative tolerance 2e-14
+
+## Reference
+
+- Example `` math.exponential.natural_logarithm.real_identity ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.exponential.natural_logarithm ``

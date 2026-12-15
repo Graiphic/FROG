@@ -1,24 +1,54 @@
-# Queue : capacité, Preview, perte contrôlée et Flush
+# Preview and flush a bounded queue
 
-Queue : capacité, Preview, perte contrôlée et Flush
+[Open the diagram](main.frog)
 
-Une Queue<f64> de capacité 2 reçoit 10 puis 20. Preview lit 10 sans l'enlever : Status retourne toujours [10,20] et count=2. Lossy Enqueue de 30 évince exactement 10 ; Flush retourne [20,30]. Dequeue avec timeout=0 constate ensuite une file vide, sans créer de valeur. Release ferme le handle et retourne un tableau restant vide.
+Preview 10 without consuming it. Check which item a lossy enqueue displaces.
 
-Queue : capacité, Preview, perte contrôlée et Flush
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-preview (f64) = 10
-count (i32) = 2
-capacity (i32) = 2
-before (array<f64>) = [10,20]
-overflow (bool) = true
-evicted (f64) = 10
-flushed (array<f64>) = [20,30]
-empty_timeout (bool) = true
-remaining (array<f64>) = []
-error_status (bool) = false
-error_code (i32) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` capacity `` (`` i32 ``) = `` 2 ``
+- `` enqueue1-value `` (`` f64 ``) = `` 10 ``
+- `` enqueue1-timeout `` (`` i32 ``) = `` 0 ``
+- `` enqueue2-value `` (`` f64 ``) = `` 20 ``
+- `` enqueue2-timeout `` (`` i32 ``) = `` 0 ``
+- `` preview-timeout `` (`` i32 ``) = `` 0 ``
+- `` return-elements `` (`` bool ``) = `` true ``
+- `` thirty `` (`` f64 ``) = `` 30 ``
+- `` empty-timeout `` (`` i32 ``) = `` 0 ``
+
+## What to check
+
+- `` preview `` (`` f64 ``) = `` 10 ``  
+  Exact match
+- `` count `` (`` i32 ``) = `` 2 ``  
+  Exact match
+- `` capacity `` (`` i32 ``) = `` 2 ``  
+  Exact match
+- `` before `` (`` array<f64> ``) = `` [10,20] ``  
+  Exact match
+- `` overflow `` (`` bool ``) = `` true ``  
+  Exact match
+- `` evicted `` (`` f64 ``) = `` 10 ``  
+  Exact match
+- `` flushed `` (`` array<f64> ``) = `` [20,30] ``  
+  Exact match
+- `` empty_timeout `` (`` bool ``) = `` true ``  
+  Exact match
+- `` remaining `` (`` array<f64> ``) = `` [] ``  
+  Exact match
+- `` error_status `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` sync.queue.bounded_preview_lossy_flush ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` synchronization.queue.obtain ``, `` synchronization.queue.enqueue ``, `` synchronization.queue.preview ``, `` synchronization.queue.status ``, `` synchronization.queue.lossy_enqueue ``, `` synchronization.queue.flush ``, `` synchronization.queue.dequeue ``, `` synchronization.queue.release ``

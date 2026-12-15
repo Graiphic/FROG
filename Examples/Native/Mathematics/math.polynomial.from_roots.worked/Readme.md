@@ -1,15 +1,28 @@
 # Create Poly
 
-With roots = [1, 1, -2], Run displays result = [2, -3, 0, 1], error = 0.
+[Open the diagram](from_roots.frog)
 
 With roots = [1, 1, -2], Run displays result = [2, -3, 0, 1], error = 0.
 
-With roots = [1, 1, -2], Run displays result = [2, -3, 0, 1], error = 0.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (array<f64>) = [2,-3,0,1]
-error (i32) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](from_roots.frog).
+- `` input-roots `` (`` f64 ``) = `` {"shape":[3],"values":["1","1","-2"]} ``
+
+## What to check
+
+- `` result `` (`` array<f64> ``) = `` [2,-3,0,1] ``  
+  Exact match
+- `` error `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` math.polynomial.from_roots.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.polynomial.from_roots ``

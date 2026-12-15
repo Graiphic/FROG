@@ -23,9 +23,11 @@
             } else if (id == "comparison.empty_string_or_path") {
                 accepted = named(type.name, {"string", "path", "variant"});
             } else if (id == "comparison.not_a_number_path_refnum") {
-                // Refnums have no type in the current Studio binding algebra.
-                // They must not silently become integers or numeric placeholders.
-                accepted = type.numeric() || type.name == "path";
+                // The authored opaque Refnum and its physical null-only view
+                // remain separate from both numeric zero and Not A Path.
+                accepted = type.numeric() || type.name == "path" ||
+                    fullTypeEqual(type, TypeRef::primitive("refnum")) ||
+                    fullTypeEqual(type, TypeRef::reference("frog.refnum"));
             } else {
                 accepted = (equalityZero ? type.numeric() : realNumber(type)) ||
                     type.name == "timestamp";

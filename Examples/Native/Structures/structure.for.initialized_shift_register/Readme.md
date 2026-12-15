@@ -1,14 +1,27 @@
-# For : un registre initialisé accumule quatre incréments
+# Accumulate four increments
 
-For : un registre initialisé accumule quatre incréments
+[Open the diagram](main.frog)
 
-Le registre précédent reçoit 10. Quatre itérations exécutent Increment ; la sortie finale vaut 14. La paire conserve une identité stable et ses faces ne sont pas remplacées par un fil combinatoire cyclique.
+Each iteration adds one to the value in the shift register.
 
-For : un registre initialisé accumule quatre incréments
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-result (i64) = 14
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` initial `` (`` i64 ``) = `` 10 ``
+- `` count `` (`` i64 ``) = `` 4 ``
+
+## What to check
+
+- `` result `` (`` i64 ``) = `` 14 ``  
+  Exact match
+
+## Reference
+
+- Example `` structure.for.initialized_shift_register ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` structures.for_loop ``, `` numeric.increment ``

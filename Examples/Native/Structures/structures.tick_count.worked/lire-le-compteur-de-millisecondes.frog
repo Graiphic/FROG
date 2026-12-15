@@ -1,17 +1,24 @@
 {
   "format": "frog.document.draft",
   "draft_revision": 3,
-  "storage": {"version": 1, "array_mode": "automatic"},
+  "storage": {
+    "version": 1,
+    "array_mode": "automatic"
+  },
   "language": "FROG",
-  "title": "Édition uniquement — Lire le compteur de millisecondes",
+  "title": "Edit only — Read the millisecond counter",
   "metadata": {
-    "name": "Édition uniquement — Lire le compteur de millisecondes",
+    "name": "Edit only — Read the millisecond counter",
     "name_source": "document",
-    "description": "Le compteur U32 dépend de la session. Suivre sa valeur jusqu’à l’indicateur. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.",
+    "description": "Follow the session-dependent unsigned count to the indicator.\nEdit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.",
     "author": "",
     "automatic_versioning": false,
     "program_version": "0.0.0.0",
-    "tags": ["editor-only", "synthetic-data", "example"],
+    "tags": [
+      "editor-only",
+      "synthetic-data",
+      "example"
+    ],
     "documentation_uri": ""
   },
   "host": {
@@ -57,7 +64,7 @@
         "classId": "frog.widgets.numeric_indicator",
         "role": "indicator",
         "valueType": "u32",
-        "label": "Nombre",
+        "label": "Count",
         "bounds": {
           "x": 32,
           "y": 40,
@@ -90,8 +97,8 @@
   "diagram": {
     "zoom_percent": 100,
     "viewport_origin": {
-      "x": 340,
-      "y": -40
+      "x": 210,
+      "y": 12
     },
     "nodes": [
       {
@@ -154,7 +161,7 @@
         "group": "",
         "layout": {
           "x": 700,
-          "y": 160,
+          "y": 189.125,
           "width": 66.3,
           "height": 29.75
         }
@@ -163,7 +170,7 @@
         "id": "example-explanation",
         "kind": "comment",
         "comment_auto_size": false,
-        "text": "Édition uniquement — Lire le compteur de millisecondes\nLe compteur U32 dépend de la session. Suivre sa valeur jusqu’à l’indicateur.",
+        "text": "Edit only — Read the millisecond counter\nFollow the session-dependent unsigned count to the indicator.\nCheck the wiring after saving and reopening a copy.",
         "vertical_arrangement": "none",
         "font": {
           "family": "",
@@ -177,9 +184,9 @@
         "group": "",
         "layout": {
           "x": 360,
-          "y": -20,
-          "width": 780,
-          "height": 140
+          "y": 30,
+          "width": 643,
+          "height": 90
         }
       }
     ],

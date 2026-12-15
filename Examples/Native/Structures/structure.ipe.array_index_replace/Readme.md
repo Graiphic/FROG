@@ -1,15 +1,30 @@
-# In Place : indexer et remplacer un élément du tableau
+# Replace an array element in place
 
-In Place : indexer et remplacer un élément du tableau
+[Open the diagram](main.frog)
 
-L'index 1 lit 20 dans [10,20,30]. Le corps ajoute 1 et écrit 21 sur la face de remplacement. Le résultat est [10,21,30] tandis que la branche source conserve [10,20,30]. La structure ne sert pas de sémaphore et ne promet pas un verrou global.
+Find the selected index and compare it with the same position in the result.
 
-In Place : indexer et remplacer un élément du tableau
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-result (array<f64>) = [10,21,30]
-original (array<f64>) = [10,20,30]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` source `` (`` f64 ``) = `` {"shape":[3],"values":["10","20","30"]} ``
+- `` index `` (`` i32 ``) = `` 1 ``
+- `` one `` (`` f64 ``) = `` 1 ``
+
+## What to check
+
+- `` result `` (`` array<f64> ``) = `` [10,21,30] ``  
+  Exact match
+- `` original `` (`` array<f64> ``) = `` [10,20,30] ``  
+  Exact match
+
+## Reference
+
+- Example `` structure.ipe.array_index_replace ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` structures.in_place_element_structure ``, `` numeric.add ``

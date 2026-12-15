@@ -1,14 +1,26 @@
 # Dropdown String Constant
 
-Select Manual in the dropdown and Run in Simulation to read its length (6). Select Auto and Run again to read 4.
+[Open the diagram](dropdown_constant.frog)
 
-Select Manual in the dropdown and Run in Simulation to read its length (6). Select Auto and Run again to read 4.
+Manual has six characters. Auto has four. The saved selection is Manual.
 
-Select Manual in the dropdown and Run in Simulation to read its length (6). Select Auto and Run again to read 4.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.private-simulation.aggregate-text@1.
-Expected:
-result (i32) = 6
+Studio 0.0.11.150 requires recovery to preview this dropdown. The example runner verifies the saved selection in simulation.
 
+## Saved controls and constants
 
-[Open the actual FROG document](dropdown_constant.frog).
+- `` operation `` (`` string ``) = `` "Manual" ``
+
+## What to check
+
+- `` result `` (`` i32 ``) = `` 6 ``  
+  Exact match
+
+## Reference
+
+- Example `` string.dropdown_constant.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` simulation ``
+- Palette `` string.dropdown_constant ``, `` string.length ``

@@ -1,13 +1,25 @@
-# Stacked Sequence : ne pas publier avant la dernière frame
+# Stop test — Wait for the last stacked frame
 
-Stacked Sequence : ne pas publier avant la dernière frame
+[Open the diagram](main.frog)
 
-La première frame calcule 7, mais cette sortie extérieure reste privée pendant l'attente infinie de la dernière frame. Stop doit retirer l'attente sans publier de résultat prématuré. Un nouveau lancement possède une nouvelle attente.
+Press Stop during the wait. The unfinished sequence must withhold its output.
 
-Stacked Sequence : ne pas publier avant la dernière frame
+## Try it
 
-Mode: expected-abort. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
+Start Run on a copy, wait for the pending operation and press Stop. Check that execution ends cleanly.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` seven `` (`` i64 ``) = `` 7 ``
+
+## What to check
+
+The wait ends when you press Stop. No further work should remain active.
+
+## Reference
+
+- Example `` structure.sequence.native.stacked_wait_abort ``
+- Profile `` studio-draft ``
+- Mode `` expected-abort ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` structures.sequence_structure ``, `` synchronization.occurrences.generate ``, `` synchronization.occurrences.wait ``

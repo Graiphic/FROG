@@ -1,14 +1,29 @@
-# Lire les métadonnées de type et de créateur
+# Read file type and creator
 
-Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic. Avec un fichier .log, le profil Windows renvoie LVDL et LBVW.
+[Open the diagram](lire-les-metadonnees-de-type-et-de-createur.frog)
 
-Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic. Avec un fichier .log, le profil Windows renvoie LVDL et LBVW.
+For a .log file on Windows, check the LVDL and LBVW codes.
 
-Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic. Avec un fichier .log, le profil Windows renvoie LVDL et LBVW.
+## Try it
 
-Mode: interactive. Profile: studio-draft. Capability: studio.private-simulation.aggregate-text@1.
-Expected:
-error_out (cluster<"status":bool,"code":i32,"source":string>) = {"code":0,"source":"","status":false}
+Use absolute paths and disposable data in a writable practice folder. Run a copy in Studio. Inspect the file and error output.
 
+## Saved controls and constants
 
-[Open the actual FROG document](lire-les-metadonnees-de-type-et-de-createur.frog).
+- `` Working path `` (`` path ``) = `` "" ``
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+
+## What to check
+
+- `` error out `` [`` error_out ``] (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"code":0,"source":"","status":false} ``  
+  Exact match
+
+Values depending on the selected file or drive can vary. Use the specified fixture for a repeatable comparison.
+
+## Reference
+
+- Example `` file.get_type_creator.worked ``
+- Profile `` studio-draft ``
+- Mode `` interactive ``
+- Backends `` simulation ``
+- Palette `` file.get_type_creator ``

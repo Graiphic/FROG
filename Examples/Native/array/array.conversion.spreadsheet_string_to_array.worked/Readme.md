@@ -1,14 +1,29 @@
-# Spreadsheet String To Array
+# Spreadsheet String To Array — Array
+
+[Open the diagram](spreadsheet_string_to_array.frog)
 
 Parse two lines of semicolon-separated decimal numbers into a 2 by 2 matrix.
 
-Parse two lines of semicolon-separated decimal numbers into a 2 by 2 matrix.
+## Try it
 
-Parse two lines of semicolon-separated decimal numbers into a 2 by 2 matrix.
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-array (array<f64,rank=2>) = {"elements":[1,2,3,4],"shape":[2,2]}
+## Saved controls and constants
 
+- `` input-string `` (`` string ``) = `` "1;2\n3;4" ``
+- `` input-format `` (`` string ``) = `` "%f" ``
+- `` input-delimiter `` (`` string ``) = `` ";" ``
+- `` input-array_type `` (`` f64 ``) = `` {"shape":[1,1],"values":["0"]} ``
 
-[Open the actual FROG document](spreadsheet_string_to_array.frog).
+## What to check
+
+- `` array `` (`` array<f64,rank=2> ``) = `` {"elements":[1,2,3,4],"shape":[2,2]} ``  
+  Exact match
+
+## Reference
+
+- Example `` array.conversion.spreadsheet_string_to_array.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` array.conversion.spreadsheet_string_to_array ``

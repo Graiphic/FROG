@@ -1,15 +1,29 @@
 # Correlation Coefficient (Kendall Tau)
 
-With x = [1, 2, 3], y = [4, 8, 12], Run displays r = 1, r_squared = 1.
+[Open the diagram](kendall.frog)
 
 With x = [1, 2, 3], y = [4, 8, 12], Run displays r = 1, r_squared = 1.
 
-With x = [1, 2, 3], y = [4, 8, 12], Run displays r = 1, r_squared = 1.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-r (f64) = 1
-r_squared (f64) = 1
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](kendall.frog).
+- `` input-x `` (`` f64 ``) = `` {"shape":[3],"values":["1","2","3"]} ``
+- `` input-y `` (`` f64 ``) = `` {"shape":[3],"values":["4","8","12"]} ``
+
+## What to check
+
+- `` r `` (`` f64 ``) = `` 1 ``  
+  Exact match
+- `` r_squared `` (`` f64 ``) = `` 1 ``  
+  Exact match
+
+## Reference
+
+- Example `` math.statistics.kendall.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.statistics.kendall ``

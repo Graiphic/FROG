@@ -1,7 +1,29 @@
-# Édition uniquement — Ajuster trois mesures · paramètres
+# Edit only — Fit two line parameters
 
-Les couples (0,1), (1,3) et (2,5) suivent le modèle a + bx. Le terminal de référence attend un modèle appelable compatible.
+[Open the diagram](ajuster-trois-mesures-parametres.frog)
 
-Les couples (0,1), (1,3) et (2,5) suivent le modèle a + bx. Le terminal de référence attend un modèle appelable compatible. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.
+Use the three points to identify the intercept and slope of a + bx.
 
-[Open the actual FROG document](ajuster-trois-mesures-parametres.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## Saved controls and constants
+
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` input-x `` (`` f64 ``) = `` {"shape":[3],"values":["0","1","2"]} ``
+- `` input-y `` (`` f64 ``) = `` {"shape":[3],"values":["1","3","5"]} ``
+- `` input-weight `` (`` f64 ``) = `` {"shape":[3],"values":["1","1","1"]} ``
+- `` input-initial_parameters `` (`` f64 ``) = `` {"shape":[2],"values":["0","1"]} ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` math.fitting.nonlinear_curve_fit.worked ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` math.fitting.nonlinear_curve_fit ``

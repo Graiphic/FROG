@@ -1,14 +1,27 @@
-# Présenter un DBL à l’inspection de référence matérielle
+# Inspect a double as a hardware reference
 
-Examiner la donnée typée et son diagnostic.
+[Open the diagram](reference-materielle.frog)
 
-Examiner la donnée typée et son diagnostic.
+Compare the given numeric type with the required hardware reference.
 
-Examiner la donnée typée et son diagnostic.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-error_out (cluster<"status":bool,"code":i32,"source":string>) = {"code":678210,"source":"Hardware reference information requires an actual declared hardware-tag type/provider; no tag data is fabricated from a String or ordinary reference.","status":true}
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](reference-materielle.frog).
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` input-variant `` (`` f64 ``) = `` 12.5 ``
+
+## What to check
+
+- `` error out `` [`` error_out ``] (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"code":678210,"source":"Hardware reference information requires an actual declared hardware-tag type/provider; no tag data is fabricated from a String or ordinary reference.","status":true} ``  
+  Exact match
+
+## Reference
+
+- Example `` variant.data_type_analysis.get_hardware_reference_info.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` variant.data_type_analysis.get_hardware_reference_info ``, `` variant.to_variant ``

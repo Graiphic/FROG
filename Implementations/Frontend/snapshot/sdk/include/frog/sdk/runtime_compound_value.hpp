@@ -377,6 +377,70 @@ inline const RuntimeIpeValue *runtimeMap(const RuntimeValue &v)noexcept{const au
 inline const RuntimeIpeValue *runtimeSet(const RuntimeValue &v)noexcept{const auto *p=runtimeIpeValue(v);return p&&p->kind()==RuntimeIpeValue::Kind::Set?p:nullptr;}
 inline const RuntimeIpeValue *runtimeTimestamp(const RuntimeValue &v)noexcept{const auto *p=runtimeIpeValue(v);return p&&p->kind()==RuntimeIpeValue::Kind::Timestamp?p:nullptr;}
 
+inline constexpr std::uint32_t kRuntimeMatrixMaximumDimension = 65'536;
+inline constexpr std::size_t kRuntimeMatrixMaximumElements = 65'536;
+
+enum class RuntimeMatrixFailure { None, ArrayType, Owner, DimensionLimit, ElementLimit, NonFinite };
+struct RuntimeMatrixCreateResult;
+[[nodiscard]] inline RuntimeMatrixCreateResult makeRuntimeMatrixFromArray(
+    const RuntimeValue &value, const RuntimeValueOwner &owner);
+
+// A local Matrix has its own runtime type. Its checked conversion tokens can
+// share the immutable DBL Array storage without losing either axis or copying
+// cells. The Array factories preserve every published prefix on later edits.
+class RuntimeMatrix final : public CompoundRuntimeValue {
+public:
+    std::string_view canonicalType() const noexcept override { return "matrix<f64>"; }
+    bool isReference() const noexcept override { return false; }
+    bool valid() const noexcept override { return true; }
+    bool validForOwner(const RuntimeValueOwner &owner) const noexcept override {
+        return backing_->owner() == owner;
+    }
+    std::span<const RuntimeNamedField> fields() const noexcept override { return {}; }
+    std::span<const std::uint32_t> shape() const noexcept { return backing_->shape(); }
+    std::span<const double> elements() const noexcept { return backing_->f64Elements(); }
+    [[nodiscard]] RuntimeValue toArray() const { return std::shared_ptr<const CompoundRuntimeValue>{backing_}; }
+    std::size_t storageBudgetBytes() const noexcept { return backing_->arrayStorageBudgetBytes(); }
+    std::shared_ptr<const void> arrayStorageLease() const noexcept { return backing_->arrayStorageLease(); }
+
+private:
+    friend RuntimeMatrixCreateResult makeRuntimeMatrixFromArray(const RuntimeValue &, const RuntimeValueOwner &);
+    explicit RuntimeMatrix(std::shared_ptr<const RuntimeIpeValue> backing) noexcept
+        : backing_(std::move(backing)) {}
+    const std::shared_ptr<const RuntimeIpeValue> backing_;
+};
+
+struct RuntimeMatrixCreateResult {
+    std::optional<RuntimeValue> value;
+    RuntimeMatrixFailure failure = RuntimeMatrixFailure::None;
+};
+
+[[nodiscard]] inline const RuntimeMatrix *runtimeMatrix(const RuntimeValue &value) noexcept {
+    const auto *carrier = std::get_if<std::shared_ptr<const CompoundRuntimeValue>>(&value);
+    return carrier ? dynamic_cast<const RuntimeMatrix *>(carrier->get()) : nullptr;
+}
+
+[[nodiscard]] inline RuntimeMatrixCreateResult makeRuntimeMatrixFromArray(
+    const RuntimeValue &value, const RuntimeValueOwner &owner) {
+    const auto *array = runtimeArray(value);
+    const auto arrayType = valueTypeFromCanonicalName("array<f64,rank=2>");
+    if (!array || !array->packedF64() || !array->sealedArrayFor(arrayType, nullptr))
+        return {{}, RuntimeMatrixFailure::ArrayType};
+    if (array->owner() != owner)
+        return {{}, RuntimeMatrixFailure::Owner};
+    const auto shape = array->shape();
+    if (shape[0] > kRuntimeMatrixMaximumDimension || shape[1] > kRuntimeMatrixMaximumDimension)
+        return {{}, RuntimeMatrixFailure::DimensionLimit};
+    if (array->elementCount() > kRuntimeMatrixMaximumElements)
+        return {{}, RuntimeMatrixFailure::ElementLimit};
+    if (!array->finiteNumericElements())
+        return {{}, RuntimeMatrixFailure::NonFinite};
+    const auto &carrier = std::get<std::shared_ptr<const CompoundRuntimeValue>>(value);
+    auto backing = std::static_pointer_cast<const RuntimeIpeValue>(carrier);
+    return {RuntimeValue{std::shared_ptr<const CompoundRuntimeValue>{new RuntimeMatrix(std::move(backing))}},
+            RuntimeMatrixFailure::None};
+}
+
 namespace compound_detail {
 // Primitive descriptors have a fixed, complete layout. Compare every field;
 // other schemas retain the canonical parser, including nominal/composite ones.
@@ -532,10 +596,24 @@ inline bool validate(const RuntimeValue &value, const ValueType &type, const Run
             bytes += 10;
             return true;
         }
+        if (const auto *pair = runtimeComplexFixedPoint(value)) {
+            if (!pair->valid() || (owner && !pair->validForOwner(*owner)) || bytes > 16'000'000 - 23)
+                return false;
+            bytes += 23;
+            return true;
+        }
         if (const auto *fixed = runtimeFixedPoint(value)) {
             if (!fixed->valid() || (owner && !fixed->validForOwner(*owner)) || bytes > 16'000'000 - 14)
                 return false;
             bytes += 14;
+            return true;
+        }
+        if (const auto *matrix = runtimeMatrix(value)) {
+            if (depth != 0 || type.category != ValueCategory::Matrix ||
+                (owner && !matrix->validForOwner(*owner))) return false;
+            const auto payload = matrix->elements().size_bytes() + matrix->shape().size_bytes();
+            if (payload > 16'000'000 - bytes) return false;
+            bytes += payload;
             return true;
         }
         if (type.category == ValueCategory::Path)
@@ -1062,6 +1140,13 @@ inline std::string_view runtimeWidgetReferenceSymbol(const RuntimeValue &value) 
         const auto *x = runtimeFloat80(left), *y = runtimeFloat80(right);
         return x && y && x->signExponent() == y->signExponent() && x->significand() == y->significand();
     }
+    if (a->canonicalType() == "cfx") {
+        const auto *x = runtimeComplexFixedPoint(left), *y = runtimeComplexFixedPoint(right);
+        const auto equal = [](const RuntimeFixedPoint &p, const RuntimeFixedPoint &q) {
+            return p.format() == q.format() && p.bits() == q.bits() && p.overflow() == q.overflow();
+        };
+        return x && y && equal(x->real(), y->real()) && equal(x->imaginary(), y->imaginary());
+    }
     if (a->canonicalType() == "fxp") {
         const auto *x = runtimeFixedPoint(left), *y = runtimeFixedPoint(right);
         return x && y && x->format() == y->format() && x->bits() == y->bits() && x->overflow() == y->overflow();
@@ -1073,6 +1158,11 @@ inline std::string_view runtimeWidgetReferenceSymbol(const RuntimeValue &value) 
     }
     if(const auto *ac=runtimeComplex(left),*bc=runtimeComplex(right);ac||bc)
         return ac&&bc&&ac->real()==bc->real()&&ac->imaginary()==bc->imaginary();
+    if (const auto *leftMatrix = runtimeMatrix(left), *rightMatrix = runtimeMatrix(right);
+        leftMatrix || rightMatrix) {
+        return leftMatrix && rightMatrix && std::ranges::equal(leftMatrix->shape(), rightMatrix->shape()) &&
+            std::ranges::equal(leftMatrix->elements(), rightMatrix->elements());
+    }
     const auto *ia=dynamic_cast<const RuntimeIpeValue *>(a.get()),*ib=dynamic_cast<const RuntimeIpeValue *>(b.get());
     if(ia||ib){
         if(!ia||!ib||ia->kind()!=ib->kind()||ia->isEmptyVariant()!=ib->isEmptyVariant()||ia->elementType()!=ib->elementType()||ia->keyType()!=ib->keyType()||

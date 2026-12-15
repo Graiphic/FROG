@@ -1,14 +1,26 @@
-# Octal String To Number
+# Octal String To Number — Numeric
+
+[Open the diagram](octal_string_to_number.frog)
 
 Use the unary conversion in the Numeric palette. Convert '52' to 42.
 
-Use the unary conversion in the Numeric palette. Convert '52' to 42.
+## Try it
 
-Use the unary conversion in the Numeric palette. Convert '52' to 42.
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (u32) = 42
+## Saved controls and constants
 
+- `` input-value `` (`` string ``) = `` "52" ``
 
-[Open the actual FROG document](octal_string_to_number.frog).
+## What to check
+
+- `` result `` (`` u32 ``) = `` 42 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.conversion.octal_string_to_number.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.conversion.octal_string_to_number ``

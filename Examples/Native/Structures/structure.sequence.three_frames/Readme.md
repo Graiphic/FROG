@@ -1,14 +1,26 @@
-# Flat Sequence : entrée et passages entre trois frames
+# Pass a value through three frames
 
-Flat Sequence : entrée et passages entre trois frames
+[Open the diagram](main.frog)
 
-Le 7 extérieur entre dans First, traverse Empty transport frame puis arrive dans Last où Increment donne 8. La frame sélectionnée à l'édition est Last ; les trois sous-diagrammes et leurs tunnels persistent. La vue sélectionnée ne détermine pas ce qui s'exécute. Ceci démontre Flat, pas Stacked Sequence.
+The value 7 crosses the empty frame. The final increment produces 8.
 
-Flat Sequence : entrée et passages entre trois frames
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: highlight/flat-sequence.
-Expected:
-result (i64) = 8
+Run the example with the simulation runner.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` source `` (`` i64 ``) = `` 7 ``
+
+## What to check
+
+- `` result `` (`` i64 ``) = `` 8 ``  
+  Exact match
+
+## Reference
+
+- Example `` structure.sequence.three_frames ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` simulation ``
+- Palette `` structures.sequence_structure ``, `` numeric.increment ``

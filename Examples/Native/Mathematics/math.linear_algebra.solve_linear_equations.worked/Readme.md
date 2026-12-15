@@ -1,14 +1,27 @@
 # Solve Linear Eqs
 
-With a = 2 x 2 array, b = [9, 8], Run displays result = [2, 3].
+[Open the diagram](solve_linear_equations.frog)
 
 With a = 2 x 2 array, b = [9, 8], Run displays result = [2, 3].
 
-With a = 2 x 2 array, b = [9, 8], Run displays result = [2, 3].
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (array<f64>) = [2,3]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](solve_linear_equations.frog).
+- `` input-a `` (`` f64 ``) = `` {"shape":[2,2],"values":["3","1","1","2"]} ``
+- `` input-b `` (`` f64 ``) = `` {"shape":[2],"values":["9","8"]} ``
+
+## What to check
+
+- `` result `` (`` array<f64> ``) = `` [2,3] ``  
+  Absolute tolerance 2e-12, relative tolerance 2e-12
+
+## Reference
+
+- Example `` math.linear_algebra.solve_linear_equations.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.linear_algebra.solve_linear_equations ``

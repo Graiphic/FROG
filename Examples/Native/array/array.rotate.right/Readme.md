@@ -1,14 +1,27 @@
 # Rotate 1D Array — right
 
-Positive offset moves the last elements to the front. Negative offset rotates left. Complete cycles preserve values and order.
+[Open the diagram](main.frog)
 
 Positive offset moves the last elements to the front. Negative offset rotates left. Complete cycles preserve values and order.
 
-Positive offset moves the last elements to the front. Negative offset rotates left. Complete cycles preserve values and order.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.array.owned@1.
-Expected:
-result (array<i64>) = [4,1,2,3]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-array `` (`` i64 ``) = `` {"shape":[4],"values":["1","2","3","4"]} ``
+- `` input-offset `` (`` i32 ``) = `` 1 ``
+
+## What to check
+
+- `` result `` (`` array<i64> ``) = `` [4,1,2,3] ``  
+  Exact match
+
+## Reference
+
+- Example `` array.rotate.right ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` array.rotate_1d ``

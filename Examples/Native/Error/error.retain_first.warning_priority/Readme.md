@@ -1,16 +1,26 @@
-# Retain First : conserver le premier avertissement en l'absence d'erreur
+# Keep the first warning
 
-Retain First : conserver le premier avertissement en l'absence d'erreur
+[Open the diagram](main.frog)
 
-Les deux clusters ont status=False et des codes non nuls41 puis42. En l'absence d'erreur, Retain First garde le premier avertissement dans l'ordre des terminaux : status=False, code41 et source first warning. Le cas d'une vraie erreur prioritaire est présenté séparément.
+With no errors present, the first warning should reach the output.
 
-Retain First : conserver le premier avertissement en l'absence d'erreur
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-error_status (bool) = false
-error_code (i32) = 41
-source (string) = "first warning"
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](main.frog).
+- `` error_status `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 41 ``  
+  Exact match
+- `` source `` (`` string ``) = `` "first warning" ``  
+  Exact match
+
+## Reference
+
+- Example `` error.retain_first.warning_priority ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` error.constant ``, `` error.retain_first ``, `` cluster.unbundle ``

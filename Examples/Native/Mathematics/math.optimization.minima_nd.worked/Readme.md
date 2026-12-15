@@ -1,15 +1,32 @@
-# Localiser le minimum d’un paraboloïde
+# Locate the minimum of a paraboloid
 
-Pour vérifier le problème à la main, annuler chaque carré de la formule. Lire la position et le coût sur deux indicateurs distincts.
+[Open the diagram](localiser-le-minimum-d-un-paraboloide.frog)
 
-Pour vérifier le problème à la main, annuler chaque carré de la formule. Lire la position et le coût sur deux indicateurs distincts.
+Find the coordinates where both squared terms vanish.
 
-Pour vérifier le problème à la main, annuler chaque carré de la formule. Lire la position et le coût sur deux indicateurs distincts.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-minima (array<f64,rank=2>) = {"elements":[2,1],"shape":[1,2]}
-costs (array<f64>) = [0]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](localiser-le-minimum-d-un-paraboloide.frog).
+- `` input-accuracy `` (`` f64 ``) = `` 1e-06 ``
+- `` input-formula `` (`` string ``) = `` "(x-2)^2+(y-1)^2" ``
+- `` input-start `` (`` f64 ``) = `` {"shape":[2],"values":["0","0"]} ``
+- `` input-end `` (`` f64 ``) = `` {"shape":[2],"values":["4","4"]} ``
+- `` input-variables `` (`` string ``) = `` {"shape":[2],"values":["x","y"]} ``
+
+## What to check
+
+- `` minima `` (`` array<f64,rank=2> ``) = `` {"elements":[2,1],"shape":[1,2]} ``  
+  Exact match
+- `` costs `` (`` array<f64> ``) = `` [0] ``  
+  Exact match
+
+## Reference
+
+- Example `` math.optimization.minima_nd.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.optimization.minima_nd ``

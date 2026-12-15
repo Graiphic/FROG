@@ -1,17 +1,24 @@
 {
   "format": "frog.document.draft",
   "draft_revision": 3,
-  "storage": {"version": 1, "array_mode": "automatic"},
+  "storage": {
+    "version": 1,
+    "array_mode": "automatic"
+  },
   "language": "FROG",
-  "title": "Édition uniquement — Câbler une attente de 10 ms",
+  "title": "Edit only — Wire a ten-millisecond delay",
   "metadata": {
-    "name": "Édition uniquement — Câbler une attente de 10 ms",
+    "name": "Edit only — Wire a ten-millisecond delay",
     "name_source": "document",
-    "description": "Le délai est fourni en millisecondes au terminal de temporisation. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.",
+    "description": "Inspect the delay input and its millisecond unit.\nEdit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.",
     "author": "",
     "automatic_versioning": false,
     "program_version": "0.0.0.0",
-    "tags": ["editor-only", "synthetic-data", "example"],
+    "tags": [
+      "editor-only",
+      "synthetic-data",
+      "example"
+    ],
     "documentation_uri": ""
   },
   "host": {
@@ -51,14 +58,13 @@
     "grid": {
       "pitch": 8
     },
-    "widgets": [
-    ]
+    "widgets": []
   },
   "diagram": {
     "zoom_percent": 100,
     "viewport_origin": {
-      "x": 60,
-      "y": -25
+      "x": -70,
+      "y": 27
     },
     "nodes": [
       {
@@ -124,16 +130,17 @@
         "group": "",
         "layout": {
           "x": 80,
-          "y": 175,
-          "width": 120,
-          "height": 32
-        }
+          "y": 191.5,
+          "width": 32,
+          "height": 25
+        },
+        "constant_text_bounds_automatic": false
       },
       {
         "id": "example-explanation",
         "kind": "comment",
         "comment_auto_size": false,
-        "text": "Édition uniquement — Câbler une attente de 10 ms\nLe délai est fourni en millisecondes au terminal de temporisation.",
+        "text": "Edit only — Wire a ten-millisecond delay\nInspect the delay input and its millisecond unit.\nCheck the wiring after saving and reopening a copy.",
         "vertical_arrangement": "none",
         "font": {
           "family": "",
@@ -147,9 +154,9 @@
         "group": "",
         "layout": {
           "x": 80,
-          "y": -5,
-          "width": 780,
-          "height": 140
+          "y": 45,
+          "width": 542,
+          "height": 90
         }
       }
     ],

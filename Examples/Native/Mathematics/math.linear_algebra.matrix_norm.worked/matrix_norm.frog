@@ -1,17 +1,25 @@
 {
   "format": "frog.document.draft",
   "draft_revision": 3,
-  "storage": {"version": 1, "array_mode": "automatic"},
+  "storage": {
+    "version": 1,
+    "array_mode": "automatic"
+  },
   "language": "FROG",
   "title": "Matrix Norm",
   "metadata": {
     "name": "Matrix Norm",
     "name_source": "document",
-    "description": "With a = 2 x 2 array, Run displays result = 3.\n\nWith a = 2 x 2 array, Run displays result = 3.\n\nMode: execution. Profile: studio-draft. Capability: studio.native.composed@1.\nExpected:\nresult (f64) = 3\n",
+    "description": "With a = 2 x 2 array, Run displays result = 3.\nRun the example with the saved inputs.",
     "author": "",
     "automatic_versioning": false,
     "program_version": "0.0.0.0",
-    "tags": ["typed", "deterministic", "math", "example"],
+    "tags": [
+      "typed",
+      "deterministic",
+      "math",
+      "example"
+    ],
     "documentation_uri": ""
   },
   "host": {
@@ -90,8 +98,8 @@
   "diagram": {
     "zoom_percent": 100,
     "viewport_origin": {
-      "x": 60,
-      "y": -34
+      "x": -70,
+      "y": 44
     },
     "nodes": [
       {
@@ -155,16 +163,30 @@
         },
         "array_constant": {
           "rank": 2,
-          "shape": [2, 2],
-          "first_indices": [0, 0],
-          "visible_counts": [3, 3],
+          "shape": [
+            2,
+            2
+          ],
+          "first_indices": [
+            0,
+            0
+          ],
+          "visible_counts": [
+            3,
+            3
+          ],
           "one_dimensional_vertical": false,
           "cell_size": {
             "width": 48,
             "element_gap": 0,
             "height": 20
           },
-          "values": ["2", "0", "0", "3"],
+          "values": [
+            "2",
+            "0",
+            "0",
+            "3"
+          ],
           "element_label_visible": false
         },
         "hidden": false,
@@ -204,7 +226,7 @@
         "group": "",
         "layout": {
           "x": 700,
-          "y": 181,
+          "y": 181.125,
           "width": 66.3,
           "height": 29.75
         }
@@ -213,7 +235,7 @@
         "id": "example-explanation",
         "kind": "comment",
         "comment_auto_size": false,
-        "text": "Matrix Norm\nWith a = 2 x 2 array, Run displays result = 3.\nEntrées -> opération -> indicateurs. Résultat attendu : result (f64) = 3\n",
+        "text": "Matrix Norm\nCheck result = 3",
         "vertical_arrangement": "none",
         "font": {
           "family": "",
@@ -227,9 +249,9 @@
         "group": "",
         "layout": {
           "x": 80,
-          "y": -14,
-          "width": 780,
-          "height": 140
+          "y": 62,
+          "width": 272,
+          "height": 64
         }
       }
     ],

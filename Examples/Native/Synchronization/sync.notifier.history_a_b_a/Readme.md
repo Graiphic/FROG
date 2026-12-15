@@ -1,17 +1,35 @@
-# Notifier History : revenir à A sans relire son ancien signal
+# Avoid replaying an old notification
 
-Notifier History : revenir à A sans relire son ancien signal
+[Open the diagram](main.frog)
 
-B publie 20 puis A publie 10. Le même Wait History visite les références A, B, A à travers une entrée auto-indexée. Son historique par ressource conserve la réception de A : les valeurs sont [10,20,0], avec [False,False,True] pour les timeouts. Le retour à A ne rejoue pas son ancien signal, et les handles sont libérés après la boucle.
+Visit A, B and A again. The last wait must skip the signal already observed.
 
-Notifier History : revenir à A sans relire son ancien signal
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-samples (array<f64>) = [10,20,0]
-timeouts (array<bool>) = [false,false,true]
-error_status (bool) = false
-error_code (i32) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` ten `` (`` f64 ``) = `` 10 ``
+- `` twenty `` (`` f64 ``) = `` 20 ``
+- `` count `` (`` i64 ``) = `` 3 ``
+- `` wait-timeout `` (`` i32 ``) = `` 0 ``
+
+## What to check
+
+- `` samples `` (`` array<f64> ``) = `` [10,20,0] ``  
+  Exact match
+- `` timeouts `` (`` array<bool> ``) = `` [false,false,true] ``  
+  Exact match
+- `` error_status `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` sync.notifier.history_a_b_a ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` synchronization.notifier.obtain ``, `` synchronization.notifier.send ``, `` synchronization.notifier.wait_history ``, `` synchronization.notifier.release ``, `` array.build ``, `` structures.for_loop ``

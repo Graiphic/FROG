@@ -1,14 +1,29 @@
 # Positive Feedback with Rational Polynomials
 
-With numerator = [1], denominator = [1], numerator2 = [1], denominator2 = [1], Run displays error = -9602.
+[Open the diagram](positive_feedback.frog)
 
 With numerator = [1], denominator = [1], numerator2 = [1], denominator2 = [1], Run displays error = -9602.
 
-With numerator = [1], denominator = [1], numerator2 = [1], denominator2 = [1], Run displays error = -9602.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-error (i32) = -9602
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](positive_feedback.frog).
+- `` input-numerator `` (`` f64 ``) = `` {"shape":[1],"values":["1"]} ``
+- `` input-denominator `` (`` f64 ``) = `` {"shape":[1],"values":["1"]} ``
+- `` input-numerator2 `` (`` f64 ``) = `` {"shape":[1],"values":["1"]} ``
+- `` input-denominator2 `` (`` f64 ``) = `` {"shape":[1],"values":["1"]} ``
+
+## What to check
+
+- `` error `` (`` i32 ``) = `` -9602 ``  
+  Exact match
+
+## Reference
+
+- Example `` math.polynomial.positive_feedback.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.polynomial.positive_feedback ``

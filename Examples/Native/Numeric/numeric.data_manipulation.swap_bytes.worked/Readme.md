@@ -1,14 +1,26 @@
 # Swap Bytes
 
-With x = 4660, Run displays result = 13330.
+[Open the diagram](swap_bytes.frog)
 
 With x = 4660, Run displays result = 13330.
 
-With x = 4660, Run displays result = 13330.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (u32) = 13330
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](swap_bytes.frog).
+- `` input-x `` (`` u32 ``) = `` 4660 ``
+
+## What to check
+
+- `` result `` (`` u32 ``) = `` 13330 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.data_manipulation.swap_bytes.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.data_manipulation.swap_bytes ``

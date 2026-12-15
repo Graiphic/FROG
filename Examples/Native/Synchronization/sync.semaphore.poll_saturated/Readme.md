@@ -1,17 +1,33 @@
-# Semaphore : timeout zéro sur une capacité épuisée
+# Poll a full semaphore
 
-Semaphore : timeout zéro sur une capacité épuisée
+[Open the diagram](main.frog)
 
-La capacité par défaut est 1. La première acquisition réussit. La seconde teste immédiatement une ressource saturée : timed_out=True, sans erreur opérationnelle. Seule la place réellement acquise est restituée avant fermeture.
+The first call takes the only permit. The second call must time out immediately.
 
-Semaphore : timeout zéro sur une capacité épuisée
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-first_timeout (bool) = false
-second_timeout (bool) = true
-error_status (bool) = false
-error_code (i32) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` take-timeout `` (`` i32 ``) = `` 0 ``
+- `` poll-timeout `` (`` i32 ``) = `` 0 ``
+
+## What to check
+
+- `` first_timeout `` (`` bool ``) = `` false ``  
+  Exact match
+- `` second_timeout `` (`` bool ``) = `` true ``  
+  Exact match
+- `` error_status `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` sync.semaphore.poll_saturated ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` synchronization.semaphore.acquire ``, `` synchronization.semaphore.obtain ``, `` synchronization.semaphore.release ``, `` synchronization.semaphore.release_reference ``

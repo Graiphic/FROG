@@ -1,15 +1,29 @@
-# Demander un chemin temporaire pour un relevé
+# Request a temporary TSV path
 
-Demander un nom temporaire pour un relevé TSV et vérifier que le chemin est renseigné. Le fichier reste à créer.
+[Open the diagram](demander-un-chemin-temporaire-pour-un-releve.frog)
 
-Demander un nom temporaire pour un relevé TSV et vérifier que le chemin est renseigné. Le fichier reste à créer.
+Verify that a path is returned before any file is created.
 
-Demander un nom temporaire pour un relevé TSV et vérifier que le chemin est renseigné. Le fichier reste à créer.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (bool) = true
-error_out (cluster<"status":bool,"code":i32,"source":string>) = {"code":0,"source":"","status":false}
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](demander-un-chemin-temporaire-pour-un-releve.frog).
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` input-extension `` (`` string ``) = `` "tsv" ``
+
+## What to check
+
+- `` Result `` [`` result ``] (`` bool ``) = `` true ``  
+  Exact match
+- `` error out `` [`` error_out ``] (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"code":0,"source":"","status":false} ``  
+  Exact match
+
+## Reference
+
+- Example `` path.generate_temporary_file.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` path.generate_temporary_file ``, `` path.is_not_empty ``

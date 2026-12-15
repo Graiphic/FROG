@@ -1,14 +1,30 @@
-# Lister les relevés TSV
+# List TSV files
 
-Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic. Dans un dossier contenant uniquement a.tsv, on trouve un relevé.
+[Open the diagram](lister-les-releves-tsv.frog)
 
-Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic. Dans un dossier contenant uniquement a.tsv, on trouve un relevé.
+Use a folder with a.tsv and a text file. Only a.tsv should match.
 
-Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic. Dans un dossier contenant uniquement a.tsv, on trouve un relevé.
+## Try it
 
-Mode: interactive. Profile: studio-draft. Capability: studio.private-simulation.aggregate-text@1.
-Expected:
-error_out (cluster<"status":bool,"code":i32,"source":string>) = {"code":0,"source":"","status":false}
+Use absolute paths and disposable data in a writable practice folder. Run a copy in Studio. Inspect the file and error output.
 
+## Saved controls and constants
 
-[Open the actual FROG document](lister-les-releves-tsv.frog).
+- `` Working path `` (`` path ``) = `` "" ``
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` input-pattern `` (`` string ``) = `` "*.tsv" ``
+
+## What to check
+
+- `` error out `` [`` error_out ``] (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"code":0,"source":"","status":false} ``  
+  Exact match
+
+Values depending on the selected file or drive can vary. Use the specified fixture for a repeatable comparison.
+
+## Reference
+
+- Example `` file.list_folder.worked ``
+- Profile `` studio-draft ``
+- Mode `` interactive ``
+- Backends `` simulation ``
+- Palette `` file.list_folder ``

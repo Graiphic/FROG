@@ -1,14 +1,27 @@
-# For : collecter les trois éléments par auto-indexation
+# Collect three loop results
 
-For : collecter les trois éléments par auto-indexation
+[Open the diagram](main.frog)
 
-Le tableau d'entrée contient 5, 6, 7. Malgré N=9, l'auto-indexation limite la boucle à trois éléments. La sortie indexée collecte [5,6,7] dans le même ordre, sans dimension ou élément supplémentaire.
+The indexed exit adds one element to the output array per iteration.
 
-For : collecter les trois éléments par auto-indexation
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-result (array<i64>) = [5,6,7]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` items `` (`` i64 ``) = `` {"shape":[3],"values":["5","6","7"]} ``
+- `` count `` (`` i64 ``) = `` 9 ``
+
+## What to check
+
+- `` result `` (`` array<i64> ``) = `` [5,6,7] ``  
+  Exact match
+
+## Reference
+
+- Example `` structure.for.indexed_output ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` structures.for_loop ``, `` array.constant ``

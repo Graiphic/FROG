@@ -1,15 +1,29 @@
 # Replace File Extension
 
-With value = "Report.TxT", new_extension = ".csv", Run displays result = "Report.csv", previous_extension = "TxT".
+[Open the diagram](replace_file_extension.frog)
 
 With value = "Report.TxT", new_extension = ".csv", Run displays result = "Report.csv", previous_extension = "TxT".
 
-With value = "Report.TxT", new_extension = ".csv", Run displays result = "Report.csv", previous_extension = "TxT".
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (string) = "Report.csv"
-previous_extension (string) = "TxT"
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](replace_file_extension.frog).
+- `` input-value `` (`` string ``) = `` "Report.TxT" ``
+- `` input-new_extension `` (`` string ``) = `` ".csv" ``
+
+## What to check
+
+- `` result `` (`` string ``) = `` "Report.csv" ``  
+  Exact match
+- `` previous_extension `` (`` string ``) = `` "TxT" ``  
+  Exact match
+
+## Reference
+
+- Example `` path.replace_file_extension.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` path.replace_file_extension ``

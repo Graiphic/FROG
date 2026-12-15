@@ -1,14 +1,26 @@
 # OR Array Elements
 
-Reduce the three flags [true, false, true] to a single Boolean result.
+[Open the diagram](or_array_elements.frog)
 
 Reduce the three flags [true, false, true] to a single Boolean result.
 
-Reduce the three flags [true, false, true] to a single Boolean result.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (bool) = true
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](or_array_elements.frog).
+- `` input-value `` (`` bool ``) = `` {"shape":[3],"values":["true","false","true"]} ``
+
+## What to check
+
+- `` result `` (`` bool ``) = `` true ``  
+  Exact match
+
+## Reference
+
+- Example `` boolean.or_array_elements.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` boolean.or_array_elements ``

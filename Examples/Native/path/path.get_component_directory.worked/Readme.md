@@ -1,7 +1,21 @@
-# Édition uniquement — Situer le composant actif
+# Edit only — Locate an active component
 
-Repérer la sortie Chemin du composant. Un document autonome ne fournit pas la liaison avec un composant propriétaire.
+[Open the diagram](situer-le-composant-actif.frog)
 
-Repérer la sortie Chemin du composant. Un document autonome ne fournit pas la liaison avec un composant propriétaire. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.
+Find the path output. A standalone document has no owning component.
 
-[Open the actual FROG document](situer-le-composant-actif.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` path.get_component_directory.worked ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` path.get_component_directory ``, `` path.is_not_empty ``

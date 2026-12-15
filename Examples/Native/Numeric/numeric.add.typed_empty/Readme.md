@@ -1,16 +1,27 @@
 # Add — typed empty
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+[Open the diagram](main.frog)
 
-Un tableau vide conserve son type I32 et sa forme [0]. La levée scalaire n'invente aucun élément.
-Entrées : a (i32) = 10; b (array<i32>) = [].
-Résultats attendus : result (array<i32>) = [].
+After conversion to the result type, add the inputs in their wired order.
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: explicit private Simulation; not a compiled-native claim.
-Expected:
-output-result (array<i32>) = []
+Run the example with the simulation runner.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-a `` (`` i32 ``) = `` 10 ``
+- `` input-b `` (`` frog.array<i32,rank=1> ``) = `` saved control value ``
+
+## What to check
+
+- `` output-result `` (`` array<i32> ``) = `` [] ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.add.typed_empty ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` simulation ``
+- Palette `` numeric.add ``

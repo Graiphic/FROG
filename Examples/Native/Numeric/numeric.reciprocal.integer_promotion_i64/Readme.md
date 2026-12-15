@@ -1,16 +1,26 @@
 # Reciprocal — integer promotion i64
 
-Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
+[Open the diagram](main.frog)
 
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : in (i64) = 4.
-Résultats attendus : result (f64) = 0.25.
+Apply the operation to each numeric value. Compare the input and result shapes.
 
-Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-result (f64) = 0.25
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-in `` (`` i64 ``) = `` 4 ``
+
+## What to check
+
+- `` output-result `` (`` f64 ``) = `` 0.25 ``  
+  Matching ieee bits
+
+## Reference
+
+- Example `` numeric.reciprocal.integer_promotion_i64 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.reciprocal ``

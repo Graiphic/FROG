@@ -1,14 +1,26 @@
-# Tension en face avant
+# Display a voltage
 
-Modifier la commande et suivre son terminal sur le diagramme.
+[Open the diagram](tension-en-face-avant.frog)
 
-Modifier la commande et suivre son terminal sur le diagramme.
+Change the voltage and compare the numeric control with its terminal.
 
-Modifier la commande et suivre son terminal sur le diagramme.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-value (f64) = 12.5
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](tension-en-face-avant.frog).
+- `` Voltage `` (`` f64 ``) = `` 12.5 ``
+
+## What to check
+
+- `` Value `` [`` value ``] (`` f64 ``) = `` 12.5 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.numeric_terminal.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.numeric_terminal ``

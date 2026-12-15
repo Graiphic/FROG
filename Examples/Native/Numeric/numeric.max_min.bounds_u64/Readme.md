@@ -1,17 +1,29 @@
 # Max & Min — bounds u64
 
-Compatible comparable x,y -> max/min of the common type.
+[Open the diagram](main.frog)
 
-Les extrêmes entiers restent des carriers entiers exacts, sans passage par DBL. Pour deux zéros égaux, Max et Min conservent tous deux les bits de x, ici -0.
-Entrées : x (u64) = 0; y (u64) = 18446744073709551615.
-Résultats attendus : max (u64) = 18446744073709551615; min (u64) = 0.
+Compare both inputs and inspect the minimum and maximum in the common type.
 
-Compatible comparable x,y -> max/min of the common type.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-max (u64) = 18446744073709551615
-output-min (u64) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-x `` (`` u64 ``) = `` 0 ``
+- `` input-y `` (`` u64 ``) = `` {"initial_value":"18446744073709551615","numeric_value_present":true} ``
+
+## What to check
+
+- `` output-max `` (`` u64 ``) = `` 18446744073709551615 ``  
+  Exact match
+- `` output-min `` (`` u64 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.max_min.bounds_u64 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.max_min ``

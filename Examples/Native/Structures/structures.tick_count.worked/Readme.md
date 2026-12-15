@@ -1,7 +1,21 @@
-# Édition uniquement — Lire le compteur de millisecondes
+# Edit only — Read the millisecond counter
 
-Le compteur U32 dépend de la session. Suivre sa valeur jusqu’à l’indicateur.
+[Open the diagram](lire-le-compteur-de-millisecondes.frog)
 
-Le compteur U32 dépend de la session. Suivre sa valeur jusqu’à l’indicateur. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.
+Follow the session-dependent unsigned count to the indicator.
 
-[Open the actual FROG document](lire-le-compteur-de-millisecondes.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` structures.tick_count.worked ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` structures.tick_count ``

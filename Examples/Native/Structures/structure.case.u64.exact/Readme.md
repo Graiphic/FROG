@@ -1,14 +1,28 @@
-# Case u64 : sélection exacte et tunnels
+# Match an unsigned 64-bit case
 
-Case u64 : sélection exacte et tunnels
+[Open the diagram](main.frog)
 
-Le sélecteur choisit la branche exécutée, indépendamment de la branche affichée. La branche chosen incrémente l'entrée 40 et publie 41 ; l'autre publie 99. Tous les contenus et les producteurs du tunnel de sortie persistent, y compris dans la branche cachée. Les sélecteurs I64/U64 conservent les valeurs exactes ; les enums comparent les IDs de domaine/items.
+Read the selector as an unsigned integer and follow its matching tunnel.
 
-Case u64 : sélection exacte et tunnels
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-result (i64) = 41
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` selector `` (`` u64 ``) = `` 18446744073709551615 ``
+- `` seed `` (`` i64 ``) = `` 40 ``
+- `` fallback `` (`` i64 ``) = `` 99 ``
+
+## What to check
+
+- `` result `` (`` i64 ``) = `` 41 ``  
+  Exact match
+
+## Reference
+
+- Example `` structure.case.u64.exact ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` structures.case_structure ``, `` numeric.increment ``

@@ -1,16 +1,27 @@
 # Permute — basic exact
 
-Counts ordered selections of k distinct elements among n, without replacement.
-
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : n (u32) = 5; k (u32) = 2.
-Résultats attendus : result (f64) = 20.
+[Open the diagram](main.frog)
 
 Counts ordered selections of k distinct elements among n, without replacement.
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-result (f64) = 20
+## Try it
 
+Run the example with the saved inputs.
 
-[Open the actual FROG document](main.frog).
+## Saved controls and constants
+
+- `` input-n `` (`` u32 ``) = `` 5 ``
+- `` input-k `` (`` u32 ``) = `` 2 ``
+
+## What to check
+
+- `` output-result `` (`` f64 ``) = `` 20 ``  
+  Matching ieee bits
+
+## Reference
+
+- Example `` math.discrete.permute.basic_exact ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.discrete.permute ``

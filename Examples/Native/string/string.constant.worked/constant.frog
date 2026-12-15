@@ -1,17 +1,25 @@
 {
   "format": "frog.document.draft",
   "draft_revision": 3,
-  "storage": {"version": 1, "array_mode": "automatic"},
+  "storage": {
+    "version": 1,
+    "array_mode": "automatic"
+  },
   "language": "FROG",
   "title": "String Constant",
   "metadata": {
     "name": "String Constant",
     "name_source": "document",
-    "description": "Run displays the built-in value value = \"Welcome\".\n\nRun displays the built-in value value = \"Welcome\".\n\nMode: execution. Profile: studio-draft. Capability: studio.native.composed@1.\nExpected:\nvalue (string) = \"Welcome\"\n",
+    "description": "Run displays the built-in value value = \"Welcome\".\nRun the example with the saved inputs.",
     "author": "",
     "automatic_versioning": false,
     "program_version": "0.0.0.0",
-    "tags": ["typed", "deterministic", "string", "example"],
+    "tags": [
+      "typed",
+      "deterministic",
+      "string",
+      "example"
+    ],
     "documentation_uri": ""
   },
   "host": {
@@ -93,8 +101,8 @@
   "diagram": {
     "zoom_percent": 100,
     "viewport_origin": {
-      "x": 305.75,
-      "y": -20
+      "x": 210,
+      "y": 32
     },
     "nodes": [
       {
@@ -138,7 +146,7 @@
         "group": "",
         "layout": {
           "x": 360,
-          "y": 180,
+          "y": 174.875,
           "width": 48,
           "height": 48
         }
@@ -179,7 +187,7 @@
         "id": "example-explanation",
         "kind": "comment",
         "comment_auto_size": false,
-        "text": "String Constant\nRun displays the built-in value value = \"Welcome\".\nEntrées -> opération -> indicateurs. Résultat attendu : value (string) = \"Welcome\"\n",
+        "text": "String Constant\nRun displays the built-in value value = \"Welcome\".\nCheck value = \"Welcome\"",
         "vertical_arrangement": "none",
         "font": {
           "family": "",
@@ -193,9 +201,9 @@
         "group": "",
         "layout": {
           "x": 325.75,
-          "y": 0,
-          "width": 780,
-          "height": 140
+          "y": 50,
+          "width": 532,
+          "height": 90
         }
       }
     ],

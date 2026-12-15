@@ -1,14 +1,22 @@
 # A default value is still an element
 
-A Set containing the value zero is nonempty. Default values are real stored elements and must not be confused with absence.
+[Open the diagram](main.frog)
 
 A Set containing the value zero is nonempty. Default values are real stored elements and must not be confused with absence.
 
-A Set containing the value zero is nonempty. Default values are real stored elements and must not be confused with absence.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.collection@1.
-Expected:
-result (bool) = false
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](main.frog).
+- `` result `` (`` bool ``) = `` false ``  
+  Exact match
+
+## Reference
+
+- Example `` collection.empty.default-element ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` collection.empty ``

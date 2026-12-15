@@ -1,14 +1,28 @@
 # Select
 
-With true = 4294967295, select = true, false = -13, Run displays result = 4294967295.
+[Open the diagram](select.frog)
 
 With true = 4294967295, select = true, false = -13, Run displays result = 4294967295.
 
-With true = 4294967295, select = true, false = -13, Run displays result = 4294967295.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (i64) = 4294967295
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](select.frog).
+- `` input-true `` (`` u32 ``) = `` 4294967295 ``
+- `` input-select `` (`` bool ``) = `` true ``
+- `` input-false `` (`` i32 ``) = `` -13 ``
+
+## What to check
+
+- `` result `` (`` i64 ``) = `` 4294967295 ``  
+  Exact match
+
+## Reference
+
+- Example `` structures.select.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` structures.select ``

@@ -39,6 +39,29 @@ def test_schema_version_boundaries():
     assert draft_revision["maximum"] == BASELINE["studio_schema_revisions"]["last"]
 
 
+def test_studio_menu_and_connector_fragments():
+    schema = SCHEMAS[DRAFT]
+    host = Draft202012Validator({"$defs": schema["$defs"], **schema["properties"]["host"]})
+    menu = {"mode": "custom", "file": "menus/main.fmenu", "definition": ""}
+    host.validate({"run_time_menu": menu, "shortcut_menus": [dict(menu, source="plot")]})
+    assert not host.is_valid({"run_time_menu": dict(menu, definition={})})
+    assert not host.is_valid({"shortcut_menus": [menu]})
+    interface = Draft202012Validator(schema["properties"]["interface"])
+    interface.validate({"map": {"widget_port_owners": {"x": "raw"}, "visual_transforms": []}})
+    assert not interface.is_valid({"map": {"widget_port_owners": {"x": 1}}})
+
+
+def test_studio_feedback_delay_bounds():
+    schema = SCHEMAS[DRAFT]
+    node = Draft202012Validator({"$defs": schema["$defs"], "$ref": "#/$defs/node"})
+    feedback = {"id": "delay", "kind": "structure", "type": "frog.studio.structures.feedback_node"}
+    node.validate(feedback)
+    for delay in (1, 4294967295):
+        node.validate(dict(feedback, feedback_delay=delay))
+    for delay in (0, 0.5, 4294967296, True, "1"):
+        assert not node.is_valid(dict(feedback, feedback_delay=delay))
+
+
 def test_studio_reference_class_is_optional_and_reference_only():
     schema = SCHEMAS[DRAFT]
     validator = Draft202012Validator({"$defs": schema["$defs"], "$ref": "#/$defs/applicationControl"})

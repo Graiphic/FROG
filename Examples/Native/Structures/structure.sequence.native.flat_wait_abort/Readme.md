@@ -1,14 +1,26 @@
-# Flat Sequence : publier une frame terminée avant une attente
+# Stop test — Publish before the final wait
 
-Flat Sequence : publier une frame terminée avant une attente
+[Open the diagram](main.frog)
 
-La première frame publie 7 avant l'attente infinie de la dernière frame. Stop retire l'attente et clôt l'instance ; il n'annule pas la valeur déjà publiée. Le test ciblé vérifie cette publication avant Abort, puis recommence après Restart.
+The flat sequence publishes 7 before the final wait. Stop cancels the wait.
 
-Flat Sequence : publier une frame terminée avant une attente
+## Try it
 
-Mode: expected-abort. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-early (i64) = 7
+Start Run on a copy, wait for the pending operation and press Stop. Check that execution ends cleanly.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` seven `` (`` i64 ``) = `` 7 ``
+
+## What to check
+
+- `` early `` (`` i64 ``) = `` 7 ``  
+  Exact match
+
+## Reference
+
+- Example `` structure.sequence.native.flat_wait_abort ``
+- Profile `` studio-draft ``
+- Mode `` expected-abort ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` structures.sequence_structure ``, `` synchronization.occurrences.generate ``, `` synchronization.occurrences.wait ``

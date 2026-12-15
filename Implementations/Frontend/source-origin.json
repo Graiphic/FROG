@@ -103,8 +103,8 @@
     {
       "upstream": "FROG/sdk/cpp/include/frog/sdk/runtime_contract.hpp",
       "path": "snapshot/sdk/include/frog/sdk/runtime_contract.hpp",
-      "sha256": "3c1c54b3b906a8e74f83ab0d984061bdf8377a84567ecf764518a2be8c69d71a",
-      "bytes": 39119,
+      "sha256": "d99efbab3bfb029a14d861aeb54a1518b4bf6a6c65f3b7df15e9cbd23fab1bd3",
+      "bytes": 41107,
       "ownership": "snapshot"
     },
     {
@@ -894,8 +894,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/manifests/function-bindings/studio.function-bindings.v2.inc",
       "path": "manifests/function-bindings/studio.function-bindings.v2.inc",
-      "sha256": "fa3b363560b60b5c4d143c68d955e17ff7f945b7c7dcd5b65d8eef53400178de",
-      "bytes": 7344648,
+      "sha256": "0e7a27695dd890ed135d7011174b0169743c3bd29eba6d2bd8abb111eb37225b",
+      "bytes": 7482992,
       "ownership": "snapshot"
     },
     {
@@ -1139,8 +1139,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/src/ComparisonPolymorphism.inc",
       "path": "src/ComparisonPolymorphism.inc",
-      "sha256": "f1ee1f059d411e1012df90c7059afef60516daf26c916adaca6374e6d8b63e08",
-      "bytes": 4273,
+      "sha256": "cefab2690269462fd35c9f90d9f65350511565d250e5995dff1f354091f7a52a",
+      "bytes": 4340,
       "ownership": "snapshot"
     },
     {
@@ -1188,8 +1188,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/src/FunctionCatalogEntries.inc",
       "path": "src/FunctionCatalogEntries.inc",
-      "sha256": "2ccfa1926e03797bf985fd10cf8c7607a8c68e3db67eef84121f2cd5f7f68eea",
-      "bytes": 125906,
+      "sha256": "9f434f7cd942c378e2b8ef70bc4e0a6221807dd915252020ea2bf046ab6c601b",
+      "bytes": 130531,
       "ownership": "snapshot"
     },
     {
@@ -1350,8 +1350,8 @@
       "path": "snapshot/generated/ConnectivityCatalog.generated.inc",
       "upstream": "FROG-STUDIO/native-portable-engine/manifests/connectivity/catalog.generated.inc",
       "ownership": "snapshot",
-      "sha256": "32b3d9494bb0e15844eb7d2b8010fffee411f16bdfe76b736f135c805f31d908",
-      "bytes": 146439
+      "sha256": "9f66c443aec9a4c9e62568b9e35e0368f419ec531aad53ae8094e99e6e048fdd",
+      "bytes": 145744
     },
     {
       "path": "src/ApplicationControlSchema.cpp",
@@ -6200,8 +6200,8 @@
     {
       "upstream": "FROG/sdk/cpp/include/frog/semantics/numeric_fixed_point_contracts.hpp",
       "path": "snapshot/sdk/include/frog/semantics/numeric_fixed_point_contracts.hpp",
-      "sha256": "9f52cef91be662cef520424a2ac7128e4030a18cb37238de0c667077d1e06c17",
-      "bytes": 1793,
+      "sha256": "84e45b9947f13515bf34efd7a316c8e93b3348727b4ef9a3885dacf192d4fd89",
+      "bytes": 6940,
       "ownership": "snapshot"
     },
     {
@@ -6235,8 +6235,8 @@
     {
       "upstream": "FROG/sdk/cpp/include/frog/sdk/runtime_compound_value.hpp",
       "path": "snapshot/sdk/include/frog/sdk/runtime_compound_value.hpp",
-      "sha256": "9188ff394c3fd18a35ca11a0ccf7525f69f4c2ccd386cdff34592eb3e1aaa1d2",
-      "bytes": 71419,
+      "sha256": "fd656505375f387b1b39e88e51e5928d384d68de20c0605024d348b39eff81cb",
+      "bytes": 76442,
       "ownership": "snapshot"
     },
     {
@@ -6378,6 +6378,62 @@
       "ownership": "native",
       "sha256": "996e34196ed9923018af96eecdba6f11c7abd7aeb53b9b5719f98d64f05d1c9e",
       "bytes": 667
+    },
+    {
+      "path": "snapshot/sdk/include/frog/semantics/declared_resource_type.hpp",
+      "upstream": "FROG/sdk/cpp/include/frog/semantics/declared_resource_type.hpp",
+      "ownership": "snapshot",
+      "sha256": "8565076fad217ec77fd0e1fbbfd7a9b850e047ab92815b037678f9b73a4a92d4",
+      "bytes": 2359
+    },
+    {
+      "path": "snapshot/sdk/include/frog/sdk/runtime_value_metrics.hpp",
+      "upstream": "FROG/sdk/cpp/include/frog/sdk/runtime_value_metrics.hpp",
+      "ownership": "snapshot",
+      "sha256": "3cd9f87ba75d7f169af0bce6e102ef6613c62519db527f6b7fb96489f71ffa96",
+      "bytes": 734
+    },
+    {
+      "path": "snapshot/sdk/include/frog/sdk/runtime_array_value.hpp",
+      "upstream": "FROG/sdk/cpp/include/frog/sdk/runtime_array_value.hpp",
+      "ownership": "snapshot",
+      "sha256": "b6f81ab79e2fdc3341a4fa205839375eb592bbbaec3d3f1350f6507dc5c78bb6",
+      "bytes": 1320
+    },
+    {
+      "path": "snapshot/sdk/include/frog/sdk/runtime_complex_value.hpp",
+      "upstream": "FROG/sdk/cpp/include/frog/sdk/runtime_complex_value.hpp",
+      "ownership": "snapshot",
+      "sha256": "923a837a559fb106693097879e7aa94e7d1658065b8a222249536c0b872ad6e8",
+      "bytes": 5799
+    },
+    {
+      "path": "snapshot/sdk/include/frog/sdk/runtime_collection_order.hpp",
+      "upstream": "FROG/sdk/cpp/include/frog/sdk/runtime_collection_order.hpp",
+      "ownership": "snapshot",
+      "sha256": "5cb33f4891daef21074ef6b9fd6246b2d2b7641084956bdd797de6e05396177f",
+      "bytes": 9820
+    },
+    {
+      "path": "include/frog_native_engine/CanonicalPiBoard.hpp",
+      "upstream": "FROG/Implementations/Frontend/include/frog_native_engine/CanonicalPiBoard.hpp",
+      "ownership": "created",
+      "sha256": "b8e010315e4ade6ca4c5e331b0a7c99c9e37f2d72c68eb2e96c05d1e30710767",
+      "bytes": 6948
+    },
+    {
+      "path": "include/frog_native_engine/CanonicalPiGpio.hpp",
+      "upstream": "FROG/Implementations/Frontend/include/frog_native_engine/CanonicalPiGpio.hpp",
+      "ownership": "created",
+      "sha256": "f059c17fa57833eaec00ae2c1923ccf5330ddc841a2b44ccda9c3eb8ef3c8216",
+      "bytes": 2916
+    },
+    {
+      "path": "include/frog_native_engine/CanonicalPiStream.hpp",
+      "upstream": "FROG/Implementations/Frontend/include/frog_native_engine/CanonicalPiStream.hpp",
+      "ownership": "created",
+      "sha256": "dc1b11f036678e24b46252c41111adf47c5c1a1a2ff34a181e25aab29624ef03",
+      "bytes": 4028
     }
   ],
   "repository_baselines": {

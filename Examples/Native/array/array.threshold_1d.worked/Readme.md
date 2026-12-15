@@ -1,14 +1,27 @@
 # Threshold 1D Array
 
-With array = [0, 2, 4, 6], threshold = 3, Run displays index = 1.5.
+[Open the diagram](threshold_1d.frog)
 
 With array = [0, 2, 4, 6], threshold = 3, Run displays index = 1.5.
 
-With array = [0, 2, 4, 6], threshold = 3, Run displays index = 1.5.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-index (f64) = 1.5
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](threshold_1d.frog).
+- `` input-array `` (`` f32 ``) = `` {"shape":[4],"values":["0","2","4","6"]} ``
+- `` input-threshold `` (`` f64 ``) = `` 3 ``
+
+## What to check
+
+- `` index `` (`` f64 ``) = `` 1.5 ``  
+  Exact match
+
+## Reference
+
+- Example `` array.threshold_1d.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` array.threshold_1d ``

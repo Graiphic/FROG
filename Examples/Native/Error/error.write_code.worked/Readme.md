@@ -1,14 +1,27 @@
 # Write Error Code
 
-With code = 101, error_in = {"status": true, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays error_out = {"status": true, "code": 101, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}.
+[Open the diagram](write_code.frog)
 
 With code = 101, error_in = {"status": true, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays error_out = {"status": true, "code": 101, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}.
 
-With code = 101, error_in = {"status": true, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays error_out = {"status": true, "code": 101, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-error_out (cluster<"status":bool,"code":i32,"source":string>) = {"code":101,"source":"<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}","status":true}
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](write_code.frog).
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":true,"code":41,"source":"<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"} ``
+- `` input-code `` (`` i32 ``) = `` 101 ``
+
+## What to check
+
+- `` error_out `` (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"code":101,"source":"<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}","status":true} ``  
+  Exact match
+
+## Reference
+
+- Example `` error.write_code.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` error.write_code ``

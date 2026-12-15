@@ -1,14 +1,28 @@
-# Case string : branche alternative
+# Select the alternate string case
 
-Case string : branche alternative
+[Open the diagram](main.frog)
 
-Le sélecteur choisit la branche exécutée, indépendamment de la branche affichée. La branche chosen incrémente l'entrée 40 et publie 41 ; l'autre publie 99. Tous les contenus et les producteurs du tunnel de sortie persistent, y compris dans la branche cachée. Les sélecteurs I64/U64 conservent les valeurs exactes ; les enums comparent les IDs de domaine/items.
+Follow the alternative string branch to the common output.
 
-Case string : branche alternative
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-result (i64) = 99
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` selector `` (`` string ``) = `` "unmatched" ``
+- `` seed `` (`` i64 ``) = `` 40 ``
+- `` fallback `` (`` i64 ``) = `` 99 ``
+
+## What to check
+
+- `` result `` (`` i64 ``) = `` 99 ``  
+  Exact match
+
+## Reference
+
+- Example `` structure.case.string.default ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` structures.case_structure ``, `` numeric.increment ``

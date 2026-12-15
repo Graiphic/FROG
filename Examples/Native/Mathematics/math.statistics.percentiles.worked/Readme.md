@@ -1,15 +1,29 @@
 # Percentiles
 
-With x = [1, 3, 5], p = 50, Run displays percentile = 3, error = 0.
+[Open the diagram](percentiles.frog)
 
 With x = [1, 3, 5], p = 50, Run displays percentile = 3, error = 0.
 
-With x = [1, 3, 5], p = 50, Run displays percentile = 3, error = 0.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-percentile (f64) = 3
-error (i32) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](percentiles.frog).
+- `` input-x `` (`` f64 ``) = `` {"shape":[3],"values":["1","3","5"]} ``
+- `` input-p `` (`` f64 ``) = `` 50 ``
+
+## What to check
+
+- `` percentile `` (`` f64 ``) = `` 3 ``  
+  Exact match
+- `` error `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` math.statistics.percentiles.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.statistics.percentiles ``

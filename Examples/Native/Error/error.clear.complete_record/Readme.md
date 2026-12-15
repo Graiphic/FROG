@@ -1,16 +1,26 @@
-# Clear Error : réinitialiser les trois champs du cluster
+# Clear all three error fields
 
-Clear Error : réinitialiser les trois champs du cluster
+[Open the diagram](main.frog)
 
-L'erreur d'entrée est {status:True, code:77, source:example operation failed}. Clear Error retourne le record complet {False,0,chaîne vide}, puis Unbundle expose séparément ses trois champs. L'erreur est une valeur typée transportée dans le diagramme, pas une exception C++ ni un arrêt du runtime.
+Check the status, code and source after clearing the error cluster.
 
-Clear Error : réinitialiser les trois champs du cluster
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-error_status (bool) = false
-error_code (i32) = 0
-source (string) = ""
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](main.frog).
+- `` error_status `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 0 ``  
+  Exact match
+- `` source `` (`` string ``) = `` "" ``  
+  Exact match
+
+## Reference
+
+- Example `` error.clear.complete_record ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` error.constant ``, `` error.clear_cluster ``, `` cluster.unbundle ``

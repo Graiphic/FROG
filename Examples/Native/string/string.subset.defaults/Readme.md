@@ -1,14 +1,26 @@
 # String Subset — defaults
 
-Offsets and length are bytes. Negative offset uses zero, absent length means the rest, and a nonpositive length produces an empty String.
+[Open the diagram](main.frog)
 
 Offsets and length are bytes. Negative offset uses zero, absent length means the rest, and a nonpositive length produces an empty String.
 
-Offsets and length are bytes. Negative offset uses zero, absent length means the rest, and a nonpositive length produces an empty String.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.string.raw-bytes@1.
-Expected:
-result (string) = "abcdef"
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-value `` (`` string ``) = `` "abcdef" ``
+
+## What to check
+
+- `` result `` (`` string ``) = `` "abcdef" ``  
+  Exact match
+
+## Reference
+
+- Example `` string.subset.defaults ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.subset ``

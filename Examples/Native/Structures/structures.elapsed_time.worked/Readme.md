@@ -1,14 +1,27 @@
-# Examiner la remise à zéro du chronomètre
+# Reset an elapsed time check
 
-Réinitialiser le chronomètre avec une cible de dix secondes. Le seuil ne doit pas être atteint à l’initialisation.
+[Open the diagram](examiner-la-remise-a-zero-du-chronometre.frog)
 
-Réinitialiser le chronomètre avec une cible de dix secondes. Le seuil ne doit pas être atteint à l’initialisation.
+Reset the timer with a ten-second target. The target should still be pending.
 
-Réinitialiser le chronomètre avec une cible de dix secondes. Le seuil ne doit pas être atteint à l’initialisation.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-time_has_elapsed (bool) = false
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](examiner-la-remise-a-zero-du-chronometre.frog).
+- `` input-time_target `` (`` f64 ``) = `` 10 ``
+- `` input-reset `` (`` bool ``) = `` true ``
+
+## What to check
+
+- `` Target met `` [`` time_has_elapsed ``] (`` bool ``) = `` false ``  
+  Exact match
+
+## Reference
+
+- Example `` structures.elapsed_time.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` structures.elapsed_time ``

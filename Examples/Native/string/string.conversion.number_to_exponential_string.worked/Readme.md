@@ -1,14 +1,28 @@
-# Number To Exponential String
+# Number To Exponential String — String
+
+[Open the diagram](number_to_exponential_string.frog)
 
 With value = 2.5, precision = 2, use_system_decimal_point = false, Run displays result = "2.50E+0".
 
-With value = 2.5, precision = 2, use_system_decimal_point = false, Run displays result = "2.50E+0".
+## Try it
 
-With value = 2.5, precision = 2, use_system_decimal_point = false, Run displays result = "2.50E+0".
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (string) = "2.50E+0"
+## Saved controls and constants
 
+- `` input-value `` (`` f64 ``) = `` 2.5 ``
+- `` input-precision `` (`` i32 ``) = `` 2 ``
+- `` input-use_system_decimal_point `` (`` bool ``) = `` false ``
 
-[Open the actual FROG document](number_to_exponential_string.frog).
+## What to check
+
+- `` result `` (`` string ``) = `` "2.50E+0" ``  
+  Exact match
+
+## Reference
+
+- Example `` string.conversion.number_to_exponential_string.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.conversion.number_to_exponential_string ``

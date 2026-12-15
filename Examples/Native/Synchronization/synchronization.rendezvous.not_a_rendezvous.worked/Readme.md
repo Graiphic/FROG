@@ -1,7 +1,25 @@
-# Édition uniquement — Vérifier une référence de rendez-vous
+# Edit only — Check a rendezvous reference
 
-Créer un rendez-vous pour deux participants. Suivre la référence jusqu’au prédicat.
+[Open the diagram](reference-de-rendez-vous.frog)
 
-Créer un rendez-vous pour deux participants. Suivre la référence jusqu’au prédicat. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.
+Follow the reference for a two-participant rendezvous to the validity check.
 
-[Open the actual FROG document](reference-de-rendez-vous.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## Saved controls and constants
+
+- `` input-size `` (`` i32 ``) = `` 2 ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` synchronization.rendezvous.not_a_rendezvous.worked ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` synchronization.rendezvous.not_a_rendezvous ``, `` synchronization.rendezvous.create ``

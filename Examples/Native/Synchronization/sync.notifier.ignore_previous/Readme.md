@@ -1,19 +1,38 @@
-# Notifier : ignorer un signal précédent sans l'effacer
+# Ignore a previous notification
 
-Notifier : ignorer un signal précédent sans l'effacer
+[Open the diagram](main.frog)
 
-Send publie 42. Status peut lire ce signal sans le consommer. Wait avec ignore_previous=True et timeout=0 demande un signal futur : timed_out=True et notification=0. Release retourne pourtant toujours last_notification=42, car ignorer n'efface pas la ressource.
+Poll for a new signal and verify that the previous value is still available.
 
-Notifier : ignorer un signal précédent sans l'effacer
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-latest (f64) = 42
-notification (f64) = 0
-timed_out (bool) = true
-last (f64) = 42
-error_status (bool) = false
-error_code (i32) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` value `` (`` f64 ``) = `` 42 ``
+- `` wait-timeout `` (`` i32 ``) = `` 0 ``
+- `` ignore `` (`` bool ``) = `` true ``
+
+## What to check
+
+- `` latest `` (`` f64 ``) = `` 42 ``  
+  Exact match
+- `` notification `` (`` f64 ``) = `` 0 ``  
+  Exact match
+- `` timed_out `` (`` bool ``) = `` true ``  
+  Exact match
+- `` last `` (`` f64 ``) = `` 42 ``  
+  Exact match
+- `` error_status `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` sync.notifier.ignore_previous ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` synchronization.notifier.obtain ``, `` synchronization.notifier.send ``, `` synchronization.notifier.status ``, `` synchronization.notifier.wait ``, `` synchronization.notifier.release ``

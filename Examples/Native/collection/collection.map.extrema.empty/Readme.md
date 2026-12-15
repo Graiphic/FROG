@@ -1,15 +1,24 @@
 # Map extrema — empty
 
-Map extrema compare keys rather than values. The empty Map yields the intrinsic default of its exact key type.
+[Open the diagram](main.frog)
 
 Map extrema compare keys rather than values. The empty Map yields the intrinsic default of its exact key type.
 
-Map extrema compare keys rather than values. The empty Map yields the intrinsic default of its exact key type.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.collection@1.
-Expected:
-maximum (string) = ""
-minimum (string) = ""
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](main.frog).
+- `` maximum `` (`` string ``) = `` "" ``  
+  Exact match
+- `` minimum `` (`` string ``) = `` "" ``  
+  Exact match
+
+## Reference
+
+- Example `` collection.map.extrema.empty ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` collection.map.extrema ``

@@ -1,7 +1,29 @@
-# Édition uniquement — Chercher un minimum par la méthode de Brent
+# Edit only — Find a minimum with Brent’s method
 
-Pour vérifier le problème à la main, annuler chaque carré de la formule. Lire la position et le coût sur deux indicateurs distincts.
+[Open the diagram](chercher-un-minimum-par-la-methode-de-brent.frog)
 
-Pour vérifier le problème à la main, annuler chaque carré de la formule. Lire la position et le coût sur deux indicateurs distincts. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.
+Find the point that makes each squared term zero and locate the cost output.
 
-[Open the actual FROG document](chercher-un-minimum-par-la-methode-de-brent.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## Saved controls and constants
+
+- `` input-accuracy `` (`` f64 ``) = `` 1e-06 ``
+- `` input-formula `` (`` string ``) = `` "(x-2)^2" ``
+- `` input-a `` (`` f64 ``) = `` 0 ``
+- `` input-b `` (`` f64 ``) = `` 2 ``
+- `` input-c `` (`` f64 ``) = `` 4 ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` math.optimization.brent.worked ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` math.optimization.brent ``

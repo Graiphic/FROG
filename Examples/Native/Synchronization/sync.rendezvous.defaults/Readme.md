@@ -1,19 +1,36 @@
-# Rendezvous : seuil par défaut et variation nulle
+# Default rendezvous threshold
 
-Rendezvous : seuil par défaut et variation nulle
+[Open the diagram](main.frog)
 
-Create utilise le seuil initial 2. Une arrivée avec timeout=0 ne suffit pas et est retirée. Resize sans size_change utilise la variation 0 et conserve le seuil 2. Le compteur d'attentes revient à 0. Aucun message n'est transporté.
+One participant times out. A change of zero leaves the threshold at two.
 
-Rendezvous : seuil par défaut et variation nulle
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-timed_out (bool) = true
-size (i32) = 2
-new_size (i32) = 2
-waiting (i32) = 0
-error_status (bool) = false
-error_code (i32) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` wait-timeout `` (`` i32 ``) = `` 0 ``
+
+## What to check
+
+- `` timed_out `` (`` bool ``) = `` true ``  
+  Exact match
+- `` size `` (`` i32 ``) = `` 2 ``  
+  Exact match
+- `` new_size `` (`` i32 ``) = `` 2 ``  
+  Exact match
+- `` waiting `` (`` i32 ``) = `` 0 ``  
+  Exact match
+- `` error_status `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` sync.rendezvous.defaults ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` synchronization.rendezvous.create ``, `` synchronization.rendezvous.wait ``, `` synchronization.rendezvous.resize ``, `` synchronization.rendezvous.status ``, `` synchronization.rendezvous.destroy ``

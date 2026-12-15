@@ -1,17 +1,25 @@
 {
   "format": "frog.document.draft",
   "draft_revision": 3,
-  "storage": {"version": 1, "array_mode": "automatic"},
+  "storage": {
+    "version": 1,
+    "array_mode": "automatic"
+  },
   "language": "FROG",
   "title": "Dropdown String Constant",
   "metadata": {
     "name": "Dropdown String Constant",
     "name_source": "document",
-    "description": "Select Manual in the dropdown and Run in Simulation to read its length (6). Select Auto and Run again to read 4.\n\nSelect Manual in the dropdown and Run in Simulation to read its length (6). Select Auto and Run again to read 4.\n\nMode: execution. Profile: studio-draft. Capability: studio.private-simulation.aggregate-text@1.\nExpected:\nresult (i32) = 6\n",
+    "description": "Select Manual in the dropdown and Run in Simulation to read its length (6). Select Auto and Run again to read 4.\nSelect Simulation and run the example.\nCheck result = 6",
     "author": "",
     "automatic_versioning": false,
     "program_version": "0.0.0.0",
-    "tags": ["typed", "deterministic", "string", "example"],
+    "tags": [
+      "typed",
+      "deterministic",
+      "string",
+      "example"
+    ],
     "documentation_uri": ""
   },
   "host": {
@@ -90,8 +98,8 @@
   "diagram": {
     "zoom_percent": 100,
     "viewport_origin": {
-      "x": 340,
-      "y": -40
+      "x": 146,
+      "y": 12
     },
     "nodes": [
       {
@@ -146,7 +154,7 @@
         "group": "",
         "layout": {
           "x": 360,
-          "y": 180,
+          "y": 187,
           "width": 48,
           "height": 48
         }
@@ -211,7 +219,7 @@
         "group": "",
         "layout": {
           "x": 700,
-          "y": 160,
+          "y": 189.125,
           "width": 66.3,
           "height": 29.75
         }
@@ -220,7 +228,7 @@
         "id": "example-explanation",
         "kind": "comment",
         "comment_auto_size": false,
-        "text": "Dropdown String Constant\nSelect Manual in the dropdown and Run in Simulation to read its length (6). Select Auto and Run again to read 4.\nEntrées -> opération -> indicateurs. Résultat attendu : result (i32) = 6\n",
+        "text": "Dropdown String Constant\nManual has six characters. Auto has four.\nSimulation check for Manual = 6",
         "vertical_arrangement": "none",
         "font": {
           "family": "",
@@ -234,9 +242,9 @@
         "group": "",
         "layout": {
           "x": 360,
-          "y": -20,
-          "width": 780,
-          "height": 140
+          "y": 30,
+          "width": 784,
+          "height": 90
         }
       }
     ],

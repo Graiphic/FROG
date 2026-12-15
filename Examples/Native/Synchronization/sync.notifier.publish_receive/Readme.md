@@ -1,17 +1,34 @@
-# Notifier : lire le dernier signal et nettoyer
+# Read the last notification
 
-Notifier : lire le dernier signal et nettoyer
+[Open the diagram](main.frog)
 
-Le Notifier<f64> garde la dernière notification 42. Send précède Wait par le fil d'erreur ; ignore_previous=False et timeout=0 lisent ce signal existant. Release ferme la référence après lecture. Ce comportement ne promet pas une file de messages.
+Send 42 before polling. Allow the wait to return the previous notification.
 
-Notifier : lire le dernier signal et nettoyer
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-received (f64) = 42
-timed_out (bool) = false
-error_status (bool) = false
-error_code (i32) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` value `` (`` f64 ``) = `` 42 ``
+- `` timeout `` (`` i32 ``) = `` 0 ``
+- `` history `` (`` bool ``) = `` false ``
+
+## What to check
+
+- `` received `` (`` f64 ``) = `` 42 ``  
+  Exact match
+- `` timed_out `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_status `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` sync.notifier.publish_receive ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` synchronization.notifier.obtain ``, `` synchronization.notifier.send ``, `` synchronization.notifier.wait ``, `` synchronization.notifier.release ``

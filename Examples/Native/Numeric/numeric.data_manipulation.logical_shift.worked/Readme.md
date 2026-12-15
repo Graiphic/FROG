@@ -1,14 +1,27 @@
 # Logical Shift
 
-With x = 3, y = 2, Run displays result = 12.
+[Open the diagram](logical_shift.frog)
 
 With x = 3, y = 2, Run displays result = 12.
 
-With x = 3, y = 2, Run displays result = 12.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (u32) = 12
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](logical_shift.frog).
+- `` input-x `` (`` u32 ``) = `` 3 ``
+- `` input-y `` (`` i32 ``) = `` 2 ``
+
+## What to check
+
+- `` result `` (`` u32 ``) = `` 12 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.data_manipulation.logical_shift.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.data_manipulation.logical_shift ``

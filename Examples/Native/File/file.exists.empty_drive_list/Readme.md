@@ -1,16 +1,26 @@
-# File Exists : le chemin vide désigne la liste des lecteurs Windows
+# Check an empty Windows path
 
-File Exists : le chemin vide désigne la liste des lecteurs Windows
+[Open the diagram](main.frog)
 
-Ce test n'accède à aucun chemin utilisateur. Sous Windows, le chemin vide correspond à la liste des lecteurs pour File Exists et renvoie True. Cette règle propre à Exists ne rend pas un chemin vide valide pour lire ou écrire un fichier.
+File Exists interprets the empty path as the Windows drive list.
 
-File Exists : le chemin vide désigne la liste des lecteurs Windows
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows/highlight-fileio.
-Expected:
-exists (bool) = true
-error_status (bool) = false
-error_code (i32) = 0
+Run the example with the simulation runner.
 
+## What to check
 
-[Open the actual FROG document](main.frog).
+- `` exists `` (`` bool ``) = `` true ``  
+  Exact match
+- `` error_status `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` file.exists.empty_drive_list ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` simulation ``
+- Palette `` file.exists ``, `` path.constant ``

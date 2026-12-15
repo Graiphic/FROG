@@ -1,16 +1,33 @@
 # Goodness of Fit
 
-Compare a fitted line with its exact observations. The residual sum of squares and RMSE are zero and R squared is one.
+[Open the diagram](goodness_of_fit.frog)
 
 Compare a fitted line with its exact observations. The residual sum of squares and RMSE are zero and R squared is one.
 
-Compare a fitted line with its exact observations. The residual sum of squares and RMSE are zero and R squared is one.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-sse (f64) = 0
-r_square (f64) = 1
-rmse (f64) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](goodness_of_fit.frog).
+- `` input-y `` (`` f64 ``) = `` {"shape":[4],"values":["2","4","6","8"]} ``
+- `` input-best_fit `` (`` f64 ``) = `` {"shape":[4],"values":["2","4","6","8"]} ``
+- `` input-weight `` (`` f64 ``) = `` {"shape":[4],"values":["1","1","1","1"]} ``
+- `` input-degree_of_freedom `` (`` i32 ``) = `` 2 ``
+
+## What to check
+
+- `` sse `` (`` f64 ``) = `` 0 ``  
+  Exact match
+- `` r_square `` (`` f64 ``) = `` 1 ``  
+  Exact match
+- `` rmse `` (`` f64 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` math.fitting.goodness_of_fit.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.fitting.goodness_of_fit ``

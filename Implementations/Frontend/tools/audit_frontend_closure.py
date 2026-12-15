@@ -305,7 +305,8 @@ def audit(root: Path, manifest: Path, extra_includes: list[str], extra_sources: 
             if expression.startswith("<") and name in STANDARD_HEADERS:
                 continue
             front_relative = path.relative_to(front).as_posix() if path.is_relative_to(front) else ""
-            if (front_relative == "src/FrogJson.cpp" and expression == "<emmintrin.h>" and
+            if (front_relative in {"src/FrogJson.cpp", "src/CanonicalJsonSupport.hpp"} and
+                    expression == "<emmintrin.h>" and
                     includes[:match.start()].rstrip().splitlines()[-1:] == ["#if defined(__SSE2__) || defined(_M_X64)"]):
                 compiler_headers.append(dict(source=relative(path), line=line, include=name,
                                              provider="compiler intrinsic headers", scope="JSON SSE2 branch"))

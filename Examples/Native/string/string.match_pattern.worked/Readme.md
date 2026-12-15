@@ -1,17 +1,34 @@
 # Match Pattern
 
-With value = "aaLEVEL", regular_expression = "^LEVEL", offset = 2, Run displays before_substring = "aa", match_substring = "LEVEL", after_substring = "", offset_past_match = 7.
+[Open the diagram](match_pattern.frog)
 
 With value = "aaLEVEL", regular_expression = "^LEVEL", offset = 2, Run displays before_substring = "aa", match_substring = "LEVEL", after_substring = "", offset_past_match = 7.
 
-With value = "aaLEVEL", regular_expression = "^LEVEL", offset = 2, Run displays before_substring = "aa", match_substring = "LEVEL", after_substring = "", offset_past_match = 7.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-before_substring (string) = "aa"
-match_substring (string) = "LEVEL"
-after_substring (string) = ""
-offset_past_match (i32) = 7
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](match_pattern.frog).
+- `` input-value `` (`` string ``) = `` "aaLEVEL" ``
+- `` input-regular_expression `` (`` string ``) = `` "^LEVEL" ``
+- `` input-offset `` (`` i32 ``) = `` 2 ``
+
+## What to check
+
+- `` before_substring `` (`` string ``) = `` "aa" ``  
+  Exact match
+- `` match_substring `` (`` string ``) = `` "LEVEL" ``  
+  Exact match
+- `` after_substring `` (`` string ``) = `` "" ``  
+  Exact match
+- `` offset_past_match `` (`` i32 ``) = `` 7 ``  
+  Exact match
+
+## Reference
+
+- Example `` string.match_pattern.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.match_pattern ``

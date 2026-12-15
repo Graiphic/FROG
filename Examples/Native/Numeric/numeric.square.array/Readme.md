@@ -1,16 +1,26 @@
 # Square — array
 
-Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
+[Open the diagram](main.frog)
 
-Square est unaire et élève chaque élément au carré en conservant rang, forme et représentation I32. La variante agrégée utilise explicitement la Simulation privée.
-Entrées : in (array<i32>) = [-3, 0, 4].
-Résultats attendus : result (array<i32>) = [9, 0, 16].
+Apply the operation to each numeric value. Compare the input and result shapes.
 
-Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: explicit private Simulation; not a compiled-native claim.
-Expected:
-output-result (array<i32>) = [9, 0, 16]
+Run the example with the simulation runner.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-in `` (`` frog.array<i32,rank=1> ``) = `` [-3,0,4] ``
+
+## What to check
+
+- `` output-result `` (`` array<i32> ``) = `` [9, 0, 16] ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.square.array ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` simulation ``
+- Palette `` numeric.square ``

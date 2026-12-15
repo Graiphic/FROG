@@ -1,16 +1,27 @@
 # NOR — truth 10
 
-Boolean or non-complex numeric scalars, arrays and clusters are accepted.
+[Open the diagram](main.frog)
 
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : a (bool) = true; b (bool) = false.
-Résultats attendus : result (bool) = false.
+Compare the indicator with the result of the operation on the supplied values.
 
-Boolean or non-complex numeric scalars, arrays and clusters are accepted.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-result (bool) = false
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-a `` (`` bool ``) = `` true ``
+- `` input-b `` (`` bool ``) = `` false ``
+
+## What to check
+
+- `` output-result `` (`` bool ``) = `` false ``  
+  Exact match
+
+## Reference
+
+- Example `` boolean.nor.truth_10 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` boolean.nor ``

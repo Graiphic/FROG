@@ -1,6 +1,6 @@
 # Graiphic Studio and public FROG source compatibility
 
-Documentation reconciliation, 13 November 2026. Start with the [canonical Source
+Documentation reconciliation, 15 December 2026. Start with the [canonical Source
 guide](../Expression/Frog%20source%20guide.md) or the [Studio draft
 profile](../Expression/Studio%20authoring%20document%20profile%20v1.md).
 Use the [coverage matrix](#coverage-matrix) to identify the tested operation.
@@ -11,6 +11,12 @@ The [common Frontend library and CLI](../Implementations/Frontend/README.md)
 are available as source. They own reading, explicit dependency resolution, types,
 semantic validation, FIR, diagnostics, maps and provenance. Studio pins the
 software, API and content it uses.
+
+- The [15 December checkpoint](../Versioning/Matrix.md#15-december-2026-source-checkpoint)
+  documents the saved feedback settings, host menus and interface map.
+  When generating a draft, check it against the [writer schema](../Expression/Schemas/frog.studio-document.schema.json)
+  and then validate the resolved graph with the common Frontend. Only a
+  run on the intended target establishes its execution result.
 
 - The [6 December source checkpoint](../Versioning/Matrix.md#6-december-2026-source-checkpoint)
   updates the shared reader, SDK and importers. It records the existing Draft

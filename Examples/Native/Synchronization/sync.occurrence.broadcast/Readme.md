@@ -1,16 +1,32 @@
-# Occurrence : un signal réveille trois attentes
+# Wake three waiters with one occurrence
 
-Occurrence : un signal réveille trois attentes
+[Open the diagram](main.frog)
 
-Trois Wait indépendants partagent la référence du même Generate. ignore_previous=False permet d'observer le Set quelle que soit l'interversion des branches. Les trois timed_out valent False. Il s'agit d'un signal partagé, pas d'une file de trois messages.
+Each wait can observe the same signal even if it arrives early.
 
-Occurrence : un signal réveille trois attentes
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-timed_out_0 (bool) = false
-timed_out_1 (bool) = false
-timed_out_2 (bool) = false
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` wait-0-ignore `` (`` bool ``) = `` false ``
+- `` wait-1-ignore `` (`` bool ``) = `` false ``
+- `` wait-2-ignore `` (`` bool ``) = `` false ``
+
+## What to check
+
+- `` timed_out_0 `` (`` bool ``) = `` false ``  
+  Exact match
+- `` timed_out_1 `` (`` bool ``) = `` false ``  
+  Exact match
+- `` timed_out_2 `` (`` bool ``) = `` false ``  
+  Exact match
+
+## Reference
+
+- Example `` sync.occurrence.broadcast ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` synchronization.occurrences.generate ``, `` synchronization.occurrences.set ``, `` synchronization.occurrences.wait ``

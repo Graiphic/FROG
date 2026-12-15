@@ -1,16 +1,26 @@
 # Inverse Cosecant — radian identity
 
-asin(1/x).
+[Open the diagram](main.frog)
 
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : x (f64) = 1.
-Résultats attendus : result (f64) = 1.5707963267948966.
+Evaluate asin(1/x) using radians for angles.
 
-asin(1/x).
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-result (f64) = 1.5707963267948966
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-x `` (`` f64 ``) = `` 1 ``
+
+## What to check
+
+- `` output-result `` (`` f64 ``) = `` 1.5707963267948966 ``  
+  Absolute tolerance 2e-14, relative tolerance 2e-14
+
+## Reference
+
+- Example `` math.trigonometric.acsc.radian_identity ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.trigonometric.acsc ``

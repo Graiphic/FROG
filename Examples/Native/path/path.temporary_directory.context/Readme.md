@@ -1,14 +1,22 @@
 # Temporary Directory follows the current system
 
-The existing native Path service obtains the current system temporary directory. The expected path is computed at execution time, so this example remains portable between users and machines.
+[Open the diagram](main.frog)
 
-The existing native Path service obtains the current system temporary directory. The expected path is computed at execution time, so this example remains portable between users and machines.
+Compare the returned path with the current system temporary directory.
 
-The existing native Path service obtains the current system temporary directory. The expected path is computed at execution time, so this example remains portable between users and machines.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.context-path@1.
-Expected:
-result (path) = <system temporary directory>
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](main.frog).
+- `` result `` (`` path ``) = `` temporary directory ``  
+  Resolved at run time
+
+## Reference
+
+- Example `` path.temporary_directory.context ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` path.temporary_directory ``

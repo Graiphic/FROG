@@ -1,6 +1,7 @@
 #include "frog_native_engine/CanonicalNumericAggregate.hpp"
 #include "frog_native_engine/ProjectLibrary.hpp"
 #include "frog_native_engine/OptimizationBinding.hpp"
+#include "frog_native_engine/FittingNodeBinding.hpp"
 #include "frog_native_engine/CanonicalStringNative.hpp"
 #include "frog_native_engine/ReferenceWidget.hpp"
 #include "frog_native_engine/ArrayCapacity.hpp"
@@ -3007,7 +3008,7 @@ std::optional<FrogDraftData> readFrogDraftData(
                 // identify a recoverable schema; explicit declarations remain
                 // intact and the mapped callable interface is still validated.
                 if(node.kind=="fitting_model_reference"&&node.valueType.empty())
-                    if(auto kind=optimizationReferenceKind(node.type))node.valueType=optimizationReferenceSchema(kind);
+                    if(numericalModelKind(node.type))node.valueType=nativeNumericalModelSchema(node.type);
                 // The historical Variant-constant writer omitted value_type.
                 // Its fixed operation identifies Variant unambiguously; a
                 // present conflicting declaration is preserved for diagnosis.
@@ -3575,7 +3576,13 @@ std::optional<FrogDraftData> readFrogDraftData(
                         }
                     } else {
                         node.numericArrayValues = jsonStringArrayField(*arrayConstant, "values");
-                        if (!node.arrayElementTemplate && document_internal::compactNumericArrayType(node.valueType))
+                        // Use the same typed pages as the compact decoder for plain numeric
+                        // templates. Otherwise a readable constant is first stored as text,
+                        // then rewritten as numeric words only on the next save.
+                        const auto &cell = node.arrayElementTemplate;
+                        const bool numericTemplate = cell && isNumericWidget(*cell) &&
+                            cell->valueType == node.valueType && !isNumericColorBox(*cell);
+                        if ((!cell || numericTemplate) && document_internal::compactNumericArrayType(node.valueType))
                             static_cast<void>(node.numericArrayValues.resizeNumeric(node.numericArrayValues.size(), node.valueType));
                     }
                     node.numericArrayElementLabelVisible = jsonBooleanField(

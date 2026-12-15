@@ -1,15 +1,30 @@
 # Integral
 
-With p = [2, 6], start = 0, end = 2, Run displays result = 16, error = 0.
+[Open the diagram](integral.frog)
 
 With p = [2, 6], start = 0, end = 2, Run displays result = 16, error = 0.
 
-With p = [2, 6], start = 0, end = 2, Run displays result = 16, error = 0.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (f64) = 16
-error (i32) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](integral.frog).
+- `` input-p `` (`` f64 ``) = `` {"shape":[2],"values":["2","6"]} ``
+- `` input-start `` (`` f64 ``) = `` 0 ``
+- `` input-end `` (`` f64 ``) = `` 2 ``
+
+## What to check
+
+- `` result `` (`` f64 ``) = `` 16 ``  
+  Exact match
+- `` error `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` math.polynomial.integral.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.polynomial.integral ``

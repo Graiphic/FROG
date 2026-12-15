@@ -1,14 +1,26 @@
-# Numeric String to byte Array
+# Numeric String to byte Array — ascii
 
-The Numeric palette alias uses the existing native raw-byte operation. The persisted endpoints remain value/result. NUL is data; no character decoding or numeric conversion occurs.
+[Open the diagram](main.frog)
 
-The Numeric palette alias uses the existing native raw-byte operation. The persisted endpoints remain value/result. NUL is data; no character decoding or numeric conversion occurs.
+Inspect the raw bytes. A NUL byte belongs to the data and contributes to the length.
 
-The Numeric palette alias uses the existing native raw-byte operation. The persisted endpoints remain value/result. NUL is data; no character decoding or numeric conversion occurs.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.string.raw-bytes@1; Numeric alias of existing byte conversion.
-Expected:
-result (array<u8>) = [70,82,79,71]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-value `` (`` string ``) = `` "FROG" ``
+
+## What to check
+
+- `` result `` (`` array<u8> ``) = `` [70,82,79,71] ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.conversion.string_to_byte_array.ascii ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.conversion.string_to_byte_array ``

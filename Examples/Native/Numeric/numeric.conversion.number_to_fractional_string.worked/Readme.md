@@ -1,14 +1,26 @@
-# Number To Fractional String
+# Number To Fractional String — Numeric
+
+[Open the diagram](number_to_fractional_string.frog)
 
 Use the unary conversion in the Numeric palette. Convert 12.5 to '12.500000'.
 
-Use the unary conversion in the Numeric palette. Convert 12.5 to '12.500000'.
+## Try it
 
-Use the unary conversion in the Numeric palette. Convert 12.5 to '12.500000'.
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (string) = "12.500000"
+## Saved controls and constants
 
+- `` input-value `` (`` f64 ``) = `` 12.5 ``
 
-[Open the actual FROG document](number_to_fractional_string.frog).
+## What to check
+
+- `` result `` (`` string ``) = `` "12.500000" ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.conversion.number_to_fractional_string.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.conversion.number_to_fractional_string ``

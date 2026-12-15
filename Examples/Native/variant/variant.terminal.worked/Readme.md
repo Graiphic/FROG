@@ -1,7 +1,25 @@
-# Édition uniquement — Mesure typée en face avant
+# Edit only — Inspect a typed measurement
 
-Modifier la commande et suivre son terminal sur le diagramme.
+[Open the diagram](mesure-typee-en-face-avant.frog)
 
-Modifier la commande et suivre son terminal sur le diagramme. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.
+Follow the control to its terminal and inspect the stored data type.
 
-[Open the actual FROG document](mesure-typee-en-face-avant.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## Saved controls and constants
+
+- `` Typed reading `` (`` variant ``) = `` saved control value ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` variant.terminal.worked ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` variant.terminal ``, `` variant.data_type_analysis.get_type_info ``

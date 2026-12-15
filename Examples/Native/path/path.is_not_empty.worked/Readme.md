@@ -1,14 +1,26 @@
 # Is Path Not Empty
 
-With path = ".", Run displays result = false.
+[Open the diagram](is_not_empty.frog)
 
 With path = ".", Run displays result = false.
 
-With path = ".", Run displays result = false.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (bool) = false
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](is_not_empty.frog).
+- `` input-path `` (`` path ``) = `` "." ``
+
+## What to check
+
+- `` result `` (`` bool ``) = `` false ``  
+  Exact match
+
+## Reference
+
+- Example `` path.is_not_empty.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` path.is_not_empty ``

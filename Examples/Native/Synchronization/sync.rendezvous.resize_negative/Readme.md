@@ -1,16 +1,31 @@
-# Rendezvous : diminuer le seuil de 1
+# Lower the rendezvous threshold
 
-Rendezvous : diminuer le seuil de 1
+[Open the diagram](main.frog)
 
-Le seuil initial est 3 ; size_change est une variation signée, pas un nouveau seuil absolu. new_size doit valoir 3 + size_change. La ressource est détruite après observation.
+Subtract one from the initial count of three.
 
-Rendezvous : diminuer le seuil de 1
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-new_size (i32) = 2
-error_status (bool) = false
-error_code (i32) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` create-size `` (`` i32 ``) = `` 3 ``
+- `` delta `` (`` i32 ``) = `` -1 ``
+
+## What to check
+
+- `` new_size `` (`` i32 ``) = `` 2 ``  
+  Exact match
+- `` error_status `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` sync.rendezvous.resize_negative ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` synchronization.rendezvous.resize ``, `` synchronization.rendezvous.create ``, `` synchronization.rendezvous.destroy ``

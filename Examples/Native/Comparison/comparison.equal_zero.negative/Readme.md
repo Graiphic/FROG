@@ -1,16 +1,26 @@
 # Equal To 0? — negative
 
-Tests whether a numeric value equals zero.
-
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : x (i32) = -1.
-Résultats attendus : result (bool) = false.
+[Open the diagram](main.frog)
 
 Tests whether a numeric value equals zero.
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-result (bool) = false
+## Try it
 
+Run the example with the saved inputs.
 
-[Open the actual FROG document](main.frog).
+## Saved controls and constants
+
+- `` input-x `` (`` i32 ``) = `` -1 ``
+
+## What to check
+
+- `` output-result `` (`` bool ``) = `` false ``  
+  Exact match
+
+## Reference
+
+- Example `` comparison.equal_zero.negative ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` comparison.equal_zero ``

@@ -1,14 +1,22 @@
 # Set algebra — symmetric-difference
 
-The two operands share one invariant exact Set<T> model. The result uses mathematical membership, retaining each value once in the declared order.
+[Open the diagram](main.frog)
 
 The two operands share one invariant exact Set<T> model. The result uses mathematical membership, retaining each value once in the declared order.
 
-The two operands share one invariant exact Set<T> model. The result uses mathematical membership, retaining each value once in the declared order.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.collection@1.
-Expected:
-result (set<i32>) = {"elements":[1,2,4]}
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](main.frog).
+- `` result `` (`` set<i32> ``) = `` {"elements":[1,2,4]} ``  
+  Exact match
+
+## Reference
+
+- Example `` collection.set.algebra.symmetric-difference ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` collection.set.symmetric_difference ``

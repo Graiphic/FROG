@@ -6999,7 +6999,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk1(std:
         definition.ports = {
             FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "axes", "axes", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -7024,8 +7024,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk2(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "weights", "weights", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "weights", "weights", FunctionPortDirection::Input, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "bias", "bias", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "group", "group", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "strides", "strides", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
@@ -7033,7 +7033,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk2(std:
             FunctionPortBinding{ "pads", "pads", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "padding_mode", "padding mode", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "kernel_shape", "kernel shape", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -7056,7 +7056,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk2(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "kernel_shape", "kernel shape", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "strides", "strides", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "dilations", "dilations", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
@@ -7064,8 +7064,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk2(std:
             FunctionPortBinding{ "padding_mode", "padding mode", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "ceil_mode", "ceil mode", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "storage_order", "storage order", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "indices", "indices", FunctionPortDirection::Output, "T:any", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "indices", "indices", FunctionPortDirection::Output, "T:any", "array<i64,rank=3>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -7088,7 +7088,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk2(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "kernel_shape", "kernel shape", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "strides", "strides", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "dilations", "dilations", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
@@ -7096,7 +7096,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk2(std:
             FunctionPortBinding{ "padding_mode", "padding mode", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "ceil_mode", "ceil mode", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "count_include_pad", "count include pad", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -7119,8 +7119,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk2(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -7143,8 +7143,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk2(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -7917,7 +7917,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk3(std:
         definition.ports = {
             FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "axis", "axis", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -7965,7 +7965,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk3(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "axes", "axes", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
@@ -7991,7 +7991,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk3(std:
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
             FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "indices", "indices", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "indices", "indices", FunctionPortDirection::Input, "T:any", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "axis", "axis", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
@@ -8537,9 +8537,9 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk3(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "other", "other", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "other", "other", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -8562,14 +8562,14 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk3(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "other", "other", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "other", "other", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "bias", "bias", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "alpha", "alpha", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "beta", "beta", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "trans_a", "trans a", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "trans_b", "trans b", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -8593,7 +8593,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk3(std:
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
             FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<cluster<\"shape\":array<u32>,\"data\":array<f32>>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -8617,7 +8617,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk3(std:
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
             FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<cluster<\"shape\":array<u32>,\"data\":array<f32>>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -8640,8 +8640,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk3(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<cluster<\"shape\":array<u32>,\"data\":array<f32>>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "i64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -8666,8 +8666,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "position", "position", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<cluster<\"shape\":array<u32>,\"data\":array<f32>>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "position", "position", FunctionPortDirection::Input, "T:any", "i64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "prototype", "prototype", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
@@ -8692,10 +8692,10 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<cluster<\"shape\":array<u32>,\"data\":array<f32>>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "item", "item", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "position", "position", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "position", "position", FunctionPortDirection::Input, "T:any", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<cluster<\"shape\":array<u32>,\"data\":array<f32>>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -8718,9 +8718,9 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "position", "position", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<cluster<\"shape\":array<u32>,\"data\":array<f32>>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "position", "position", FunctionPortDirection::Input, "T:any", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<cluster<\"shape\":array<u32>,\"data\":array<f32>>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -8744,10 +8744,10 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std:
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
             FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "sizes", "sizes", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "sizes", "sizes", FunctionPortDirection::Input, "T:any", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "axis", "axis", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "keepdims", "keepdims", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<cluster<\"shape\":array<u32>,\"data\":array<f32>>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -8770,7 +8770,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<cluster<\"shape\":array<u32>,\"data\":array<f32>>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "axis", "axis", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "new_axis", "new axis", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "prototype", "prototype", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
@@ -8901,7 +8901,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std:
             FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "delimiter", "delimiter", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "maxsplit", "maxsplit", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<string,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "lengths", "lengths", FunctionPortDirection::Output, "T:any", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
@@ -9004,10 +9004,10 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "blocksize", "blocksize", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "channel_first", "channel first", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -9030,10 +9030,10 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "blocksize", "blocksize", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "channel_first", "channel first", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -9056,8 +9056,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "weights", "weights", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "weights", "weights", FunctionPortDirection::Input, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "bias", "bias", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "group", "group", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "padding_mode", "padding mode", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
@@ -9067,7 +9067,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std:
             FunctionPortBinding{ "output_padding", "output padding", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "output_shape", "output shape", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "kernel_shape", "kernel shape", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -9091,10 +9091,10 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std:
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
             FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "starts", "starts", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "ends", "ends", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "axes", "axes", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "steps", "steps", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "starts", "starts", FunctionPortDirection::Input, "T:any", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "ends", "ends", FunctionPortDirection::Input, "T:any", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "axes", "axes", FunctionPortDirection::Input, "T:any", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "steps", "steps", FunctionPortDirection::Input, "T:any", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
@@ -9144,11 +9144,11 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "scale", "scale", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "bias", "bias", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "epsilon", "epsilon", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -9172,7 +9172,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std:
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
             FunctionPortBinding{ "shape", "shape", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "value", "value", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "value", "value", FunctionPortDirection::Input, "T:any", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
@@ -9196,10 +9196,10 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk4(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "k", "k", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "prototype", "prototype", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "prototype", "prototype", FunctionPortDirection::Input, "T:any", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -9734,10 +9734,10 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk5(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "k", "k", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "upper", "upper", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -9789,11 +9789,11 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk5(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "sequence_lens", "sequence lens", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "batch_axis", "batch axis", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "time_axis", "time axis", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -10151,14 +10151,14 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk5(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "scale", "scale", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "bias", "bias", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "num_groups", "num groups", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "epsilon", "epsilon", FunctionPortDirection::Input, "f32", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "stash_type", "stash type", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "per_group", "per group", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -10181,13 +10181,13 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk5(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "targets", "targets", FunctionPortDirection::Input, "T:any", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "weights", "weights", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "reduction", "reduction", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "ignore_index", "ignore index", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "f32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "log_prob", "log prob", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "log_prob", "log prob", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -10210,7 +10210,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk5(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "targets", "targets", FunctionPortDirection::Input, "T:any", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "weights", "weights", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "reduction", "reduction", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
@@ -10265,7 +10265,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk5(std:
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
             FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "indices", "indices", FunctionPortDirection::Input, "T:any", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "indices", "indices", FunctionPortDirection::Input, "T:any", "array<i64,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "batch_dims", "batch dims", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
@@ -10348,7 +10348,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
             FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "indices", "indices", FunctionPortDirection::Input, "T:any", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "indices", "indices", FunctionPortDirection::Input, "T:any", "array<i64,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "updates", "updates", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "reduction", "reduction", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
@@ -10460,11 +10460,11 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<u8>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "weights", "weights", FunctionPortDirection::Input, "T:any", "array<u8>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<u8,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "weights", "weights", FunctionPortDirection::Input, "T:any", "array<u8,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "a_zero", "a zero", FunctionPortDirection::Input, "T:any", "u8", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "b_zero", "b zero", FunctionPortDirection::Input, "T:any", "u8", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<i32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<i32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -10487,8 +10487,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<u8>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "weights", "weights", FunctionPortDirection::Input, "T:any", "array<u8>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<u8,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "weights", "weights", FunctionPortDirection::Input, "T:any", "array<u8,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "a_zero", "a zero", FunctionPortDirection::Input, "T:any", "u8", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "b_zero", "b zero", FunctionPortDirection::Input, "T:any", "u8", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "padding_mode", "padding mode", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
@@ -10497,7 +10497,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
             FunctionPortBinding{ "dilations", "dilations", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "kernel_shape", "kernel shape", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "pads", "pads", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<i32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<i32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -10520,15 +10520,15 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<u8>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<u8,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "a_scale", "a scale", FunctionPortDirection::Input, "T:any", "f32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "a_zero", "a zero", FunctionPortDirection::Input, "T:any", "u8", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "weights", "weights", FunctionPortDirection::Input, "T:any", "array<u8>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "weights", "weights", FunctionPortDirection::Input, "T:any", "array<u8,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "b_scale", "b scale", FunctionPortDirection::Input, "T:any", "f32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "b_zero", "b zero", FunctionPortDirection::Input, "T:any", "u8", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "y_scale", "y scale", FunctionPortDirection::Input, "T:any", "f32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "y_zero", "y zero", FunctionPortDirection::Input, "T:any", "u8", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<u8>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<u8,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -10551,10 +10551,10 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<u8>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<u8,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "a_scale", "a scale", FunctionPortDirection::Input, "T:any", "f32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "a_zero", "a zero", FunctionPortDirection::Input, "T:any", "u8", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "weights", "weights", FunctionPortDirection::Input, "T:any", "array<u8>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "weights", "weights", FunctionPortDirection::Input, "T:any", "array<u8,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "b_scale", "b scale", FunctionPortDirection::Input, "T:any", "f32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "b_zero", "b zero", FunctionPortDirection::Input, "T:any", "u8", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "y_scale", "y scale", FunctionPortDirection::Input, "T:any", "f32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
@@ -10566,7 +10566,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
             FunctionPortBinding{ "dilations", "dilations", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "kernel_shape", "kernel shape", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "pads", "pads", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<u8>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<u8,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -10589,12 +10589,12 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "query", "query", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "key", "key", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "value", "value", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "mask", "mask", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "past_key", "past key", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "past_value", "past value", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "query", "query", FunctionPortDirection::Input, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "key", "key", FunctionPortDirection::Input, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "value", "value", FunctionPortDirection::Input, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "mask", "mask", FunctionPortDirection::Input, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "past_key", "past key", FunctionPortDirection::Input, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "past_value", "past value", FunctionPortDirection::Input, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "valid_lengths", "valid lengths", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "schema", "schema", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "query_heads", "query heads", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
@@ -10606,10 +10606,10 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
             FunctionPortBinding{ "score_mode", "score mode", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "left_window", "left window", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "right_window", "right window", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "present_key", "present key", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "present_value", "present value", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "scores", "scores", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "present_key", "present key", FunctionPortDirection::Output, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "present_value", "present value", FunctionPortDirection::Output, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "scores", "scores", FunctionPortDirection::Output, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
         };
         definitions.push_back(std::move(definition));
     }
@@ -10668,12 +10668,12 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "grid", "grid", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "grid", "grid", FunctionPortDirection::Input, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "mode", "mode", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "padding_mode", "padding mode", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "align_corners", "align corners", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
         };
         definitions.push_back(std::move(definition));
     }
@@ -10696,7 +10696,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "kernel_shape", "kernel shape", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "strides", "strides", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "dilations", "dilations", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
@@ -10704,7 +10704,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
             FunctionPortBinding{ "padding_mode", "padding mode", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "ceil_mode", "ceil mode", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "p", "Order p", FunctionPortDirection::Input, "P:any", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -10727,9 +10727,9 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "p", "Order p", FunctionPortDirection::Input, "P:any", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -10875,12 +10875,12 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array2d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "dft_length", "dft length", FunctionPortDirection::Input, "T:any", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "axis", "axis", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "inverse", "inverse", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "onesided", "onesided", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array2d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
         };
         definitions.push_back(std::move(definition));
     }
@@ -10903,12 +10903,12 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array3d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "frame_step", "frame step", FunctionPortDirection::Input, "T:any", "i64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "window", "window", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "frame_length", "frame length", FunctionPortDirection::Input, "T:any", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "onesided", "onesided", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array4d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
         };
         definitions.push_back(std::move(definition));
     }
@@ -11225,7 +11225,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk6(std:
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
             FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "array<i64,rank=2>", "array2d<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "array<i64,rank=2>", "array<i64,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -11255,7 +11255,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk7(std:
             FunctionPortBinding{ "values", "values", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "axis", "axis", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "allow_negative", "allow negative", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array2d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -11738,7 +11738,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk7(std:
         definition.ports = {
             FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "indices", "indices", FunctionPortDirection::Input, "T:any", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -12236,10 +12236,10 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk8(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array3d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "size", "size", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "align_corners", "align corners", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array4d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -12288,13 +12288,13 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk8(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array3d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "image_shape", "image shape", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "block_shape", "block shape", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "strides", "strides", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "dilations", "dilations", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "pads", "pads", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array4d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -12317,13 +12317,13 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk8(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array4d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "indices", "indices", FunctionPortDirection::Input, "T:any", "array4d<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "indices", "indices", FunctionPortDirection::Input, "T:any", "array<i64,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "kernel_shape", "kernel shape", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "output_shape", "output shape", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "strides", "strides", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "pads", "pads", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array4d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -12346,8 +12346,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk8(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array4d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "rois", "rois", FunctionPortDirection::Input, "T:any", "array2d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "rois", "rois", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "batch_indices", "batch indices", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "output_height", "output height", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "output_width", "output width", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
@@ -12355,7 +12355,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk8(std:
             FunctionPortBinding{ "spatial_scale", "spatial scale", FunctionPortDirection::Input, "f32", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "half_pixel", "half pixel", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "maximum", "maximum", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array4d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -12378,10 +12378,10 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk8(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array4d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "scales", "scales", FunctionPortDirection::Input, "array<f32>", "array<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "linear", "linear", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array4d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -12404,7 +12404,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk8(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array2d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "f32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
@@ -12428,12 +12428,12 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk8(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array4d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "size", "size", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "alpha", "alpha", FunctionPortDirection::Input, "f32", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "beta", "beta", FunctionPortDirection::Input, "f32", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "bias", "bias", FunctionPortDirection::Input, "f32", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array4d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -12456,11 +12456,11 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk8(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array4d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "rois", "rois", FunctionPortDirection::Input, "T:any", "array2d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "rois", "rois", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "pooled_shape", "pooled shape", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "spatial_scale", "spatial scale", FunctionPortDirection::Input, "f32", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array4d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -12483,12 +12483,12 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk8(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array3d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "update", "update", FunctionPortDirection::Input, "T:any", "array3d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "update", "update", FunctionPortDirection::Input, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "write_indices", "write indices", FunctionPortDirection::Input, "array<i64>", "array<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "axis", "axis", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "circular", "circular", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array3d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=3>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -12511,14 +12511,14 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk8(std:
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array4d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "cos_cache", "cos cache", FunctionPortDirection::Input, "T:any", "array2d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "sin_cache", "sin cache", FunctionPortDirection::Input, "T:any", "array2d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "position_ids", "position ids", FunctionPortDirection::Input, "T:any", "array2d<i64>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "cos_cache", "cos cache", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "sin_cache", "sin cache", FunctionPortDirection::Input, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "position_ids", "position ids", FunctionPortDirection::Input, "T:any", "array<i64,rank=2>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "num_heads", "num heads", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "rotary_embedding_dim", "rotary embedding dim", FunctionPortDirection::Input, "i64", "i64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "interleaved", "interleaved", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array4d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=4>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -12547,7 +12547,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayBindingsChunk8(std:
             FunctionPortBinding{ "lower_edge_hertz", "lower edge hertz", FunctionPortDirection::Input, "T:any", "f32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "upper_edge_hertz", "upper edge hertz", FunctionPortDirection::Input, "T:any", "f32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "type_model", "type model", FunctionPortDirection::Input, "T:any", "f32", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
-            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array2d<f32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "T:any", "array<f32,rank=2>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
     }
@@ -16488,9 +16488,9 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedConnectivityBindingsChun
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
             FunctionPortBinding{ "machine", "machine", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "root_key", "root key", FunctionPortDirection::Input, "unknown", "unknown", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "root_key", "root key", FunctionPortDirection::Input, "enum<\"labview.enum.2774b284b7b84bada90bc661\",u32>", "enum<\"labview.enum.2774b284b7b84bada90bc661\",u32>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "subkey", "subkey", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "security_access_mask", "security access mask", FunctionPortDirection::Input, "unknown", "unknown", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "security_access_mask", "security access mask", FunctionPortDirection::Input, "enum<\"labview.enum.fcad8439b181c2a280bdf985\",u32>", "enum<\"labview.enum.fcad8439b181c2a280bdf985\",u32>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "registry_view", "registry view", FunctionPortDirection::Input, "u16", "u16", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "refnum_out", "refnum out", FunctionPortDirection::Output, "ref<connectivity.registry.key>", "ref<connectivity.registry.key>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
@@ -16518,15 +16518,15 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedConnectivityBindingsChun
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
             FunctionPortBinding{ "machine", "machine", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "options", "options", FunctionPortDirection::Input, "unknown", "unknown", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "root_key", "root key", FunctionPortDirection::Input, "unknown", "unknown", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "options", "options", FunctionPortDirection::Input, "enum<\"labview.enum.1d90ab47c8667b6389d1f410\",u32>", "enum<\"labview.enum.1d90ab47c8667b6389d1f410\",u32>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "root_key", "root key", FunctionPortDirection::Input, "enum<\"labview.enum.2774b284b7b84bada90bc661\",u32>", "enum<\"labview.enum.2774b284b7b84bada90bc661\",u32>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "subkey", "subkey", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "security_access_mask", "security access mask", FunctionPortDirection::Input, "unknown", "unknown", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "security_access_mask", "security access mask", FunctionPortDirection::Input, "enum<\"labview.enum.fcad8439b181c2a280bdf985\",u32>", "enum<\"labview.enum.fcad8439b181c2a280bdf985\",u32>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "class", "class", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "registry_view", "registry view", FunctionPortDirection::Input, "u16", "u16", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "refnum_out", "refnum out", FunctionPortDirection::Output, "ref<connectivity.registry.key>", "ref<connectivity.registry.key>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "action_taken", "action taken", FunctionPortDirection::Output, "unknown", "unknown", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "action_taken", "action taken", FunctionPortDirection::Output, "enum<\"labview.enum.16ab255880cb074b2fe574d2\",u32>", "enum<\"labview.enum.16ab255880cb074b2fe574d2\",u32>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
@@ -16667,7 +16667,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedConnectivityBindingsChun
             FunctionPortBinding{ "dword_data", "DWORD data", FunctionPortDirection::Output, "array<u32,rank=1>", "array<u32,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "refnum_out", "refnum out", FunctionPortDirection::Output, "ref<connectivity.registry.key>", "ref<connectivity.registry.key>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "values", "values", FunctionPortDirection::Output, "array<string,rank=1>", "array<string,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "simple_data_types", "simple data types", FunctionPortDirection::Output, "unknown", "unknown", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "simple_data_types", "simple data types", FunctionPortDirection::Output, "array<enum<\"labview.enum.32f3f9705f6921189a265594\",u16>>", "array<enum<\"labview.enum.32f3f9705f6921189a265594\",u16>>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "string_binary_data", "String/Binary data", FunctionPortDirection::Output, "array<string,rank=1>", "array<string,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
@@ -16697,7 +16697,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedConnectivityBindingsChun
             FunctionPortBinding{ "default_data", "default data", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "refnum_out", "refnum out", FunctionPortDirection::Output, "ref<connectivity.registry.key>", "ref<connectivity.registry.key>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "simple_data_type", "simple data type", FunctionPortDirection::Output, "unknown", "unknown", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "simple_data_type", "simple data type", FunctionPortDirection::Output, "enum<\"labview.enum.32f3f9705f6921189a265594\",u16>", "enum<\"labview.enum.32f3f9705f6921189a265594\",u16>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "string_binary_data", "String/Binary data", FunctionPortDirection::Output, "string", "string", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
@@ -16725,7 +16725,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedConnectivityBindingsChun
             FunctionPortBinding{ "string_binary_data", "String/Binary data", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "refnum", "refnum", FunctionPortDirection::Input, "ref<connectivity.registry.key>", "ref<connectivity.registry.key>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "value", "value", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
-            FunctionPortBinding{ "simple_data_type", "simple data type", FunctionPortDirection::Input, "unknown", "unknown", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "simple_data_type", "simple data type", FunctionPortDirection::Input, "enum<\"labview.enum.32f3f9705f6921189a265594\",u16>", "enum<\"labview.enum.32f3f9705f6921189a265594\",u16>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "refnum_out", "refnum out", FunctionPortDirection::Output, "ref<connectivity.registry.key>", "ref<connectivity.registry.key>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
@@ -31660,9 +31660,722 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedCollectionBindings(std::
         definitions.push_back(std::move(definition));
     }
 }
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareBindings(std::vector<FunctionBindingDefinition> &definitions) {
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.gpio.open";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.gpio.open";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.gpio.open.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "alias", "line alias", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "output", "output mode", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "gpio_out", "GPIO reference out", FunctionPortDirection::Output, "ref<\"frog.pi.gpio\">", "ref<\"frog.pi.gpio\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.gpio.read";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.gpio.read";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.gpio.read.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "gpio", "GPIO reference", FunctionPortDirection::Input, "ref<\"frog.pi.gpio\">", "ref<\"frog.pi.gpio\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "value", "logical level", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "gpio_out", "GPIO reference out", FunctionPortDirection::Output, "ref<\"frog.pi.gpio\">", "ref<\"frog.pi.gpio\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.gpio.write";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.gpio.write";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.gpio.write.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "gpio", "GPIO reference", FunctionPortDirection::Input, "ref<\"frog.pi.gpio\">", "ref<\"frog.pi.gpio\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "value", "logical level", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "gpio_out", "GPIO reference out", FunctionPortDirection::Output, "ref<\"frog.pi.gpio\">", "ref<\"frog.pi.gpio\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.gpio.poll_edge";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.gpio.poll_edge";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.gpio.poll-edge.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "gpio", "GPIO reference", FunctionPortDirection::Input, "ref<\"frog.pi.gpio\">", "ref<\"frog.pi.gpio\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "event", "edge event", FunctionPortDirection::Output, "cluster<\"ready\":bool,\"edge\":u32,\"offset\":u32,\"timestampNs\":u64,\"requestSequence\":u32,\"lineSequence\":u32>", "cluster<\"ready\":bool,\"edge\":u32,\"offset\":u32,\"timestampNs\":u64,\"requestSequence\":u32,\"lineSequence\":u32>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "gpio_out", "GPIO reference out", FunctionPortDirection::Output, "ref<\"frog.pi.gpio\">", "ref<\"frog.pi.gpio\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.gpio.close";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.gpio.close";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.gpio.close.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "gpio", "GPIO reference", FunctionPortDirection::Input, "ref<\"frog.pi.gpio\">", "ref<\"frog.pi.gpio\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.stream.configure";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.stream.configure";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.stream.configure.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "direction", "direction", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "timing", "timing mode", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "block_period_ms", "block period (ms)", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "samples_per_block", "samples per block", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "capacity_blocks", "capacity (blocks)", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "policy", "buffer policy", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "stream task out", FunctionPortDirection::Output, "ref<\"frog.pi.stream.task\">", "ref<\"frog.pi.stream.task\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "task status", FunctionPortDirection::Output, "cluster<\"state\":u32,\"queuedBlocks\":u32,\"queuedBytes\":u32,\"lastValue\":u32,\"nextSample\":u64,\"produced\":u64,\"read\":u64,\"accepted\":u64,\"consumed\":u64,\"overrun\":u64,\"underrun\":u64,\"rejectedWrites\":u64,\"missedPeriods\":u64,\"discarded\":u64,\"lastConsumeNs\":u64,\"lastConsumedFirstSample\":u64>", "cluster<\"state\":u32,\"queuedBlocks\":u32,\"queuedBytes\":u32,\"lastValue\":u32,\"nextSample\":u64,\"produced\":u64,\"read\":u64,\"accepted\":u64,\"consumed\":u64,\"overrun\":u64,\"underrun\":u64,\"rejectedWrites\":u64,\"missedPeriods\":u64,\"discarded\":u64,\"lastConsumeNs\":u64,\"lastConsumedFirstSample\":u64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.stream.start";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.stream.start";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.stream.start.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task", "stream task", FunctionPortDirection::Input, "ref<\"frog.pi.stream.task\">", "ref<\"frog.pi.stream.task\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "stream task out", FunctionPortDirection::Output, "ref<\"frog.pi.stream.task\">", "ref<\"frog.pi.stream.task\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "task status", FunctionPortDirection::Output, "cluster<\"state\":u32,\"queuedBlocks\":u32,\"queuedBytes\":u32,\"lastValue\":u32,\"nextSample\":u64,\"produced\":u64,\"read\":u64,\"accepted\":u64,\"consumed\":u64,\"overrun\":u64,\"underrun\":u64,\"rejectedWrites\":u64,\"missedPeriods\":u64,\"discarded\":u64,\"lastConsumeNs\":u64,\"lastConsumedFirstSample\":u64>", "cluster<\"state\":u32,\"queuedBlocks\":u32,\"queuedBytes\":u32,\"lastValue\":u32,\"nextSample\":u64,\"produced\":u64,\"read\":u64,\"accepted\":u64,\"consumed\":u64,\"overrun\":u64,\"underrun\":u64,\"rejectedWrites\":u64,\"missedPeriods\":u64,\"discarded\":u64,\"lastConsumeNs\":u64,\"lastConsumedFirstSample\":u64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.stream.read";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.stream.read";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.stream.read.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task", "stream task", FunctionPortDirection::Input, "ref<\"frog.pi.stream.task\">", "ref<\"frog.pi.stream.task\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "block", "U32 block", FunctionPortDirection::Output, "array<u32>", "array<u32>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "first_sample", "first sample index", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "timestamp_ns", "target timestamp (ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "stream task out", FunctionPortDirection::Output, "ref<\"frog.pi.stream.task\">", "ref<\"frog.pi.stream.task\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "task status", FunctionPortDirection::Output, "cluster<\"state\":u32,\"queuedBlocks\":u32,\"queuedBytes\":u32,\"lastValue\":u32,\"nextSample\":u64,\"produced\":u64,\"read\":u64,\"accepted\":u64,\"consumed\":u64,\"overrun\":u64,\"underrun\":u64,\"rejectedWrites\":u64,\"missedPeriods\":u64,\"discarded\":u64,\"lastConsumeNs\":u64,\"lastConsumedFirstSample\":u64>", "cluster<\"state\":u32,\"queuedBlocks\":u32,\"queuedBytes\":u32,\"lastValue\":u32,\"nextSample\":u64,\"produced\":u64,\"read\":u64,\"accepted\":u64,\"consumed\":u64,\"overrun\":u64,\"underrun\":u64,\"rejectedWrites\":u64,\"missedPeriods\":u64,\"discarded\":u64,\"lastConsumeNs\":u64,\"lastConsumedFirstSample\":u64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.stream.write";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.stream.write";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.stream.write.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task", "stream task", FunctionPortDirection::Input, "ref<\"frog.pi.stream.task\">", "ref<\"frog.pi.stream.task\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "block", "U32 block", FunctionPortDirection::Input, "array<u32>", "array<u32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "first_sample", "first sample index", FunctionPortDirection::Input, "u64", "u64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "accepted_samples", "accepted samples", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "stream task out", FunctionPortDirection::Output, "ref<\"frog.pi.stream.task\">", "ref<\"frog.pi.stream.task\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "task status", FunctionPortDirection::Output, "cluster<\"state\":u32,\"queuedBlocks\":u32,\"queuedBytes\":u32,\"lastValue\":u32,\"nextSample\":u64,\"produced\":u64,\"read\":u64,\"accepted\":u64,\"consumed\":u64,\"overrun\":u64,\"underrun\":u64,\"rejectedWrites\":u64,\"missedPeriods\":u64,\"discarded\":u64,\"lastConsumeNs\":u64,\"lastConsumedFirstSample\":u64>", "cluster<\"state\":u32,\"queuedBlocks\":u32,\"queuedBytes\":u32,\"lastValue\":u32,\"nextSample\":u64,\"produced\":u64,\"read\":u64,\"accepted\":u64,\"consumed\":u64,\"overrun\":u64,\"underrun\":u64,\"rejectedWrites\":u64,\"missedPeriods\":u64,\"discarded\":u64,\"lastConsumeNs\":u64,\"lastConsumedFirstSample\":u64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.stream.status";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.stream.status";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.stream.status.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task", "stream task", FunctionPortDirection::Input, "ref<\"frog.pi.stream.task\">", "ref<\"frog.pi.stream.task\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "stream task out", FunctionPortDirection::Output, "ref<\"frog.pi.stream.task\">", "ref<\"frog.pi.stream.task\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "task status", FunctionPortDirection::Output, "cluster<\"state\":u32,\"queuedBlocks\":u32,\"queuedBytes\":u32,\"lastValue\":u32,\"nextSample\":u64,\"produced\":u64,\"read\":u64,\"accepted\":u64,\"consumed\":u64,\"overrun\":u64,\"underrun\":u64,\"rejectedWrites\":u64,\"missedPeriods\":u64,\"discarded\":u64,\"lastConsumeNs\":u64,\"lastConsumedFirstSample\":u64>", "cluster<\"state\":u32,\"queuedBlocks\":u32,\"queuedBytes\":u32,\"lastValue\":u32,\"nextSample\":u64,\"produced\":u64,\"read\":u64,\"accepted\":u64,\"consumed\":u64,\"overrun\":u64,\"underrun\":u64,\"rejectedWrites\":u64,\"missedPeriods\":u64,\"discarded\":u64,\"lastConsumeNs\":u64,\"lastConsumedFirstSample\":u64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.stream.stop";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.stream.stop";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.stream.stop.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task", "stream task", FunctionPortDirection::Input, "ref<\"frog.pi.stream.task\">", "ref<\"frog.pi.stream.task\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "stream task out", FunctionPortDirection::Output, "ref<\"frog.pi.stream.task\">", "ref<\"frog.pi.stream.task\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "task status", FunctionPortDirection::Output, "cluster<\"state\":u32,\"queuedBlocks\":u32,\"queuedBytes\":u32,\"lastValue\":u32,\"nextSample\":u64,\"produced\":u64,\"read\":u64,\"accepted\":u64,\"consumed\":u64,\"overrun\":u64,\"underrun\":u64,\"rejectedWrites\":u64,\"missedPeriods\":u64,\"discarded\":u64,\"lastConsumeNs\":u64,\"lastConsumedFirstSample\":u64>", "cluster<\"state\":u32,\"queuedBlocks\":u32,\"queuedBytes\":u32,\"lastValue\":u32,\"nextSample\":u64,\"produced\":u64,\"read\":u64,\"accepted\":u64,\"consumed\":u64,\"overrun\":u64,\"underrun\":u64,\"rejectedWrites\":u64,\"missedPeriods\":u64,\"discarded\":u64,\"lastConsumeNs\":u64,\"lastConsumedFirstSample\":u64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.stream.release";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.stream.release";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.stream.release.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task", "stream task", FunctionPortDirection::Input, "ref<\"frog.pi.stream.task\">", "ref<\"frog.pi.stream.task\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.board.info";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.board.info";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.board.info.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "model", "model", FunctionPortDirection::Output, "string", "string", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "revision", "revision", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "observed_ns", "sample time (monotonic ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.board.supply";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.board.supply";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.board.supply.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "input_v", "input voltage (V)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "observed_ns", "sample time (monotonic ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.board.power_limit";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.board.power_limit";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.board.power_limit.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "max_current_ma", "supply limit (mA)", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "observed_ns", "sample time (monotonic ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.board.usb_power";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.board.usb_power";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.board.usb_power.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "high_limit", "high USB limit?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "over_current_at_boot", "USB overcurrent at boot?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "observed_ns", "sample time (monotonic ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.board.reset";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.board.reset";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.board.reset.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "reset_event", "PMIC reset flags", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "observed_ns", "sample time (monotonic ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.board.rail";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.board.rail";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.board.rail.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "rail", "rail", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "voltage_v", "rail voltage (V)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "current_a", "rail current (A)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "rail_power_w", "rail power (W)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "observed_ns", "sample time (monotonic ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.board.alerts";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.board.alerts";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.board.alerts.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "undervoltage", "undervoltage?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "frequency_capped", "frequency capped?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "throttled", "throttled?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "soft_limit", "soft temperature limit?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "had_undervoltage", "undervoltage since boot?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "had_frequency_cap", "frequency capped since boot?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "had_throttling", "throttled since boot?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "had_soft_limit", "soft temperature limit since boot?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "raw_flags", "raw flags", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "observed_ns", "sample time (monotonic ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.board.soc";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.board.soc";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.board.soc.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "temperature_c", "temperature (\302\260C)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "observed_ns", "sample time (monotonic ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.board.pmic";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.board.pmic";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.board.pmic.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "temperature_c", "temperature (\302\260C)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "observed_ns", "sample time (monotonic ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.board.clock";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.board.clock";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.board.clock.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "clock", "clock", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "frequency_hz", "frequency (Hz)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "observed_ns", "sample time (monotonic ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.board.fan";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.board.fan";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.board.fan.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "speed_rpm", "fan speed (RPM)", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "observed_ns", "sample time (monotonic ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.board.battery";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.board.battery";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.board.battery.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "battery_v", "battery voltage (V)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "observed_ns", "sample time (monotonic ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.board.rtc";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.board.rtc";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.board.rtc.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "unix_s", "Unix time (s)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "observed_ns", "sample time (monotonic ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.board.system";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.board.system";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.board.system.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "uptime_s", "uptime (s)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ram_total_bytes", "total RAM (bytes)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ram_available_bytes", "available RAM (bytes)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "observed_ns", "sample time (monotonic ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+}
 std::vector<FunctionBindingDefinition> generatedFunctionBindingDefinitions() {
     std::vector<FunctionBindingDefinition> definitions;
-    definitions.reserve(1175U);
+    definitions.reserve(1201U);
     appendGeneratedStructuresBindings(definitions);
     appendGeneratedNumericBindings(definitions);
     appendGeneratedBooleanBindings(definitions);
@@ -31681,6 +32394,7 @@ std::vector<FunctionBindingDefinition> generatedFunctionBindingDefinitions() {
     appendGeneratedSynchronizationBindings(definitions);
     appendGeneratedDialogUserInterfaceBindings(definitions);
     appendGeneratedCollectionBindings(definitions);
+    appendGeneratedHardwareBindings(definitions);
     return definitions;
 }
 FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedStructuresContracts(std::vector<FunctionBindingContract> &contracts) {
@@ -76966,9 +77680,982 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedCollectionContracts(std:
         contracts.push_back(std::move(contract));
     }
 }
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareContracts(std::vector<FunctionBindingContract> &contracts) {
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.gpio.open";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.gpio.open.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Reserves a line by its target alias. The Boolean output input selects output mode.";
+        contract.blockers = std::vector<std::string>{ "The Pi 5 wiring and service account access still require physical qualification." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "bool", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact GPIO reference and cluster types. Close invalidates all copies of the reference.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "alias", "output", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Each call operates on one GPIO line.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.gpio.open.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the gpio.v1 service, authorized target aliases and a compatible target profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "alias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "output", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "gpio_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.gpio.read";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.gpio.read.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Returns the current logical level of the reserved line.";
+        contract.blockers = std::vector<std::string>{ "The Pi 5 wiring and service account access still require physical qualification." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.gpio\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact GPIO reference and cluster types. Close invalidates all copies of the reference.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "gpio", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Each call operates on one GPIO line.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.gpio.read.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the gpio.v1 service, authorized target aliases and a compatible target profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "gpio", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "value", std::vector<std::string>{  } },
+            FunctionPortAliases{ "gpio_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.gpio.write";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.gpio.write.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Writes a logical level to a reserved output line.";
+        contract.blockers = std::vector<std::string>{ "The Pi 5 wiring and service account access still require physical qualification." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.gpio\">", "bool", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact GPIO reference and cluster types. Close invalidates all copies of the reference.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "gpio", "value", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Each call operates on one GPIO line.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.gpio.write.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the gpio.v1 service, authorized target aliases and a compatible target profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "gpio", std::vector<std::string>{  } },
+            FunctionPortAliases{ "value", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "gpio_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.gpio.poll_edge";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.gpio.poll_edge.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Reads one pending edge without waiting. The event reports whether an edge was available.";
+        contract.blockers = std::vector<std::string>{ "The Pi 5 wiring and service account access still require physical qualification." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.gpio\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact GPIO reference and cluster types. Close invalidates all copies of the reference.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "gpio", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Each call operates on one GPIO line.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.gpio.poll-edge.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the gpio.v1 service, authorized target aliases and a compatible target profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "gpio", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "event", std::vector<std::string>{  } },
+            FunctionPortAliases{ "gpio_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.gpio.close";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.gpio.close.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Releases the line and invalidates its reference, even if an incoming error is set.";
+        contract.blockers = std::vector<std::string>{ "The Pi 5 wiring and service account access still require physical qualification." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.gpio\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact GPIO reference and cluster types. Close invalidates all copies of the reference.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "gpio", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Each call operates on one GPIO line.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.gpio.close.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the gpio.v1 service, authorized target aliases and a compatible target profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "gpio", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.stream.configure";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.stream.configure.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Configures a buffered U32 acquisition or generation task on the selected Raspberry Pi.";
+        contract.blockers = std::vector<std::string>{ "The Studio and Raspberry Pi delivery of the stream capability still requires qualification." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact stream task reference, U32 blocks and structured status.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "direction", "timing", "block_period_ms", "samples_per_block", "capacity_blocks", "policy", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "A block is one U32 vector. The operation never lifts over an array of tasks.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 7U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.stream.configure.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the Raspberry Pi stream service in the target profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "direction", std::vector<std::string>{  } },
+            FunctionPortAliases{ "timing", std::vector<std::string>{  } },
+            FunctionPortAliases{ "block_period_ms", std::vector<std::string>{  } },
+            FunctionPortAliases{ "samples_per_block", std::vector<std::string>{  } },
+            FunctionPortAliases{ "capacity_blocks", std::vector<std::string>{  } },
+            FunctionPortAliases{ "policy", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.stream.start";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.stream.start.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Starts an already configured stream task on the target.";
+        contract.blockers = std::vector<std::string>{ "The Studio and Raspberry Pi delivery of the stream capability still requires qualification." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.stream.task\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact stream task reference, U32 blocks and structured status.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "A block is one U32 vector. The operation never lifts over an array of tasks.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.stream.start.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the Raspberry Pi stream service in the target profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.stream.read";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.stream.read.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Reads the next U32 block without waiting. An empty array means no block is available.";
+        contract.blockers = std::vector<std::string>{ "The Studio and Raspberry Pi delivery of the stream capability still requires qualification." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.stream.task\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact stream task reference, U32 blocks and structured status.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "A block is one U32 vector. The operation never lifts over an array of tasks.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.stream.read.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the Raspberry Pi stream service in the target profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "block", std::vector<std::string>{  } },
+            FunctionPortAliases{ "first_sample", std::vector<std::string>{  } },
+            FunctionPortAliases{ "timestamp_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.stream.write";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.stream.write.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Queues one U32 block for generation. The count reports acceptance, independent of consumption.";
+        contract.blockers = std::vector<std::string>{ "The Studio and Raspberry Pi delivery of the stream capability still requires qualification." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.stream.task\">", "array<u32>", "u64", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact stream task reference, U32 blocks and structured status.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task", "block", "first_sample", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "A block is one U32 vector. The operation never lifts over an array of tasks.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.stream.write.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the Raspberry Pi stream service in the target profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task", std::vector<std::string>{  } },
+            FunctionPortAliases{ "block", std::vector<std::string>{  } },
+            FunctionPortAliases{ "first_sample", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "accepted_samples", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.stream.status";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.stream.status.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Returns the current state, buffer usage and counters for a stream task.";
+        contract.blockers = std::vector<std::string>{ "The Studio and Raspberry Pi delivery of the stream capability still requires qualification." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.stream.task\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact stream task reference, U32 blocks and structured status.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "A block is one U32 vector. The operation never lifts over an array of tasks.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.stream.status.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the Raspberry Pi stream service in the target profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.stream.stop";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.stream.stop.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Stops a stream task and retains its reference for inspection or release.";
+        contract.blockers = std::vector<std::string>{ "The Studio and Raspberry Pi delivery of the stream capability still requires qualification." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.stream.task\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact stream task reference, U32 blocks and structured status.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "A block is one U32 vector. The operation never lifts over an array of tasks.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.stream.stop.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the Raspberry Pi stream service in the target profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.stream.release";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.stream.release.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Releases the task and invalidates its reference, even if an incoming error is set.";
+        contract.blockers = std::vector<std::string>{ "The Studio and Raspberry Pi delivery of the stream capability still requires qualification." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.stream.task\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact stream task reference, U32 blocks and structured status.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "A block is one U32 vector. The operation never lifts over an array of tasks.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.stream.release.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the Raspberry Pi stream service in the target profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.board.info";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.board.info.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read the board model and the revision code from the device tree.";
+        contract.blockers = std::vector<std::string>{ "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Read-only typed telemetry with optional error propagation.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Scalar measurements only.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.board.info.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "model", std::vector<std::string>{  } },
+            FunctionPortAliases{ "revision", std::vector<std::string>{  } },
+            FunctionPortAliases{ "observed_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.board.supply";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.board.supply.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read the measured external 5 V input in volts.";
+        contract.blockers = std::vector<std::string>{ "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Read-only typed telemetry with optional error propagation.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Scalar measurements only.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.board.supply.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "input_v", std::vector<std::string>{  } },
+            FunctionPortAliases{ "observed_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.board.power_limit";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.board.power_limit.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read the bootloader supply current limit in mA. This is a rating, not a current measurement.";
+        contract.blockers = std::vector<std::string>{ "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Read-only typed telemetry with optional error propagation.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Scalar measurements only.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.board.power_limit.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "max_current_ma", std::vector<std::string>{  } },
+            FunctionPortAliases{ "observed_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.board.usb_power";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.board.usb_power.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read the USB current limit setting and the overcurrent flag recorded during boot.";
+        contract.blockers = std::vector<std::string>{ "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Read-only typed telemetry with optional error propagation.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Scalar measurements only.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.board.usb_power.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "high_limit", std::vector<std::string>{  } },
+            FunctionPortAliases{ "over_current_at_boot", std::vector<std::string>{  } },
+            FunctionPortAliases{ "observed_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.board.reset";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.board.reset.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read the raw PMIC reset reason recorded at boot.";
+        contract.blockers = std::vector<std::string>{ "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Read-only typed telemetry with optional error propagation.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Scalar measurements only.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.board.reset.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "reset_event", std::vector<std::string>{  } },
+            FunctionPortAliases{ "observed_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.board.rail";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.board.rail.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read voltage, current and their product for a named PMIC rail such as VDD_CORE. USB and direct 5 V loads bypass the PMIC.";
+        contract.blockers = std::vector<std::string>{ "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Read-only typed telemetry with optional error propagation.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "rail", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Scalar measurements only.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.board.rail.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "rail", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "voltage_v", std::vector<std::string>{  } },
+            FunctionPortAliases{ "current_a", std::vector<std::string>{  } },
+            FunctionPortAliases{ "rail_power_w", std::vector<std::string>{  } },
+            FunctionPortAliases{ "observed_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.board.alerts";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.board.alerts.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read active power and thermal flags separately from events recorded since boot.";
+        contract.blockers = std::vector<std::string>{ "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Read-only typed telemetry with optional error propagation.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Scalar measurements only.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.board.alerts.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "undervoltage", std::vector<std::string>{  } },
+            FunctionPortAliases{ "frequency_capped", std::vector<std::string>{  } },
+            FunctionPortAliases{ "throttled", std::vector<std::string>{  } },
+            FunctionPortAliases{ "soft_limit", std::vector<std::string>{  } },
+            FunctionPortAliases{ "had_undervoltage", std::vector<std::string>{  } },
+            FunctionPortAliases{ "had_frequency_cap", std::vector<std::string>{  } },
+            FunctionPortAliases{ "had_throttling", std::vector<std::string>{  } },
+            FunctionPortAliases{ "had_soft_limit", std::vector<std::string>{  } },
+            FunctionPortAliases{ "raw_flags", std::vector<std::string>{  } },
+            FunctionPortAliases{ "observed_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.board.soc";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.board.soc.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read the internal processor temperature in degrees Celsius.";
+        contract.blockers = std::vector<std::string>{ "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Read-only typed telemetry with optional error propagation.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Scalar measurements only.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.board.soc.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "temperature_c", std::vector<std::string>{  } },
+            FunctionPortAliases{ "observed_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.board.pmic";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.board.pmic.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read the power controller temperature in degrees Celsius.";
+        contract.blockers = std::vector<std::string>{ "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Read-only typed telemetry with optional error propagation.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Scalar measurements only.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.board.pmic.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "temperature_c", std::vector<std::string>{  } },
+            FunctionPortAliases{ "observed_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.board.clock";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.board.clock.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read a supported clock in Hz, for example arm, core, v3d or isp.";
+        contract.blockers = std::vector<std::string>{ "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Read-only typed telemetry with optional error propagation.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "clock", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Scalar measurements only.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.board.clock.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "clock", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "frequency_hz", std::vector<std::string>{  } },
+            FunctionPortAliases{ "observed_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.board.fan";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.board.fan.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read the board PWM fan tachometer. An absent sensor returns an error.";
+        contract.blockers = std::vector<std::string>{ "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Read-only typed telemetry with optional error propagation.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Scalar measurements only.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.board.fan.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "speed_rpm", std::vector<std::string>{  } },
+            FunctionPortAliases{ "observed_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.board.battery";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.board.battery.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read the backup battery input voltage. The reading alone does not establish battery presence.";
+        contract.blockers = std::vector<std::string>{ "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Read-only typed telemetry with optional error propagation.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Scalar measurements only.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.board.battery.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "battery_v", std::vector<std::string>{  } },
+            FunctionPortAliases{ "observed_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.board.rtc";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.board.rtc.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read RTC0 in whole seconds since the Unix epoch.";
+        contract.blockers = std::vector<std::string>{ "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Read-only typed telemetry with optional error propagation.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Scalar measurements only.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.board.rtc.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "unix_s", std::vector<std::string>{  } },
+            FunctionPortAliases{ "observed_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.board.system";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.board.system.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read Linux uptime, total RAM and available RAM on the target.";
+        contract.blockers = std::vector<std::string>{ "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Read-only typed telemetry with optional error propagation.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Scalar measurements only.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.board.system.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires board.telemetry.v1 and access to the selected sensor on Raspberry Pi 5.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "uptime_s", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ram_total_bytes", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ram_available_bytes", std::vector<std::string>{  } },
+            FunctionPortAliases{ "observed_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+}
 std::vector<FunctionBindingContract> generatedFunctionBindingContracts() {
     std::vector<FunctionBindingContract> contracts;
-    contracts.reserve(1175U);
+    contracts.reserve(1201U);
     appendGeneratedStructuresContracts(contracts);
     appendGeneratedNumericContracts(contracts);
     appendGeneratedBooleanContracts(contracts);
@@ -76987,6 +78674,7 @@ std::vector<FunctionBindingContract> generatedFunctionBindingContracts() {
     appendGeneratedSynchronizationContracts(contracts);
     appendGeneratedDialogUserInterfaceContracts(contracts);
     appendGeneratedCollectionContracts(contracts);
+    appendGeneratedHardwareContracts(contracts);
     return contracts;
 }
 #undef FROG_FUNCTION_BINDING_INIT_NOINLINE

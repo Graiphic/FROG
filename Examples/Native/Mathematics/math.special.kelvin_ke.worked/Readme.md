@@ -1,14 +1,27 @@
-# Lire les composantes de Kelvin ker et kei
+# Inspect the Kelvin functions ker and kei
 
-À l’argument 2 et à l’ordre zéro, lire sur l’indicateur complexe les composantes réelle et imaginaire.
+[Open the diagram](lire-les-composantes-de-kelvin-ker-et-kei.frog)
 
-À l’argument 2 et à l’ordre zéro, lire sur l’indicateur complexe les composantes réelle et imaginaire.
+Identify ker and kei in the complex result for argument 2.
 
-À l’argument 2 et à l’ordre zéro, lire sur l’indicateur complexe les composantes réelle et imaginaire.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.private-simulation.aggregate-text@1.
-Expected:
-value (c64) = {"imaginary":-0.2024000677647042,"real":-0.041664513991509666}
+Use the example runner in simulation. Studio 0.0.11.150 blocks Run for this operation before compilation.
 
+## Saved controls and constants
 
-[Open the actual FROG document](lire-les-composantes-de-kelvin-ker-et-kei.frog).
+- `` input-x `` (`` f64 ``) = `` 2.0 ``
+- `` input-n `` (`` i32 ``) = `` 0 ``
+
+## What to check
+
+- `` Value `` [`` value ``] (`` c64 ``) = `` {"imaginary":-0.2024000677647042,"real":-0.041664513991509666} ``  
+  Absolute tolerance 1e-07, relative tolerance 2e-07
+
+## Reference
+
+- Example `` math.special.kelvin_ke.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` simulation ``
+- Palette `` math.special.kelvin_ke ``

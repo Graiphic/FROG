@@ -1,6 +1,7 @@
 #include "frog/semantics/ieee_value_text.hpp"
 #include "frog_native_engine/ProjectLibrary.hpp"
 #include "frog_native_engine/OptimizationBinding.hpp"
+#include "frog_native_engine/FittingNodeBinding.hpp"
 #include "frog_native_engine/CanonicalStringNative.hpp"
 #include "CanonicalJsonSupport.hpp"
 #include "frog_native_engine/ReferenceWidget.hpp"
@@ -706,6 +707,9 @@ void appendDiagramNode(
             numericValueConstant || stringConstant || stringDropdown || pathConstant ||
             stringArrayConstant || untypedArrayConstant || booleanConstant ||
             node.type == "frog.studio.variant.constant" || node.type == "variant.constant" ||
+            ((node.type=="frog.studio.path.not_a_refnum_constant" ||
+              node.type=="path.not_a_refnum_constant") &&
+              node.valueType.starts_with("ref<\"frog.ni.resource.")) ||
             node.type.starts_with("frog.studio.array.other_constants.");
         appendJsonField(output, indent + 1, "type", node.type);
         if (node.numericPhysicalUnit) appendJsonField(output, indent + 1, "physical_unit", *node.numericPhysicalUnit);
@@ -839,7 +843,7 @@ void appendDiagramNode(
         appendJsonField(output, indent + 1, "type", node.type);
     }
     if(node.kind=="calculus_function_reference" ||
-        (node.kind=="fitting_model_reference"&&optimizationReferenceKind(node.type))) {
+        (node.kind=="fitting_model_reference"&&numericalModelKind(node.type))) {
         appendJsonField(output,indent+1,"value_type",node.valueType);
     }
     if (node.kind == "widget_value" && !node.widgetId.empty()) {

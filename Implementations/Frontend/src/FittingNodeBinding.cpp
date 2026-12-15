@@ -98,12 +98,18 @@ const FunctionBindingDefinition *functionBindingDefinitionForNode(const DiagramN
         }();return &definitions[d-1];
     }
 
-    if(node.kind=="fitting_model_reference"&&optimizationReferenceKind(node.type)) {
-        static const auto definitions=[] {std::array<FunctionBindingDefinition,3> out;
-            for(unsigned k=1;k<=3;++k){auto &d=out[k-1];d.implementationId=optimizationReferenceOperation(k);
-                FunctionPortBinding p;p.portId="reference";p.displayName="Objective Reference";p.direction=FunctionPortDirection::Output;
-                p.typeExpression=optimizationReferenceSchema(k);p.defaultValueType=p.typeExpression;p.connectionPolicy=FunctionPortConnectionPolicy::Exact;d.ports.push_back(std::move(p));}
-            return out;}();return &definitions[optimizationReferenceKind(node.type)-1];
+    if(node.kind=="fitting_model_reference"&&numericalModelKind(node.type)) {
+        static const auto definitions=[] {std::array<FunctionBindingDefinition,8> out;
+            for(unsigned k=1;k<=8;++k){auto &d=out[k-1];
+                static constexpr std::string_view sources[]{
+                    "frog.studio.math.ode.function_reference.v1","frog.studio.math.dae.function_reference.v1",
+                    "frog.studio.math.pde.function_reference.tx.v1",
+                    "frog.studio.math.pde.function_reference.txy.v1",
+                    "frog.studio.math.pde.function_reference.xy.v1"};
+                d.implementationId=k>=4?sources[k-4]:optimizationReferenceOperation(k);
+                FunctionPortBinding p;p.portId="reference";p.displayName=k>=4?"Differential Function Reference":"Objective Reference";p.direction=FunctionPortDirection::Output;
+                p.typeExpression=nativeNumericalModelSchema(d.implementationId);p.defaultValueType=p.typeExpression;p.connectionPolicy=FunctionPortConnectionPolicy::Exact;d.ports.push_back(std::move(p));}
+            return out;}();return &definitions[numericalModelKind(node.type)-1];
     }
     if(node.kind=="fitting_model_reference"&&node.type==fittingModelReferenceOperation) {
         static const auto model=[] {

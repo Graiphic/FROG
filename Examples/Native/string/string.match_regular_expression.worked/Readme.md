@@ -1,19 +1,38 @@
 # Match Regular Expression
 
-With value = "abc", regular_expression = "(Z)", error_in = {"status": false, "code": 0, "source": ""}, Run displays before_match = "abc", whole_match = "", after_match = "", offset_past_match = -1, error_out = {"status": false, "code": 0, "source": ""}, submatch = "".
+[Open the diagram](match_regular_expression.frog)
 
 With value = "abc", regular_expression = "(Z)", error_in = {"status": false, "code": 0, "source": ""}, Run displays before_match = "abc", whole_match = "", after_match = "", offset_past_match = -1, error_out = {"status": false, "code": 0, "source": ""}, submatch = "".
 
-With value = "abc", regular_expression = "(Z)", error_in = {"status": false, "code": 0, "source": ""}, Run displays before_match = "abc", whole_match = "", after_match = "", offset_past_match = -1, error_out = {"status": false, "code": 0, "source": ""}, submatch = "".
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-before_match (string) = "abc"
-whole_match (string) = ""
-after_match (string) = ""
-offset_past_match (i32) = -1
-error_out (cluster<"status":bool,"code":i32,"source":string>) = {"code":0,"source":"","status":false}
-submatch (string) = ""
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](match_regular_expression.frog).
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` input-value `` (`` string ``) = `` "abc" ``
+- `` input-regular_expression `` (`` string ``) = `` "(Z)" ``
+
+## What to check
+
+- `` before_match `` (`` string ``) = `` "abc" ``  
+  Exact match
+- `` whole_match `` (`` string ``) = `` "" ``  
+  Exact match
+- `` after_match `` (`` string ``) = `` "" ``  
+  Exact match
+- `` offset_past_match `` (`` i32 ``) = `` -1 ``  
+  Exact match
+- `` error_out `` (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"code":0,"source":"","status":false} ``  
+  Exact match
+- `` submatch `` (`` string ``) = `` "" ``  
+  Exact match
+
+## Reference
+
+- Example `` string.match_regular_expression.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.match_regular_expression ``

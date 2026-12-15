@@ -1,14 +1,26 @@
 # Set membership — absent
 
-Membership compares the complete typed value. It does not consume or mutate the Set.
+[Open the diagram](main.frog)
 
 Membership compares the complete typed value. It does not consume or mutate the Set.
 
-Membership compares the complete typed value. It does not consume or mutate the Set.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.collection@1.
-Expected:
-result (bool) = false
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-element `` (`` i32 ``) = `` 9 ``
+
+## What to check
+
+- `` result `` (`` bool ``) = `` false ``  
+  Exact match
+
+## Reference
+
+- Example `` collection.set.contains.missing ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` collection.set.contains ``

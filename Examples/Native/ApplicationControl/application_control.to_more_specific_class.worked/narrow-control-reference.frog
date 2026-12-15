@@ -1,0 +1,963 @@
+{
+  "diagram": {
+    "edges": [
+      {
+        "id": "source-reference",
+        "from": {
+          "node": "replacement",
+          "port": "reference_out"
+        },
+        "to": {
+          "node": "cast",
+          "port": "reference_in"
+        }
+      },
+      {
+        "id": "class-model",
+        "from": {
+          "node": "leaf",
+          "port": "reference_out"
+        },
+        "to": {
+          "node": "cast",
+          "port": "target_class"
+        }
+      },
+      {
+        "id": "specialized-reference",
+        "from": {
+          "node": "cast",
+          "port": "reference_out"
+        },
+        "to": {
+          "node": "read",
+          "port": "reference_in"
+        }
+      },
+      {
+        "id": "read-value",
+        "from": {
+          "node": "read",
+          "port": "property:v"
+        },
+        "to": {
+          "node": "result-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "error-in-to-cast",
+        "from": {
+          "node": "error-in-terminal",
+          "port": "value"
+        },
+        "to": {
+          "node": "cast",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "cast-to-read",
+        "from": {
+          "node": "cast",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "read",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "error-out-from-read",
+        "from": {
+          "node": "read",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "error_out-terminal",
+          "port": "value"
+        }
+      }
+    ],
+    "nodes": [
+      {
+        "group": "",
+        "hidden": false,
+        "id": "replacement",
+        "kind": "primitive",
+        "label": "Reference Control",
+        "label_auto_size": true,
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_horizontal_anchor": "right",
+        "label_offset": {
+          "x": 0,
+          "y": 0
+        },
+        "label_size": {
+          "height": 39,
+          "width": 161
+        },
+        "label_vertical_arrangement": "none",
+        "label_visible": false,
+        "layout": {
+          "height": 39,
+          "width": 95,
+          "x": 115,
+          "y": 103
+        },
+        "locked": false,
+        "palette_catalog_id": "application_control.reference",
+        "studio_application_control": {
+          "expected_class": "frog.widgets.boolean_control",
+          "kind": "reference",
+          "method_id": "",
+          "parameters": [],
+          "profile": "frog.studio.application_control@1",
+          "properties": [],
+          "target": {
+            "kind": "widget",
+            "owner_document": "",
+            "widget_id": "B"
+          },
+          "value_schema": {
+            "canonical": "bool",
+            "children": [],
+            "choice_kind": "none",
+            "choices": [],
+            "field_names": []
+          }
+        },
+        "type": "frog.studio.application_control.reference"
+      },
+      {
+        "group": "",
+        "hidden": false,
+        "id": "leaf",
+        "kind": "primitive",
+        "label": "Reference",
+        "label_auto_size": true,
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_horizontal_anchor": "right",
+        "label_offset": {
+          "x": 0,
+          "y": 0
+        },
+        "label_size": {
+          "height": 39,
+          "width": 89
+        },
+        "label_vertical_arrangement": "none",
+        "label_visible": false,
+        "layout": {
+          "height": 39,
+          "width": 95,
+          "x": 115,
+          "y": 48
+        },
+        "locked": false,
+        "palette_catalog_id": "application_control.reference",
+        "studio_application_control": {
+          "expected_class": "frog.widgets.boolean_control",
+          "kind": "reference",
+          "method_id": "",
+          "parameters": [],
+          "profile": "frog.studio.application_control@1",
+          "properties": [],
+          "target": {
+            "kind": "widget",
+            "owner_document": "",
+            "widget_id": "A"
+          },
+          "value_schema": {
+            "canonical": "bool",
+            "children": [],
+            "choice_kind": "none",
+            "choices": [],
+            "field_names": []
+          }
+        },
+        "type": "frog.studio.application_control.reference"
+      },
+      {
+        "group": "",
+        "hidden": false,
+        "id": "cast",
+        "kind": "primitive",
+        "label": "To More Specific Class",
+        "label_auto_size": true,
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_horizontal_anchor": "center",
+        "label_offset": {
+          "x": 0,
+          "y": 0
+        },
+        "label_size": {
+          "height": 39,
+          "width": 2
+        },
+        "label_vertical_arrangement": "none",
+        "label_visible": false,
+        "layout": {
+          "x": 360,
+          "y": 94,
+          "width": 56,
+          "height": 54
+        },
+        "locked": false,
+        "palette_catalog_id": "application_control.to_more_specific_class",
+        "studio_application_control": {
+          "expected_class": "frog.widgets.boolean_control",
+          "kind": "to_more_specific_class",
+          "method_id": "",
+          "parameters": [],
+          "profile": "frog.studio.application_control@1",
+          "properties": [],
+          "target": {
+            "kind": "unbound",
+            "owner_document": "",
+            "widget_id": ""
+          },
+          "value_schema": {
+            "canonical": "bool",
+            "children": [],
+            "choice_kind": "none",
+            "choices": [],
+            "field_names": []
+          }
+        },
+        "type": "frog.studio.application_control.to_more_specific_class"
+      },
+      {
+        "group": "",
+        "hidden": false,
+        "id": "read",
+        "kind": "primitive",
+        "label": "",
+        "label_auto_size": true,
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_horizontal_anchor": "center",
+        "label_offset": {
+          "x": 0,
+          "y": 0
+        },
+        "label_size": {
+          "height": 39,
+          "width": 2
+        },
+        "label_vertical_arrangement": "none",
+        "label_visible": true,
+        "layout": {
+          "height": 58,
+          "width": 73,
+          "x": 506,
+          "y": 108
+        },
+        "locked": false,
+        "palette_catalog_id": "application_control.property_node",
+        "studio_application_control": {
+          "expected_class": "frog.widgets.boolean_control",
+          "kind": "property",
+          "method_id": "",
+          "parameters": [],
+          "profile": "frog.studio.application_control@1",
+          "properties": [
+            {
+              "id": "v",
+              "member_id": "value",
+              "mode": "read"
+            }
+          ],
+          "target": {
+            "kind": "unbound",
+            "owner_document": "",
+            "widget_id": ""
+          },
+          "value_schema": {
+            "canonical": "bool",
+            "children": [],
+            "choice_kind": "none",
+            "choices": [],
+            "field_names": []
+          }
+        },
+        "type": "frog.studio.application_control.property_node"
+      },
+      {
+        "group": "",
+        "hidden": false,
+        "id": "result-terminal",
+        "kind": "widget_value",
+        "label_auto_size": true,
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_horizontal_anchor": "left",
+        "label_offset": {
+          "x": 0,
+          "y": 0
+        },
+        "label_size": {
+          "height": 39,
+          "width": 158
+        },
+        "label_vertical_arrangement": "none",
+        "label_visible": true,
+        "layout": {
+          "height": 29.75,
+          "width": 66.3,
+          "x": 615,
+          "y": 136.125
+        },
+        "locked": false,
+        "type": "bool",
+        "widget": "result"
+      },
+      {
+        "group": "",
+        "hidden": false,
+        "id": "error-in-terminal",
+        "kind": "widget_value",
+        "label_auto_size": true,
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_horizontal_anchor": "right",
+        "label_offset": {
+          "x": 0,
+          "y": 0
+        },
+        "label_size": {
+          "height": 39,
+          "width": 67
+        },
+        "label_vertical_arrangement": "none",
+        "label_visible": false,
+        "layout": {
+          "height": 29.75,
+          "width": 66.3,
+          "x": 115,
+          "y": 172
+        },
+        "locked": false,
+        "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
+        "widget": "error_in"
+      },
+      {
+        "group": "",
+        "hidden": false,
+        "id": "error_out-terminal",
+        "kind": "widget_value",
+        "label_auto_size": true,
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_horizontal_anchor": "left",
+        "label_offset": {
+          "x": 0,
+          "y": 0
+        },
+        "label_size": {
+          "height": 39,
+          "width": 84
+        },
+        "label_vertical_arrangement": "none",
+        "label_visible": false,
+        "layout": {
+          "height": 29.75,
+          "width": 66.3,
+          "x": 865,
+          "y": 112.125
+        },
+        "locked": false,
+        "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
+        "widget": "error_out"
+      },
+      {
+        "comment_auto_size": true,
+        "font": {
+          "family": "",
+          "geometry_initialized": false,
+          "point_size": 11,
+          "style": "plain",
+          "use_default_size": false
+        },
+        "group": "",
+        "hidden": false,
+        "id": "example-explanation",
+        "kind": "comment",
+        "layout": {
+          "x": 30,
+          "y": -109,
+          "width": 656,
+          "height": 75
+        },
+        "locked": false,
+        "text": "Narrow a control reference\nRead the first switch through the class supplied by the second switch.\nCheck Value read = true, error out = {\"status\":false,\"code\":0,\"source\":\"\"}",
+        "vertical_arrangement": "none"
+      }
+    ],
+    "viewport_origin": {
+      "x": 0,
+      "y": -121
+    },
+    "wire_fragments": [],
+    "zoom_percent": 100
+  },
+  "draft_revision": 14,
+  "execution_policy": {
+    "automatic_error_handling": true,
+    "clear_indicators_when_called": false,
+    "debugging_allowed": true,
+    "execution_system": "caller",
+    "priority": "normal",
+    "reentrancy": "non_reentrant",
+    "suspend_when_called": false,
+    "version": 2
+  },
+  "format": "frog.document.draft",
+  "frontPanel": {
+    "grid": {
+      "pitch": 8
+    },
+    "widgets": [
+      {
+        "bounds": {
+          "height": 46.2,
+          "width": 46.2,
+          "x": 35,
+          "y": 55
+        },
+        "classId": "frog.widgets.boolean_control",
+        "id": "B",
+        "label": "Switch",
+        "props": {
+          "data.default": "{\n  \"id\": \"B\",\n  \"classId\": \"frog.widgets.boolean_control\",\n  \"role\": \"control\",\n  \"valueType\": \"bool\",\n  \"label\": \"Boolean Control\",\n  \"bounds\": {\n    \"x\": 40,\n    \"y\": 60,\n    \"width\": 46.2,\n    \"height\": 46.2\n  },\n  \"props\": {\n    \"layout.aura_band_px\": 4,\n    \"state_text.visible\": false\n  },\n  \"runtime\": {\n    \"sourceExample\": \"Examples/42_boolean_placement_ide_view/main.frog\",\n    \"wfrog\": \"Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog\",\n    \"realization\": \"Libraries/Realizations/Default/boolean.default.wfrog\",\n    \"asset\": \"asset:boolean_rectangular_svg\",\n    \"defaultSvg\": \"Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg\"\n  },\n  \"state\": {\n    \"value\": true\n  },\n  \"typography\": {\n    \"inheritanceVersion\": 1,\n    \"stateTextFontFamily\": \"\",\n    \"stateTextStyle\": \"plain\"\n  }\n}\n",
+          "layout.aura_band_px": 4,
+          "state_text.visible": false
+        },
+        "role": "control",
+        "runtime": {
+          "asset": "asset:boolean_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+          "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+          "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+        },
+        "state": {
+          "value": true
+        },
+        "typography": {
+          "inheritanceVersion": 1,
+          "stateTextFontFamily": "",
+          "stateTextStyle": "plain"
+        },
+        "valueType": "bool"
+      },
+      {
+        "bounds": {
+          "height": 46.2,
+          "width": 46.2,
+          "x": 165,
+          "y": 55
+        },
+        "classId": "frog.widgets.boolean_control",
+        "id": "A",
+        "label": "Boolean type",
+        "props": {
+          "data.default": "{\n  \"id\": \"A\",\n  \"classId\": \"frog.widgets.boolean_control\",\n  \"role\": \"control\",\n  \"valueType\": \"bool\",\n  \"label\": \"Boolean Control\",\n  \"bounds\": {\n    \"x\": 40,\n    \"y\": 60,\n    \"width\": 46.2,\n    \"height\": 46.2\n  },\n  \"props\": {\n    \"layout.aura_band_px\": 4,\n    \"state_text.visible\": false\n  },\n  \"runtime\": {\n    \"sourceExample\": \"Examples/42_boolean_placement_ide_view/main.frog\",\n    \"wfrog\": \"Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog\",\n    \"realization\": \"Libraries/Realizations/Default/boolean.default.wfrog\",\n    \"asset\": \"asset:boolean_rectangular_svg\",\n    \"defaultSvg\": \"Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg\"\n  },\n  \"state\": {\n    \"value\": false\n  },\n  \"typography\": {\n    \"inheritanceVersion\": 1,\n    \"stateTextFontFamily\": \"\",\n    \"stateTextStyle\": \"plain\"\n  }\n}\n",
+          "layout.aura_band_px": 4,
+          "state_text.visible": false
+        },
+        "role": "control",
+        "runtime": {
+          "asset": "asset:boolean_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+          "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+          "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+        },
+        "state": {
+          "value": false
+        },
+        "typography": {
+          "inheritanceVersion": 1,
+          "stateTextFontFamily": "",
+          "stateTextStyle": "plain"
+        },
+        "valueType": "bool"
+      },
+      {
+        "bounds": {
+          "height": 46.2,
+          "width": 46.2,
+          "x": 329,
+          "y": 55
+        },
+        "classId": "frog.widgets.boolean_indicator",
+        "id": "result",
+        "label": "Value read",
+        "props": {
+          "data.default": "{\n  \"id\": \"result\",\n  \"classId\": \"frog.widgets.boolean_indicator\",\n  \"role\": \"indicator\",\n  \"valueType\": \"bool\",\n  \"label\": \"Boolean Indicator\",\n  \"bounds\": {\n    \"x\": 40,\n    \"y\": 60,\n    \"width\": 46.2,\n    \"height\": 46.2\n  },\n  \"props\": {\n    \"layout.aura_band_px\": 4,\n    \"state_text.visible\": false\n  },\n  \"runtime\": {\n    \"sourceExample\": \"Examples/42_boolean_placement_ide_view/main.frog\",\n    \"wfrog\": \"Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog\",\n    \"realization\": \"Libraries/Realizations/Default/boolean.default.wfrog\",\n    \"asset\": \"asset:boolean_rectangular_svg\",\n    \"defaultSvg\": \"Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg\"\n  },\n  \"state\": {\n    \"value\": false\n  },\n  \"typography\": {\n    \"inheritanceVersion\": 1,\n    \"stateTextFontFamily\": \"\",\n    \"stateTextStyle\": \"plain\"\n  }\n}\n",
+          "layout.aura_band_px": 4,
+          "state_text.visible": false
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:boolean_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+          "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+          "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+        },
+        "state": {
+          "value": false
+        },
+        "typography": {
+          "inheritanceVersion": 1,
+          "stateTextFontFamily": "",
+          "stateTextStyle": "plain"
+        },
+        "valueType": "bool"
+      },
+      {
+        "bounds": {
+          "height": 173,
+          "width": 174,
+          "x": 35,
+          "y": 148
+        },
+        "classId": "frog.widgets.cluster_control",
+        "id": "error_in",
+        "label": "error in",
+        "props": {
+          "cluster.auto_sizing": "none",
+          "cluster.elements": [
+            {
+              "field_id": "status",
+              "logical_order": 0,
+              "technical_name": "status",
+              "widget": {
+                "bounds": {
+                  "height": 36,
+                  "width": 36,
+                  "x": 12,
+                  "y": 43
+                },
+                "classId": "frog.widgets.boolean_control",
+                "geometry": {
+                  "labelOffset": {
+                    "x": 0,
+                    "y": -1
+                  }
+                },
+                "id": "error_in.field.0",
+                "label": "status",
+                "props": {
+                  "label.visible": true,
+                  "layout.aura_band_px": 4,
+                  "state_colors.false_fill": "#20B45A",
+                  "state_colors.false_stroke": "#168A43",
+                  "state_colors.true_fill": "#FFFFFF",
+                  "state_colors.true_stroke": "#CC3E3E",
+                  "state_text.color": "#CC3E3E",
+                  "state_text.false_text": "",
+                  "state_text.lock_in_center": true,
+                  "state_text.true_text": "!",
+                  "state_text.visible": true
+                },
+                "role": "control",
+                "runtime": {
+                  "asset": "asset:boolean_circular_svg",
+                  "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_circular.svg",
+                  "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+                  "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+                  "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+                },
+                "state": {
+                  "value": false
+                },
+                "typography": {
+                  "inheritanceVersion": 1,
+                  "stateTextFontFamily": "",
+                  "stateTextStyle": "bold"
+                },
+                "valueType": "bool"
+              }
+            },
+            {
+              "field_id": "code",
+              "logical_order": 1,
+              "technical_name": "code",
+              "widget": {
+                "bounds": {
+                  "height": 42,
+                  "width": 144,
+                  "x": 25,
+                  "y": 38
+                },
+                "classId": "frog.widgets.numeric_control",
+                "geometry": {
+                  "labelOffset": {
+                    "x": 50,
+                    "y": 4
+                  },
+                  "numericValue": {
+                    "offsetX": 46,
+                    "width": 63
+                  }
+                },
+                "id": "error_in.field.1",
+                "label": "code",
+                "props": {
+                  "data_entry.use_type_defaults": true,
+                  "data_type.named_numeric_size": "Int32",
+                  "data_type.representation": "i32",
+                  "display.increment_buttons_side": "right",
+                  "display.increment_buttons_visible": true,
+                  "label.visible": true,
+                  "layout.aura_band_px": 4,
+                  "representation.kind": "int32"
+                },
+                "role": "control",
+                "runtime": {
+                  "asset": "asset:numeric_rectangular_svg",
+                  "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+                  "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+                  "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+                  "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+                },
+                "state": {
+                  "value": 0
+                },
+                "typography": {
+                  "inheritanceVersion": 1
+                },
+                "valueType": "i32"
+              }
+            },
+            {
+              "field_id": "source",
+              "logical_order": 2,
+              "technical_name": "source",
+              "widget": {
+                "bounds": {
+                  "height": 48,
+                  "width": 150,
+                  "x": 15,
+                  "y": 112
+                },
+                "classId": "frog.widgets.string_control",
+                "geometry": {
+                  "labelOffset": {
+                    "x": 0,
+                    "y": -1
+                  }
+                },
+                "id": "error_in.field.2",
+                "label": "source",
+                "props": {
+                  "display.horizontal_scrollbar_visible": false,
+                  "display.string.style": "normal",
+                  "display.string.style_selector_visible": false,
+                  "display.vertical_scrollbar_visible": false,
+                  "interaction.text.single_line": false,
+                  "interaction.text.update_while_typing": true,
+                  "interaction.text.wrap_at_word_breaks": true,
+                  "label.visible": true,
+                  "layout.aura_band_px": 4,
+                  "layout.size_to_text": false,
+                  "text.horizontal_alignment": "left",
+                  "text.value": ""
+                },
+                "role": "control",
+                "runtime": {
+                  "asset": "asset:string_rectangular_svg",
+                  "defaultSvg": "Libraries/Realizations/Default/assets/string/templates/string_rectangular.svg",
+                  "realization": "Libraries/Realizations/Default/string.default.wfrog",
+                  "sourceExample": "Examples/07_string_value_roundtrip/main.frog",
+                  "wfrog": "Examples/07_string_value_roundtrip/ui/string_panel.wfrog"
+                },
+                "typography": {
+                  "inheritanceVersion": 1
+                },
+                "valueType": "string"
+              }
+            }
+          ],
+          "cluster.next_field_serial": "3",
+          "cluster.padding": 12,
+          "layout.aura_band_px": 4,
+          "style.frame.border_color": "#8793A1"
+        },
+        "role": "control",
+        "runtime": {
+          "asset": "asset:cluster_shell_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/cluster/templates/cluster_shell.svg",
+          "realization": "Libraries/Realizations/Default/cluster.default.wfrog",
+          "sourceExample": "Examples/44_cluster_widget_roundtrip/main.frog",
+          "wfrog": "Examples/44_cluster_widget_roundtrip/ui/cluster_panel.wfrog"
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "cluster:bool|i32|string"
+      },
+      {
+        "bounds": {
+          "height": 173,
+          "width": 174,
+          "x": 329,
+          "y": 148
+        },
+        "classId": "frog.widgets.cluster_indicator",
+        "id": "error_out",
+        "label": "error out",
+        "props": {
+          "cluster.auto_sizing": "none",
+          "cluster.elements": [
+            {
+              "field_id": "status",
+              "logical_order": 0,
+              "technical_name": "status",
+              "widget": {
+                "bounds": {
+                  "height": 36,
+                  "width": 36,
+                  "x": 12,
+                  "y": 43
+                },
+                "classId": "frog.widgets.boolean_indicator",
+                "geometry": {
+                  "labelOffset": {
+                    "x": 0,
+                    "y": -1
+                  }
+                },
+                "id": "error_out.field.0",
+                "label": "status",
+                "props": {
+                  "label.visible": true,
+                  "layout.aura_band_px": 4,
+                  "state_colors.false_fill": "#20B45A",
+                  "state_colors.false_stroke": "#168A43",
+                  "state_colors.true_fill": "#FFFFFF",
+                  "state_colors.true_stroke": "#CC3E3E",
+                  "state_text.color": "#CC3E3E",
+                  "state_text.false_text": "",
+                  "state_text.lock_in_center": true,
+                  "state_text.true_text": "!",
+                  "state_text.visible": true
+                },
+                "role": "indicator",
+                "runtime": {
+                  "asset": "asset:boolean_circular_svg",
+                  "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_circular.svg",
+                  "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+                  "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+                  "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+                },
+                "state": {
+                  "value": false
+                },
+                "typography": {
+                  "inheritanceVersion": 1,
+                  "stateTextFontFamily": "",
+                  "stateTextStyle": "bold"
+                },
+                "valueType": "bool"
+              }
+            },
+            {
+              "field_id": "code",
+              "logical_order": 1,
+              "technical_name": "code",
+              "widget": {
+                "bounds": {
+                  "height": 42,
+                  "width": 144,
+                  "x": 25,
+                  "y": 38
+                },
+                "classId": "frog.widgets.numeric_indicator",
+                "geometry": {
+                  "labelOffset": {
+                    "x": 50,
+                    "y": 4
+                  },
+                  "numericValue": {
+                    "offsetX": 46,
+                    "width": 63
+                  }
+                },
+                "id": "error_out.field.1",
+                "label": "code",
+                "props": {
+                  "data_entry.use_type_defaults": true,
+                  "data_type.named_numeric_size": "Int32",
+                  "data_type.representation": "i32",
+                  "display.increment_buttons_side": "right",
+                  "display.increment_buttons_visible": false,
+                  "label.visible": true,
+                  "layout.aura_band_px": 4,
+                  "representation.kind": "int32"
+                },
+                "role": "indicator",
+                "runtime": {
+                  "asset": "asset:numeric_rectangular_svg",
+                  "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+                  "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+                  "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+                  "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+                },
+                "state": {
+                  "value": 0
+                },
+                "typography": {
+                  "inheritanceVersion": 1
+                },
+                "valueType": "i32"
+              }
+            },
+            {
+              "field_id": "source",
+              "logical_order": 2,
+              "technical_name": "source",
+              "widget": {
+                "bounds": {
+                  "height": 48,
+                  "width": 150,
+                  "x": 15,
+                  "y": 112
+                },
+                "classId": "frog.widgets.string_indicator",
+                "geometry": {
+                  "labelOffset": {
+                    "x": 0,
+                    "y": -1
+                  }
+                },
+                "id": "error_out.field.2",
+                "label": "source",
+                "props": {
+                  "display.horizontal_scrollbar_visible": false,
+                  "display.string.style": "normal",
+                  "display.string.style_selector_visible": false,
+                  "display.vertical_scrollbar_visible": false,
+                  "interaction.text.single_line": false,
+                  "interaction.text.update_while_typing": true,
+                  "interaction.text.wrap_at_word_breaks": true,
+                  "label.visible": true,
+                  "layout.aura_band_px": 4,
+                  "layout.size_to_text": false,
+                  "text.horizontal_alignment": "left",
+                  "text.value": ""
+                },
+                "role": "indicator",
+                "runtime": {
+                  "asset": "asset:string_rectangular_svg",
+                  "defaultSvg": "Libraries/Realizations/Default/assets/string/templates/string_rectangular.svg",
+                  "realization": "Libraries/Realizations/Default/string.default.wfrog",
+                  "sourceExample": "Examples/07_string_value_roundtrip/main.frog",
+                  "wfrog": "Examples/07_string_value_roundtrip/ui/string_panel.wfrog"
+                },
+                "typography": {
+                  "inheritanceVersion": 1
+                },
+                "valueType": "string"
+              }
+            }
+          ],
+          "cluster.next_field_serial": "3",
+          "cluster.padding": 12,
+          "layout.aura_band_px": 4,
+          "style.frame.border_color": "#8793A1"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:cluster_shell_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/cluster/templates/cluster_shell.svg",
+          "realization": "Libraries/Realizations/Default/cluster.default.wfrog",
+          "sourceExample": "Examples/44_cluster_widget_roundtrip/main.frog",
+          "wfrog": "Examples/44_cluster_widget_roundtrip/ui/cluster_panel.wfrog"
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "cluster:bool|i32|string"
+      }
+    ]
+  },
+  "host": {
+    "front_panel_window": {
+      "allow_close": true,
+      "allow_minimize": true,
+      "allow_resize": true,
+      "horizontal_scrollbar_visible": true,
+      "initial_position": "centered",
+      "menu_bar_visible": true,
+      "minimum_height": 0,
+      "minimum_width": 0,
+      "scroll_to_origin": false,
+      "style": "standard",
+      "toolbar_visible": true,
+      "vertical_scrollbar_visible": true
+    },
+    "launch": {
+      "trigger": "manual"
+    },
+    "version": 1
+  },
+  "icon": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\">\n  <title>To More Specific Class</title>\n  <rect x=\"1\" y=\"1\" width=\"46\" height=\"46\" rx=\"4\" fill=\"#4b5563\" stroke=\"#aeb9c4\" stroke-width=\"2\"/>\n  <path d=\"M14 17v7h20v5M14 24v5\" fill=\"none\" stroke=\"#d5dce3\" stroke-width=\"2.5\"/>\n  <rect x=\"7\" y=\"8\" width=\"14\" height=\"9\" rx=\"2\" fill=\"#285d69\" stroke=\"#dcf3f3\" stroke-width=\"2\"/>\n  <rect x=\"7\" y=\"30\" width=\"14\" height=\"9\" rx=\"2\" fill=\"none\" stroke=\"#d5dce3\" stroke-width=\"2\"/>\n  <rect x=\"27\" y=\"30\" width=\"14\" height=\"9\" rx=\"2\" fill=\"#38a880\" stroke=\"#edfff8\" stroke-width=\"2\"/>\n  <path d=\"m30 25 4 4 4-4\" fill=\"none\" stroke=\"#edfff8\" stroke-width=\"2\"/>\n</svg>\n"
+  },
+  "language": "FROG",
+  "metadata": {
+    "author": "",
+    "automatic_versioning": false,
+    "description": "Read the first switch through the class supplied by the second switch.\nRun the example with the saved inputs.\nCheck Value read = true, error out = {\"status\":false,\"code\":0,\"source\":\"\"}",
+    "documentation_uri": "",
+    "name": "Narrow a control reference",
+    "name_source": "document",
+    "program_version": "0.0.0.0",
+    "tags": [
+      "native",
+      "typed",
+      "resources",
+      "example"
+    ]
+  },
+  "storage": {
+    "array_mode": "automatic",
+    "version": 1
+  },
+  "title": "Narrow a control reference"
+}

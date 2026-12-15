@@ -1,14 +1,22 @@
-# Tester le signe de l’infini positif
+# Check the sign of positive infinity
 
-Comparer la constante DBL à zéro et lire le booléen.
+[Open the diagram](tester-le-signe-de-l-infini-positif.frog)
 
-Comparer la constante DBL à zéro et lire le booléen.
+Compare the positive infinite value with zero.
 
-Comparer la constante DBL à zéro et lire le booléen.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (bool) = true
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](tester-le-signe-de-l-infini-positif.frog).
+- `` Result `` [`` result ``] (`` bool ``) = `` true ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.other_constants.positive_infinity.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.other_constants.positive_infinity ``, `` comparison.greater_zero ``

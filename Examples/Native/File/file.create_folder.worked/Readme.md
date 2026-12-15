@@ -1,14 +1,29 @@
-# Créer un dossier de relevés
+# Create a folder for measurements
 
-Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic.
+[Open the diagram](creer-un-dossier-de-releves.frog)
 
-Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic.
+Choose a new folder name in a writable practice directory.
 
-Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic.
+## Try it
 
-Mode: interactive. Profile: studio-draft. Capability: studio.private-simulation.aggregate-text@1.
-Expected:
-error_out (cluster<"status":bool,"code":i32,"source":string>) = {"code":0,"source":"","status":false}
+Use absolute paths and disposable data in a writable practice folder. Run a copy in Studio. Inspect the file and error output.
 
+## Saved controls and constants
 
-[Open the actual FROG document](creer-un-dossier-de-releves.frog).
+- `` Working path `` (`` path ``) = `` "" ``
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+
+## What to check
+
+- `` error out `` [`` error_out ``] (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"code":0,"source":"","status":false} ``  
+  Exact match
+
+Values depending on the selected file or drive can vary. Use the specified fixture for a repeatable comparison.
+
+## Reference
+
+- Example `` file.create_folder.worked ``
+- Profile `` studio-draft ``
+- Mode `` interactive ``
+- Backends `` simulation ``
+- Palette `` file.create_folder ``

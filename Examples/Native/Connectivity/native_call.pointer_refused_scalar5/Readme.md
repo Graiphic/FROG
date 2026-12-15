@@ -1,13 +1,29 @@
-# Appel C : signature pointeur non admise par scalar5
+# Diagnostic — Reject a pointer in a scalar call
 
-Appel C : signature pointeur non admise par scalar5
+[Open the diagram](main.frog)
 
-Le vrai nœud NativeCall utilise la bibliothèque C livrée avec les exemples, via un chemin relatif au document. Profil scalar5 : I32/U32/I64/U64/F64 par valeur, thread Any, C ABI. Les IDs param.<id>.in/out sont persistants. Les arguments restent dans l'ordre ABI même lorsque leurs lignes visuelles sont inversées. Les nombres entiers ne transitent jamais par un double.
+I16 pointers are outside scalar5. Check the signature diagnostic.
 
-Appel C : signature pointeur non admise par scalar5
+## Try it
 
-Mode: expected-diagnostic. Profile: studio-draft. Capability: windows-x64/native-call.scalar5@1.
-Expected:
-Diagnostic: migration.native_call_signature_unavailable
+Start the indicated check and look for migration.native_call_signature_unavailable. The diagnostic is the expected outcome.
 
-[Open the actual FROG document](main.frog).
+Keep the bundled library in its original location.
+
+- `` Native/lib/frog-example-native-library.dll ``
+
+## Saved controls and constants
+
+- `` argument-0 `` (`` i16 ``) = `` 9 ``
+
+## What to check
+
+Look for `` migration.native_call_signature_unavailable ``.
+
+## Reference
+
+- Example `` native_call.pointer_refused_scalar5 ``
+- Profile `` studio-draft ``
+- Mode `` expected-diagnostic ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` connectivity.libraries.call_library_function ``

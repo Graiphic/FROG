@@ -1,7 +1,25 @@
-# Édition uniquement — Câbler une attente de 10 ms
+# Edit only — Wire a ten-millisecond delay
 
-Le délai est fourni en millisecondes au terminal de temporisation.
+[Open the diagram](cabler-une-attente-de-10-ms.frog)
 
-Le délai est fourni en millisecondes au terminal de temporisation. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.
+Inspect the delay input and its millisecond unit.
 
-[Open the actual FROG document](cabler-une-attente-de-10-ms.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## Saved controls and constants
+
+- `` input-milliseconds_to_wait `` (`` u32 ``) = `` 10 ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` structures.wait.worked ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` structures.wait ``

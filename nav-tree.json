@@ -1481,6 +1481,21 @@
                           "children": []
                         }
                       ]
+                    },
+                    {
+                      "key": "examples/native/applicationcontrol/application_control.to_more_specific_class.worked/",
+                      "title": "application control.to more specific class.worked",
+                      "path": "/Examples/Native/ApplicationControl/application_control.to_more_specific_class.worked/Readme.md",
+                      "kind": "category",
+                      "children": [
+                        {
+                          "key": "examples/native/applicationcontrol/application_control.to_more_specific_class.worked/narrow-control-reference.frog",
+                          "title": "narrow-control-reference.frog",
+                          "path": "/Examples/Native/ApplicationControl/application_control.to_more_specific_class.worked/narrow-control-reference.frog",
+                          "kind": "code",
+                          "children": []
+                        }
+                      ]
                     }
                   ]
                 },
@@ -5141,6 +5156,21 @@
                           "key": "examples/native/error/error.retain_first.warning_priority/main.frog",
                           "title": "main.frog",
                           "path": "/Examples/Native/Error/error.retain_first.warning_priority/main.frog",
+                          "kind": "code",
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "key": "examples/native/error/error.simple_handler.worked/",
+                      "title": "error.simple handler.worked",
+                      "path": "/Examples/Native/Error/error.simple_handler.worked/Readme.md",
+                      "kind": "category",
+                      "children": [
+                        {
+                          "key": "examples/native/error/error.simple_handler.worked/read-error-message.frog",
+                          "title": "read-error-message.frog",
+                          "path": "/Examples/Native/Error/error.simple_handler.worked/read-error-message.frog",
                           "kind": "code",
                           "children": []
                         }
@@ -19668,10 +19698,17 @@
                     },
                     {
                       "key": "libraries/realizations/default/assets/",
-                      "title": "assets",
-                      "path": null,
+                      "title": "Assets",
+                      "path": "/Libraries/Realizations/Default/Assets/Readme.md",
                       "kind": "category",
                       "children": [
+                        {
+                          "key": "libraries/realizations/default/assets/naming.md",
+                          "title": "Naming",
+                          "path": "/Libraries/Realizations/Default/Assets/Naming.md",
+                          "kind": "page",
+                          "children": []
+                        },
                         {
                           "key": "libraries/realizations/default/assets/array/",
                           "title": "array",
@@ -19764,6 +19801,13 @@
                           "children": []
                         },
                         {
+                          "key": "libraries/realizations/default/assets/ring/",
+                          "title": "ring",
+                          "path": "/Libraries/Realizations/Default/Assets/ring/Readme.md",
+                          "kind": "category",
+                          "children": []
+                        },
+                        {
                           "key": "libraries/realizations/default/assets/splitter/",
                           "title": "splitter",
                           "path": "/Libraries/Realizations/Default/assets/splitter/Readme.md",
@@ -19802,28 +19846,6 @@
                           "key": "libraries/realizations/default/assets/tree/",
                           "title": "tree",
                           "path": "/Libraries/Realizations/Default/assets/tree/Readme.md",
-                          "kind": "category",
-                          "children": []
-                        }
-                      ]
-                    },
-                    {
-                      "key": "libraries/realizations/default/assets/",
-                      "title": "Assets",
-                      "path": "/Libraries/Realizations/Default/Assets/Readme.md",
-                      "kind": "category",
-                      "children": [
-                        {
-                          "key": "libraries/realizations/default/assets/naming.md",
-                          "title": "Naming",
-                          "path": "/Libraries/Realizations/Default/Assets/Naming.md",
-                          "kind": "page",
-                          "children": []
-                        },
-                        {
-                          "key": "libraries/realizations/default/assets/ring/",
-                          "title": "ring",
-                          "path": "/Libraries/Realizations/Default/Assets/ring/Readme.md",
                           "kind": "category",
                           "children": []
                         }
@@ -23468,6 +23490,8 @@
     "/Examples/Native/ApplicationControl/application_control.reinitialize/Readme.md",
     "/Examples/Native/ApplicationControl/application_control.silent_write/main.frog",
     "/Examples/Native/ApplicationControl/application_control.silent_write/Readme.md",
+    "/Examples/Native/ApplicationControl/application_control.to_more_specific_class.worked/narrow-control-reference.frog",
+    "/Examples/Native/ApplicationControl/application_control.to_more_specific_class.worked/Readme.md",
     "/Examples/Native/array/array.bytes.to-string/main.frog",
     "/Examples/Native/array/array.bytes.to-string/Readme.md",
     "/Examples/Native/array/array.bytes.utf8-nul/main.frog",
@@ -23948,6 +23972,8 @@
     "/Examples/Native/Error/error.retain_first.error_before_warning/Readme.md",
     "/Examples/Native/Error/error.retain_first.warning_priority/main.frog",
     "/Examples/Native/Error/error.retain_first.warning_priority/Readme.md",
+    "/Examples/Native/Error/error.simple_handler.worked/read-error-message.frog",
+    "/Examples/Native/Error/error.simple_handler.worked/Readme.md",
     "/Examples/Native/Error/error.terminal.worked/error-in-en-face-avant.frog",
     "/Examples/Native/Error/error.terminal.worked/Readme.md",
     "/Examples/Native/Error/error.translate_code.worked/translate_code.frog",
@@ -25878,6 +25904,7 @@
     "/Libraries/Realizations/Default/Table.md",
     "/Libraries/Realizations/Default/Tree.md",
     "/Libraries/Realizations/Default/Validation.md",
+    "/Libraries/Realizations/Default/Assets/Naming.md",
     "/Libraries/Realizations/Default/assets/array/Readme.md",
     "/Libraries/Realizations/Default/assets/boolean/Readme.md",
     "/Libraries/Realizations/Default/assets/button/Readme.md",
@@ -25891,14 +25918,13 @@
     "/Libraries/Realizations/Default/assets/numeric/Readme.md",
     "/Libraries/Realizations/Default/assets/path/Readme.md",
     "/Libraries/Realizations/Default/assets/picture/Readme.md",
+    "/Libraries/Realizations/Default/Assets/ring/Readme.md",
     "/Libraries/Realizations/Default/assets/splitter/Readme.md",
     "/Libraries/Realizations/Default/assets/string/Readme.md",
     "/Libraries/Realizations/Default/assets/subpanel/Readme.md",
     "/Libraries/Realizations/Default/assets/tab/Readme.md",
     "/Libraries/Realizations/Default/assets/table/Readme.md",
     "/Libraries/Realizations/Default/assets/tree/Readme.md",
-    "/Libraries/Realizations/Default/Assets/Naming.md",
-    "/Libraries/Realizations/Default/Assets/ring/Readme.md",
     "/Libraries/Realizations/Default/Assets/Readme.md",
     "/Libraries/Realizations/Default/Examples/Button%20default%20realization.wfrog.md",
     "/Libraries/Realizations/Default/Examples/Button%20package%20and%20assets%20example.md",

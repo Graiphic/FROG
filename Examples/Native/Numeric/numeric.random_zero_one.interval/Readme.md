@@ -1,14 +1,26 @@
-# Vérifier l’intervalle d’un tirage aléatoire
+# Check a random value against two bounds
 
-Lire un tirage DBL. Sa valeur est supérieure ou égale à zéro et strictement inférieure à un. Les deux comparaisons utilisent le même tirage.
+[Open the diagram](tirage.frog)
 
-Lire un tirage DBL. Sa valeur est supérieure ou égale à zéro et strictement inférieure à un. Les deux comparaisons utilisent le même tirage.
+Both comparisons use the same draw. It must be at least 0 and less than 1.
 
-Lire un tirage DBL. Sa valeur est supérieure ou égale à zéro et strictement inférieure à un. Les deux comparaisons utilisent le même tirage.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-in-range (bool) = true
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](tirage.frog).
+- `` one `` (`` f64 ``) = `` 1 ``
+
+## What to check
+
+- `` In range `` [`` in-range ``] (`` bool ``) = `` true ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.random_zero_one.interval ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.random_zero_one ``, `` comparison.greater_or_equal_zero ``, `` comparison.less ``, `` boolean.and ``

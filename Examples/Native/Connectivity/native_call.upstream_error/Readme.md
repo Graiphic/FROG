@@ -1,17 +1,36 @@
-# Appel C : erreur amont, aucun effet externe
+# Skip a native call on error
 
-Appel C : erreur amont, aucun effet externe
+[Open the diagram](main.frog)
 
-Le vrai nœud NativeCall utilise la bibliothèque C livrée avec les exemples, via un chemin relatif au document. Profil scalar5 : I32/U32/I64/U64/F64 par valeur, thread Any, C ABI. Les IDs param.<id>.in/out sont persistants. Les arguments restent dans l'ordre ABI même lorsque leurs lignes visuelles sont inversées. Les nombres entiers ne transitent jamais par un double.
+Check that the incoming error prevents the external call.
 
-Appel C : erreur amont, aucun effet externe
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/native-call.scalar5@1.
-Expected:
-returned (i64) = 0
-error_status (bool) = true
-error_code (i32) = 77
-mirror_0 (i64) = 9007199254740993
+Run the example with the saved inputs.
 
+Keep the bundled library in its original location.
 
-[Open the actual FROG document](main.frog).
+- `` Native/lib/frog-example-native-library.dll ``
+
+## Saved controls and constants
+
+- `` argument-0 `` (`` i64 ``) = `` 9007199254740993 ``
+
+## What to check
+
+- `` returned `` (`` i64 ``) = `` 0 ``  
+  Exact match
+- `` error_status `` (`` bool ``) = `` true ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 77 ``  
+  Exact match
+- `` mirror_0 `` (`` i64 ``) = `` 9007199254740993 ``  
+  Exact match
+
+## Reference
+
+- Example `` native_call.upstream_error ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` connectivity.libraries.call_library_function ``

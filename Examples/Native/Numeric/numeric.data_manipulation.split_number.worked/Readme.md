@@ -1,15 +1,28 @@
 # Split Number
 
-With x = 65538, Run displays hi = 1, lo = 2.
+[Open the diagram](split_number.frog)
 
 With x = 65538, Run displays hi = 1, lo = 2.
 
-With x = 65538, Run displays hi = 1, lo = 2.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-hi (u16) = 1
-lo (u16) = 2
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](split_number.frog).
+- `` input-x `` (`` u32 ``) = `` 65538 ``
+
+## What to check
+
+- `` hi `` (`` u16 ``) = `` 1 ``  
+  Exact match
+- `` lo `` (`` u16 ``) = `` 2 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.data_manipulation.split_number.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.data_manipulation.split_number ``

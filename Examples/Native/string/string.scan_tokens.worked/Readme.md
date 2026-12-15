@@ -1,17 +1,33 @@
 # Scan Tokens
 
-With value = "abc", offset = 3, Run displays string_out = "abc", offset_past_token = -1, result = "", token_index = -2.
+[Open the diagram](scan_tokens.frog)
 
 With value = "abc", offset = 3, Run displays string_out = "abc", offset_past_token = -1, result = "", token_index = -2.
 
-With value = "abc", offset = 3, Run displays string_out = "abc", offset_past_token = -1, result = "", token_index = -2.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-string_out (string) = "abc"
-offset_past_token (i32) = -1
-result (string) = ""
-token_index (i32) = -2
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](scan_tokens.frog).
+- `` input-value `` (`` string ``) = `` "abc" ``
+- `` input-offset `` (`` i32 ``) = `` 3 ``
+
+## What to check
+
+- `` string_out `` (`` string ``) = `` "abc" ``  
+  Exact match
+- `` offset_past_token `` (`` i32 ``) = `` -1 ``  
+  Exact match
+- `` result `` (`` string ``) = `` "" ``  
+  Exact match
+- `` token_index `` (`` i32 ``) = `` -2 ``  
+  Exact match
+
+## Reference
+
+- Example `` string.scan_tokens.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.scan_tokens ``

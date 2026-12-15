@@ -1,14 +1,27 @@
-# Add: i32 wrap
+# Add — i32 wrap
 
-Modulo2^32 with restoration of the signed representation. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+[Open the diagram](main.frog)
 
-Modulo2^32 with restoration of the signed representation. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+Add at the signed 32-bit boundary and check the wrapped result.
 
-Modulo2^32 with restoration of the signed representation. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.numeric.aggregate-left-fold@1; finite owned numeric promotion.
-Expected:
-output-result (array<i32>) = [-2147483648]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` Array `` (`` frog.array<i32,rank=1> ``) = `` [2147483647] ``
+- `` b `` (`` i32 ``) = `` 1 ``
+
+## What to check
+
+- `` Array `` [`` output-result ``] (`` array<i32> ``) = `` [-2147483648] ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.add.native_owned_i32_wrap ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.add ``

@@ -1,14 +1,26 @@
-# Number To Octal String
+# Number To Octal String — Numeric
+
+[Open the diagram](number_to_octal_string.frog)
 
 With value = 15, Run displays result = "17".
 
-With value = 15, Run displays result = "17".
+## Try it
 
-With value = 15, Run displays result = "17".
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (string) = "17"
+## Saved controls and constants
 
+- `` input-value `` (`` i32 ``) = `` 15 ``
 
-[Open the actual FROG document](number_to_octal_string.frog).
+## What to check
+
+- `` result `` (`` string ``) = `` "17" ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.conversion.number_to_octal_string.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.conversion.number_to_octal_string ``

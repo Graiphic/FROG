@@ -1,14 +1,26 @@
-# String Array To Path
+# String Array To Path — Path
+
+[Open the diagram](from_string_array.frog)
 
 With array = ["C", "dir", "file.txt"], Run displays path = "C:\\dir\\file.txt".
 
-With array = ["C", "dir", "file.txt"], Run displays path = "C:\\dir\\file.txt".
+## Try it
 
-With array = ["C", "dir", "file.txt"], Run displays path = "C:\\dir\\file.txt".
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-path (path) = "C:\\dir\\file.txt"
+## Saved controls and constants
 
+- `` input-array `` (`` string ``) = `` {"shape":[3],"values":["C","dir","file.txt"]} ``
 
-[Open the actual FROG document](from_string_array.frog).
+## What to check
+
+- `` path `` (`` path ``) = `` "C:\\dir\\file.txt" ``  
+  Exact match
+
+## Reference
+
+- Example `` path.from_string_array.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` path.from_string_array ``

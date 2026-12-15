@@ -1,16 +1,27 @@
 # Divide — scalar u32
 
-Numeric scalars, arrays and numeric clusters operate element by element, with compatible shapes and numeric promotion.
+[Open the diagram](main.frog)
 
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : a (u32) = 7; b (u32) = 2.
-Résultats attendus : result (f64) = 3.5.
+Check each pair of elements after promotion to the common result type.
 
-Numeric scalars, arrays and numeric clusters operate element by element, with compatible shapes and numeric promotion.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-result (f64) = 3.5
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-a `` (`` u32 ``) = `` 7 ``
+- `` input-b `` (`` u32 ``) = `` 2 ``
+
+## What to check
+
+- `` output-result `` (`` f64 ``) = `` 3.5 ``  
+  Matching ieee bits
+
+## Reference
+
+- Example `` numeric.divide.scalar_u32 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.divide ``

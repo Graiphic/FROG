@@ -1,14 +1,26 @@
-# Boolean To Integer
+# Boolean To Integer — Boolean
+
+[Open the diagram](to_integer.frog)
 
 With value = true, Run displays result = 1.
 
-With value = true, Run displays result = 1.
+## Try it
 
-With value = true, Run displays result = 1.
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (i16) = 1
+## Saved controls and constants
 
+- `` input-value `` (`` bool ``) = `` true ``
 
-[Open the actual FROG document](to_integer.frog).
+## What to check
+
+- `` result `` (`` i16 ``) = `` 1 ``  
+  Exact match
+
+## Reference
+
+- Example `` boolean.to_integer.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` boolean.to_integer ``

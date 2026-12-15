@@ -30,6 +30,29 @@ bool missingInstance(const ConnectivityFunctionMetadata &function,const DiagramN
 std::string missingInstanceReason(const DiagramNode &node) {
     return "Saved Connectivity instance '"+node.connectivity->instanceId+"' is unavailable; its signature cannot be established.";
 }
+// Only hydrate the five known nominal domains of the offline registry.
+// Both the semantic resolver and instance selection need the label/value
+// order of enum constants. Preserve all exact connection checks.
+void registryChoices(binding::TypeRef &type) {
+    if(type.kind==binding::TypeKind::Array && type.children.size()==1)
+        return registryChoices(type.children.front());
+    if(type.kind!=binding::TypeKind::Enum || !type.choices.empty())return;
+    const auto fill=[&](std::initializer_list<const char*> names) {
+        type.choiceKind=binding::ChoiceKind::Enum;
+        for(auto name:names) {
+            binding::ChoiceItemMetadata c;
+            c.id="choice-"+std::to_string(type.choices.size());
+            c.label=name;c.value=static_cast<std::uint32_t>(type.choices.size());
+            c.visible=true;
+            type.choices.push_back(std::move(c));
+        }
+    };
+    if(type.name=="labview.enum.2774b284b7b84bada90bc661") fill({"HKEY_CLASSES_ROOT", "HKEY_CURRENT_USER", "HKEY_LOCAL_MACHINE", "HKEY_USERS", "HKEY_PERFORMANCE_DATA", "HKEY_CURRENT_CONFIG", "HKEY_DYN_DATA"});
+    if(type.name=="labview.enum.1d90ab47c8667b6389d1f410") fill({"REG_OPTION_NON_VOLATILE", "REG_OPTION_VOLATILE", "REG_OPTION_BACKUP_RESTORE"});
+    if(type.name=="labview.enum.fcad8439b181c2a280bdf985") fill({"KEY_QUERY_VALUE", "KEY_SET_VALUE", "KEY_CREATE_SUB_KEY", "KEY_ENUMERATE_SUB_KEYS", "KEY_NOTIFY", "KEY_CREATE_LINK", "KEY_READ", "KEY_WRITE", "KEY_ALL_ACCESS", "KEY_READ | KEY_WRITE"});
+    if(type.name=="labview.enum.32f3f9705f6921189a265594") fill({"String", "Binary", "DWORD"});
+    if(type.name=="labview.enum.16ab255880cb074b2fe574d2") fill({"Unknown", "REG_CREATED_NEW_KEY", "REG_OPENED_EXISTING_KEY"});
+}
 const binding::TypeRef *evidenceType(std::span<const ConnectivityTypeEvidence> evidence,std::string_view id) {
     for(const auto &item:evidence)if(item.portId==id)return &item.valueType;
     return nullptr;
@@ -60,7 +83,8 @@ const ConnectivityInstanceMetadata *connectivitySelectedInstance(
             const auto port=std::find_if(instance.ports.begin(),instance.ports.end(),
                 [&](const auto &p){return !p.output && p.id==item.portId;});
             if(port==instance.ports.end()){compatible=false;break;}
-            const auto parsed=binding::parseType(port->type);
+            auto parsed=binding::parseType(port->type);
+            if(parsed.valid() && function.catalogId.starts_with("connectivity.registry."))registryChoices(parsed.type);
             if(!parsed.valid() || !parsed.type.known())continue;
             if(!item.valueType.known()){compatible=false;break;}
             matched=true;
@@ -137,7 +161,26 @@ std::vector<ConnectivityConfiguredPort> connectivityNodePorts(
     std::vector<ConnectivityConfiguredPort> result;
     const ConnectivityInstanceMetadata *selected=connectivitySelectedInstance(*function,node,evidence);
     auto append=[&](const ConnectivityPortMetadata &p,bool output){
-        const auto parsed=binding::parseType(p.type);
+        auto parsed=binding::parseType(p.type);
+        if(parsed.valid() && function->catalogId.starts_with("connectivity.registry."))registryChoices(parsed.type);
+        // The SCC declaration owns the enum domain and carrier. The connected
+        // source owns the identities and localized names of its ordered choices.
+        if (parsed.valid() && !output &&
+            ((function->catalogId=="connectivity.source_control.get_latest_version" && p.id=="retrieval_method") ||
+             (function->catalogId=="connectivity.source_control.compare_files" && p.id=="compare_method"))) {
+            const auto *actual=evidenceType(evidence,p.id);
+            if (actual && actual->kind==binding::TypeKind::Enum &&
+                actual->canonical()==parsed.type.canonical() && actual->choiceKind==binding::ChoiceKind::Enum &&
+                actual->choices.size()==(p.id=="retrieval_method"?3u:4u)) {
+                bool ordered=true;
+                for (std::size_t i=0;i<actual->choices.size();++i)
+                    if (actual->choices[i].value!=i) ordered=false;
+                if (ordered) {
+                    parsed.type.choices=actual->choices;
+                    parsed.type.choiceKind=actual->choiceKind;
+                }
+            }
+        }
         result.push_back({p.id,p.name,output,parsed.valid()?parsed.type:binding::TypeRef{},p.description,
             parsed.valid()&&parsed.type.known()?"":"Type not established: "+p.type});
     };

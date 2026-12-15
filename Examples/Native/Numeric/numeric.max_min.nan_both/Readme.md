@@ -1,17 +1,29 @@
 # Max & Min — nan both
 
-Compatible comparable x,y -> max/min of the common type.
+[Open the diagram](main.frog)
 
-Le diagramme produit réellement NaN avec Divide 0/0, puis le transmet à both. Ce n'est pas un littéral JSON non fini ni une valeur d'indicateur préfabriquée. Un seul NaN donne 5 sur les deux sorties; deux NaN donnent NaN.
-Entrées : x (f64) = 0; y (f64) = 0.
-Résultats attendus : max (f64) = NaN; min (f64) = NaN.
+At X = 0, X / X feeds NaN to both inputs. Y is unused.
 
-Compatible comparable x,y -> max/min of the common type.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-max (f64) = NaN
-output-min (f64) = NaN
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-x `` (`` f64 ``) = `` 0 ``
+- `` input-y `` (`` f64 ``) = `` 0 ``
+
+## What to check
+
+- `` output-max `` (`` f64 ``) = `` NaN ``  
+  Nan
+- `` output-min `` (`` f64 ``) = `` NaN ``  
+  Nan
+
+## Reference
+
+- Example `` numeric.max_min.nan_both ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.max_min ``, `` numeric.divide ``

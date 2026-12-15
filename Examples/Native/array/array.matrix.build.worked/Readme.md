@@ -1,14 +1,27 @@
-# Build Matrix
+# Build a matrix from two columns
 
-Former une matrice de trois lignes et deux colonnes. Le premier vecteur remplit la colonne gauche, le second la droite. Lire successivement les lignes [2,1], [4,3] et [6,5].
+[Open the diagram](build.frog)
 
-Former une matrice de trois lignes et deux colonnes. Le premier vecteur remplit la colonne gauche, le second la droite. Lire successivement les lignes [2,1], [4,3] et [6,5].
+Combine [2, 4, 6] with [1, 3, 5]. The middle row should be [4, 3].
 
-Former une matrice de trois lignes et deux colonnes. Le premier vecteur remplit la colonne gauche, le second la droite. Lire successivement les lignes [2,1], [4,3] et [6,5].
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (array<f64,rank=2>) = {"elements":[2,1,4,3,6,5],"shape":[3,2]}
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](build.frog).
+- `` input-element1 `` (`` f64 ``) = `` {"shape":[3],"values":["2","4","6"]} ``
+- `` input-element2 `` (`` f64 ``) = `` {"shape":[3],"values":["1","3","5"]} ``
+
+## What to check
+
+- `` result `` (`` array<f64,rank=2> ``) = `` {"elements":[2,1,4,3,6,5],"shape":[3,2]} ``  
+  Exact match
+
+## Reference
+
+- Example `` array.matrix.build.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` array.matrix.build ``

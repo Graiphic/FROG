@@ -1,14 +1,22 @@
 # Read a nested field by stable identity
 
-The displayed Config.Offset path resolves the stable IDs config-id / offset-id. Unrelated fields are not read or rebuilt.
+[Open the diagram](main.frog)
 
 The displayed Config.Offset path resolves the stable IDs config-id / offset-id. Unrelated fields are not read or rebuilt.
 
-The displayed Config.Offset path resolves the stable IDs config-id / offset-id. Unrelated fields are not read or rebuilt.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (i64) = 9007199254740993
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](main.frog).
+- `` result `` (`` i64 ``) = `` 9007199254740993 ``  
+  Exact match
+
+## Reference
+
+- Example `` cluster.unbundle-by-name.nested ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` cluster.unbundle_by_name ``

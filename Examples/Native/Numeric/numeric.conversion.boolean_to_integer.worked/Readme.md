@@ -1,14 +1,26 @@
-# Boolean To Integer
+# Boolean To Integer — Numeric
+
+[Open the diagram](boolean_to_integer.frog)
 
 With value = false, Run displays result = 0.
 
-With value = false, Run displays result = 0.
+## Try it
 
-With value = false, Run displays result = 0.
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (i16) = 0
+## Saved controls and constants
 
+- `` input-value `` (`` bool ``) = `` false ``
 
-[Open the actual FROG document](boolean_to_integer.frog).
+## What to check
+
+- `` result `` (`` i16 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.conversion.boolean_to_integer.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.conversion.boolean_to_integer ``

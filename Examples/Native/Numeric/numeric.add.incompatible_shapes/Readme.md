@@ -1,14 +1,26 @@
-# Add — incompatible shapes
+# Diagnostic — Add — incompatible shapes
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+[Open the diagram](main.frog)
 
-Negative case: the arrays have shapes [2] and [3]. Native Run and Highlight must report incompatible array dimensions and publish no indicator value.
-Inputs: a (array<i32>) = [1, 2]; b (array<i32>) = [3, 4, 5].
+An array of length two cannot be added element by element to one of length three.
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+## Try it
 
-Mode: expected-diagnostic. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; native array shape validation.
-Expected:
-Diagnostic: native.numeric.incompatible_shape
+Start the indicated check and look for native.numeric.incompatible_shape. The diagnostic is the expected outcome.
 
-[Open the actual FROG document](main.frog).
+## Saved controls and constants
+
+- `` input-a `` (`` frog.array<i32,rank=1> ``) = `` [1,2] ``
+- `` input-b `` (`` frog.array<i32,rank=1> ``) = `` [3,4,5] ``
+
+## What to check
+
+Look for `` native.numeric.incompatible_shape ``.
+
+## Reference
+
+- Example `` numeric.add.incompatible_shapes ``
+- Profile `` studio-draft ``
+- Mode `` expected-diagnostic ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.add ``

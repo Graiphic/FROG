@@ -1,14 +1,27 @@
-# Add: i16 array promoted i32
+# Add — i16 array promoted i32
 
-The authored common type is I32; the source Array stays I16 and is not rebound as an I32 input. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+[Open the diagram](main.frog)
 
-The authored common type is I32; the source Array stays I16 and is not rebound as an I32 input. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+Add in 32-bit precision while keeping the original array of 16-bit integers.
 
-The authored common type is I32; the source Array stays I16 and is not rebound as an I32 input. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.numeric.aggregate-left-fold@1; finite owned numeric promotion.
-Expected:
-output-result (array<i32>) = [70300]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` Array `` (`` frog.array<i16,rank=1> ``) = `` [300] ``
+- `` b `` (`` i32 ``) = `` 70000 ``
+
+## What to check
+
+- `` Array `` [`` output-result ``] (`` array<i32> ``) = `` [70300] ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.add.native_owned_i16_array_promoted_i32 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.add ``

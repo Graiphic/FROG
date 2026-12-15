@@ -1,14 +1,28 @@
-# Add: logical i128 then f64
+# Add — logical i128 then f64
 
-Type fold I64/U64 logically reachesI128, then finalF64. Convert all actual values to finalF64 before arithmetic; never construct an I128 value. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+[Open the diagram](main.frog)
 
-Type fold I64/U64 logically reachesI128, then finalF64. Convert all actual values to finalF64 before arithmetic; never construct an I128 value. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+Trace the promotion of the mixed signed and unsigned operands to double precision.
 
-Type fold I64/U64 logically reachesI128, then finalF64. Convert all actual values to finalF64 before arithmetic; never construct an I128 value. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.numeric.aggregate-left-fold@1; finite owned numeric promotion.
-Expected:
-output-result (array<f64>) = [3.5]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` Array `` (`` frog.array<i64,rank=1> ``) = `` [1] ``
+- `` b `` (`` u64 ``) = `` 2 ``
+- `` in 3 `` (`` f64 ``) = `` 0.5 ``
+
+## What to check
+
+- `` Array `` [`` output-result ``] (`` array<f64> ``) = `` [3.5] ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.add.native_owned_logical_i128_then_f64 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.add ``

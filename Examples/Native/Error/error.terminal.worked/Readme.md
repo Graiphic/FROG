@@ -1,14 +1,26 @@
-# error in en face avant
+# Pass an error cluster
 
-Modifier la commande et suivre son terminal sur le diagramme.
+[Open the diagram](error-in-en-face-avant.frog)
 
-Modifier la commande et suivre son terminal sur le diagramme.
+Compare the status, code and source on the two sides of the connection.
 
-Modifier la commande et suivre son terminal sur le diagramme.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-value (cluster<"status":bool,"code":i32,"source":string>) = {"code":0,"source":"","status":false}
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](error-in-en-face-avant.frog).
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+
+## What to check
+
+- `` Value `` [`` value ``] (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"code":0,"source":"","status":false} ``  
+  Exact match
+
+## Reference
+
+- Example `` error.terminal.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` error.terminal ``

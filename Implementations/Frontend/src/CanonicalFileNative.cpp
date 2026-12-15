@@ -6,7 +6,43 @@
 #include <utility>
 namespace frog::native_engine {
 namespace {
-constexpr std::array<std::pair<std::string_view,std::string_view>,31> entries{{
+constexpr std::array<std::pair<std::string_view,std::string_view>,71> entries{{
+    {"connectivity.source_control.add","frog.studio.connectivity.source_control.add.windows.v1"},
+    {"connectivity.source_control.check_out","frog.studio.connectivity.source_control.check_out.windows.v1"},
+    {"connectivity.source_control.check_in","frog.studio.connectivity.source_control.check_in.windows.v1"},
+    {"connectivity.source_control.undo_check_out","frog.studio.connectivity.source_control.undo_check_out.windows.v1"},
+    {"connectivity.source_control.get_latest_version","frog.studio.connectivity.source_control.get_latest_version.windows.v1"},
+    {"connectivity.source_control.remove","frog.studio.connectivity.source_control.remove.windows.v1"},
+    {"connectivity.source_control.compare_vis","frog.studio.connectivity.source_control.compare_vis.windows.v1"},
+    {"connectivity.system_exec","frog.studio.connectivity.system_exec.windows.v1"},
+    {"connectivity.python.open_session","frog.studio.connectivity.python.open_session.windows.v1"},
+    {"connectivity.python.node","frog.studio.connectivity.python.node.windows.v1"},
+    {"connectivity.python.close_session","frog.studio.connectivity.python.close_session.windows.v1"},
+    {"connectivity.input_device.initialize_joystick","frog.studio.connectivity.input_device.initialize_joystick.windows.v1"},
+    {"connectivity.input_device.initialize_keyboard","frog.studio.connectivity.input_device.initialize_keyboard.windows.v1"},
+    {"connectivity.input_device.initialize_mouse","frog.studio.connectivity.input_device.initialize_mouse.windows.v1"},
+    {"connectivity.input_device.query_input_devices","frog.studio.connectivity.input_device.query_input_devices.windows.v1"},
+    {"connectivity.input_device.acquire_input_data","frog.studio.connectivity.input_device.acquire_input_data.windows.v1"},
+    {"connectivity.input_device.close_input_device","frog.studio.connectivity.input_device.close_input_device.windows.v1"},
+    {"connectivity.registry.open_key","frog.studio.connectivity.registry.open_key.windows.v1"},
+    {"connectivity.registry.create_key","frog.studio.connectivity.registry.create_key.windows.v1"},
+    {"connectivity.registry.query_key_info","frog.studio.connectivity.registry.query_key_info.windows.v1"},
+    {"connectivity.registry.enum_keys","frog.studio.connectivity.registry.enum_keys.windows.v1"},
+    {"connectivity.registry.close_key","frog.studio.connectivity.registry.close_key.windows.v1"},
+    {"connectivity.registry.delete_key","frog.studio.connectivity.registry.delete_key.windows.v1"},
+    {"connectivity.registry.enum_values_simple","frog.studio.connectivity.registry.enum_values_simple.windows.v1"},
+    {"connectivity.registry.read_value_simple","frog.studio.connectivity.registry.read_value_simple.windows.v1"},
+    {"connectivity.registry.write_value_simple","frog.studio.connectivity.registry.write_value_simple.windows.v1"},
+    {"connectivity.registry.delete_value","frog.studio.connectivity.registry.delete_value.windows.v1"},
+    {"connectivity.source_control.file_status","frog.studio.connectivity.source_control.file_status.windows.v1"},
+    {"connectivity.source_control.file_properties","frog.studio.connectivity.source_control.file_properties.windows.v1"},
+    {"connectivity.source_control.file_history","frog.studio.connectivity.source_control.file_history.windows.v1"},
+    {"connectivity.source_control.compare_files","frog.studio.connectivity.source_control.compare_files.windows.v1"},
+    {"connectivity.source_control.open_project","frog.studio.connectivity.source_control.open_project.windows.v1"},
+    {"connectivity.source_control.not_a_reference","frog.studio.connectivity.source_control.not_a_reference.windows.v1"},
+    {"connectivity.source_control.close_project","frog.studio.connectivity.source_control.close_project.windows.v1"},
+    {"file.open","frog.studio.file.open.windows.v1"},
+    {"file.close","frog.studio.file.close.windows.v1"},
     {"file.exists","frog.studio.file.exists.windows.v1"},
     {"file.text_read","frog.studio.file.text_read.windows.v1"},
     {"file.text_write","frog.studio.file.text_write.windows.v1"},
@@ -24,9 +60,13 @@ constexpr std::array<std::pair<std::string_view,std::string_view>,31> entries{{
     {"file.spreadsheet_read","frog.studio.file.spreadsheet_read.windows.v1"},
     {"file.spreadsheet_write","frog.studio.file.spreadsheet_write.windows.v1"},
     {"file.labview_spreadsheet_write","frog.studio.file.labview_spreadsheet_write.windows.v1"},
+    {"file.read_xml","frog.studio.file.read_xml.windows.v1"},
+    {"file.write_xml","frog.studio.file.write_xml.windows.v1"},
+    {"file.recursive_list","frog.studio.file.recursive_list.windows.v1"},
     {"file.labview_xml_read","frog.studio.file.labview_xml_read.windows.v1"},
     {"file.labview_xml_write","frog.studio.file.labview_xml_write.windows.v1"},
     {"file.labview_recursive_list","frog.studio.file.labview_recursive_list.windows.v1"},
+    {"file.show_in_file_system","frog.studio.file.show_in_file_system.windows.v1"},
     {"file.labview_show_in_file_system","frog.studio.file.labview_show_in_file_system.windows.v1"},
     {"file.copy","frog.studio.file.copy.windows.v1"},
     {"file.move","frog.studio.file.move.windows.v1"},
@@ -49,17 +89,46 @@ std::span<const std::string_view> canonicalFileNativeOperationIds()noexcept{retu
 FileWiringPorts canonicalFileWiringPorts(std::string_view operation) noexcept {
     if (operation.starts_with("frog.studio.")) operation.remove_prefix(12);
     if (operation.ends_with(".windows.v1")) operation.remove_suffix(11);
+    if (operation == "connectivity.source_control.file_status" ||
+        operation == "connectivity.source_control.file_properties" ||
+        operation == "connectivity.source_control.file_history" ||
+        operation == "connectivity.source_control.compare_files" ||
+        operation == "connectivity.source_control.add" ||
+        operation == "connectivity.source_control.check_out" ||
+        operation == "connectivity.source_control.check_in" ||
+        operation == "connectivity.source_control.undo_check_out" ||
+        operation == "connectivity.source_control.get_latest_version" ||
+        operation == "connectivity.source_control.remove" ||
+        operation == "connectivity.source_control.compare_vis")
+        return {"source_control_reference_in","source_control_reference_out"};
+    if (operation == "connectivity.registry.open_key" || operation == "connectivity.registry.create_key")
+        return {{}, "refnum_out"};
+    if (operation == "connectivity.registry.close_key") return {"refnum", {}};
+    if (operation.starts_with("connectivity.registry.")) return {"refnum", "refnum_out"};
+    if (operation == "connectivity.input_device.query_input_devices") return {};
+    if (operation == "connectivity.input_device.acquire_input_data") return {"device_id","device_id_out"};
+    if (operation == "connectivity.input_device.close_input_device") return {"device_id",{}};
+    if (operation.starts_with("connectivity.input_device.initialize_")) return {{},"device_id"};
+    if (operation == "connectivity.system_exec") return {"command_line",{}};
+    if (operation == "connectivity.python.open_session") return {{},"session_out"};
+    if (operation == "connectivity.python.node") return {"session_in","session_out"};
+    if (operation == "connectivity.python.close_session") return {"session_in",{}};
+    if (operation == "connectivity.source_control.open_project") return {{}, "source_control_reference_out"};
+    if (operation == "connectivity.source_control.not_a_reference" ||
+        operation == "connectivity.source_control.close_project") return {"source_control_reference_in", {}};
     if (operation == "file.flatten_to_xml") return {"data", {}};
     if (operation == "file.unflatten_from_xml") return {"type", {}};
-    if (operation == "file.create_incrementing") return {"path", "file_ref"};
+    if (operation == "file.close") return {"file_ref", {}};
+    if (operation == "file.open" || operation == "file.create_incrementing") return {"path", "file_ref"};
     if (operation == "file.exists" || operation == "file.create_folder" || operation == "file.info" ||
         operation == "file.list_folder" || operation == "file.delete" || operation == "file.get_permissions" ||
         operation == "file.set_permissions" || operation == "file.get_type_creator" ||
         operation == "file.set_type_creator" || operation == "file.volume_info" ||
         operation == "file.spreadsheet_read" || operation == "file.spreadsheet_write" ||
+        operation == "file.read_xml" || operation == "file.write_xml" || operation == "file.recursive_list" ||
         operation == "file.labview_spreadsheet_write" || operation == "file.labview_xml_read" ||
         operation == "file.labview_xml_write" || operation == "file.labview_recursive_list" ||
-        operation == "file.labview_show_in_file_system") return {"path", {}};
+        operation == "file.show_in_file_system" || operation == "file.labview_show_in_file_system") return {"path", {}};
     if (operation == "file.copy" || operation == "file.move") return {"source", {}};
     if (operation == "file.flush" || operation == "file.get_position" || operation == "file.set_position" ||
         operation == "file.deny_access" || operation == "file.binary_read_preallocated")

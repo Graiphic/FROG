@@ -4,14 +4,17 @@
 #include "frog_native_engine/HyperbolicFunctionIdentity.hpp"
 #include "frog_native_engine/TrigonometricReal64.hpp"
 #include "frog_native_engine/TrigonometricBinding.hpp"
+#include "frog_native_engine/GatingBinding.hpp"
 #include "frog_native_engine/HyperbolicBinding.hpp"
 #include "frog_native_engine/ErrorFunctionsBinding.hpp"
 #include "frog_native_engine/ExponentialIntegralsBinding.hpp"
 #include "frog_native_engine/EllipticBinding.hpp"
+#include "frog_native_engine/EllipticParabolicBinding.hpp"
 #include "frog_native_engine/HypergeometricBinding.hpp"
 #include "frog_native_engine/ErrorFunctionsFunctionIdentity.hpp"
 #include "frog_native_engine/ExponentialIntegralsFunctionIdentity.hpp"
 #include "frog_native_engine/EllipticFunctionIdentity.hpp"
+#include "frog_native_engine/EllipticParabolicFunctionIdentity.hpp"
 #include "frog_native_engine/HypergeometricFunctionIdentity.hpp"
 #include <algorithm>
 #include <set>
@@ -46,6 +49,8 @@ std::string_view catalog(std::string_view id) noexcept {
         if(id==operation||id==operation.substr(prefix.size()))return operation.substr(prefix.size());
     for(const auto operation:ellipticOperationIds)
         if(id==operation||id==operation.substr(prefix.size()))return operation.substr(prefix.size());
+    for(const auto operation:ellipticParabolicOperationIds)
+        if(id==operation||id==operation.substr(prefix.size()))return operation.substr(prefix.size());
     for(const auto operation:hypergeometricOperationIds)
         if(id==operation||id==operation.substr(prefix.size()))return operation.substr(prefix.size());
     return {};
@@ -65,6 +70,8 @@ std::string_view canonicalComposedMathMigrationIdentity(std::string_view id) noe
     for(const auto operation:exponentialIntegralsOperationIds)
         if(id==operation||id==operation.substr(prefix.size()))return operation;
     for(const auto operation:ellipticOperationIds)
+        if(id==operation||id==operation.substr(prefix.size()))return operation;
+    for(const auto operation:ellipticParabolicOperationIds)
         if(id==operation||id==operation.substr(prefix.size()))return operation;
     for(const auto operation:hypergeometricOperationIds)
         if(id==operation||id==operation.substr(prefix.size()))return operation;
@@ -86,6 +93,7 @@ bool canonicalComposedMathSignatureValid(std::string_view id,
     const bool trig=isTrigonometricFunction(identity);
     const bool hyperbolic=isHyperbolicFunction(identity);
     const bool elliptic = isEllipticFunction(identity);
+    const bool parabolic = isEllipticParabolicFunction(identity);
     const bool hypergeometric = isHypergeometricFunction(identity);
     const auto connectedInputs = [&]<class Evidence>(bool needed) {
         std::vector<Evidence> inputs;
@@ -93,6 +101,8 @@ bool canonicalComposedMathSignatureValid(std::string_view id,
             if (p.input && p.connected) inputs.push_back({p.id, p.type});
         return inputs;
     };
+    const auto gatingOperands = connectedInputs.template operator()<GatingTypeEvidence>(gating);
+    const auto parabolicOperands = connectedInputs.template operator()<EllipticParabolicTypeEvidence>(parabolic);
     const auto ellipticOperands = connectedInputs.template operator()<EllipticTypeEvidence>(elliptic);
     const auto hypergeometricOperands = connectedInputs.template operator()<HypergeometricTypeEvidence>(hypergeometric);
     const bool integrals=isExponentialIntegralsFunction(identity);
@@ -117,10 +127,24 @@ bool canonicalComposedMathSignatureValid(std::string_view id,
         if(expected->cardinality!=FunctionPortCardinality::Single || (!discrete && !gamma && !integrals && expected->defaultValueType!="f64"))
             return reject("The math connector no longer describes the expected scalar profile.",value.id);
         const auto declared=binding::TypeRef::primitive(expected->defaultValueType);
-        const bool promotes=gating && value.input &&
-            (binding::fullTypeEqual(value.type,binding::TypeRef::primitive("i64")) ||
-             binding::fullTypeEqual(value.type,binding::TypeRef::primitive("u64")));
-        if (elliptic || hypergeometric) {
+        if (gating) {
+            const auto signature=resolveGatingPort(identity,value.id,gatingOperands);
+            const auto &name=value.type.name;
+            const bool scalar=name=="f32"||name=="f64"||name=="i8"||name=="u8"||name=="i16"||
+                name=="u16"||name=="i32"||name=="u32"||name=="i64"||name=="u64";
+            if(!scalar || !binding::fullTypeEqual(value.type,binding::TypeRef::primitive(name)) ||
+               !signature.complete || !signature.resolution.accepted() ||
+               !binding::fullTypeEqual(value.type,signature.resolution.type))
+                return reject("Expected a complete real scalar Gating signature.",value.id);
+        } else if (parabolic) {
+            // The composed provider exposes only real scalars. A promotion on
+            // an incoming wire has its own conversion before this operation.
+            const auto signature = resolveEllipticParabolicPort(identity, value.id, parabolicOperands);
+            if (!signature.complete || !signature.resolution.accepted() ||
+                !binding::fullTypeEqual(value.type, declared) ||
+                !binding::fullTypeEqual(value.type, signature.resolution.type))
+                return reject("Expected a complete real scalar Elliptic & Parabolic signature.", value.id);
+        } else if (elliptic || hypergeometric) {
             const auto matches = [&](const auto &signature) {
                 return signature.complete && signature.resolution.accepted() &&
                        binding::fullTypeEqual(value.type, signature.resolution.type);
@@ -153,7 +177,7 @@ bool canonicalComposedMathSignatureValid(std::string_view id,
             if(!signature.complete || !signature.resolution.accepted() ||
                !binding::fullTypeEqual(value.type,signature.resolution.type))
                 return reject("The connector disagrees with the resolved hyperbolic signature.",value.id);
-        } else if(!promotes && !binding::fullTypeEqual(value.type,declared))
+        } else if(!binding::fullTypeEqual(value.type,declared))
             return reject("The connector requires its declared primitive math type.",value.id);
         if(value.input&&!value.connected&&!(gamma&&gammaOptionalInputDefault(identity,value.id))&&
            !(elliptic&&ellipticOptionalInputDefault(identity,value.id)))return reject("Each math input requires its actual source; no unwired default is synthesized.",value.id);

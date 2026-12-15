@@ -1,7 +1,25 @@
-# Édition uniquement — Attendre le prochain multiple de 10 ms
+# Edit only — Wait for a ten-millisecond boundary
 
-Le délai est fourni en millisecondes au terminal de temporisation.
+[Open the diagram](attendre-le-prochain-multiple-de-10-ms.frog)
 
-Le délai est fourni en millisecondes au terminal de temporisation. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.
+Compare the period input with a fixed delay of the same length.
 
-[Open the actual FROG document](attendre-le-prochain-multiple-de-10-ms.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## Saved controls and constants
+
+- `` input-millisecond_multiple `` (`` u32 ``) = `` 10 ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` structures.wait_until_next.worked ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` structures.wait_until_next ``

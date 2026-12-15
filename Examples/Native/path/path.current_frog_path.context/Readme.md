@@ -1,14 +1,22 @@
 # Current FROG Path uses its source owner
 
-The result is the actual saved file of this executing FROG, including its file name. The runner computes the expected value independently from its real working document path; no author-machine path is stored.
+[Open the diagram](main.frog)
 
-The result is the actual saved file of this executing FROG, including its file name. The runner computes the expected value independently from its real working document path; no author-machine path is stored.
+Compare the full path with the saved document, including its file name.
 
-The result is the actual saved file of this executing FROG, including its file name. The runner computes the expected value independently from its real working document path; no author-machine path is stored.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.context-path@1.
-Expected:
-result (path) = <current document path>
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](main.frog).
+- `` result `` (`` path ``) = `` path of this document ``  
+  Resolved at run time
+
+## Reference
+
+- Example `` path.current_frog_path.context ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` path.current_frog_path ``

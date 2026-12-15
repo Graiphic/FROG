@@ -1,14 +1,27 @@
-# Présenter un DBL à l’inspection de virgule fixe
+# Inspect a double as fixed-point data
 
-Examiner la donnée typée et son diagnostic.
+[Open the diagram](examen-virgule-fixe.frog)
 
-Examiner la donnée typée et son diagnostic.
+Check the diagnostic when the input is a double.
 
-Examiner la donnée typée et son diagnostic.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-error_out (cluster<"status":bool,"code":i32,"source":string>) = {"code":678210,"source":"Get Fixed-Point Information requires a real FXP Source type and representation contract; the current admitted FROG types contain no FXP metadata.","status":true}
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](examen-virgule-fixe.frog).
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` input-variant `` (`` f64 ``) = `` 12.5 ``
+
+## What to check
+
+- `` error out `` [`` error_out ``] (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"code":678210,"source":"Get Fixed-Point Information requires a real FXP Source type and representation contract; the current admitted FROG types contain no FXP metadata.","status":true} ``  
+  Exact match
+
+## Reference
+
+- Example `` variant.data_type_analysis.get_fixed_point_info.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` variant.data_type_analysis.get_fixed_point_info ``, `` variant.to_variant ``

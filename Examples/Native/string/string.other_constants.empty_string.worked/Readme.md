@@ -1,14 +1,22 @@
 # Empty String Constant
 
-Run displays the built-in value value = "".
+[Open the diagram](empty_string.frog)
 
 Run displays the built-in value value = "".
 
-Run displays the built-in value value = "".
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-value (string) = ""
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](empty_string.frog).
+- `` value `` (`` string ``) = `` "" ``  
+  Exact match
+
+## Reference
+
+- Example `` string.other_constants.empty_string.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.other_constants.empty_string ``

@@ -1,16 +1,31 @@
-# User Events : inscription, émission, Flush et nettoyage
+# Register, send and flush a user event
 
-User Events : inscription, émission, Flush et nettoyage
+[Open the diagram](main.frog)
 
-Create définit un UserEvent<String> à partir du type du spécimen, sans émettre sa valeur. Register crée une inscription identifiée par la ligne message. Generate émet une occurrence après l'inscription. Flush sans critère de conservation retire exactement cette occurrence ; Unregister et Destroy ferment ensuite inscription et source. L'ordre est imposé par les vrais fils d'erreur. Ce chemin utilise le EventRuntime existant en Simulation, sans revendiquer les fonctions dynamiques sur le backend natif compilé.
+Register before sending. Flush removes one event before cleanup.
 
-User Events : inscription, émission, Flush et nettoyage
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: highlight/user-events-owned-runtime.
-Expected:
-discarded (u32) = 1
-error_status (bool) = false
-error_code (i32) = 0
+Run the example with the simulation runner.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` prototype `` (`` string ``) = `` "type witness, not an emitted event" ``
+- `` message `` (`` string ``) = `` "one actual event" ``
+
+## What to check
+
+- `` discarded `` (`` u32 ``) = `` 1 ``  
+  Exact match
+- `` error_status `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` events.user_event.register_generate_flush_cleanup ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` simulation ``
+- Palette `` dialog.events.create_user_event ``, `` dialog.events.register_for_events ``, `` dialog.events.generate_user_event ``, `` dialog.events.flush_event_queue ``, `` dialog.events.unregister_for_events ``, `` dialog.events.destroy_user_event ``

@@ -1,14 +1,26 @@
 # asum
 
-With x = [-3, 4], Run displays result = 7.
+[Open the diagram](asum.frog)
 
 With x = [-3, 4], Run displays result = 7.
 
-With x = [-3, 4], Run displays result = 7.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (f64) = 7
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](asum.frog).
+- `` input-x `` (`` f64 ``) = `` {"shape":[2],"values":["-3","4"]} ``
+
+## What to check
+
+- `` result `` (`` f64 ``) = `` 7 ``  
+  Absolute tolerance 2e-12, relative tolerance 2e-12
+
+## Reference
+
+- Example `` math.linear_algebra.blas.asum.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.linear_algebra.blas.asum ``

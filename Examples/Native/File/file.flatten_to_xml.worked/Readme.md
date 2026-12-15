@@ -1,15 +1,30 @@
-# Sérialiser puis relire une tension en XML
+# Round-trip a voltage through XML
 
-Observer le XML produit puis relire la tension avec un témoin DBL. La valeur relue doit être 12,5.
+[Open the diagram](serialiser-puis-relire-une-tension-en-xml.frog)
 
-Observer le XML produit puis relire la tension avec un témoin DBL. La valeur relue doit être 12,5.
+Inspect the XML and verify that decoding it as a double returns 12.5.
 
-Observer le XML produit puis relire la tension avec un témoin DBL. La valeur relue doit être 12,5.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.private-simulation.aggregate-text@1.
-Expected:
-data (f64) = 12.5
-error_out (cluster<"status":bool,"code":i32,"source":string>) = {"code":0,"source":"","status":false}
+Run the example with the simulation runner.
 
+## Saved controls and constants
 
-[Open the actual FROG document](serialiser-puis-relire-une-tension-en-xml.frog).
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` input-data `` (`` f64 ``) = `` 12.5 ``
+- `` input-type `` (`` f64 ``) = `` 0 ``
+
+## What to check
+
+- `` Readback `` [`` data ``] (`` f64 ``) = `` 12.5 ``  
+  Exact match
+- `` error out `` [`` error_out ``] (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"code":0,"source":"","status":false} ``  
+  Exact match
+
+## Reference
+
+- Example `` file.flatten_to_xml.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` simulation ``
+- Palette `` file.flatten_to_xml ``, `` file.unflatten_from_xml ``

@@ -1,14 +1,27 @@
 # Override Call Chain
 
-Record the location Count samples in the error source while retaining status false and code zero.
+[Open the diagram](override_call_chain.frog)
 
 Record the location Count samples in the error source while retaining status false and code zero.
 
-Record the location Count samples in the error source while retaining status false and code zero.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-error_out (cluster<"status":bool,"code":i32,"source":string>) = {"code":0,"source":"<3>{\"desc\":\"\",\"loc\":\"Count samples\"}","status":false}
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](override_call_chain.frog).
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` input-location `` (`` string ``) = `` "Count samples" ``
+
+## What to check
+
+- `` error_out `` (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"code":0,"source":"<3>{\"desc\":\"\",\"loc\":\"Count samples\"}","status":false} ``  
+  Exact match
+
+## Reference
+
+- Example `` error.override_call_chain.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` error.override_call_chain ``

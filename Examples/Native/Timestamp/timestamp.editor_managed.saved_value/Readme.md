@@ -1,13 +1,25 @@
-# Timestamp : constante et indicateur conservés dans le document
+# Edit only — Keep a timestamp across a save
 
-Timestamp : constante et indicateur conservés dans le document
+[Open the diagram](main.frog)
 
-La constante et l'indicateur utilisent le type Timestamp réel de l'éditeur, avec une valeur enregistrée 0 et l'affichage sur deux lignes. Cet exemple qualifie uniquement la sauvegarde, la réouverture et les options de présentation editor_managed. Les six fonctions calendrier/heure de la palette n'ont pas de provider d'exécution qualifié ; aucun résultat d'horloge, de fuseau ou de précision128 bits n'est inventé.
+Check the stored timestamp and its indicator after reopening the document.
 
-Timestamp : constante et indicateur conservés dans le document
+## Try it
 
-Mode: persistence. Profile: studio-draft. Capability: studio/editor-managed-timestamp.
-Expected:
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` timestamp `` (`` timestamp ``) = `` 0 ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` timestamp.editor_managed.saved_value ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` timestamp.constant ``, `` timestamp.terminal ``

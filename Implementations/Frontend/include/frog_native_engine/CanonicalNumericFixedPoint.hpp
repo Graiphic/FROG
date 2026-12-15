@@ -11,7 +11,8 @@ namespace frog::native_engine {
     if (runtime::numeric_fixed_point::contract(id)) return id;
     if (id.starts_with("frog.studio.")) id.remove_prefix(12);
     for (const auto &entry : runtime::numeric_fixed_point::contracts)
-        if (entry.catalog == id) return entry.id;
+        if (entry.catalog == id && id != "numeric.conversion.to_dbl" && id != "numeric.conversion.to_cdb")
+            return entry.id;
     return {};
 }
 

@@ -3,7 +3,8 @@
 #include <utility>
 namespace frog::native_engine {
 namespace {
-constexpr std::array<std::pair<std::string_view,std::string_view>,14> operations{{
+constexpr std::array<std::pair<std::string_view,std::string_view>,15> operations{{
+    {"path.not_a_refnum_constant","frog.studio.path.not_a_refnum_constant.v1"},
     {"path.compose","frog.studio.path.compose.windows.v1"},
     {"path.decompose","frog.studio.path.decompose.windows.v1"},
     {"path.type","frog.studio.path.type.windows.v1"},

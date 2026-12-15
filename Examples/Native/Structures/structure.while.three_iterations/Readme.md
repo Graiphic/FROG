@@ -1,14 +1,27 @@
-# While : arrêter au troisième incrément
+# Stop after the third increment
 
-While : arrêter au troisième incrément
+[Open the diagram](main.frog)
 
-Le registre est initialisé à 0. Le corps incrémente puis compare sa nouvelle valeur à 3 ; Stop if True termine donc après les valeurs 1, 2 et 3. Le test compare la sortie finale, sans confondre l'index i (0,1,2) et le nombre d'itérations (3).
+Follow the accumulated value into the loop condition.
 
-While : arrêter au troisième incrément
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-result (i64) = 3
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` initial `` (`` i64 ``) = `` 0 ``
+- `` limit `` (`` i64 ``) = `` 3 ``
+
+## What to check
+
+- `` result `` (`` i64 ``) = `` 3 ``  
+  Exact match
+
+## Reference
+
+- Example `` structure.while.three_iterations ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` structures.while_loop ``, `` numeric.increment ``, `` comparison.equal ``

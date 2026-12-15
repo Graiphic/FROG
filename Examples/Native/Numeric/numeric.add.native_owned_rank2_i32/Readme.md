@@ -1,14 +1,27 @@
-# Add: rank2 i32
+# Add — rank2 i32
 
-Row-major rank and shape stay unchanged. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+[Open the diagram](main.frog)
 
-Row-major rank and shape stay unchanged. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+Compare the dimensions before and after the element-by-element sum.
 
-Row-major rank and shape stay unchanged. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.numeric.aggregate-left-fold@1; finite owned numeric promotion.
-Expected:
-output-result (array<i32,rank=2>) = {"shape":[2,2],"elements":[11,12,13,14]}
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` Array `` (`` frog.array<i32,rank=2> ``) = `` [1,2,3,4] ``
+- `` b `` (`` i32 ``) = `` 10 ``
+
+## What to check
+
+- `` Array `` [`` output-result ``] (`` array<i32,rank=2> ``) = `` {"shape":[2,2],"elements":[11,12,13,14]} ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.add.native_owned_rank2_i32 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.add ``

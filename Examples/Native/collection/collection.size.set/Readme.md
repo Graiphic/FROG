@@ -1,14 +1,22 @@
 # Set size
 
-Collection Size reports the stored entry count, not a maximum key or highest index.
+[Open the diagram](main.frog)
 
 Collection Size reports the stored entry count, not a maximum key or highest index.
 
-Collection Size reports the stored entry count, not a maximum key or highest index.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.collection@1.
-Expected:
-result (i32) = 3
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](main.frog).
+- `` result `` (`` i32 ``) = `` 3 ``  
+  Exact match
+
+## Reference
+
+- Example `` collection.size.set ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` collection.size ``

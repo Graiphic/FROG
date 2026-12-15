@@ -1,14 +1,27 @@
-# In Place : modifier une donnée par la paire entrée/sortie
+# Update a value in place
 
-In Place : modifier une donnée par la paire entrée/sortie
+[Open the diagram](main.frog)
 
-La paire générique reçoit 3, expose sa donnée au corps, puis restitue la valeur modifiée 4. Les deux nœuds de bordure forment une seule paire stable, avec ses véritables terminaux, et non deux fonctions indépendantes.
+Follow the paired input and output terminals around the update.
 
-In Place : modifier une donnée par la paire entrée/sortie
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-result (f64) = 4
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` source `` (`` f64 ``) = `` 3 ``
+- `` one `` (`` f64 ``) = `` 1 ``
+
+## What to check
+
+- `` result `` (`` f64 ``) = `` 4 ``  
+  Exact match
+
+## Reference
+
+- Example `` structure.ipe.generic_modify ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` structures.in_place_element_structure ``, `` numeric.add ``

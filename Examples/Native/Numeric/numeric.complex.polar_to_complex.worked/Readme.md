@@ -1,14 +1,27 @@
 # Polar To Complex
 
-With r = 3, theta = 0, Run displays z = {"real": 3, "imaginary": 0}.
+[Open the diagram](polar_to_complex.frog)
 
 With r = 3, theta = 0, Run displays z = {"real": 3, "imaginary": 0}.
 
-With r = 3, theta = 0, Run displays z = {"real": 3, "imaginary": 0}.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-z (c64) = {"imaginary":0,"real":3}
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](polar_to_complex.frog).
+- `` input-r `` (`` f64 ``) = `` 3 ``
+- `` input-theta `` (`` f64 ``) = `` 0 ``
+
+## What to check
+
+- `` z `` (`` c64 ``) = `` {"imaginary":0,"real":3} ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.complex.polar_to_complex.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.complex.polar_to_complex ``

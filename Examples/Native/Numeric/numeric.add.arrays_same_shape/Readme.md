@@ -1,16 +1,27 @@
 # Add — arrays same shape
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+[Open the diagram](main.frog)
 
-Deux tableaux de même forme s'additionnent élément par élément; aucune concaténation et aucune modification de leurs dimensions.
-Entrées : a (array<i32>) = [1, 2, 3]; b (array<i32>) = [10, 20, 30].
-Résultats attendus : result (array<i32>) = [11, 22, 33].
+After conversion to the result type, add the inputs in their wired order.
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: explicit private Simulation; not a compiled-native claim.
-Expected:
-output-result (array<i32>) = [11, 22, 33]
+Run the example with the simulation runner.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-a `` (`` frog.array<i32,rank=1> ``) = `` [1,2,3] ``
+- `` input-b `` (`` frog.array<i32,rank=1> ``) = `` [10,20,30] ``
+
+## What to check
+
+- `` output-result `` (`` array<i32> ``) = `` [11, 22, 33] ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.add.arrays_same_shape ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` simulation ``
+- Palette `` numeric.add ``

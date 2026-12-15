@@ -1,15 +1,28 @@
-# Path To String Array
+# Path To String Array — String
+
+[Open the diagram](path_to_string_array.frog)
 
 With value = "C:\\dir\\file.txt", Run displays result = ["C", "dir", "file.txt"], relative = false.
 
-With value = "C:\\dir\\file.txt", Run displays result = ["C", "dir", "file.txt"], relative = false.
+## Try it
 
-With value = "C:\\dir\\file.txt", Run displays result = ["C", "dir", "file.txt"], relative = false.
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (array<string>) = ["C","dir","file.txt"]
-relative (bool) = false
+## Saved controls and constants
 
+- `` input-value `` (`` path ``) = `` "C:\\dir\\file.txt" ``
 
-[Open the actual FROG document](path_to_string_array.frog).
+## What to check
+
+- `` result `` (`` array<string> ``) = `` ["C","dir","file.txt"] ``  
+  Exact match
+- `` relative `` (`` bool ``) = `` false ``  
+  Exact match
+
+## Reference
+
+- Example `` string.conversion.path_to_string_array.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.conversion.path_to_string_array ``

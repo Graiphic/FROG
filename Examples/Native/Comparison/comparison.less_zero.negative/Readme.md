@@ -1,16 +1,26 @@
 # Less Than 0? — negative
 
-Tests whether a value is negative.
-
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : x (i32) = -1.
-Résultats attendus : result (bool) = true.
+[Open the diagram](main.frog)
 
 Tests whether a value is negative.
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-result (bool) = true
+## Try it
 
+Run the example with the saved inputs.
 
-[Open the actual FROG document](main.frog).
+## Saved controls and constants
+
+- `` input-x `` (`` i32 ``) = `` -1 ``
+
+## What to check
+
+- `` output-result `` (`` bool ``) = `` true ``  
+  Exact match
+
+## Reference
+
+- Example `` comparison.less_zero.negative ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` comparison.less_zero ``

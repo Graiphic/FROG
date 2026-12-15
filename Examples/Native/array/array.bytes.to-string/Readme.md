@@ -1,14 +1,26 @@
 # Convert bytes including NUL to String
 
-Byte Array To String preserves all bytes, including NUL; no C-string termination is used.
+[Open the diagram](main.frog)
 
-Byte Array To String preserves all bytes, including NUL; no C-string termination is used.
+Byte Array To String preserves all bytes, including NUL. No C-string termination is used.
 
-Byte Array To String preserves all bytes, including NUL; no C-string termination is used.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.string.raw-bytes@1.
-Expected:
-result (string) = "A\u0000B"
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-array `` (`` u8 ``) = `` {"shape":[3],"values":["65","0","66"]} ``
+
+## What to check
+
+- `` result `` (`` string ``) = `` "A\u0000B" ``  
+  Exact match
+
+## Reference
+
+- Example `` array.bytes.to-string ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` array.conversion.byte_array_to_string ``

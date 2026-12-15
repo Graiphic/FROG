@@ -1,14 +1,28 @@
-# Flat Sequence : une sortie précoce alimente une entrée tardive
+# Feed a later frame from an early output
 
-Flat Sequence : une sortie précoce alimente une entrée tardive
+[Open the diagram](main.frog)
 
-La première frame publie 7 vers un Increment extérieur. Son résultat 8 devient une entrée de la dernière frame, qui incrémente encore et publie 9. Attendre toutes les entrées avant la première frame créerait un faux blocage : seules les entrées de chaque frame Flat sont requises à son entrée.
+Frame 0 sends 7 to the external +1. Frame 2 receives 8 and adds 1.
 
-Flat Sequence : une sortie précoce alimente une entrée tardive
+A flat sequence releases the output of each frame as it finishes. Frame 1 is empty. The wire below the structure carries 7 to the first increment and 8 into frame 2. Both increments run in the same execution. No previous value is stored.
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-result (i64) = 9
+## Try it
 
+Run once. Follow the wire below the sequence from frame 0 to frame 2.
 
-[Open the actual FROG document](main.frog).
+## Saved controls and constants
+
+- `` source `` (`` i64 ``) = `` 7 ``
+
+## What to check
+
+- `` result `` (`` i64 ``) = `` 9 ``  
+  Exact match
+
+## Reference
+
+- Example `` structure.sequence.native.flat_late_input ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` structures.sequence_structure ``, `` numeric.increment ``

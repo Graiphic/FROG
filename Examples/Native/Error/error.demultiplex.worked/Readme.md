@@ -1,14 +1,27 @@
-# Retrouver deux erreurs regroupées
+# Recover two merged errors
 
-Les voies Mesure et Lecture portent les codes 17 et 23. Regrouper les deux erreurs puis compter les entrées retrouvées.
+[Open the diagram](retrouver-deux-erreurs-regroupees.frog)
 
-Les voies Mesure et Lecture portent les codes 17 et 23. Regrouper les deux erreurs puis compter les entrées retrouvées.
+Combine codes 17 and 23 and count the individual errors recovered.
 
-Les voies Mesure et Lecture portent les codes 17 et 23. Regrouper les deux erreurs puis compter les entrées retrouvées.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-size (i32) = 2
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](retrouver-deux-erreurs-regroupees.frog).
+- `` error in 1 `` (`` cluster:bool|i32|string ``) = `` {"status":true,"code":17,"source":"Mesure"} ``
+- `` error in 2 `` (`` cluster:bool|i32|string ``) = `` {"status":true,"code":23,"source":"Lecture"} ``
+
+## What to check
+
+- `` Items `` [`` size ``] (`` i32 ``) = `` 2 ``  
+  Exact match
+
+## Reference
+
+- Example `` error.demultiplex.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` error.demultiplex ``, `` error.multiplex ``, `` array.size ``

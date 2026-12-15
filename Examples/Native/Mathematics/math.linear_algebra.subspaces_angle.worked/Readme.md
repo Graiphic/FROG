@@ -1,14 +1,27 @@
 # Subspaces Angle
 
-With a = 2 x 1 array, b = 2 x 1 array, Run displays result = 0.7853981633974483.
+[Open the diagram](subspaces_angle.frog)
 
 With a = 2 x 1 array, b = 2 x 1 array, Run displays result = 0.7853981633974483.
 
-With a = 2 x 1 array, b = 2 x 1 array, Run displays result = 0.7853981633974483.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (f64) = 0.7853981633974483
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](subspaces_angle.frog).
+- `` input-a `` (`` f64 ``) = `` {"shape":[2,1],"values":["1","0"]} ``
+- `` input-b `` (`` f64 ``) = `` {"shape":[2,1],"values":["1","1"]} ``
+
+## What to check
+
+- `` result `` (`` f64 ``) = `` 0.7853981633974483 ``  
+  Absolute tolerance 2e-12, relative tolerance 2e-12
+
+## Reference
+
+- Example `` math.linear_algebra.subspaces_angle.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.linear_algebra.subspaces_angle ``

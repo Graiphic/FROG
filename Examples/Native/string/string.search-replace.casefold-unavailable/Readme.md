@@ -1,13 +1,28 @@
-# Search And Replace String — casefold-unavailable
+# Diagnostic — Search And Replace String — casefold-unavailable
 
-The existing UTF-8 literal-search target reports replacement count and the offset in the resulting String. Omitted replacement deletes a match. This version rejects empty searches and invalid UTF-8 offsets with ordinary error 1; Unicode case-folding is an explicit unavailable-provider diagnostic.
+[Open the diagram](main.frog)
 
-The existing UTF-8 literal-search target reports replacement count and the offset in the resulting String. Omitted replacement deletes a match. This version rejects empty searches and invalid UTF-8 offsets with ordinary error 1; Unicode case-folding is an explicit unavailable-provider diagnostic.
+This example requests Unicode case folding. Check the unsupported operation diagnostic.
 
-The existing UTF-8 literal-search target reports replacement count and the offset in the resulting String. Omitted replacement deletes a match. This version rejects empty searches and invalid UTF-8 offsets with ordinary error 1; Unicode case-folding is an explicit unavailable-provider diagnostic.
+## Try it
 
-Mode: expected-diagnostic. Profile: studio-draft. Capability: frog.studio.string.search_replace.v1.
-Expected:
-Diagnostic: native.string.casefold_unavailable
+Start the indicated check and look for native.string.casefold_unavailable. The diagnostic is the expected outcome.
 
-[Open the actual FROG document](main.frog).
+## Saved controls and constants
+
+- `` input-value `` (`` string ``) = `` "é" ``
+- `` input-search_string `` (`` string ``) = `` "É" ``
+- `` input-replace_string `` (`` string ``) = `` "blue" ``
+- `` input-ignore_case `` (`` bool ``) = `` true ``
+
+## What to check
+
+Look for `` native.string.casefold_unavailable ``.
+
+## Reference
+
+- Example `` string.search-replace.casefold-unavailable ``
+- Profile `` studio-draft ``
+- Mode `` expected-diagnostic ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.search_replace ``

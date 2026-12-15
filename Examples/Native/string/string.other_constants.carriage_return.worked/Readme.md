@@ -1,14 +1,26 @@
 # Carriage Return Constant
 
-Run displays the built-in value value = "\r".
+[Open the diagram](carriage_return.frog)
 
 Run displays the built-in value value = "\r".
 
-Run displays the built-in value value = "\r".
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-value (string) = "\u000d"
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](carriage_return.frog).
+- `` operation `` (`` carriage_return ``) = `` "\r" ``
+
+## What to check
+
+- `` value `` (`` string ``) = `` "\u000d" ``  
+  Exact match
+
+## Reference
+
+- Example `` string.other_constants.carriage_return.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.other_constants.carriage_return ``

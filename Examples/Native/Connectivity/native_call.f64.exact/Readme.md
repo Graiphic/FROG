@@ -1,17 +1,36 @@
-# Appel C : scalaire exact f64
+# Pass an f64 to C
 
-Appel C : scalaire exact f64
+[Open the diagram](main.frog)
 
-Le vrai nœud NativeCall utilise la bibliothèque C livrée avec les exemples, via un chemin relatif au document. Profil scalar5 : I32/U32/I64/U64/F64 par valeur, thread Any, C ABI. Les IDs param.<id>.in/out sont persistants. Les arguments restent dans l'ordre ABI même lorsque leurs lignes visuelles sont inversées. Les nombres entiers ne transitent jamais par un double.
+Pass a double by value and inspect the floating-point return.
 
-Appel C : scalaire exact f64
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/native-call.scalar5@1.
-Expected:
-returned (f64) = 1.25
-error_status (bool) = false
-error_code (i32) = 0
-mirror_0 (f64) = 1.25
+Run the example with the saved inputs.
 
+Keep the bundled library in its original location.
 
-[Open the actual FROG document](main.frog).
+- `` Native/lib/frog-example-native-library.dll ``
+
+## Saved controls and constants
+
+- `` argument-0 `` (`` f64 ``) = `` 1.25 ``
+
+## What to check
+
+- `` returned `` (`` f64 ``) = `` 1.25 ``  
+  Exact match
+- `` error_status `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 0 ``  
+  Exact match
+- `` mirror_0 `` (`` f64 ``) = `` 1.25 ``  
+  Exact match
+
+## Reference
+
+- Example `` native_call.f64.exact ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` connectivity.libraries.call_library_function ``

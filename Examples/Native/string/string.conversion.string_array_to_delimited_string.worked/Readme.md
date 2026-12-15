@@ -1,14 +1,26 @@
 # String Array To Delimited String
 
-With value = ["A", "B", "C"], Run displays result = "A\tB\tC".
+[Open the diagram](string_array_to_delimited_string.frog)
 
 With value = ["A", "B", "C"], Run displays result = "A\tB\tC".
 
-With value = ["A", "B", "C"], Run displays result = "A\tB\tC".
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (string) = "A\u0009B\u0009C"
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](string_array_to_delimited_string.frog).
+- `` input-value `` (`` string ``) = `` {"shape":[3],"values":["A","B","C"]} ``
+
+## What to check
+
+- `` result `` (`` string ``) = `` "A\u0009B\u0009C" ``  
+  Exact match
+
+## Reference
+
+- Example `` string.conversion.string_array_to_delimited_string.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.conversion.string_array_to_delimited_string ``

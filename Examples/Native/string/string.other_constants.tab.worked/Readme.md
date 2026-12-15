@@ -1,14 +1,26 @@
 # Tab Constant
 
-Run displays the built-in value value = "\t".
+[Open the diagram](tab.frog)
 
 Run displays the built-in value value = "\t".
 
-Run displays the built-in value value = "\t".
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-value (string) = "\u0009"
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](tab.frog).
+- `` operation `` (`` tab ``) = `` "\t" ``
+
+## What to check
+
+- `` value `` (`` string ``) = `` "\u0009" ``  
+  Exact match
+
+## Reference
+
+- Example `` string.other_constants.tab.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.other_constants.tab ``

@@ -885,3 +885,20 @@ sdk/cpp/cmake/generate_menu_casefold.py -text
 sdk/cpp/include/frog/sdk/runtime_menu_casefold.hpp -text
 sdk/cpp/include/frog/sdk/runtime_menu_casefold_data.inc -text
 sdk/cpp/include/frog/sdk/runtime_menu_model.hpp -text
+
+# New exact inputs to the Studio dependency manifests.
+Implementations/Frontend/include/frog_native_engine/CanonicalPiBoard.hpp -text whitespace=cr-at-eol
+Implementations/Frontend/include/frog_native_engine/CanonicalPiGpio.hpp -text whitespace=cr-at-eol
+Implementations/Frontend/include/frog_native_engine/CanonicalPiStream.hpp -text whitespace=cr-at-eol
+Implementations/Frontend/snapshot/sdk/include/frog/sdk/runtime_array_value.hpp -text whitespace=cr-at-eol
+Implementations/Frontend/snapshot/sdk/include/frog/sdk/runtime_collection_order.hpp -text whitespace=cr-at-eol
+Implementations/Frontend/snapshot/sdk/include/frog/sdk/runtime_complex_value.hpp -text whitespace=cr-at-eol
+Implementations/Frontend/snapshot/sdk/include/frog/sdk/runtime_value_metrics.hpp -text whitespace=cr-at-eol
+Implementations/Frontend/snapshot/sdk/include/frog/semantics/declared_resource_type.hpp -text whitespace=cr-at-eol
+sdk/cpp/include/frog/semantics/declared_resource_type.hpp -text whitespace=cr-at-eol
+
+# Keep the same input bytes on Windows and Linux checkouts.
+sdk/cpp/include/frog/sdk/catalog_terminal_defaults.hpp -text
+sdk/cpp/include/frog/sdk/file_terminal_defaults.hpp -text
+Examples/Native/**/*.frog -text
+Examples/index.v1.json -text

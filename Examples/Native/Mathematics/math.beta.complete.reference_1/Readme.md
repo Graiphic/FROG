@@ -1,16 +1,27 @@
 # Beta — reference 1
 
-Complete Beta B(x,y), symmetric in strictly positive real shapes x and y.
-
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : x (f64) = 1.0; y (f64) = 1.0.
-Résultats attendus : value (f64) = 1.0.
+[Open the diagram](main.frog)
 
 Complete Beta B(x,y), symmetric in strictly positive real shapes x and y.
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-value (f64) = 1.0
+## Try it
 
+Run the example with the saved inputs.
 
-[Open the actual FROG document](main.frog).
+## Saved controls and constants
+
+- `` input-x `` (`` f64 ``) = `` 1 ``
+- `` input-y `` (`` f64 ``) = `` 1 ``
+
+## What to check
+
+- `` output-value `` (`` f64 ``) = `` 1.0 ``  
+  Absolute tolerance 2e-12, relative tolerance 2e-12
+
+## Reference
+
+- Example `` math.beta.complete.reference_1 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.beta.complete ``

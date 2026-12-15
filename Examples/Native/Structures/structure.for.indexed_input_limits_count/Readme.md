@@ -1,14 +1,27 @@
-# For : l'entrée auto-indexée limite N
+# Limit a For Loop with an indexed input
 
-For : l'entrée auto-indexée limite N
+[Open the diagram](main.frog)
 
-Le tableau d'entrée contient trois éléments. N=9 ne crée pas d'éléments : le plus petit nombre d'itérations admissible est 3. Une sortie Last Value reçoit donc 7, le dernier élément réellement visité. Sa politique explicite de défaut produit I64=0 si le tableau d'entrée est vide et qu'aucune itération ne s'exécute.
+Compare the requested count with the number of available array elements.
 
-For : l'entrée auto-indexée limite N
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-result (i64) = 7
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` items `` (`` i64 ``) = `` {"shape":[3],"values":["5","6","7"]} ``
+- `` count `` (`` i64 ``) = `` 9 ``
+
+## What to check
+
+- `` result `` (`` i64 ``) = `` 7 ``  
+  Exact match
+
+## Reference
+
+- Example `` structure.for.indexed_input_limits_count ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` structures.for_loop ``, `` array.constant ``

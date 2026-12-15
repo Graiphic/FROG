@@ -1,14 +1,27 @@
-# Event : traiter un Timeout immédiat
+# Handle an immediate timeout
 
-Event : traiter un Timeout immédiat
+[Open the diagram](main.frog)
 
-Le terminal Timeout reçoit 0 milliseconde. Sans événement en attente, la structure exécute exactement son cas Timeout et publie 7. Ce fichier ne requiert aucun clic utilisateur et ne promet pas les événements dynamiques de Register For Events sur tous les backends.
+With a timeout of zero, the event structure can finish without a user action.
 
-Event : traiter un Timeout immédiat
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-result (i64) = 7
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` timeout `` (`` i64 ``) = `` 0 ``
+- `` handled `` (`` i64 ``) = `` 7 ``
+
+## What to check
+
+- `` result `` (`` i64 ``) = `` 7 ``  
+  Exact match
+
+## Reference
+
+- Example `` structure.event.timeout_zero ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` structures.event_structure ``

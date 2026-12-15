@@ -1,14 +1,22 @@
 # Application Directory uses the saved root document directory
 
-In Studio, a saved root FROG without a loaded project uses its containing directory as the application directory. The runner computes this exact expected path independently from the actual saved example file; it must not substitute the Studio installation or current working directory.
+[Open the diagram](main.frog)
 
-In Studio, a saved root FROG without a loaded project uses its containing directory as the application directory. The runner computes this exact expected path independently from the actual saved example file; it must not substitute the Studio installation or current working directory.
+Find the containing directory of the saved root document.
 
-In Studio, a saved root FROG without a loaded project uses its containing directory as the application directory. The runner computes this exact expected path independently from the actual saved example file; it must not substitute the Studio installation or current working directory.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.context-path@1.
-Expected:
-result (path) = <current document directory>
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](main.frog).
+- `` result `` (`` path ``) = `` directory of this document ``  
+  Resolved at run time
+
+## Reference
+
+- Example `` path.application_directory.context ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` path.application_directory ``

@@ -1,14 +1,27 @@
-# Add: i64 precision
+# Add — i64 precision
 
-Exact integer identity beyond2^53; no floating intermediate is permitted. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+[Open the diagram](main.frog)
 
-Exact integer identity beyond2^53; no floating intermediate is permitted. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+Check that integer addition preserves the unit above 2⁵³.
 
-Exact integer identity beyond2^53; no floating intermediate is permitted. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.numeric.aggregate-left-fold@1; finite owned numeric promotion.
-Expected:
-output-result (array<i64>) = [9007199254740994]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` Array `` (`` frog.array<i64,rank=1> ``) = `` [9007199254740993] ``
+- `` b `` (`` i64 ``) = `` 1 ``
+
+## What to check
+
+- `` Array `` [`` output-result ``] (`` array<i64> ``) = `` [9007199254740994] ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.add.native_owned_i64_precision ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.add ``

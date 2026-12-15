@@ -1,16 +1,22 @@
 # Elementary Charge — value and persistence
 
-Emits the fixed f64 value currently catalogued by Studio.
+[Open the diagram](main.frog)
 
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : aucune; constante typée.
-Résultats attendus : value (f64) = 1.602176634e-19.
+Read the constant as a double and check its stored precision.
 
-Emits the fixed f64 value currently catalogued by Studio.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-value (f64) = 1.602176634e-19
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](main.frog).
+- `` output-value `` (`` f64 ``) = `` 1.602176634e-19 ``  
+  Absolute tolerance 3.204353268e-34, relative tolerance 3.204353268e-34
+
+## Reference
+
+- Example `` numeric.other_constants.elementary_charge.value_and_persistence ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.other_constants.elementary_charge ``

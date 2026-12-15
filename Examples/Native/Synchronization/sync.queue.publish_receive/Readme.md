@@ -1,17 +1,33 @@
-# Queue : enfiler, défiler et nettoyer
+# Send a value through a queue
 
-Queue : enfiler, défiler et nettoyer
+[Open the diagram](main.frog)
 
-Obtain utilise le prototype f64 explicite. Enqueue ajoute 42, Dequeue le retire dans l'ordre FIFO, puis Release ferme la référence. Le fil d'erreur établit l'ordre des effets réels ; timeout=0 ne bloque jamais.
+Enqueue 42, dequeue the oldest item and release the queue.
 
-Queue : enfiler, défiler et nettoyer
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-received (f64) = 42
-timed_out (bool) = false
-error_status (bool) = false
-error_code (i32) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` value `` (`` f64 ``) = `` 42 ``
+- `` timeout `` (`` i32 ``) = `` 0 ``
+
+## What to check
+
+- `` received `` (`` f64 ``) = `` 42 ``  
+  Exact match
+- `` timed_out `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_status `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` sync.queue.publish_receive ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` synchronization.queue.obtain ``, `` synchronization.queue.enqueue ``, `` synchronization.queue.dequeue ``, `` synchronization.queue.release ``

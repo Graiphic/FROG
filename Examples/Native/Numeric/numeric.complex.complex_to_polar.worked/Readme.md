@@ -1,15 +1,28 @@
 # Complex To Polar
 
-With z = "3+4i", Run displays r = 5, theta = 0.9272952180016122.
+[Open the diagram](complex_to_polar.frog)
 
 With z = "3+4i", Run displays r = 5, theta = 0.9272952180016122.
 
-With z = "3+4i", Run displays r = 5, theta = 0.9272952180016122.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-r (f64) = 5
-theta (f64) = 0.9272952180016122
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](complex_to_polar.frog).
+- `` input-z `` (`` c64 ``) = `` 3+4i ``
+
+## What to check
+
+- `` r `` (`` f64 ``) = `` 5 ``  
+  Exact match
+- `` theta `` (`` f64 ``) = `` 0.9272952180016122 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.complex.complex_to_polar.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.complex.complex_to_polar ``

@@ -1,14 +1,27 @@
-# Regrouper deux voies d’erreur
+# Merge two error paths
 
-La première voie est saine, la seconde signale le code 17. Examiner la sortie du multiplexeur.
+[Open the diagram](regrouper-deux-voies-d-erreur.frog)
 
-La première voie est saine, la seconde signale le code 17. Examiner la sortie du multiplexeur.
+The first path is clear. Check that the second path supplies error 17.
 
-La première voie est saine, la seconde signale le code 17. Examiner la sortie du multiplexeur.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-error_out (cluster<"status":bool,"code":i32,"source":string>) = {"code":17,"source":"Mesure","status":true}
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](regrouper-deux-voies-d-erreur.frog).
+- `` error in 1 `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` error in 2 `` (`` cluster:bool|i32|string ``) = `` {"status":true,"code":17,"source":"Mesure"} ``
+
+## What to check
+
+- `` error out `` [`` error_out ``] (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"code":17,"source":"Mesure","status":true} ``  
+  Exact match
+
+## Reference
+
+- Example `` error.multiplex.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` error.multiplex ``

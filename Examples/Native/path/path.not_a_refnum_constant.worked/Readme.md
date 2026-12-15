@@ -1,7 +1,21 @@
-# Édition uniquement — Reconnaître une référence invalide
+# Edit only — Detect an invalid reference
 
-Relier la constante de référence invalide au prédicat de validité.
+[Open the diagram](reconnaitre-une-reference-invalide.frog)
 
-Relier la constante de référence invalide au prédicat de validité. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.
+Trace the empty reference to the validity check.
 
-[Open the actual FROG document](reconnaitre-une-reference-invalide.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` path.not_a_refnum_constant.worked ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` path.not_a_refnum_constant ``, `` comparison.not_a_number_path_refnum ``

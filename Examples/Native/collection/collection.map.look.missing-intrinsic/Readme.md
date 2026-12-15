@@ -1,15 +1,28 @@
 # Look In Map — missing-intrinsic
 
-Lookup does not modify the Map. A missing key returns the connected default, or the exact intrinsic value for V when the default is unwired.
+[Open the diagram](main.frog)
 
 Lookup does not modify the Map. A missing key returns the connected default, or the exact intrinsic value for V when the default is unwired.
 
-Lookup does not modify the Map. A missing key returns the connected default, or the exact intrinsic value for V when the default is unwired.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.collection@1.
-Expected:
-result (i32) = 0
-not-found (bool) = true
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-key `` (`` string ``) = `` "missing" ``
+
+## What to check
+
+- `` result `` (`` i32 ``) = `` 0 ``  
+  Exact match
+- `` not-found `` (`` bool ``) = `` true ``  
+  Exact match
+
+## Reference
+
+- Example `` collection.map.look.missing-intrinsic ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` collection.map.look ``

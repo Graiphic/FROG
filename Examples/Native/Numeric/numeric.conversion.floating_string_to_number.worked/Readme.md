@@ -1,14 +1,26 @@
-# Floating String To Number
+# Floating String To Number — Numeric
+
+[Open the diagram](floating_string_to_number.frog)
 
 Use the unary conversion in the Numeric palette. Convert '12.5' to 12.5.
 
-Use the unary conversion in the Numeric palette. Convert '12.5' to 12.5.
+## Try it
 
-Use the unary conversion in the Numeric palette. Convert '12.5' to 12.5.
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (f64) = 12.5
+## Saved controls and constants
 
+- `` input-value `` (`` string ``) = `` "12.5" ``
 
-[Open the actual FROG document](floating_string_to_number.frog).
+## What to check
+
+- `` result `` (`` f64 ``) = `` 12.5 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.conversion.floating_string_to_number.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.conversion.floating_string_to_number ``

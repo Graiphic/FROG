@@ -1,14 +1,26 @@
-# Path To String
+# Path To String — Path
+
+[Open the diagram](to_string.frog)
 
 With value = ".", Run displays result = ".".
 
-With value = ".", Run displays result = ".".
+## Try it
 
-With value = ".", Run displays result = ".".
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (string) = "."
+## Saved controls and constants
 
+- `` input-value `` (`` path ``) = `` "." ``
 
-[Open the actual FROG document](to_string.frog).
+## What to check
+
+- `` result `` (`` string ``) = `` "." ``  
+  Exact match
+
+## Reference
+
+- Example `` path.to_string.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` path.to_string ``

@@ -1,15 +1,32 @@
-# Compter quatre tirages · continu
+# Count continuous random samples
 
-Fixer la graine et vérifier la longueur du tableau obtenu.
+[Open the diagram](compter-quatre-tirages-continu.frog)
 
-Fixer la graine et vérifier la longueur du tableau obtenu.
+Use the saved seed and check the number of values drawn.
 
-Fixer la graine et vérifier la longueur du tableau obtenu.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-error (i32) = 0
-size (i32) = 4
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](compter-quatre-tirages-continu.frog).
+- `` input-reset `` (`` bool ``) = `` true ``
+- `` input-samples `` (`` i32 ``) = `` 4 ``
+- `` input-seed `` (`` i32 ``) = `` 123 ``
+- `` input-a `` (`` f64 ``) = `` 2 ``
+- `` input-b `` (`` f64 ``) = `` 3 ``
+
+## What to check
+
+- `` Diagnostic code `` [`` error ``] (`` i32 ``) = `` 0 ``  
+  Exact match
+- `` Items `` [`` size ``] (`` i32 ``) = `` 4 ``  
+  Exact match
+
+## Reference
+
+- Example `` math.statistics.probability.continuous_random.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.statistics.probability.continuous_random ``, `` array.size ``

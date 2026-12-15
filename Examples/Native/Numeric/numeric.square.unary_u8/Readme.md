@@ -1,16 +1,26 @@
 # Square — unary u8
 
-Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
+[Open the diagram](main.frog)
 
-Square possède une seule entrée canonique in (anciens alias a/value conservés). Avec 3, la sortie result vaut 9. Ce n'est pas la fenêtre math.gating.square.
-Entrées : in (u8) = 3.
-Résultats attendus : result (u8) = 9.
+Multiply the input by itself and compare the square with the indicator.
 
-Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: explicit private Simulation; not a compiled-native claim.
-Expected:
-output-result (u8) = 9
+Run the example with the simulation runner.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-in `` (`` u8 ``) = `` 3 ``
+
+## What to check
+
+- `` output-result `` (`` u8 ``) = `` 9 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.square.unary_u8 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` simulation ``
+- Palette `` numeric.square ``

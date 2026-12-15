@@ -1,14 +1,26 @@
-# String To Path
+# String To Path — String
+
+[Open the diagram](string_to_path.frog)
 
 With value = "dir\\file.txt", Run displays result = "dir\\file.txt".
 
-With value = "dir\\file.txt", Run displays result = "dir\\file.txt".
+## Try it
 
-With value = "dir\\file.txt", Run displays result = "dir\\file.txt".
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (path) = "dir\\file.txt"
+## Saved controls and constants
 
+- `` input-value `` (`` string ``) = `` "dir\\file.txt" ``
 
-[Open the actual FROG document](string_to_path.frog).
+## What to check
+
+- `` result `` (`` path ``) = `` "dir\\file.txt" ``  
+  Exact match
+
+## Reference
+
+- Example `` string.conversion.string_to_path.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.conversion.string_to_path ``

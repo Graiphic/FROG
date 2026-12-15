@@ -1,14 +1,26 @@
-# Decimal String To Number
+# Decimal String To Number — Numeric
+
+[Open the diagram](decimal_string_to_number.frog)
 
 Use the unary conversion in the Numeric palette. Convert '-42' to -42.
 
-Use the unary conversion in the Numeric palette. Convert '-42' to -42.
+## Try it
 
-Use the unary conversion in the Numeric palette. Convert '-42' to -42.
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (i32) = -42
+## Saved controls and constants
 
+- `` input-value `` (`` string ``) = `` "-42" ``
 
-[Open the actual FROG document](decimal_string_to_number.frog).
+## What to check
+
+- `` result `` (`` i32 ``) = `` -42 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.conversion.decimal_string_to_number.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.conversion.decimal_string_to_number ``

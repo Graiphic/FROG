@@ -1,19 +1,37 @@
-# Semaphore : capacité, acquisition, restitution et fermeture
+# Semaphore capacity and release
 
-Semaphore : capacité, acquisition, restitution et fermeture
+[Open the diagram](main.frog)
 
-Obtain crée un handle de capacité 2. Acquire prend une place : il en reste 1. Release restitue exactement une place : il en reste 2. Release Reference ferme le handle ; ce sont quatre opérations distinctes, jamais quatre noms d'une même destruction.
+Acquire one of two permits. Check the remaining count before and after release.
 
-Semaphore : capacité, acquisition, restitution et fermeture
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-capacity (i32) = 2
-available_held (i32) = 1
-available_restored (i32) = 2
-timed_out (bool) = false
-error_status (bool) = false
-error_code (i32) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` obtain-size `` (`` i32 ``) = `` 2 ``
+- `` take-timeout `` (`` i32 ``) = `` 0 ``
+
+## What to check
+
+- `` capacity `` (`` i32 ``) = `` 2 ``  
+  Exact match
+- `` available_held `` (`` i32 ``) = `` 1 ``  
+  Exact match
+- `` available_restored `` (`` i32 ``) = `` 2 ``  
+  Exact match
+- `` timed_out `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_status `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` sync.semaphore.capacity_and_cleanup ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` synchronization.semaphore.obtain ``, `` synchronization.semaphore.acquire ``, `` synchronization.semaphore.release ``, `` synchronization.semaphore.release_reference ``, `` synchronization.semaphore.status ``

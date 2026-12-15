@@ -1,1175 +1,1228 @@
-# Native Studio examples
+# Graiphic Studio examples
 
-The same real `.frog` files feed Find Examples, context help and the example runner. The index is versioned metadata; operator contracts remain in their existing canonical manifests.
+Open a diagram or read its instructions first. Use a copy when experimenting. Each guide identifies the supported execution modes. Examples marked **Edit only** demonstrate wiring and persistence. Diagnostic and Stop tests describe the expected failure or cancellation. Use disposable files for interactive exercises.
 
-`studio-draft` identifies the current Studio document profile. It is not public Source 0.1. Native and private simulation backends are stated separately for every example. Merely browsing a document does not execute it.
+## ApplicationControl (5)
 
-- [Add — scalar i8](Numeric/numeric.add.scalar_i8/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Square — unary i8](Numeric/numeric.square.unary_i8/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Add — scalar u8](Numeric/numeric.add.scalar_u8/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Square — unary u8](Numeric/numeric.square.unary_u8/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Add — scalar i16](Numeric/numeric.add.scalar_i16/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Square — unary i16](Numeric/numeric.square.unary_i16/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Add — scalar u16](Numeric/numeric.add.scalar_u16/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Square — unary u16](Numeric/numeric.square.unary_u16/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Add — scalar i32](Numeric/numeric.add.scalar_i32/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Square — unary i32](Numeric/numeric.square.unary_i32/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Add — scalar u32](Numeric/numeric.add.scalar_u32/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Square — unary u32](Numeric/numeric.square.unary_u32/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Add — scalar i64](Numeric/numeric.add.scalar_i64/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Square — unary i64](Numeric/numeric.square.unary_i64/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Add — scalar u64](Numeric/numeric.add.scalar_u64/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Square — unary u64](Numeric/numeric.square.unary_u64/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Add — scalar f32](Numeric/numeric.add.scalar_f32/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Square — unary f32](Numeric/numeric.square.unary_f32/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Add — scalar f64](Numeric/numeric.add.scalar_f64/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Square — unary f64](Numeric/numeric.square.unary_f64/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Add — mixed i32 f64](Numeric/numeric.add.mixed_i32_f64/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — scalar array](Numeric/numeric.add.scalar_array/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — arrays same shape](Numeric/numeric.add.arrays_same_shape/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — typed empty](Numeric/numeric.add.typed_empty/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Square — array](Numeric/numeric.square.array/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Add — incompatible shapes](Numeric/numeric.add.incompatible_shapes/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — arity 2](Numeric/numeric.add.arity_2/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — arity 3](Numeric/numeric.add.arity_3/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — arity 4](Numeric/numeric.add.arity_4/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — arity 5](Numeric/numeric.add.arity_5/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — arity 6](Numeric/numeric.add.arity_6/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — arity 7](Numeric/numeric.add.arity_7/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — arity 8](Numeric/numeric.add.arity_8/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — arity 9](Numeric/numeric.add.arity_9/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — arity 10](Numeric/numeric.add.arity_10/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — arity 11](Numeric/numeric.add.arity_11/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — arity 12](Numeric/numeric.add.arity_12/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — arity 13](Numeric/numeric.add.arity_13/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — arity 14](Numeric/numeric.add.arity_14/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — arity 15](Numeric/numeric.add.arity_15/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — arity 16](Numeric/numeric.add.arity_16/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — left fold f64](Numeric/numeric.add.left_fold_f64/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Add — left fold f32](Numeric/numeric.add.left_fold_f32/main.frog) — Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
-- [Subtract — scalar i32](Numeric/numeric.subtract.scalar_i32/main.frog) — Numeric scalars, arrays and numeric clusters operate element by element, with compatible shapes and numeric promotion.
-- [Multiply — scalar i32](Numeric/numeric.multiply.scalar_i32/main.frog) — Numeric scalars, arrays and numeric clusters operate element by element, with compatible shapes and numeric promotion.
-- [Divide — scalar i32](Numeric/numeric.divide.scalar_i32/main.frog) — Numeric scalars, arrays and numeric clusters operate element by element, with compatible shapes and numeric promotion.
-- [Square Root — integer promotion i32](Numeric/numeric.square_root.integer_promotion_i32/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Reciprocal — integer promotion i32](Numeric/numeric.reciprocal.integer_promotion_i32/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Increment — scalar i32](Numeric/numeric.increment.scalar_i32/main.frog) — Numeric or enum x -> same structure/representation x+1; NI also has timestamp and waveform overloads.
-- [Decrement — scalar i32](Numeric/numeric.decrement.scalar_i32/main.frog) — Numeric or enum x -> same structure/representation x-1; NI also has timestamp and waveform overloads.
-- [Subtract — scalar u32](Numeric/numeric.subtract.scalar_u32/main.frog) — Numeric scalars, arrays and numeric clusters operate element by element, with compatible shapes and numeric promotion.
-- [Multiply — scalar u32](Numeric/numeric.multiply.scalar_u32/main.frog) — Numeric scalars, arrays and numeric clusters operate element by element, with compatible shapes and numeric promotion.
-- [Divide — scalar u32](Numeric/numeric.divide.scalar_u32/main.frog) — Numeric scalars, arrays and numeric clusters operate element by element, with compatible shapes and numeric promotion.
-- [Square Root — integer promotion u32](Numeric/numeric.square_root.integer_promotion_u32/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Reciprocal — integer promotion u32](Numeric/numeric.reciprocal.integer_promotion_u32/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Increment — scalar u32](Numeric/numeric.increment.scalar_u32/main.frog) — Numeric or enum x -> same structure/representation x+1; NI also has timestamp and waveform overloads.
-- [Decrement — scalar u32](Numeric/numeric.decrement.scalar_u32/main.frog) — Numeric or enum x -> same structure/representation x-1; NI also has timestamp and waveform overloads.
-- [Subtract — scalar i64](Numeric/numeric.subtract.scalar_i64/main.frog) — Numeric scalars, arrays and numeric clusters operate element by element, with compatible shapes and numeric promotion.
-- [Multiply — scalar i64](Numeric/numeric.multiply.scalar_i64/main.frog) — Numeric scalars, arrays and numeric clusters operate element by element, with compatible shapes and numeric promotion.
-- [Divide — scalar i64](Numeric/numeric.divide.scalar_i64/main.frog) — Numeric scalars, arrays and numeric clusters operate element by element, with compatible shapes and numeric promotion.
-- [Square Root — integer promotion i64](Numeric/numeric.square_root.integer_promotion_i64/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Reciprocal — integer promotion i64](Numeric/numeric.reciprocal.integer_promotion_i64/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Increment — scalar i64](Numeric/numeric.increment.scalar_i64/main.frog) — Numeric or enum x -> same structure/representation x+1; NI also has timestamp and waveform overloads.
-- [Decrement — scalar i64](Numeric/numeric.decrement.scalar_i64/main.frog) — Numeric or enum x -> same structure/representation x-1; NI also has timestamp and waveform overloads.
-- [Subtract — scalar u64](Numeric/numeric.subtract.scalar_u64/main.frog) — Numeric scalars, arrays and numeric clusters operate element by element, with compatible shapes and numeric promotion.
-- [Multiply — scalar u64](Numeric/numeric.multiply.scalar_u64/main.frog) — Numeric scalars, arrays and numeric clusters operate element by element, with compatible shapes and numeric promotion.
-- [Divide — scalar u64](Numeric/numeric.divide.scalar_u64/main.frog) — Numeric scalars, arrays and numeric clusters operate element by element, with compatible shapes and numeric promotion.
-- [Square Root — integer promotion u64](Numeric/numeric.square_root.integer_promotion_u64/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Reciprocal — integer promotion u64](Numeric/numeric.reciprocal.integer_promotion_u64/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Increment — scalar u64](Numeric/numeric.increment.scalar_u64/main.frog) — Numeric or enum x -> same structure/representation x+1; NI also has timestamp and waveform overloads.
-- [Decrement — scalar u64](Numeric/numeric.decrement.scalar_u64/main.frog) — Numeric or enum x -> same structure/representation x-1; NI also has timestamp and waveform overloads.
-- [Subtract — scalar f64](Numeric/numeric.subtract.scalar_f64/main.frog) — Numeric scalars, arrays and numeric clusters operate element by element, with compatible shapes and numeric promotion.
-- [Multiply — scalar f64](Numeric/numeric.multiply.scalar_f64/main.frog) — Numeric scalars, arrays and numeric clusters operate element by element, with compatible shapes and numeric promotion.
-- [Divide — scalar f64](Numeric/numeric.divide.scalar_f64/main.frog) — Numeric scalars, arrays and numeric clusters operate element by element, with compatible shapes and numeric promotion.
-- [Square Root — integer promotion f64](Numeric/numeric.square_root.integer_promotion_f64/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Reciprocal — integer promotion f64](Numeric/numeric.reciprocal.integer_promotion_f64/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Increment — scalar f64](Numeric/numeric.increment.scalar_f64/main.frog) — Numeric or enum x -> same structure/representation x+1; NI also has timestamp and waveform overloads.
-- [Decrement — scalar f64](Numeric/numeric.decrement.scalar_f64/main.frog) — Numeric or enum x -> same structure/representation x-1; NI also has timestamp and waveform overloads.
-- [Negate — signed i32](Numeric/numeric.negate.signed_i32/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Absolute Value — signed i32](Numeric/numeric.absolute_value.signed_i32/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Negate — signed i64](Numeric/numeric.negate.signed_i64/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Absolute Value — signed i64](Numeric/numeric.absolute_value.signed_i64/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Negate — signed f64](Numeric/numeric.negate.signed_f64/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Absolute Value — signed f64](Numeric/numeric.absolute_value.signed_f64/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Round To Nearest — ties even half](Numeric/numeric.round_nearest.ties_even_half/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Round To Nearest — ties even one half](Numeric/numeric.round_nearest.ties_even_one_half/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Round To Nearest — ties even two half](Numeric/numeric.round_nearest.ties_even_two_half/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Round To Nearest — ties even negative half](Numeric/numeric.round_nearest.ties_even_negative_half/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Round To Nearest — ties even negative one half](Numeric/numeric.round_nearest.ties_even_negative_one_half/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Round To Nearest — ties even negative two half](Numeric/numeric.round_nearest.ties_even_negative_two_half/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Round Toward -Infinity — negative](Numeric/numeric.round_negative_infinity.negative/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Round Toward +Infinity — negative](Numeric/numeric.round_positive_infinity.negative/main.frog) — Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
-- [Quotient & Remainder — signed x7 y3](Numeric/numeric.quotient_remainder.signed_x7_y3/main.frog) — Floor quotient q=floor(x/y), remainder r=x-y*q in the promoted numeric structure.
-- [Quotient & Remainder — signed xneg7 y3](Numeric/numeric.quotient_remainder.signed_xneg7_y3/main.frog) — Floor quotient q=floor(x/y), remainder r=x-y*q in the promoted numeric structure.
-- [Quotient & Remainder — signed x7 yneg3](Numeric/numeric.quotient_remainder.signed_x7_yneg3/main.frog) — Floor quotient q=floor(x/y), remainder r=x-y*q in the promoted numeric structure.
-- [Quotient & Remainder — signed xneg7 yneg3](Numeric/numeric.quotient_remainder.signed_xneg7_yneg3/main.frog) — Floor quotient q=floor(x/y), remainder r=x-y*q in the promoted numeric structure.
-- [Quotient & Remainder — signed x7 y0](Numeric/numeric.quotient_remainder.signed_x7_y0/main.frog) — Floor quotient q=floor(x/y), remainder r=x-y*q in the promoted numeric structure.
-- [Pi — value and persistence](Numeric/numeric.other_constants.pi.value_and_persistence/main.frog) — Emits the fixed f64 value currently catalogued by Studio.
-- [Pi / 2 — value and persistence](Numeric/numeric.other_constants.pi_over_two.value_and_persistence/main.frog) — Emits the fixed f64 value currently catalogued by Studio.
-- [2 Pi — value and persistence](Numeric/numeric.other_constants.two_pi.value_and_persistence/main.frog) — Emits the fixed f64 value currently catalogued by Studio.
-- [1 / Pi — value and persistence](Numeric/numeric.other_constants.one_over_pi.value_and_persistence/main.frog) — Emits the fixed f64 value currently catalogued by Studio.
-- [e — value and persistence](Numeric/numeric.other_constants.e.value_and_persistence/main.frog) — Emits the fixed f64 value currently catalogued by Studio.
-- [1 / e — value and persistence](Numeric/numeric.other_constants.one_over_e.value_and_persistence/main.frog) — Emits the fixed f64 value currently catalogued by Studio.
-- [Machine Epsilon — value and persistence](Numeric/numeric.other_constants.machine_epsilon.value_and_persistence/main.frog) — Emits the fixed f64 value currently catalogued by Studio.
-- [Ln 10 — value and persistence](Numeric/numeric.other_constants.ln_ten.value_and_persistence/main.frog) — Emits the fixed f64 value currently catalogued by Studio.
-- [Ln 2 — value and persistence](Numeric/numeric.other_constants.ln_two.value_and_persistence/main.frog) — Emits the fixed f64 value currently catalogued by Studio.
-- [Ln Pi — value and persistence](Numeric/numeric.other_constants.ln_pi.value_and_persistence/main.frog) — Emits the fixed f64 value currently catalogued by Studio.
-- [Log10(e) — value and persistence](Numeric/numeric.other_constants.log10_e.value_and_persistence/main.frog) — Emits the fixed f64 value currently catalogued by Studio.
-- [Ideal Gas Constant — value and persistence](Numeric/numeric.other_constants.ideal_gas.value_and_persistence/main.frog) — Emits the fixed f64 value currently catalogued by Studio.
-- [Elementary Charge — value and persistence](Numeric/numeric.other_constants.elementary_charge.value_and_persistence/main.frog) — Emits the fixed f64 value currently catalogued by Studio.
-- [Avogadro Constant — value and persistence](Numeric/numeric.other_constants.avogadro.value_and_persistence/main.frog) — Emits the fixed f64 value currently catalogued by Studio.
-- [Rydberg Constant — value and persistence](Numeric/numeric.other_constants.rydberg.value_and_persistence/main.frog) — Emits the fixed f64 value currently catalogued by Studio.
-- [Gravitational Constant — value and persistence](Numeric/numeric.other_constants.gravitational.value_and_persistence/main.frog) — Emits the fixed f64 value currently catalogued by Studio.
-- [Planck Constant — value and persistence](Numeric/numeric.other_constants.planck.value_and_persistence/main.frog) — Emits the fixed f64 value currently catalogued by Studio.
-- [Speed of Light — value and persistence](Numeric/numeric.other_constants.speed_of_light.value_and_persistence/main.frog) — Emits the fixed f64 value currently catalogued by Studio.
-- [Max & Min — ascending i32](Numeric/numeric.max_min.ascending_i32/main.frog) — Compatible comparable x,y -> max/min of the common type.
-- [Max & Min — descending i32](Numeric/numeric.max_min.descending_i32/main.frog) — Compatible comparable x,y -> max/min of the common type.
-- [Max & Min — ascending u32](Numeric/numeric.max_min.ascending_u32/main.frog) — Compatible comparable x,y -> max/min of the common type.
-- [Max & Min — descending u32](Numeric/numeric.max_min.descending_u32/main.frog) — Compatible comparable x,y -> max/min of the common type.
-- [Max & Min — ascending i64](Numeric/numeric.max_min.ascending_i64/main.frog) — Compatible comparable x,y -> max/min of the common type.
-- [Max & Min — descending i64](Numeric/numeric.max_min.descending_i64/main.frog) — Compatible comparable x,y -> max/min of the common type.
-- [Max & Min — ascending u64](Numeric/numeric.max_min.ascending_u64/main.frog) — Compatible comparable x,y -> max/min of the common type.
-- [Max & Min — descending u64](Numeric/numeric.max_min.descending_u64/main.frog) — Compatible comparable x,y -> max/min of the common type.
-- [Max & Min — ascending f64](Numeric/numeric.max_min.ascending_f64/main.frog) — Compatible comparable x,y -> max/min of the common type.
-- [Max & Min — descending f64](Numeric/numeric.max_min.descending_f64/main.frog) — Compatible comparable x,y -> max/min of the common type.
-- [Max & Min — bounds i32](Numeric/numeric.max_min.bounds_i32/main.frog) — Compatible comparable x,y -> max/min of the common type.
-- [Max & Min — bounds u32](Numeric/numeric.max_min.bounds_u32/main.frog) — Compatible comparable x,y -> max/min of the common type.
-- [Max & Min — bounds i64](Numeric/numeric.max_min.bounds_i64/main.frog) — Compatible comparable x,y -> max/min of the common type.
-- [Max & Min — bounds u64](Numeric/numeric.max_min.bounds_u64/main.frog) — Compatible comparable x,y -> max/min of the common type.
-- [Max & Min — bounds f64](Numeric/numeric.max_min.bounds_f64/main.frog) — Compatible comparable x,y -> max/min of the common type.
-- [Max & Min — nan x](Numeric/numeric.max_min.nan_x/main.frog) — Compatible comparable x,y -> max/min of the common type.
-- [Max & Min — nan y](Numeric/numeric.max_min.nan_y/main.frog) — Compatible comparable x,y -> max/min of the common type.
-- [Max & Min — nan both](Numeric/numeric.max_min.nan_both/main.frog) — Compatible comparable x,y -> max/min of the common type.
-- [AND — truth 00](Boolean/boolean.and.truth_00/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [AND — truth 01](Boolean/boolean.and.truth_01/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [AND — truth 10](Boolean/boolean.and.truth_10/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [AND — truth 11](Boolean/boolean.and.truth_11/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [OR — truth 00](Boolean/boolean.or.truth_00/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [OR — truth 01](Boolean/boolean.or.truth_01/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [OR — truth 10](Boolean/boolean.or.truth_10/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [OR — truth 11](Boolean/boolean.or.truth_11/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [Exclusive OR — truth 00](Boolean/boolean.xor.truth_00/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [Exclusive OR — truth 01](Boolean/boolean.xor.truth_01/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [Exclusive OR — truth 10](Boolean/boolean.xor.truth_10/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [Exclusive OR — truth 11](Boolean/boolean.xor.truth_11/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [NAND — truth 00](Boolean/boolean.nand.truth_00/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [NAND — truth 01](Boolean/boolean.nand.truth_01/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [NAND — truth 10](Boolean/boolean.nand.truth_10/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [NAND — truth 11](Boolean/boolean.nand.truth_11/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [NOR — truth 00](Boolean/boolean.nor.truth_00/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [NOR — truth 01](Boolean/boolean.nor.truth_01/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [NOR — truth 10](Boolean/boolean.nor.truth_10/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [NOR — truth 11](Boolean/boolean.nor.truth_11/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [XNOR — truth 00](Boolean/boolean.xnor.truth_00/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [XNOR — truth 01](Boolean/boolean.xnor.truth_01/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [XNOR — truth 10](Boolean/boolean.xnor.truth_10/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [XNOR — truth 11](Boolean/boolean.xnor.truth_11/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [Implies — truth 00](Boolean/boolean.implies.truth_00/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [Implies — truth 01](Boolean/boolean.implies.truth_01/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [Implies — truth 10](Boolean/boolean.implies.truth_10/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [Implies — truth 11](Boolean/boolean.implies.truth_11/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [NOT — truth 0](Boolean/boolean.not.truth_0/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [NOT — truth 1](Boolean/boolean.not.truth_1/main.frog) — Boolean or non-complex numeric scalars, arrays and clusters are accepted.
-- [True Constant — direct indicator](Boolean/boolean.true_constant.direct_indicator/main.frog) — The Studio node stores and exposes the fixed Boolean value true through output value.
-- [False Constant — direct indicator](Boolean/boolean.false_constant.direct_indicator/main.frog) — The Studio node stores and exposes the fixed Boolean value false through output value.
-- [Equal? — exact i32](Comparison/comparison.equal.exact_i32/main.frog) — Tests equality of compatible values.
-- [Equal? — exact i64](Comparison/comparison.equal.exact_i64/main.frog) — Tests equality of compatible values.
-- [Equal? — exact u64](Comparison/comparison.equal.exact_u64/main.frog) — Tests equality of compatible values.
-- [Equal? — exact f64](Comparison/comparison.equal.exact_f64/main.frog) — Tests equality of compatible values.
-- [Not Equal? — exact i32](Comparison/comparison.not_equal.exact_i32/main.frog) — Tests inequality of compatible values.
-- [Not Equal? — exact i64](Comparison/comparison.not_equal.exact_i64/main.frog) — Tests inequality of compatible values.
-- [Not Equal? — exact u64](Comparison/comparison.not_equal.exact_u64/main.frog) — Tests inequality of compatible values.
-- [Not Equal? — exact f64](Comparison/comparison.not_equal.exact_f64/main.frog) — Tests inequality of compatible values.
-- [Greater? — exact i32](Comparison/comparison.greater.exact_i32/main.frog) — Tests whether x is greater than y.
-- [Greater? — exact i64](Comparison/comparison.greater.exact_i64/main.frog) — Tests whether x is greater than y.
-- [Greater? — exact u64](Comparison/comparison.greater.exact_u64/main.frog) — Tests whether x is greater than y.
-- [Greater? — exact f64](Comparison/comparison.greater.exact_f64/main.frog) — Tests whether x is greater than y.
-- [Less? — exact i32](Comparison/comparison.less.exact_i32/main.frog) — Tests whether x is less than y.
-- [Less? — exact i64](Comparison/comparison.less.exact_i64/main.frog) — Tests whether x is less than y.
-- [Less? — exact u64](Comparison/comparison.less.exact_u64/main.frog) — Tests whether x is less than y.
-- [Less? — exact f64](Comparison/comparison.less.exact_f64/main.frog) — Tests whether x is less than y.
-- [Greater Or Equal? — exact i32](Comparison/comparison.greater_or_equal.exact_i32/main.frog) — Tests whether x is greater than or equal to y.
-- [Greater Or Equal? — exact i64](Comparison/comparison.greater_or_equal.exact_i64/main.frog) — Tests whether x is greater than or equal to y.
-- [Greater Or Equal? — exact u64](Comparison/comparison.greater_or_equal.exact_u64/main.frog) — Tests whether x is greater than or equal to y.
-- [Greater Or Equal? — exact f64](Comparison/comparison.greater_or_equal.exact_f64/main.frog) — Tests whether x is greater than or equal to y.
-- [Less Or Equal? — exact i32](Comparison/comparison.less_or_equal.exact_i32/main.frog) — Tests whether x is less than or equal to y.
-- [Less Or Equal? — exact i64](Comparison/comparison.less_or_equal.exact_i64/main.frog) — Tests whether x is less than or equal to y.
-- [Less Or Equal? — exact u64](Comparison/comparison.less_or_equal.exact_u64/main.frog) — Tests whether x is less than or equal to y.
-- [Less Or Equal? — exact f64](Comparison/comparison.less_or_equal.exact_f64/main.frog) — Tests whether x is less than or equal to y.
-- [Equal To 0? — negative](Comparison/comparison.equal_zero.negative/main.frog) — Tests whether a numeric value equals zero.
-- [Equal To 0? — zero](Comparison/comparison.equal_zero.zero/main.frog) — Tests whether a numeric value equals zero.
-- [Equal To 0? — positive](Comparison/comparison.equal_zero.positive/main.frog) — Tests whether a numeric value equals zero.
-- [Not Equal To 0? — negative](Comparison/comparison.not_equal_zero.negative/main.frog) — Tests whether a numeric value differs from zero.
-- [Not Equal To 0? — zero](Comparison/comparison.not_equal_zero.zero/main.frog) — Tests whether a numeric value differs from zero.
-- [Not Equal To 0? — positive](Comparison/comparison.not_equal_zero.positive/main.frog) — Tests whether a numeric value differs from zero.
-- [Greater Than 0? — negative](Comparison/comparison.greater_zero.negative/main.frog) — Tests whether a value is positive.
-- [Greater Than 0? — zero](Comparison/comparison.greater_zero.zero/main.frog) — Tests whether a value is positive.
-- [Greater Than 0? — positive](Comparison/comparison.greater_zero.positive/main.frog) — Tests whether a value is positive.
-- [Less Than 0? — negative](Comparison/comparison.less_zero.negative/main.frog) — Tests whether a value is negative.
-- [Less Than 0? — zero](Comparison/comparison.less_zero.zero/main.frog) — Tests whether a value is negative.
-- [Less Than 0? — positive](Comparison/comparison.less_zero.positive/main.frog) — Tests whether a value is negative.
-- [Greater Or Equal To 0? — negative](Comparison/comparison.greater_or_equal_zero.negative/main.frog) — Tests whether a value is non-negative.
-- [Greater Or Equal To 0? — zero](Comparison/comparison.greater_or_equal_zero.zero/main.frog) — Tests whether a value is non-negative.
-- [Greater Or Equal To 0? — positive](Comparison/comparison.greater_or_equal_zero.positive/main.frog) — Tests whether a value is non-negative.
-- [Less Or Equal To 0? — negative](Comparison/comparison.less_or_equal_zero.negative/main.frog) — Tests whether a value is non-positive.
-- [Less Or Equal To 0? — zero](Comparison/comparison.less_or_equal_zero.zero/main.frog) — Tests whether a value is non-positive.
-- [Less Or Equal To 0? — positive](Comparison/comparison.less_or_equal_zero.positive/main.frog) — Tests whether a value is non-positive.
-- [Sine — radian identity](Mathematics/math.trigonometric.sin.radian_identity/main.frog) — sin(x).
-- [Cosine — radian identity](Mathematics/math.trigonometric.cos.radian_identity/main.frog) — cos(x).
-- [Tangent — radian identity](Mathematics/math.trigonometric.tan.radian_identity/main.frog) — tan(x).
-- [Cosecant — radian identity](Mathematics/math.trigonometric.csc.radian_identity/main.frog) — 1/sin(x).
-- [Secant — radian identity](Mathematics/math.trigonometric.sec.radian_identity/main.frog) — 1/cos(x).
-- [Cotangent — radian identity](Mathematics/math.trigonometric.cot.radian_identity/main.frog) — cos(x)/sin(x).
-- [Inverse Cosecant — radian identity](Mathematics/math.trigonometric.acsc.radian_identity/main.frog) — asin(1/x).
-- [Inverse Secant — radian identity](Mathematics/math.trigonometric.asec.radian_identity/main.frog) — acos(1/x).
-- [Inverse Cotangent — radian identity](Mathematics/math.trigonometric.acot.radian_identity/main.frog) — atan(1/x).
-- [Inverse Sine — radian identity](Mathematics/math.trigonometric.asin.radian_identity/main.frog) — asin(x).
-- [Inverse Cosine — radian identity](Mathematics/math.trigonometric.acos.radian_identity/main.frog) — acos(x).
-- [Inverse Tangent — radian identity](Mathematics/math.trigonometric.atan.radian_identity/main.frog) — atan(x).
-- [Sinc — radian identity](Mathematics/math.trigonometric.sinc.radian_identity/main.frog) — sin(x)/x; sinc(±0)=1.
-- [Sine — pi over six](Mathematics/math.trigonometric.sin.pi_over_six/main.frog) — sin(x).
-- [Inverse Tangent (2 Input) — ordered y x](Mathematics/math.trigonometric.atan2.ordered_y_x/main.frog) — atan2(y,x).
-- [Sine and Cosine — zero](Mathematics/math.trigonometric.sincos.zero/main.frog) — sin(x), cos(x).
-- [Hyperbolic Sine — real identity](Mathematics/math.hyperbolic.sinh.real_identity/main.frog) — Computes the hyperbolic sine of x.
-- [Hyperbolic Cosine — real identity](Mathematics/math.hyperbolic.cosh.real_identity/main.frog) — Computes the hyperbolic cosine of x.
-- [Hyperbolic Tangent — real identity](Mathematics/math.hyperbolic.tanh.real_identity/main.frog) — Computes the hyperbolic tangent of x.
-- [Hyperbolic Secant — real identity](Mathematics/math.hyperbolic.sech.real_identity/main.frog) — Computes the reciprocal of the hyperbolic cosine, not its inverse function.
-- [Hyperbolic Cosecant — real identity](Mathematics/math.hyperbolic.csch.real_identity/main.frog) — Computes the reciprocal of the hyperbolic sine.
-- [Hyperbolic Cotangent — real identity](Mathematics/math.hyperbolic.coth.real_identity/main.frog) — Computes the reciprocal of the hyperbolic tangent.
-- [Inverse Hyperbolic Sine — real identity](Mathematics/math.hyperbolic.asinh.real_identity/main.frog) — Returns y such that sinh(y)=x, using the principal branch for a complex input.
-- [Inverse Hyperbolic Cosine — real identity](Mathematics/math.hyperbolic.acosh.real_identity/main.frog) — Returns the non-negative real y such that cosh(y)=x, or the principal complex result.
-- [Inverse Hyperbolic Tangent — real identity](Mathematics/math.hyperbolic.atanh.real_identity/main.frog) — Returns y such that tanh(y)=x, using the principal branch for a complex input.
-- [Inverse Hyperbolic Secant — real identity](Mathematics/math.hyperbolic.asech.real_identity/main.frog) — Returns the non-negative real y such that sech(y)=x, or the principal complex result.
-- [Inverse Hyperbolic Cosecant — real identity](Mathematics/math.hyperbolic.acsch.real_identity/main.frog) — Returns y such that csch(y)=x, using the principal branch for a complex input.
-- [Inverse Hyperbolic Cotangent — real identity](Mathematics/math.hyperbolic.acoth.real_identity/main.frog) — Returns y such that coth(y)=x, using the principal branch for a complex input.
-- [Exponential — real identity](Mathematics/math.exponential.exponential.real_identity/main.frog) — Computes e raised to x.
-- [Exponential (Arg) -1 — real identity](Mathematics/math.exponential.exponential_minus_one.real_identity/main.frog) — Computes e raised to x minus one, retaining accuracy near zero.
-- [Power Of 10 — real identity](Mathematics/math.exponential.power_of_10.real_identity/main.frog) — Computes ten raised to x.
-- [Power Of 2 — real identity](Mathematics/math.exponential.power_of_2.real_identity/main.frog) — Computes two raised to x.
-- [Natural Logarithm — real identity](Mathematics/math.exponential.natural_logarithm.real_identity/main.frog) — Computes the natural logarithm of x.
-- [Natural Logarithm (Arg +1) — real identity](Mathematics/math.exponential.natural_logarithm_plus_one.real_identity/main.frog) — Computes the natural logarithm of one plus x, retaining accuracy near zero.
-- [Logarithm Base 10 — real identity](Mathematics/math.exponential.logarithm_base_10.real_identity/main.frog) — Computes the logarithm of x to base ten.
-- [Logarithm Base 2 — real identity](Mathematics/math.exponential.logarithm_base_2.real_identity/main.frog) — Computes the logarithm of x to base two.
-- [Power Of X — ordered y x](Mathematics/math.exponential.power_of_x.ordered_y_x/main.frog) — Raises base x to exponent y.
-- [Y-th Root of X — ordered y x](Mathematics/math.exponential.y_th_root_of_x.ordered_y_x/main.frog) — Computes the y-th root of x.
-- [Logarithm Base X — ordered y x](Mathematics/math.exponential.logarithm_base_x.ordered_y_x/main.frog) — Computes the logarithm of value y to base x.
-- [Exponential (Arg) -1 — near zero](Mathematics/math.exponential.exponential_minus_one.near_zero/main.frog) — Computes e raised to x minus one, retaining accuracy near zero.
-- [Natural Logarithm (Arg +1) — near zero](Mathematics/math.exponential.natural_logarithm_plus_one.near_zero/main.frog) — Computes the natural logarithm of one plus x, retaining accuracy near zero.
-- [Spike — piecewise 0](Mathematics/math.gating.spike.piecewise_0/main.frog) — Returns 1 for 0≤x<1 and 0 elsewhere; a nonperiodic unit rectangular pulse.
-- [Spike — piecewise 1](Mathematics/math.gating.spike.piecewise_1/main.frog) — Returns 1 for 0≤x<1 and 0 elsewhere; a nonperiodic unit rectangular pulse.
-- [Spike — piecewise 2](Mathematics/math.gating.spike.piecewise_2/main.frog) — Returns 1 for 0≤x<1 and 0 elsewhere; a nonperiodic unit rectangular pulse.
-- [Spike — piecewise 3](Mathematics/math.gating.spike.piecewise_3/main.frog) — Returns 1 for 0≤x<1 and 0 elsewhere; a nonperiodic unit rectangular pulse.
-- [Square — piecewise 0](Mathematics/math.gating.square.piecewise_0/main.frog) — Returns a numeric 0/1 pulse of period 2: 1 on [2n,2n+1) and 0 elsewhere, also for negative x.
-- [Square — piecewise 1](Mathematics/math.gating.square.piecewise_1/main.frog) — Returns a numeric 0/1 pulse of period 2: 1 on [2n,2n+1) and 0 elsewhere, also for negative x.
-- [Square — piecewise 2](Mathematics/math.gating.square.piecewise_2/main.frog) — Returns a numeric 0/1 pulse of period 2: 1 on [2n,2n+1) and 0 elsewhere, also for negative x.
-- [Square — piecewise 3](Mathematics/math.gating.square.piecewise_3/main.frog) — Returns a numeric 0/1 pulse of period 2: 1 on [2n,2n+1) and 0 elsewhere, also for negative x.
-- [Step — piecewise 0](Mathematics/math.gating.step.piecewise_0/main.frog) — Returns 0 for negative x and 1 for positive or zero x.
-- [Step — piecewise 1](Mathematics/math.gating.step.piecewise_1/main.frog) — Returns 0 for negative x and 1 for positive or zero x.
-- [Step — piecewise 2](Mathematics/math.gating.step.piecewise_2/main.frog) — Returns 0 for negative x and 1 for positive or zero x.
-- [Bessel J — reference 1](Mathematics/math.special.bessel_cyl_j.reference_1/main.frog) — Cylindrical Bessel function of the first kind, real order v (fractional and signed orders accepted).
-- [Bessel J — reference 2](Mathematics/math.special.bessel_cyl_j.reference_2/main.frog) — Cylindrical Bessel function of the first kind, real order v (fractional and signed orders accepted).
-- [Bessel J — reference 3](Mathematics/math.special.bessel_cyl_j.reference_3/main.frog) — Cylindrical Bessel function of the first kind, real order v (fractional and signed orders accepted).
-- [Bessel Y — reference 1](Mathematics/math.special.bessel_cyl_y.reference_1/main.frog) — Cylindrical Bessel function of the second kind (Neumann), real order v.
-- [Bessel Y — reference 2](Mathematics/math.special.bessel_cyl_y.reference_2/main.frog) — Cylindrical Bessel function of the second kind (Neumann), real order v.
-- [Bessel Y — reference 3](Mathematics/math.special.bessel_cyl_y.reference_3/main.frog) — Cylindrical Bessel function of the second kind (Neumann), real order v.
-- [Bessel I — reference 1](Mathematics/math.special.bessel_mod_i.reference_1/main.frog) — Modified Bessel function of the first kind, real order v.
-- [Bessel I — reference 2](Mathematics/math.special.bessel_mod_i.reference_2/main.frog) — Modified Bessel function of the first kind, real order v.
-- [Bessel I — reference 3](Mathematics/math.special.bessel_mod_i.reference_3/main.frog) — Modified Bessel function of the first kind, real order v.
-- [Bessel K — reference 1](Mathematics/math.special.bessel_mod_k.reference_1/main.frog) — Modified Bessel function of the second kind, signed integer order n.
-- [Bessel K — reference 2](Mathematics/math.special.bessel_mod_k.reference_2/main.frog) — Modified Bessel function of the second kind, signed integer order n.
-- [Bessel K — reference 3](Mathematics/math.special.bessel_mod_k.reference_3/main.frog) — Modified Bessel function of the second kind, signed integer order n.
-- [Bessel j — reference 1](Mathematics/math.special.bessel_sph_j.reference_1/main.frog) — Spherical Bessel function of the first kind, signed integer order n; j_0(r)=sin(r)/r.
-- [Bessel j — reference 2](Mathematics/math.special.bessel_sph_j.reference_2/main.frog) — Spherical Bessel function of the first kind, signed integer order n; j_0(r)=sin(r)/r.
-- [Bessel j — reference 3](Mathematics/math.special.bessel_sph_j.reference_3/main.frog) — Spherical Bessel function of the first kind, signed integer order n; j_0(r)=sin(r)/r.
-- [Bessel y — reference 1](Mathematics/math.special.bessel_sph_y.reference_1/main.frog) — Spherical Bessel function of the second kind, signed integer order n; y_0(r)=-cos(r)/r.
-- [Bessel y — reference 2](Mathematics/math.special.bessel_sph_y.reference_2/main.frog) — Spherical Bessel function of the second kind, signed integer order n; y_0(r)=-cos(r)/r.
-- [Bessel y — reference 3](Mathematics/math.special.bessel_sph_y.reference_3/main.frog) — Spherical Bessel function of the second kind, signed integer order n; y_0(r)=-cos(r)/r.
-- [Airy Ai, Bi — reference 1](Mathematics/math.special.airy_ai_bi.reference_1/main.frog) — Returns both Airy functions on independent real F64 outputs ai and bi.
-- [Airy Ai, Bi — reference 2](Mathematics/math.special.airy_ai_bi.reference_2/main.frog) — Returns both Airy functions on independent real F64 outputs ai and bi.
-- [Airy Ai, Bi — reference 3](Mathematics/math.special.airy_ai_bi.reference_3/main.frog) — Returns both Airy functions on independent real F64 outputs ai and bi.
-- [Struve — reference 1](Mathematics/math.special.struve_h.reference_1/main.frog) — Ordinary Struve H function, real order v.
-- [Struve — reference 2](Mathematics/math.special.struve_h.reference_2/main.frog) — Ordinary Struve H function, real order v.
-- [Struve — reference 3](Mathematics/math.special.struve_h.reference_3/main.frog) — Ordinary Struve H function, real order v.
-- [Gamma — reference 1](Mathematics/math.gamma.complete.reference_1/main.frog) — Gamma(x), the real extension of factorial.
-- [Gamma — reference 2](Mathematics/math.gamma.complete.reference_2/main.frog) — Gamma(x), the real extension of factorial.
-- [Gamma — reference 3](Mathematics/math.gamma.complete.reference_3/main.frog) — Gamma(x), the real extension of factorial.
-- [Stirling — reference 1](Mathematics/math.gamma.stirling_leading.reference_1/main.frog) — First Stirling term for Gamma at r=abs(x)>0: sqrt(2*pi)*r^(r-1/2)*exp(-r), evaluated in log space.
-- [Stirling — reference 2](Mathematics/math.gamma.stirling_leading.reference_2/main.frog) — First Stirling term for Gamma at r=abs(x)>0: sqrt(2*pi)*r^(r-1/2)*exp(-r), evaluated in log space.
-- [Stirling — reference 3](Mathematics/math.gamma.stirling_leading.reference_3/main.frog) — First Stirling term for Gamma at r=abs(x)>0: sqrt(2*pi)*r^(r-1/2)*exp(-r), evaluated in log space.
-- [Ln Gamma — reference 1](Mathematics/math.gamma.log_complete.reference_1/main.frog) — Natural logGamma(abs(x)) for required finite x!=0, directly evaluated.
-- [Ln Gamma — reference 2](Mathematics/math.gamma.log_complete.reference_2/main.frog) — Natural logGamma(abs(x)) for required finite x!=0, directly evaluated.
-- [Ln Gamma — reference 3](Mathematics/math.gamma.log_complete.reference_3/main.frog) — Natural logGamma(abs(x)) for required finite x!=0, directly evaluated.
-- [Digamma — reference 1](Mathematics/math.gamma.digamma.reference_1/main.frog) — Psi, the logarithmic derivative of Gamma, evaluated at abs(x)>0 under the NI documented negative-input adapter.
-- [Digamma — reference 2](Mathematics/math.gamma.digamma.reference_2/main.frog) — Psi, the logarithmic derivative of Gamma, evaluated at abs(x)>0 under the NI documented negative-input adapter.
-- [Digamma — reference 3](Mathematics/math.gamma.digamma.reference_3/main.frog) — Psi, the logarithmic derivative of Gamma, evaluated at abs(x)>0 under the NI documented negative-input adapter.
-- [Ln(n!) — reference 1](Mathematics/math.gamma.log_factorial.reference_1/main.frog) — Natural logarithm of factorial for required exact i32 n>=0.
-- [Ln(n!) — reference 2](Mathematics/math.gamma.log_factorial.reference_2/main.frog) — Natural logarithm of factorial for required exact i32 n>=0.
-- [Ln(n!) — reference 3](Mathematics/math.gamma.log_factorial.reference_3/main.frog) — Natural logarithm of factorial for required exact i32 n>=0.
-- [Beta — reference 1](Mathematics/math.beta.complete.reference_1/main.frog) — Complete Beta B(x,y), symmetric in strictly positive real shapes x and y.
-- [Beta — reference 2](Mathematics/math.beta.complete.reference_2/main.frog) — Complete Beta B(x,y), symmetric in strictly positive real shapes x and y.
-- [Beta — reference 3](Mathematics/math.beta.complete.reference_3/main.frog) — Complete Beta B(x,y), symmetric in strictly positive real shapes x and y.
-- [Beta — Regularized Incomplete — reference 1](Mathematics/math.beta.regularized_lower.reference_1/main.frog) — Explicit Regularized Incomplete instance: I_a(x,y), strictly positive real shapes x,y and 0<=a<=1.
-- [Beta — Regularized Incomplete — reference 2](Mathematics/math.beta.regularized_lower.reference_2/main.frog) — Explicit Regularized Incomplete instance: I_a(x,y), strictly positive real shapes x,y and 0<=a<=1.
-- [Beta — Regularized Incomplete — reference 3](Mathematics/math.beta.regularized_lower.reference_3/main.frog) — Explicit Regularized Incomplete instance: I_a(x,y), strictly positive real shapes x,y and 0<=a<=1.
-- [Gamma — Regularized Incomplete — reference 1](Mathematics/math.gamma.regularized_lower.reference_1/main.frog) — Explicit Regularized Incomplete instance: P(shape=x,limit=a), x>0 and a>=0.
-- [Gamma — Regularized Incomplete — reference 2](Mathematics/math.gamma.regularized_lower.reference_2/main.frog) — Explicit Regularized Incomplete instance: P(shape=x,limit=a), x>0 and a>=0.
-- [Gamma — Regularized Incomplete — reference 3](Mathematics/math.gamma.regularized_lower.reference_3/main.frog) — Explicit Regularized Incomplete instance: P(shape=x,limit=a), x>0 and a>=0.
-- [GammaC — reference 1](Mathematics/math.gamma.regularized_upper.reference_1/main.frog) — Regularized upper Gamma Q(shape=abs(x),limit=a).
-- [GammaC — reference 2](Mathematics/math.gamma.regularized_upper.reference_2/main.frog) — Regularized upper Gamma Q(shape=abs(x),limit=a).
-- [GammaC — reference 3](Mathematics/math.gamma.regularized_upper.reference_3/main.frog) — Regularized upper Gamma Q(shape=abs(x),limit=a).
-- [Gauss — reference 1](Mathematics/math.hypergeometric.gauss.reference_1/main.frog) — Evaluates ordinary Gauss hypergeometric 2F1, not a Gaussian density or regularized 2F1/Gamma(c).
-- [Gauss — reference 2](Mathematics/math.hypergeometric.gauss.reference_2/main.frog) — Evaluates ordinary Gauss hypergeometric 2F1, not a Gaussian density or regularized 2F1/Gamma(c).
-- [Gauss — reference 3](Mathematics/math.hypergeometric.gauss.reference_3/main.frog) — Evaluates ordinary Gauss hypergeometric 2F1, not a Gaussian density or regularized 2F1/Gamma(c).
-- [Kummer — reference 1](Mathematics/math.hypergeometric.kummer_m.reference_1/main.frog) — Evaluates ordinary confluent hypergeometric M=1F1, not M/Gamma(b).
-- [Kummer — reference 2](Mathematics/math.hypergeometric.kummer_m.reference_2/main.frog) — Evaluates ordinary confluent hypergeometric M=1F1, not M/Gamma(b).
-- [Kummer — reference 3](Mathematics/math.hypergeometric.kummer_m.reference_3/main.frog) — Evaluates ordinary confluent hypergeometric M=1F1, not M/Gamma(b).
-- [Tricomi — reference 1](Mathematics/math.hypergeometric.tricomi_u.reference_1/main.frog) — Evaluates confluent hypergeometric U, a distinct solution from Kummer M; never 1/M, 1-M or regularized M.
-- [Tricomi — reference 2](Mathematics/math.hypergeometric.tricomi_u.reference_2/main.frog) — Evaluates confluent hypergeometric U, a distinct solution from Kummer M; never 1/M, 1-M or regularized M.
-- [Tricomi — reference 3](Mathematics/math.hypergeometric.tricomi_u.reference_3/main.frog) — Evaluates confluent hypergeometric U, a distinct solution from Kummer M; never 1/M, 1-M or regularized M.
-- [Elliptic 1 — Complete K — reference 1](Mathematics/math.elliptic.first_kind.complete_k.reference_1/main.frog) — Complete elliptic integral of the first kind.
-- [Elliptic 1 — Complete K — reference 2](Mathematics/math.elliptic.first_kind.complete_k.reference_2/main.frog) — Complete elliptic integral of the first kind.
-- [Elliptic 1 — Complete K — reference 3](Mathematics/math.elliptic.first_kind.complete_k.reference_3/main.frog) — Complete elliptic integral of the first kind.
-- [Elliptic 2 — Complete E — reference 1](Mathematics/math.elliptic.second_kind.complete_e.reference_1/main.frog) — Complete elliptic integral of the second kind.
-- [Elliptic 2 — Complete E — reference 2](Mathematics/math.elliptic.second_kind.complete_e.reference_2/main.frog) — Complete elliptic integral of the second kind.
-- [Elliptic 2 — Complete E — reference 3](Mathematics/math.elliptic.second_kind.complete_e.reference_3/main.frog) — Complete elliptic integral of the second kind.
-- [Elliptic 1 — reference 1](Mathematics/math.elliptic.first_kind.incomplete_f.reference_1/main.frog) — Incomplete elliptic integral of the first kind.
-- [Elliptic 1 — reference 2](Mathematics/math.elliptic.first_kind.incomplete_f.reference_2/main.frog) — Incomplete elliptic integral of the first kind.
-- [Elliptic 1 — reference 3](Mathematics/math.elliptic.first_kind.incomplete_f.reference_3/main.frog) — Incomplete elliptic integral of the first kind.
-- [Elliptic 2 — reference 1](Mathematics/math.elliptic.second_kind.incomplete_e.reference_1/main.frog) — Incomplete elliptic integral of the second kind.
-- [Elliptic 2 — reference 2](Mathematics/math.elliptic.second_kind.incomplete_e.reference_2/main.frog) — Incomplete elliptic integral of the second kind.
-- [Elliptic 2 — reference 3](Mathematics/math.elliptic.second_kind.incomplete_e.reference_3/main.frog) — Incomplete elliptic integral of the second kind.
-- [Erf — reference 1](Mathematics/math.special.error_functions.erf.reference_1/main.frog) — Evaluates erf(q)=2/sqrt(pi)*integral(0,q,exp(-t*t),dt).
-- [Erf — reference 2](Mathematics/math.special.error_functions.erf.reference_2/main.frog) — Evaluates erf(q)=2/sqrt(pi)*integral(0,q,exp(-t*t),dt).
-- [Erf — reference 3](Mathematics/math.special.error_functions.erf.reference_3/main.frog) — Evaluates erf(q)=2/sqrt(pi)*integral(0,q,exp(-t*t),dt).
-- [ErfC — reference 1](Mathematics/math.special.error_functions.erfc.reference_1/main.frog) — Evaluates the complementary error function erfc(q)=2/sqrt(pi)*integral(q,infinity,exp(-t*t),dt), directly rather than subtracting rounded erf from 1.
-- [ErfC — reference 2](Mathematics/math.special.error_functions.erfc.reference_2/main.frog) — Evaluates the complementary error function erfc(q)=2/sqrt(pi)*integral(q,infinity,exp(-t*t),dt), directly rather than subtracting rounded erf from 1.
-- [ErfC — reference 3](Mathematics/math.special.error_functions.erfc.reference_3/main.frog) — Evaluates the complementary error function erfc(q)=2/sqrt(pi)*integral(q,infinity,exp(-t*t),dt), directly rather than subtracting rounded erf from 1.
-- [Scaled ErfC — reference 1](Mathematics/math.special.error_functions.erfcx.reference_1/main.frog) — Evaluates erfcx(q)=exp(q*q)*erfc(q) with a dedicated stable algorithm, avoiding infinity*0.
-- [Scaled ErfC — reference 2](Mathematics/math.special.error_functions.erfcx.reference_2/main.frog) — Evaluates erfcx(q)=exp(q*q)*erfc(q) with a dedicated stable algorithm, avoiding infinity*0.
-- [Scaled ErfC — reference 3](Mathematics/math.special.error_functions.erfcx.reference_3/main.frog) — Evaluates erfcx(q)=exp(q*q)*erfc(q) with a dedicated stable algorithm, avoiding infinity*0.
-- [Inverse Erf — reference 1](Mathematics/math.special.error_functions.erfinv.reference_1/main.frog) — Solves erf(y)=q; this inverse function is not the reciprocal 1/erf(q).
-- [Inverse Erf — reference 2](Mathematics/math.special.error_functions.erfinv.reference_2/main.frog) — Solves erf(y)=q; this inverse function is not the reciprocal 1/erf(q).
-- [Inverse Erf — reference 3](Mathematics/math.special.error_functions.erfinv.reference_3/main.frog) — Solves erf(y)=q; this inverse function is not the reciprocal 1/erf(q).
-- [Inverse ErfC — reference 1](Mathematics/math.special.error_functions.erfcinv.reference_1/main.frog) — Solves erfc(y)=q; this is not inverse erf or reciprocal 1/erfc(q).
-- [Inverse ErfC — reference 2](Mathematics/math.special.error_functions.erfcinv.reference_2/main.frog) — Solves erfc(y)=q; this is not inverse erf or reciprocal 1/erfc(q).
-- [Inverse ErfC — reference 3](Mathematics/math.special.error_functions.erfcinv.reference_3/main.frog) — Solves erfc(y)=q; this is not inverse erf or reciprocal 1/erfc(q).
-- [Fresnel — reference 1](Mathematics/math.special.error_functions.fresnel.reference_1/main.frog) — Evaluates normalized C(q)=integral(0,q,cos(pi*t*t/2),dt) and S(q)=integral(0,q,sin(pi*t*t/2),dt).
-- [Fresnel — reference 2](Mathematics/math.special.error_functions.fresnel.reference_2/main.frog) — Evaluates normalized C(q)=integral(0,q,cos(pi*t*t/2),dt) and S(q)=integral(0,q,sin(pi*t*t/2),dt).
-- [Fresnel — reference 3](Mathematics/math.special.error_functions.fresnel.reference_3/main.frog) — Evaluates normalized C(q)=integral(0,q,cos(pi*t*t/2),dt) and S(q)=integral(0,q,sin(pi*t*t/2),dt).
-- [Dawson — reference 1](Mathematics/math.special.error_functions.dawson.reference_1/main.frog) — Evaluates Dawson D(q)=exp(-q*q)*integral(0,q,exp(t*t),dt) with a dedicated stable algorithm.
-- [Dawson — reference 2](Mathematics/math.special.error_functions.dawson.reference_2/main.frog) — Evaluates Dawson D(q)=exp(-q*q)*integral(0,q,exp(t*t),dt) with a dedicated stable algorithm.
-- [Dawson — reference 3](Mathematics/math.special.error_functions.dawson.reference_3/main.frog) — Evaluates Dawson D(q)=exp(-q*q)*integral(0,q,exp(t*t),dt) with a dedicated stable algorithm.
-- [Exponential Integral — reference 1](Mathematics/math.special.exponential_integrals.expn.reference_1/main.frog) — Evaluates E_n(q)=integral(1,infinity,exp(-q*t)/t^n,dt), q=abs(x), with required integer n>=0 and no default order.
-- [Exponential Integral — reference 2](Mathematics/math.special.exponential_integrals.expn.reference_2/main.frog) — Evaluates E_n(q)=integral(1,infinity,exp(-q*t)/t^n,dt), q=abs(x), with required integer n>=0 and no default order.
-- [Exponential Integral — reference 3](Mathematics/math.special.exponential_integrals.expn.reference_3/main.frog) — Evaluates E_n(q)=integral(1,infinity,exp(-q*t)/t^n,dt), q=abs(x), with required integer n>=0 and no default order.
-- [Sine Integral — reference 1](Mathematics/math.special.exponential_integrals.si.reference_1/main.frog) — Evaluates Si(x)=integral(0,x,sin(t)/t,dt) in radians with signed x.
-- [Sine Integral — reference 2](Mathematics/math.special.exponential_integrals.si.reference_2/main.frog) — Evaluates Si(x)=integral(0,x,sin(t)/t,dt) in radians with signed x.
-- [Sine Integral — reference 3](Mathematics/math.special.exponential_integrals.si.reference_3/main.frog) — Evaluates Si(x)=integral(0,x,sin(t)/t,dt) in radians with signed x.
-- [Cosine Integral — reference 1](Mathematics/math.special.exponential_integrals.ci.reference_1/main.frog) — Evaluates real Ci(abs(x)), including Euler gamma plus log(q) normalization.
-- [Cosine Integral — reference 2](Mathematics/math.special.exponential_integrals.ci.reference_2/main.frog) — Evaluates real Ci(abs(x)), including Euler gamma plus log(q) normalization.
-- [Cosine Integral — reference 3](Mathematics/math.special.exponential_integrals.ci.reference_3/main.frog) — Evaluates real Ci(abs(x)), including Euler gamma plus log(q) normalization.
-- [Dilogarithm — reference 1](Mathematics/math.special.exponential_integrals.dilogarithm.reference_1/main.frog) — Evaluates D(q)=-Li2(1-q)=integral(1,q,ln(t)/(t-1),dt), q=abs(x), following the NI/CVI equation.
-- [Dilogarithm — reference 2](Mathematics/math.special.exponential_integrals.dilogarithm.reference_2/main.frog) — Evaluates D(q)=-Li2(1-q)=integral(1,q,ln(t)/(t-1),dt), q=abs(x), following the NI/CVI equation.
-- [Dilogarithm — reference 3](Mathematics/math.special.exponential_integrals.dilogarithm.reference_3/main.frog) — Evaluates D(q)=-Li2(1-q)=integral(1,q,ln(t)/(t-1),dt), q=abs(x), following the NI/CVI equation.
-- [Hyperbolic Sine Integral — reference 1](Mathematics/math.special.exponential_integrals.shi.reference_1/main.frog) — Evaluates Shi(abs(x))=integral(0,abs(x),sinh(t)/t,dt).
-- [Hyperbolic Sine Integral — reference 2](Mathematics/math.special.exponential_integrals.shi.reference_2/main.frog) — Evaluates Shi(abs(x))=integral(0,abs(x),sinh(t)/t,dt).
-- [Hyperbolic Sine Integral — reference 3](Mathematics/math.special.exponential_integrals.shi.reference_3/main.frog) — Evaluates Shi(abs(x))=integral(0,abs(x),sinh(t)/t,dt).
-- [Hyperbolic Cosine Integral — reference 1](Mathematics/math.special.exponential_integrals.chi.reference_1/main.frog) — Evaluates real Chi(abs(x)) with Euler gamma plus log(q) normalization.
-- [Hyperbolic Cosine Integral — reference 2](Mathematics/math.special.exponential_integrals.chi.reference_2/main.frog) — Evaluates real Chi(abs(x)) with Euler gamma plus log(q) normalization.
-- [Hyperbolic Cosine Integral — reference 3](Mathematics/math.special.exponential_integrals.chi.reference_3/main.frog) — Evaluates real Chi(abs(x)) with Euler gamma plus log(q) normalization.
-- [Jacobi Elliptic — reference 1](Mathematics/math.special.elliptic_parabolic_functions.jacobi_elliptic.reference_1/main.frog) — Evaluates Jacobi cn, dn, sn and continuous amplitude phi for real x and parameter m=k (not k squared and not the modulus).
-- [Jacobi Elliptic — reference 2](Mathematics/math.special.elliptic_parabolic_functions.jacobi_elliptic.reference_2/main.frog) — Evaluates Jacobi cn, dn, sn and continuous amplitude phi for real x and parameter m=k (not k squared and not the modulus).
-- [Jacobi Elliptic — reference 3](Mathematics/math.special.elliptic_parabolic_functions.jacobi_elliptic.reference_3/main.frog) — Evaluates Jacobi cn, dn, sn and continuous amplitude phi for real x and parameter m=k (not k squared and not the modulus).
-- [Parabolic Cylinder — reference 1](Mathematics/math.special.elliptic_parabolic_functions.parabolic_cylinder.reference_1/main.frog) — Evaluates the normalized parabolic cylinder function Dv(x), the Weber solution with Dv(z)~z^v exp(-z*z/4) at positive infinity.
-- [Parabolic Cylinder — reference 2](Mathematics/math.special.elliptic_parabolic_functions.parabolic_cylinder.reference_2/main.frog) — Evaluates the normalized parabolic cylinder function Dv(x), the Weber solution with Dv(z)~z^v exp(-z*z/4) at positive infinity.
-- [Parabolic Cylinder — reference 3](Mathematics/math.special.elliptic_parabolic_functions.parabolic_cylinder.reference_3/main.frog) — Evaluates the normalized parabolic cylinder function Dv(x), the Weber solution with Dv(z)~z^v exp(-z*z/4) at positive infinity.
-- [GCD — basic exact](Mathematics/math.discrete.gcd.basic_exact/main.frog) — Computes the nonnegative greatest common divisor of two I32 integers.
-- [LCM — basic exact](Mathematics/math.discrete.lcm.basic_exact/main.frog) — Computes the nonnegative least common multiple of two I32 integers in I64 arithmetic.
-- [Factorial — basic exact](Mathematics/math.discrete.factorial.basic_exact/main.frog) — Computes n! for an I32 integer, returning F64.
-- [Check Prime — basic exact](Mathematics/math.discrete.check_prime.basic_exact/main.frog) — Returns a Boolean primality result for an I64 integer.
-- [Permute — basic exact](Mathematics/math.discrete.permute.basic_exact/main.frog) — Counts ordered selections of k distinct elements among n, without replacement.
-- [Binomial Coefficient — basic exact](Mathematics/math.discrete.binomial.basic_exact/main.frog) — Counts unordered selections of k distinct elements among n.
-- [Evaluate an arithmetic formula](Mathematics/math.formula.eval_string.precedence/main.frog) — Expression precedence is explicit: 2 + 3 * 4 = 14. This actual compiled Formula service has no free variable.
-- [Evaluate a polynomial at x=3](Mathematics/math.formula.single_scalar.polynomial/main.frog) — The one named variable is bound to scalar x. x^2 + 2*x + 1 at 3 equals 16; the standard Error Cluster is also observed.
-- [Evaluate a formula at three points](Mathematics/math.formula.single_array.polynomial/main.frog) — A rank-one F64 Array is evaluated element by element: x^2+1 at [-2,0,3] gives [5,1,10]. No shape or point is manufactured.
-- [Bind three named formula variables](Mathematics/math.formula.multi_scalar.named-variables/main.frog) — variables and x_values have a one-to-one relation. 2*a-b+c^2 with a=4,b=3,c=2 equals 9.
-- [Evaluate named variables over three columns](Mathematics/math.formula.multi_array.variables-by-points/main.frog) — The FROG profile stores one row per variable and one column per point. 10*a+b over rows [1,2,3] and [4,5,6] gives [14,25,36].
-- [Evaluate assignments with ordered outputs](Mathematics/math.formula.node.ordered-outputs/main.frog) — Input names [x,z,q] bind [3,4,5]. The requested output order [p,y] yields [25,10], independently of assignment order.
-- [Evaluate a persisted prepared expression](Mathematics/math.formula.parsed_string.reordered-bindings/main.frog) — The real authoring producer stores the versioned FROG AST of x^2+c. Binding [c,x] to [4,5] yields 29. This portable Record is not an NI binary instruction table.
-- [Evaluate a persisted prepared assignment program](Mathematics/math.formula.parsed_node.ordered-outputs/main.frog) — The real authoring producer stores named inputs [x,z,q] and outputs [p,y] with its AST. Values [3,4,5] produce [25,10] without reparsing the original source text at execution.
-- [Sample a formula with named parameters](Mathematics/math.formula.y_parameters.affine/main.frog) — Parameters a=2,b=1 are distinct from the independent variable x. Three equidistant points from 0 to 2 produce x=[0,1,2],y=[1,3,5]. ticks measures real execution time and is intentionally not compared to a fabricated constant.
-- [Sample a two-variable surface](Mathematics/math.formula.surface.row-major/main.frog) — For 100*x1+x2, rows follow x2 and columns follow x1 in the explicit FROG v1 layout. The output is a rank-two Array, distinct from a Matrix.
-- [Sample a surface with parameters](Mathematics/math.formula.surface_parameters.weighted-grid/main.frog) — With a=2,b=3, a*x1+b*x2 is sampled at x1=[0,1],x2=[0,2]. Named parameter Records and the rank-two output persist in the actual document.
-- [Sample three parametric coordinates](Mathematics/math.formula.xyz.parameter-order/main.frog) — The t1 axis varies fastest in the FROG v1 flattened grid. Formulas [t1,t2,t1+2*t2] preserve the ordered coordinate triple at all four points.
-- [Sample three coordinates with parameters](Mathematics/math.formula.xyz_parameters.named-parameters/main.frog) — Named a=2,b=3,c=5 scale and offset three coordinate formulas. The points remain in t1-fastest order, with no conversion to nominal Matrix.
-- [Sample two coordinates of a curve](Mathematics/math.formula.xy.polynomial-curve/main.frog) — The parameter t is sampled at [0,1,2]. Formulas [2*t,t^2] give the independent point pairs (0,0),(2,1),(4,4).
-- [Sample a curve with named parameters](Mathematics/math.formula.xy_parameters.affine-curve/main.frog) — With a=2,b=1 and t=[0,1,2], [a*t,b+t] gives x=[0,2,4],y=[1,2,3]. The parameter Array contains genuine named Cluster values.
-- [Sample a polar quarter circle](Mathematics/math.formula.polar.quarter-circle/main.frog) — Radius 2 over angles [0,pi/4,pi/2] gives x=[2,sqrt(2),0],y=[0,sqrt(2),2]. The oracle uses analytic constants with absolute/relative tolerance 1e-12.
-- [Adaptive sampling keeps an exact straight line](Mathematics/math.formula.y_optimal.affine-no-refinement/main.frog) — The explicit FROG refinement rule needs no extra point on 2*x+1. Initial parameter points [0,1,2] remain ordered. This example does not claim the same adaptive grid as NI.
-- [Adaptive coordinates preserve a straight line](Mathematics/math.formula.xy_optimal.affine-no-refinement/main.frog) — For [2*t,t+1], every intermediate point lies exactly on the chord. The FROG refinement rule keeps the initial three parameter points and both endpoint occurrences.
-- [Adaptive polar sampling preserves parameter occurrences](Mathematics/math.formula.polar_optimal.zero-radius/main.frog) — Zero radius gives three coincident coordinate pairs. At angles 0,1,2, cos(2) is negative, so +0*cos(2) is IEEE -0; the independent x oracle preserves that sign. Distinct parameter occurrences are retained; the output must not deduplicate them merely because their coordinates agree.
-- [Add: mixed i32 f64](Numeric/numeric.add.native_owned_mixed_i32_f64/main.frog) — Exact representable conversion and elementary sum. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: scalar array i32](Numeric/numeric.add.native_owned_scalar_array_i32/main.frog) — Apply the scalar independently to each of the three existing elements. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: array scalar i32](Numeric/numeric.add.native_owned_array_scalar_i32/main.frog) — Same lifting law in the other operand order. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: arrays i32](Numeric/numeric.add.native_owned_arrays_i32/main.frog) — Elementwise sums on exactly equal shapes. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: empty i32](Numeric/numeric.add.native_owned_empty_i32/main.frog) — A typed empty Array has shape[0], retains its type and creates no element. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: rank2 i32](Numeric/numeric.add.native_owned_rank2_i32/main.frog) — Row-major rank and shape stay unchanged. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: i64 precision](Numeric/numeric.add.native_owned_i64_precision/main.frog) — Exact integer identity beyond2^53; no floating intermediate is permitted. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: u64 wrap](Numeric/numeric.add.native_owned_u64_wrap/main.frog) — Modulo2^64: maximum+1 is0. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: i32 wrap](Numeric/numeric.add.native_owned_i32_wrap/main.frog) — Modulo2^32 with restoration of the signed representation. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: i16 array promoted i32](Numeric/numeric.add.native_owned_i16_array_promoted_i32/main.frog) — The authored common type is I32; the source Array stays I16 and is not rebound as an I32 input. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: i64 extremes](Numeric/numeric.add.native_owned_i64_extremes/main.frog) — Exact signed carrier and modulo2^64 restore, with no invalid signed C++ overflow. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: f64 left fold](Numeric/numeric.add.native_owned_f64_left_fold/main.frog) — (1e16 + -1e16)+1 is1; reassociation would produce0. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: f32 left fold](Numeric/numeric.add.native_owned_f32_left_fold/main.frog) — A binary32 addition rounds at every step;2^24+1 first rounds to2^24. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: logical i128 then f64](Numeric/numeric.add.native_owned_logical_i128_then_f64/main.frog) — Type fold I64/U64 logically reachesI128, then finalF64. Convert all actual values to finalF64 before arithmetic; never construct an I128 value. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: negative zero](Numeric/numeric.add.native_owned_negative_zero/main.frog) — IEEE sum of two negative zeros remains negative zero in the ordinary nearest mode. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: i64 direct f32 round](Numeric/numeric.add.native_owned_i64_direct_f32_round/main.frog) — Exact integer is1 above the binary32 halfway value: direct nearest-even conversion gives bits0x5e800001. A double intermediate would incorrectly return0x5e800000 for PromotionV1. Adding binary32zero preserves this finite result. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: arity 2](Numeric/numeric.add.native_owned_arity_2/main.frog) — The true ordered operands1..N sum toN(N+1)/2 in the first element; only the first Array element of the second position differs by+1. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: arity 3](Numeric/numeric.add.native_owned_arity_3/main.frog) — The true ordered operands1..N sum toN(N+1)/2 in the first element; only the first Array element of the second position differs by+1. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: arity 4](Numeric/numeric.add.native_owned_arity_4/main.frog) — The true ordered operands1..N sum toN(N+1)/2 in the first element; only the first Array element of the second position differs by+1. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: arity 5](Numeric/numeric.add.native_owned_arity_5/main.frog) — The true ordered operands1..N sum toN(N+1)/2 in the first element; only the first Array element of the second position differs by+1. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: arity 6](Numeric/numeric.add.native_owned_arity_6/main.frog) — The true ordered operands1..N sum toN(N+1)/2 in the first element; only the first Array element of the second position differs by+1. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: arity 7](Numeric/numeric.add.native_owned_arity_7/main.frog) — The true ordered operands1..N sum toN(N+1)/2 in the first element; only the first Array element of the second position differs by+1. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: arity 8](Numeric/numeric.add.native_owned_arity_8/main.frog) — The true ordered operands1..N sum toN(N+1)/2 in the first element; only the first Array element of the second position differs by+1. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: arity 9](Numeric/numeric.add.native_owned_arity_9/main.frog) — The true ordered operands1..N sum toN(N+1)/2 in the first element; only the first Array element of the second position differs by+1. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: arity 10](Numeric/numeric.add.native_owned_arity_10/main.frog) — The true ordered operands1..N sum toN(N+1)/2 in the first element; only the first Array element of the second position differs by+1. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: arity 11](Numeric/numeric.add.native_owned_arity_11/main.frog) — The true ordered operands1..N sum toN(N+1)/2 in the first element; only the first Array element of the second position differs by+1. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: arity 12](Numeric/numeric.add.native_owned_arity_12/main.frog) — The true ordered operands1..N sum toN(N+1)/2 in the first element; only the first Array element of the second position differs by+1. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: arity 13](Numeric/numeric.add.native_owned_arity_13/main.frog) — The true ordered operands1..N sum toN(N+1)/2 in the first element; only the first Array element of the second position differs by+1. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: arity 14](Numeric/numeric.add.native_owned_arity_14/main.frog) — The true ordered operands1..N sum toN(N+1)/2 in the first element; only the first Array element of the second position differs by+1. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: arity 15](Numeric/numeric.add.native_owned_arity_15/main.frog) — The true ordered operands1..N sum toN(N+1)/2 in the first element; only the first Array element of the second position differs by+1. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: arity 16](Numeric/numeric.add.native_owned_arity_16/main.frog) — The true ordered operands1..N sum toN(N+1)/2 in the first element; only the first Array element of the second position differs by+1. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: shape length rejected](Numeric/numeric.add.native_owned_shape_length_rejected/main.frog) — Shapes[2] and[3] are incompatible; keep a connected real indicator to verify that it receives nothing. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: shape equal count rejected](Numeric/numeric.add.native_owned_shape_equal_count_rejected/main.frog) — Equal element counts do not make shapes[2,2] and[1,4] compatible. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Add: nonfinite result rejected](Numeric/numeric.add.native_owned_nonfinite_result_rejected/main.frog) — The finite owned SDK profile cannot carry+Infinity; reject atomically rather than publish an empty Array or zero. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
-- [Numeric String to byte Array](Numeric/numeric.conversion.string_to_byte_array.ascii/main.frog) — The Numeric palette alias uses the existing native raw-byte operation. The persisted endpoints remain value/result. NUL is data; no character decoding or numeric conversion occurs.
-- [Numeric String to byte Array](Numeric/numeric.conversion.string_to_byte_array.empty/main.frog) — The Numeric palette alias uses the existing native raw-byte operation. The persisted endpoints remain value/result. NUL is data; no character decoding or numeric conversion occurs.
-- [Numeric String to byte Array](Numeric/numeric.conversion.string_to_byte_array.utf8-nul/main.frog) — The Numeric palette alias uses the existing native raw-byte operation. The persisted endpoints remain value/result. NUL is data; no character decoding or numeric conversion occurs.
-- [Numeric byte Array to String](Numeric/numeric.conversion.byte_array_to_string.ascii/main.frog) — The Numeric palette alias uses the existing native raw-byte operation. The persisted endpoints remain value/result. NUL is data; no character decoding or numeric conversion occurs.
-- [Numeric byte Array to String](Numeric/numeric.conversion.byte_array_to_string.empty/main.frog) — The Numeric palette alias uses the existing native raw-byte operation. The persisted endpoints remain value/result. NUL is data; no character decoding or numeric conversion occurs.
-- [Numeric byte Array to String](Numeric/numeric.conversion.byte_array_to_string.utf8-nul/main.frog) — The Numeric palette alias uses the existing native raw-byte operation. The persisted endpoints remain value/result. NUL is data; no character decoding or numeric conversion occurs.
-- [Read an unnormalized binary String](Numeric/numeric.conversion.string_to_byte_array.binary-intermediate/main.frog) — The Numeric palette alias uses the existing native raw-byte operation. The persisted endpoints remain value/result. NUL is data; no character decoding or numeric conversion occurs.
-- [Preserve all bytes through both Numeric aliases](Numeric/numeric.conversion.byte_array_to_string.binary-roundtrip/main.frog) — The Numeric palette alias uses the existing native raw-byte operation. The persisted endpoints remain value/result. NUL is data; no character decoding or numeric conversion occurs.
-- [Scale by a rounded power of two](Numeric/numeric.scale_power_two.half/main.frog) — The exact scalar signature is x:F64,n:F64 -> result:F64. With x=8, floating n rounds to the nearest even integer before scaling. The exponent's type remains F64; no implicit promotion or integer shift is claimed.
-- [Scale by a rounded power of two](Numeric/numeric.scale_power_two.above-half/main.frog) — The exact scalar signature is x:F64,n:F64 -> result:F64. With x=8, floating n rounds to the nearest even integer before scaling. The exponent's type remains F64; no implicit promotion or integer shift is claimed.
-- [Scale by a rounded power of two](Numeric/numeric.scale_power_two.one-half/main.frog) — The exact scalar signature is x:F64,n:F64 -> result:F64. With x=8, floating n rounds to the nearest even integer before scaling. The exponent's type remains F64; no implicit promotion or integer shift is claimed.
-- [Scale by a rounded power of two](Numeric/numeric.scale_power_two.two-half/main.frog) — The exact scalar signature is x:F64,n:F64 -> result:F64. With x=8, floating n rounds to the nearest even integer before scaling. The exponent's type remains F64; no implicit promotion or integer shift is claimed.
-- [Scale by a rounded power of two](Numeric/numeric.scale_power_two.negative-half/main.frog) — The exact scalar signature is x:F64,n:F64 -> result:F64. With x=8, floating n rounds to the nearest even integer before scaling. The exponent's type remains F64; no implicit promotion or integer shift is claimed.
-- [Scale by a rounded power of two](Numeric/numeric.scale_power_two.below-negative-half/main.frog) — The exact scalar signature is x:F64,n:F64 -> result:F64. With x=8, floating n rounds to the nearest even integer before scaling. The exponent's type remains F64; no implicit promotion or integer shift is claimed.
-- [Scale by a rounded power of two](Numeric/numeric.scale_power_two.negative-one-half/main.frog) — The exact scalar signature is x:F64,n:F64 -> result:F64. With x=8, floating n rounds to the nearest even integer before scaling. The exponent's type remains F64; no implicit promotion or integer shift is claimed.
-- [Scale by a rounded power of two](Numeric/numeric.scale_power_two.negative-two-half/main.frog) — The exact scalar signature is x:F64,n:F64 -> result:F64. With x=8, floating n rounds to the nearest even integer before scaling. The exponent's type remains F64; no implicit promotion or integer shift is claimed.
-- [String Length — ascii](string/string.length.ascii/main.frog) — Length counts bytes, including NUL. UTF-8 é occupies two bytes; this example does not count Unicode characters.
-- [String Length — empty](string/string.length.empty/main.frog) — Length counts bytes, including NUL. UTF-8 é occupies two bytes; this example does not count Unicode characters.
-- [String Length — utf8](string/string.length.utf8/main.frog) — Length counts bytes, including NUL. UTF-8 é occupies two bytes; this example does not count Unicode characters.
-- [String Length — nul](string/string.length.nul/main.frog) — Length counts bytes, including NUL. UTF-8 é occupies two bytes; this example does not count Unicode characters.
-- [String Subset — basic](string/string.subset.basic/main.frog) — Offsets and length are bytes. Negative offset uses zero, absent length means the rest, and a nonpositive length produces an empty String.
-- [String Subset — defaults](string/string.subset.defaults/main.frog) — Offsets and length are bytes. Negative offset uses zero, absent length means the rest, and a nonpositive length produces an empty String.
-- [String Subset — negative-offset](string/string.subset.negative-offset/main.frog) — Offsets and length are bytes. Negative offset uses zero, absent length means the rest, and a nonpositive length produces an empty String.
-- [String Subset — outside](string/string.subset.outside/main.frog) — Offsets and length are bytes. Negative offset uses zero, absent length means the rest, and a nonpositive length produces an empty String.
-- [String Subset — zero-length](string/string.subset.zero-length/main.frog) — Offsets and length are bytes. Negative offset uses zero, absent length means the rest, and a nonpositive length produces an empty String.
-- [String Subset — negative-length](string/string.subset.negative-length/main.frog) — Offsets and length are bytes. Negative offset uses zero, absent length means the rest, and a nonpositive length produces an empty String.
-- [String Subset — excessive-length](string/string.subset.excessive-length/main.frog) — Offsets and length are bytes. Negative offset uses zero, absent length means the rest, and a nonpositive length produces an empty String.
-- [string.reverse — bytes](string/string.reverse.ascii/main.frog) — The operation transforms ASCII bytes and leaves non-ASCII bytes unchanged for case conversion. Rotate moves exactly the first byte to the end.
-- [string.rotate — bytes](string/string.rotate.ascii/main.frog) — The operation transforms ASCII bytes and leaves non-ASCII bytes unchanged for case conversion. Rotate moves exactly the first byte to the end.
-- [string.to_upper — bytes](string/string.to_upper.ascii/main.frog) — The operation transforms ASCII bytes and leaves non-ASCII bytes unchanged for case conversion. Rotate moves exactly the first byte to the end.
-- [string.to_lower — bytes](string/string.to_lower.ascii/main.frog) — The operation transforms ASCII bytes and leaves non-ASCII bytes unchanged for case conversion. Rotate moves exactly the first byte to the end.
-- [Concatenate three Strings](string/string.concatenate.three/main.frog) — The canonical persisted endpoint order a, b, input_3 controls concatenation. Geometry does not reorder bytes.
-- [Concatenate a String Array](string/string.concatenate.array1d/main.frog) — A one-dimensional String Array contributes its elements in index order. The trailing scalar is then appended.
-- [Search/Split String — found](string/string.search-split.found/main.frog) — An exact byte substring search returns the prefix and matching suffix. A missing match returns offset -1 and an empty matching suffix.
-- [Search/Split String — missing](string/string.search-split.missing/main.frog) — An exact byte substring search returns the prefix and matching suffix. A missing match returns offset -1 and an empty matching suffix.
-- [Split String at a byte offset](string/string.search-split.offset-only/main.frog) — When search String is unwired, the offset alone splits the value. No search token or Enter-like validation is fabricated.
-- [Replace Substring — default-length](string/string.replace-substring.default-length/main.frog) — The offset and replacement length are bytes. Missing length uses the replacement byte count, zero inserts, and empty replacement deletes.
-- [Replace Substring — insert](string/string.replace-substring.insert/main.frog) — The offset and replacement length are bytes. Missing length uses the replacement byte count, zero inserts, and empty replacement deletes.
-- [Replace Substring — delete](string/string.replace-substring.delete/main.frog) — The offset and replacement length are bytes. Missing length uses the replacement byte count, zero inserts, and empty replacement deletes.
-- [Rotate 1D Array — right](array/array.rotate.right/main.frog) — Positive offset moves the last elements to the front. Negative offset rotates left. Complete cycles preserve values and order.
-- [Rotate 1D Array — left](array/array.rotate.left/main.frog) — Positive offset moves the last elements to the front. Negative offset rotates left. Complete cycles preserve values and order.
-- [Rotate 1D Array — full-cycle](array/array.rotate.full-cycle/main.frog) — Positive offset moves the last elements to the front. Negative offset rotates left. Complete cycles preserve values and order.
-- [Reverse exact I64 elements](array/array.reverse.exact-i64/main.frog) — The operation reverses immutable elements without a floating-point conversion. The value 9007199254740993 remains exact.
-- [Split 1D Array — middle](array/array.split.middle/main.frog) — The second array starts at the split index. Indices outside the array clamp to its ends; elements are preserved.
-- [Split 1D Array — negative](array/array.split.negative/main.frog) — The second array starts at the split index. Indices outside the array clamp to its ends; elements are preserved.
-- [Split 1D Array — past-end](array/array.split.past-end/main.frog) — The second array starts at the split index. Indices outside the array clamp to its ends; elements are preserved.
-- [Transpose a 2 × 3 Array](array/array.transpose.rectangular/main.frog) — A two-dimensional Array is distinct from the Matrix type. Transpose swaps the two dimensions and preserves every exact element in row-major order.
-- [Read both Array dimensions](array/array.size.rank2/main.frog) — Array Size returns one dimension per axis for rank two, independently from its total element count.
-- [Reverse String elements without altering bytes](array/array.reverse.strings-nul/main.frog) — Array reversal changes element order only. The embedded NUL and UTF-8 bytes inside each String remain unchanged.
-- [Transpose an empty rectangular shape](array/array.transpose.empty-shape/main.frog) — An empty Array still has two distinct dimensions. Shape [0,3] becomes [3,0], without allocating elements or losing its rank.
-- [String bytes retain UTF-8 and NUL](array/array.bytes.utf8-nul/main.frog) — This is a byte conversion, not Unicode character indexing. é, NUL and A produce bytes 195, 169, 0, 65.
-- [Convert bytes including NUL to String](array/array.bytes.to-string/main.frog) — Byte Array To String preserves all bytes, including NUL; no C-string termination is used.
-- [Reverse bytes without repairing UTF-8](string/string.reverse.binary-intermediate/main.frog) — Reverse moves bytes, not Unicode characters. Reversing the UTF-8 encoding of é creates bytes 169, 195. The next real function reads this binary intermediate as U8; no invalid UTF-8 string is saved as a literal.
-- [Convert ASCII codes without rounding I64](string/string.to-upper.exact-i64-array/main.frog) — The numeric overload preserves the exact I64 Array schema and order. ASCII codes 97 and 122 become 65 and 90; the unrelated exact integer 9007199254740993 remains unchanged.
-- [Construct a heterogeneous Cluster](cluster/cluster.bundle.construct/main.frog) — Without an incoming Cluster, Bundle constructs its ordered heterogeneous schema. The Cluster keeps individual exact field values.
-- [Replace one ordered Cluster field](cluster/cluster.bundle.replace-one/main.frog) — The incoming Cluster fixes its field order and types. Only the wired first field is replaced; the String and Boolean values remain unchanged.
-- [Bundle — preserve-all](cluster/cluster.bundle.preserve-all/main.frog) — An incoming Cluster retains every unwired field. Replacement rows keep their semantic positions even when preceding or intervening rows are unwired.
-- [Bundle — replace-middle](cluster/cluster.bundle.replace-middle/main.frog) — An incoming Cluster retains every unwired field. Replacement rows keep their semantic positions even when preceding or intervening rows are unwired.
-- [Bundle — replace-outer](cluster/cluster.bundle.replace-outer/main.frog) — An incoming Cluster retains every unwired field. Replacement rows keep their semantic positions even when preceding or intervening rows are unwired.
-- [Unbundle derives its outputs from the incoming Cluster](cluster/cluster.unbundle.schema-arity/main.frog) — The saved node still records one historical row, while its actual incoming Cluster has three fields. Loading and compilation must expose all three outputs without changing that authored count or losing hidden fields.
-- [Variant retains an exact I64](variant/variant.exact-i64-roundtrip/main.frog) — Boxing owns an immutable typed value. Variant To Data extracts one envelope only when its type specimen matches exactly; it must not route I64 through F64.
-- [String Length preserves Cluster fields](string/string.length.cluster-tree/main.frog) — Each String leaf is replaced by its byte length. Cluster field identities and names remain in the same order, including when UTF-8 uses several bytes.
-- [Array To Cluster pads missing elements](array/array.to-cluster.padding/main.frog) — The configured Cluster has three fields. Two array elements fill its first fields and the missing final field receives its intrinsic I32 default; excess array elements would be ignored.
-- [Array To Cluster ignores excess elements](array/array.to-cluster.excess/main.frog) — The configured three fields receive the first three I32 elements in index order. The fourth input element is ignored; no default provider is needed.
-- [Cluster To Array promotes numeric fields](cluster/cluster.to-array.promotion/main.frog) — I16 and I32 fields promote to the resolver's common I32 element type. Field order determines array order; stable field IDs remain in the original Cluster.
-- [Cluster To Array preserves homogeneous I64](cluster/cluster.to-array.exact-i64/main.frog) — Homogeneous fields retain their exact integer carrier. An integer above 2^53 remains unchanged, and stable Cluster field order determines Array order.
-- [Array To Cluster pads missing elements — alternate palette entry](cluster/cluster.array-to-cluster.alias/main.frog) — The configured Cluster has three fields. Two array elements fill its first fields and the missing final field receives its intrinsic I32 default; excess array elements would be ignored.
-- [Cluster To Array preserves homogeneous I64 — alternate palette entry](array/array.cluster-to-array.alias/main.frog) — Homogeneous fields retain their exact integer carrier. An integer above 2^53 remains unchanged, and stable Cluster field order determines Array order.
-- [Search And Replace String — first](string/string.search-replace.first/main.frog) — The existing UTF-8 literal-search target reports replacement count and the offset in the resulting String. Omitted replacement deletes a match. This version rejects empty searches and invalid UTF-8 offsets with ordinary error 1; Unicode case-folding is an explicit unavailable-provider diagnostic.
-- [Search And Replace String — all](string/string.search-replace.all/main.frog) — The existing UTF-8 literal-search target reports replacement count and the offset in the resulting String. Omitted replacement deletes a match. This version rejects empty searches and invalid UTF-8 offsets with ordinary error 1; Unicode case-folding is an explicit unavailable-provider diagnostic.
-- [Search And Replace String — delete-default](string/string.search-replace.delete-default/main.frog) — The existing UTF-8 literal-search target reports replacement count and the offset in the resulting String. Omitted replacement deletes a match. This version rejects empty searches and invalid UTF-8 offsets with ordinary error 1; Unicode case-folding is an explicit unavailable-provider diagnostic.
-- [Search And Replace String — offset](string/string.search-replace.offset/main.frog) — The existing UTF-8 literal-search target reports replacement count and the offset in the resulting String. Omitted replacement deletes a match. This version rejects empty searches and invalid UTF-8 offsets with ordinary error 1; Unicode case-folding is an explicit unavailable-provider diagnostic.
-- [Search And Replace String — not-found](string/string.search-replace.not-found/main.frog) — The existing UTF-8 literal-search target reports replacement count and the offset in the resulting String. Omitted replacement deletes a match. This version rejects empty searches and invalid UTF-8 offsets with ordinary error 1; Unicode case-folding is an explicit unavailable-provider diagnostic.
-- [Search And Replace String — incoming-error](string/string.search-replace.incoming-error/main.frog) — The existing UTF-8 literal-search target reports replacement count and the offset in the resulting String. Omitted replacement deletes a match. This version rejects empty searches and invalid UTF-8 offsets with ordinary error 1; Unicode case-folding is an explicit unavailable-provider diagnostic.
-- [Search And Replace String — empty-search.profile-error](string/string.search-replace.empty-search.profile-error/main.frog) — The existing UTF-8 literal-search target reports replacement count and the offset in the resulting String. Omitted replacement deletes a match. This version rejects empty searches and invalid UTF-8 offsets with ordinary error 1; Unicode case-folding is an explicit unavailable-provider diagnostic.
-- [Search And Replace String — offset-outside.profile-error](string/string.search-replace.offset-outside.profile-error/main.frog) — The existing UTF-8 literal-search target reports replacement count and the offset in the resulting String. Omitted replacement deletes a match. This version rejects empty searches and invalid UTF-8 offsets with ordinary error 1; Unicode case-folding is an explicit unavailable-provider diagnostic.
-- [Search And Replace String — utf8-boundary.profile-error](string/string.search-replace.utf8-boundary.profile-error/main.frog) — The existing UTF-8 literal-search target reports replacement count and the offset in the resulting String. Omitted replacement deletes a match. This version rejects empty searches and invalid UTF-8 offsets with ordinary error 1; Unicode case-folding is an explicit unavailable-provider diagnostic.
-- [Search And Replace String — casefold-unavailable](string/string.search-replace.casefold-unavailable/main.frog) — The existing UTF-8 literal-search target reports replacement count and the offset in the resulting String. Omitted replacement deletes a match. This version rejects empty searches and invalid UTF-8 offsets with ordinary error 1; Unicode case-folding is an explicit unavailable-provider diagnostic.
-- [Build Map — last repeated key wins](collection/collection.map.build.duplicate-key/main.frog) — Rows are evaluated in their persisted logical order. The last value supplied for key A replaces the first; the displayed Map is ordered by its declared key comparator.
-- [Insert Into Map — new](collection/collection.map.insert.new/main.frog) — Insertion preserves the exact Map<K,V> model and reports separately whether the key already existed and its value remained unchanged.
-- [Insert Into Map — replace](collection/collection.map.insert.replace/main.frog) — Insertion preserves the exact Map<K,V> model and reports separately whether the key already existed and its value remained unchanged.
-- [Insert Into Map — unchanged](collection/collection.map.insert.unchanged/main.frog) — Insertion preserves the exact Map<K,V> model and reports separately whether the key already existed and its value remained unchanged.
-- [Remove From Map — present key](collection/collection.map.remove.found/main.frog) — Removal emits a new Map and the removed value. A missing key preserves the Map and returns the intrinsic I32 default with key_not_found true.
-- [Remove From Map — missing key](collection/collection.map.remove.missing/main.frog) — Removal emits a new Map and the removed value. A missing key preserves the Map and returns the intrinsic I32 default with key_not_found true.
-- [Look In Map — found](collection/collection.map.look.found/main.frog) — Lookup does not modify the Map. A missing key returns the connected default, or the exact intrinsic value for V when the default is unwired.
-- [Look In Map — missing-default](collection/collection.map.look.missing-default/main.frog) — Lookup does not modify the Map. A missing key returns the connected default, or the exact intrinsic value for V when the default is unwired.
-- [Look In Map — missing-intrinsic](collection/collection.map.look.missing-intrinsic/main.frog) — Lookup does not modify the Map. A missing key returns the connected default, or the exact intrinsic value for V when the default is unwired.
-- [Map extrema compare keys](collection/collection.map.extrema.keys/main.frog) — Map extrema compare keys rather than values. The empty Map yields the intrinsic default of its exact key type.
-- [Map extrema — empty](collection/collection.map.extrema.empty/main.frog) — Map extrema compare keys rather than values. The empty Map yields the intrinsic default of its exact key type.
-- [Build Set — deduplicate and order](collection/collection.set.build.deduplicate/main.frog) — A Set stores each exact element once. The logical Build rows 3, 1, 3, 2 produce the ordered set 1, 2, 3.
-- [Insert Into Set — new element](collection/collection.set.insert.new/main.frog) — Set insertion preserves exact element type and reports whether the element was already included. Repeated insertion does not duplicate it.
-- [Insert Into Set — existing element](collection/collection.set.insert.existing/main.frog) — Set insertion preserves exact element type and reports whether the element was already included. Repeated insertion does not duplicate it.
-- [Remove From Set — present element](collection/collection.set.remove.found/main.frog) — Set removal preserves every other element and reports a missing element separately; no fabricated replacement is inserted.
-- [Remove From Set — missing element](collection/collection.set.remove.missing/main.frog) — Set removal preserves every other element and reports a missing element separately; no fabricated replacement is inserted.
-- [Set membership — absent](collection/collection.set.contains.missing/main.frog) — Membership compares the complete typed value. It does not consume or mutate the Set.
-- [Set membership — present](collection/collection.set.contains.found/main.frog) — Membership compares the complete typed value. It does not consume or mutate the Set.
-- [Set extrema](collection/collection.set.extrema.values/main.frog) — Extrema follow the declared exact comparator. The empty Set yields the intrinsic default of T, without creating an element.
-- [Set extrema — empty](collection/collection.set.extrema.empty/main.frog) — Extrema follow the declared exact comparator. The empty Set yields the intrinsic default of T, without creating an element.
-- [Set algebra — union](collection/collection.set.algebra.union/main.frog) — The two operands share one invariant exact Set<T> model. The result uses mathematical membership, retaining each value once in the declared order.
-- [Set algebra — intersection](collection/collection.set.algebra.intersection/main.frog) — The two operands share one invariant exact Set<T> model. The result uses mathematical membership, retaining each value once in the declared order.
-- [Set algebra — difference](collection/collection.set.algebra.difference/main.frog) — The two operands share one invariant exact Set<T> model. The result uses mathematical membership, retaining each value once in the declared order.
-- [Set algebra — symmetric-difference](collection/collection.set.algebra.symmetric-difference/main.frog) — The two operands share one invariant exact Set<T> model. The result uses mathematical membership, retaining each value once in the declared order.
-- [Cartesian product with two element types](collection/collection.set.cartesian.independent-types/main.frog) — The Cartesian product keeps its two independent input types. Every result element is a Cluster whose stable fields first and second retain the corresponding values.
-- [Set size](collection/collection.size.set/main.frog) — Collection Size reports the stored entry count, not a maximum key or highest index.
-- [Map size](collection/collection.size.map/main.frog) — Collection Size reports the stored entry count, not a maximum key or highest index.
-- [A default value is still an element](collection/collection.empty.default-element/main.frog) — A Set containing the value zero is nonempty. Default values are real stored elements and must not be confused with absence.
-- [An empty collection](collection/collection.empty.true/main.frog) — A Set containing the value zero is nonempty. Default values are real stored elements and must not be confused with absence.
-- [Unbundle preserves field order and exact types](cluster/cluster.unbundle.order/main.frog) — The incoming Cluster fixes the positional output count and types. Its I64 field must remain exact, and the String is a separate output terminal.
-- [Read a nested field by stable identity](cluster/cluster.unbundle-by-name.nested/main.frog) — The displayed Config.Offset path resolves the stable IDs config-id / offset-id. Unrelated fields are not read or rebuilt.
-- [Replace one nested Cluster field](cluster/cluster.bundle-by-name.replace-nested/main.frog) — Replacing Config.Offset preserves the nested Name and outer Enabled fields. The selection uses persistent field identities, independently from their displayed names.
-- [Named rows keep selected field order](cluster/cluster.by-name.ni-layout-order/main.frog) — The selected row order is second, text, first, deliberately different from the Cluster declaration. Replacing only second must preserve first and text; every output is verified before and after replacement.
-- [Variant preserves an Array shape](variant/variant.rank2-roundtrip/main.frog) — Boxing and unboxing retain the complete rank-two I64 Array shape and row-major values, including an integer above 2^53. The type specimen contributes its schema, not its value.
-- [Variant preserves a named Cluster](variant/variant.cluster-roundtrip/main.frog) — The typed Variant retains the Cluster field identities and values. The same Cluster is used only as a schema witness for unboxing; it is not substituted for the payload.
-- [Variant type mismatch is a normal error](variant/variant.type-mismatch.error/main.frog) — A boxed String cannot be extracted as I32. The result is the I32 intrinsic default and an error status; no numeric parsing or reinterpretation is attempted. Native and historical Simulation currently have distinct error codes, so this example compares the shared status and data behavior.
-- [Semaphore : capacité, acquisition, restitution et fermeture](Synchronization/sync.semaphore.capacity_and_cleanup/main.frog) — Semaphore : capacité, acquisition, restitution et fermeture
-- [Semaphore : timeout zéro sur une capacité épuisée](Synchronization/sync.semaphore.poll_saturated/main.frog) — Semaphore : timeout zéro sur une capacité épuisée
-- [Semaphore : acquérir et nettoyer malgré une erreur](Synchronization/sync.semaphore.upstream_cleanup/main.frog) — Semaphore : acquérir et nettoyer malgré une erreur
-- [semaphore : référence nulle correctement typée](Synchronization/sync.semaphore.typed_null/main.frog) — semaphore : référence nulle correctement typée
-- [Rendezvous : seuil par défaut et variation nulle](Synchronization/sync.rendezvous.defaults/main.frog) — Rendezvous : seuil par défaut et variation nulle
-- [Rendezvous : diminuer le seuil de 1](Synchronization/sync.rendezvous.resize_negative/main.frog) — Rendezvous : diminuer le seuil de 1
-- [Rendezvous : augmenter le seuil de 2](Synchronization/sync.rendezvous.resize_positive/main.frog) — Rendezvous : augmenter le seuil de 2
-- [Rendezvous : erreur standard et exception de destruction](Synchronization/sync.rendezvous.upstream_error/main.frog) — Rendezvous : erreur standard et exception de destruction
-- [rendezvous : référence nulle correctement typée](Synchronization/sync.rendezvous.typed_null/main.frog) — rendezvous : référence nulle correctement typée
-- [Rendezvous : trois préparations indépendantes](Synchronization/sync.rendezvous.three_participants/main.frog) — Rendezvous : trois préparations indépendantes
-- [Rendezvous : trois participants, deux générations](Synchronization/sync.rendezvous.two_generations/main.frog) — Rendezvous : trois participants, deux générations
-- [Occurrence : un signal réveille trois attentes](Synchronization/sync.occurrence.broadcast/main.frog) — Occurrence : un signal réveille trois attentes
-- [Occurrence : deux nœuds Generate distincts](Synchronization/sync.occurrence.distinct_nodes/main.frog) — Occurrence : deux nœuds Generate distincts
-- [Occurrence : timeout zéro sans signal](Synchronization/sync.occurrence.poll_no_signal/main.frog) — Occurrence : timeout zéro sans signal
-- [Occurrence : arrêter une attente infinie](Synchronization/sync.occurrence.infinite_stop/main.frog) — Occurrence : arrêter une attente infinie
-- [occurrence : référence nulle correctement typée](Synchronization/sync.occurrence.typed_null/main.frog) — occurrence : référence nulle correctement typée
-- [Queue : enfiler, défiler et nettoyer](Synchronization/sync.queue.publish_receive/main.frog) — Queue : enfiler, défiler et nettoyer
-- [Notifier : lire le dernier signal et nettoyer](Synchronization/sync.notifier.publish_receive/main.frog) — Notifier : lire le dernier signal et nettoyer
-- [Flat Sequence : entrée et passages entre trois frames](Structures/structure.sequence.three_frames/main.frog) — Flat Sequence : entrée et passages entre trois frames
-- [Retain First Error : une erreur prime sur un warning](Error/error.retain_first.error_before_warning/main.frog) — Retain First Error : une erreur prime sur un warning
-- [File Exists : le chemin vide désigne la liste des lecteurs Windows](File/file.exists.empty_drive_list/main.frog) — File Exists : le chemin vide désigne la liste des lecteurs Windows
-- [Read Text : refuser un chemin relatif sans base explicite](File/file.read.relative_path_rejected/main.frog) — Read Text : refuser un chemin relatif sans base explicite
-- [Read Text : conserver l'erreur amont sans accès disque](File/file.read.upstream_error/main.frog) — Read Text : conserver l'erreur amont sans accès disque
-- [Référence de contrôle : lire sa vraie valeur](ApplicationControl/application_control.read_value/main.frog) — Référence de contrôle : lire sa vraie valeur
-- [Property Node : écrire la valeur sans événement](ApplicationControl/application_control.silent_write/main.frog) — Property Node : écrire la valeur sans événement
-- [Invoke Node : réinitialiser la valeur par défaut](ApplicationControl/application_control.reinitialize/main.frog) — Invoke Node : réinitialiser la valeur par défaut
-- [Appel C : scalaire exact i32](Connectivity/native_call.i32.minimum/main.frog) — Appel C : scalaire exact i32
-- [Appel C : scalaire exact u32](Connectivity/native_call.u32.maximum/main.frog) — Appel C : scalaire exact u32
-- [Appel C : scalaire exact i64](Connectivity/native_call.i64.exact_above_2pow53/main.frog) — Appel C : scalaire exact i64
-- [Appel C : scalaire exact u64](Connectivity/native_call.u64.maximum/main.frog) — Appel C : scalaire exact u64
-- [Appel C : scalaire exact f64](Connectivity/native_call.f64.exact/main.frog) — Appel C : scalaire exact f64
-- [Appel C : ordre visuel différent de l'ordre ABI](Connectivity/native_call.visual_order_independent/main.frog) — Appel C : ordre visuel différent de l'ordre ABI
-- [Appel C : bibliothèque absente](Connectivity/native_call.missing_library/main.frog) — Appel C : bibliothèque absente
-- [Appel C : erreur amont, aucun effet externe](Connectivity/native_call.upstream_error/main.frog) — Appel C : erreur amont, aucun effet externe
-- [Appel C : signature pointeur non admise par scalar5](Connectivity/native_call.pointer_refused_scalar5/main.frog) — Appel C : signature pointeur non admise par scalar5
-- [Queue : capacité, Preview, perte contrôlée et Flush](Synchronization/sync.queue.bounded_preview_lossy_flush/main.frog) — Queue : capacité, Preview, perte contrôlée et Flush
-- [Notifier : Status, Cancel et Release ont des rôles différents](Synchronization/sync.notifier.cancel_status_release/main.frog) — Notifier : Status, Cancel et Release ont des rôles différents
-- [Notifier : ignorer un signal précédent sans l'effacer](Synchronization/sync.notifier.ignore_previous/main.frog) — Notifier : ignorer un signal précédent sans l'effacer
-- [Notifier : Multiple retourne les notifications disponibles](Synchronization/sync.notifier.multiple_available/main.frog) — Notifier : Multiple retourne les notifications disponibles
-- [Notifier : Multiple History conserve les identités de source](Synchronization/sync.notifier.multiple_history_available/main.frog) — Notifier : Multiple History conserve les identités de source
-- [Notifier History : revenir à A sans relire son ancien signal](Synchronization/sync.notifier.history_a_b_a/main.frog) — Notifier History : revenir à A sans relire son ancien signal
-- [First Call? : le premier passage, pas chaque itération](Synchronization/sync.first_call.iterations/main.frog) — First Call? : le premier passage, pas chaque itération
-- [For : un registre initialisé accumule quatre incréments](Structures/structure.for.initialized_shift_register/main.frog) — For : un registre initialisé accumule quatre incréments
-- [For : zéro itération conserve l'initialisation](Structures/structure.for.zero_iterations/main.frog) — For : zéro itération conserve l'initialisation
-- [While : Stop if True exécute au moins une itération](Structures/structure.while.stop_true_one_iteration/main.frog) — While : Stop if True exécute au moins une itération
-- [While : Continue if True s'arrête sur False](Structures/structure.while.continue_false_one_iteration/main.frog) — While : Continue if True s'arrête sur False
-- [While : arrêter au troisième incrément](Structures/structure.while.three_iterations/main.frog) — While : arrêter au troisième incrément
-- [For : l'entrée auto-indexée limite N](Structures/structure.for.indexed_input_limits_count/main.frog) — For : l'entrée auto-indexée limite N
-- [For : collecter les trois éléments par auto-indexation](Structures/structure.for.indexed_output/main.frog) — For : collecter les trois éléments par auto-indexation
-- [Case bool : sélection exacte et tunnels](Structures/structure.case.bool.true/main.frog) — Case bool : sélection exacte et tunnels
-- [Case bool : branche alternative](Structures/structure.case.bool.false/main.frog) — Case bool : branche alternative
-- [Case i64 : sélection exacte et tunnels](Structures/structure.case.i64.exact/main.frog) — Case i64 : sélection exacte et tunnels
-- [Case u64 : sélection exacte et tunnels](Structures/structure.case.u64.exact/main.frog) — Case u64 : sélection exacte et tunnels
-- [Case string : sélection exacte et tunnels](Structures/structure.case.string.exact/main.frog) — Case string : sélection exacte et tunnels
-- [Case string : branche alternative](Structures/structure.case.string.default/main.frog) — Case string : branche alternative
-- [Case enum : sélection exacte et tunnels](Structures/structure.case.enum.exact/main.frog) — Case enum : sélection exacte et tunnels
-- [In Place : modifier une donnée par la paire entrée/sortie](Structures/structure.ipe.generic_modify/main.frog) — In Place : modifier une donnée par la paire entrée/sortie
-- [In Place : indexer et remplacer un élément du tableau](Structures/structure.ipe.array_index_replace/main.frog) — In Place : indexer et remplacer un élément du tableau
-- [Event : traiter un Timeout immédiat](Structures/structure.event.timeout_zero/main.frog) — Event : traiter un Timeout immédiat
-- [Diagram Disable : la branche visible n'est pas la branche active](Structures/structure.diagram_disable.hidden_enabled/main.frog) — Diagram Disable : la branche visible n'est pas la branche active
-- [Conditional Disable : symbole sauvegardé et branches conservées](Structures/structure.conditional_disable.saved_symbol/main.frog) — Conditional Disable : symbole sauvegardé et branches conservées
-- [Timed Loop : configuration des nœuds de temporisation](Structures/structure.timed_loop.saved_schedule/main.frog) — Timed Loop : configuration des nœuds de temporisation
-- [Flat Sequence : traverser trois frames et une frame vide](Structures/structure.sequence.native.flat_passages/main.frog) — Flat Sequence : traverser trois frames et une frame vide
-- [Flat Sequence : publier une frame terminée avant une attente](Structures/structure.sequence.native.flat_wait_abort/main.frog) — Flat Sequence : publier une frame terminée avant une attente
-- [Stacked Sequence : conserver et exécuter toutes les frames](Structures/structure.sequence.native.stacked_passages/main.frog) — Stacked Sequence : conserver et exécuter toutes les frames
-- [Stacked Sequence : ne pas publier avant la dernière frame](Structures/structure.sequence.native.stacked_wait_abort/main.frog) — Stacked Sequence : ne pas publier avant la dernière frame
-- [Flat Sequence : une sortie précoce alimente une entrée tardive](Structures/structure.sequence.native.flat_late_input/main.frog) — Flat Sequence : une sortie précoce alimente une entrée tardive
-- [Stacked Sequence : diagnostiquer une dépendance circulaire](Structures/structure.sequence.native.stacked_late_cycle/main.frog) — Stacked Sequence : diagnostiquer une dépendance circulaire
-- [Current FROG Path uses its source owner](path/path.current_frog_path.context/main.frog) — The result is the actual saved file of this executing FROG, including its file name. The runner computes the expected value independently from its real working document path; no author-machine path is stored.
-- [Application Directory uses the saved root document directory](path/path.application_directory.context/main.frog) — In Studio, a saved root FROG without a loaded project uses its containing directory as the application directory. The runner computes this exact expected path independently from the actual saved example file; it must not substitute the Studio installation or current working directory.
-- [Default Directory uses the Studio installation](path/path.default_directory.context/main.frog) — Studio provides its actual executable context. The default directory is that executable's containing directory, independently from the process working directory or the source document's directory.
-- [Temporary Directory follows the current system](path/path.temporary_directory.context/main.frog) — The existing native Path service obtains the current system temporary directory. The expected path is computed at execution time, so this example remains portable between users and machines.
-- [Timestamp : constante et indicateur conservés dans le document](Timestamp/timestamp.editor_managed.saved_value/main.frog) — Timestamp : constante et indicateur conservés dans le document
-- [User Events : inscription, émission, Flush et nettoyage](DialogUserInterface/events.user_event.register_generate_flush_cleanup/main.frog) — User Events : inscription, émission, Flush et nettoyage
-- [Clear Error : réinitialiser les trois champs du cluster](Error/error.clear.complete_record/main.frog) — Clear Error : réinitialiser les trois champs du cluster
-- [Retain First : conserver le premier avertissement en l'absence d'erreur](Error/error.retain_first.warning_priority/main.frog) — Retain First : conserver le premier avertissement en l'absence d'erreur
-- [Display Error : inspecter un record sans erreur](Error/error.display.clean_record/main.frog) — Display Error : inspecter un record sans erreur
-- [Array To Spreadsheet String](array/array.conversion.array_to_spreadsheet_string.worked/array_to_spreadsheet_string.frog) — With array = [9007199254740993, 18446744073709551615], format = "%u", delimiter = ",", Run displays string = "9007199254740993,18446744073709551615\r\n".
-- [Delete From Array](array/array.delete.worked/delete.frog) — With array = [-3, 1, -1, 5], Run displays result = [-3, 1, -1], deleted = 5.
-- [Index Array](array/array.index.worked/index.frog) — With array = [-3, 1, -1, 5], Run displays element = -3.
-- [Initialize Array](array/array.initialize.worked/initialize.frog) — With element = 7, size = 3, Run displays result = [7, 7, 7].
-- [Insert Into Array](array/array.insert.worked/insert.frog) — With array = [-3, 1, -1, 5], index = 1, subset = -3, Run displays result = [-3, -3, 1, -1, 5].
-- [Interpolate 1D Array](array/array.interpolate_1d.worked/interpolate_1d.frog) — With array = [0, 4, 8, 12], index = 0.5, Run displays result = 2.0.
-- [Matrix Size](array/array.matrix.size.worked/size.frog) — With matrix = 2 x 3 array, Run displays rows = 2, columns = 3.
-- [Transpose Matrix](array/array.matrix.transpose.worked/transpose.frog) — With matrix = 2 x 3 array, Run displays result = 3 x 2 array.
-- [Array Max & Min](array/array.max_min.worked/max_min.frog) — With array = [-3, 1, -1, 5], Run displays max = 5, max_index = 3, min = -3, min_index = 0.
-- [Boolean Array Constant](array/array.other_constants.boolean.worked/boolean.frog) — Run displays the built-in value value = [true, false, true].
-- [Cluster Array Constant](array/array.other_constants.cluster.worked/cluster.frog) — Run displays the built-in value value = [{"name": "A", "level": 1}, {"name": "B", "level": 2}].
-- [DBL Array Constant](array/array.other_constants.double_precision.worked/double_precision.frog) — Run displays the built-in value value = [1.25, 2.5].
-- [Error Array Constant](array/array.other_constants.error.worked/error.frog) — Run displays the built-in value value = [{"status": false, "code": 0, "source": ""}, {"status": true, "code": 7, "source": "sensor"}].
-- [Integer Array Constant](array/array.other_constants.integer.worked/integer.frog) — Run displays the built-in value value = [3, -2, 7].
-- [Path Array Constant](array/array.other_constants.path.worked/path.frog) — Run displays the built-in value value = ["first.txt", "second.txt"].
-- [String Array Constant](array/array.other_constants.string.worked/string.frog) — Run displays the built-in value value = ["Red", "Blue"].
-- [Replace Array Subset](array/array.replace_subset.worked/replace_subset.frog) — With array = [-3, 1, -1, 5], index = 1, subset = 5, Run displays result = [-3, 5, -1, 5].
-- [Search 1D Array](array/array.search_1d.worked/search_1d.frog) — With array = [-3, 1, -1, 5], value = -1, start_index = 0, Run displays index = 2.
-- [Sort 1D Array](array/array.sort_1d.worked/sort_1d.frog) — With array = [1, 7, 2, 15], Run displays result = [1, 2, 7, 15].
-- [Array Subset](array/array.subset.worked/subset.frog) — With array = [2, 4, 6, 8], index = 3, length = 20, Run displays result = [8].
-- [Threshold 1D Array](array/array.threshold_1d.worked/threshold_1d.frog) — With array = [0, 2, 4, 6], threshold = 3, Run displays index = 1.5.
-- [Number To Boolean Array](Boolean/boolean.number_to_array.worked/number_to_array.frog) — With value = 5, Run displays result = [True, False, True, ...] (8 elements).
-- [Boolean To Integer](Boolean/boolean.to_integer.worked/to_integer.frog) — With value = true, Run displays result = 1.
-- [Decimal Digit?](Comparison/comparison.decimal_digit.worked/decimal_digit.frog) — With x = "0", Run displays result = true.
-- [Empty String/Path?](Comparison/comparison.empty_string_or_path.worked/empty_string_or_path.frog) — With x = "notes", Run displays result = false.
-- [Hex Digit?](Comparison/comparison.hex_digit.worked/hex_digit.frog) — With x = "0", Run displays result = true.
-- [Not A Number/Path/Refnum?](Comparison/comparison.not_a_number_path_refnum.worked/not_a_number_path_refnum.frog) — With x = -3, Run displays result = false.
-- [Octal Digit?](Comparison/comparison.octal_digit.worked/octal_digit.frog) — With x = "0", Run displays result = true.
-- [White Space?](Comparison/comparison.white_space.worked/white_space.frog) — With x = "0", Run displays result = false.
-- [Downgrade To Warning](Error/error.downgrade_to_warning.worked/downgrade_to_warning.frog) — With error_in = {"status": true, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays error_out = {"status": false, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}.
-- [Filter Error Code](Error/error.filter_code.worked/filter_code.frog) — With codes = [41, 43], error_in = {"status": true, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays codes_cleared = [41], error_cleared = true, error_out = {"status": false, "code": 0, "source": ""}.
-- [Is Error](Error/error.is_error.worked/is_error.frog) — With error_in = {"status": true, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays result = true.
-- [Is Error Or Warning](Error/error.is_error_or_warning.worked/is_error_or_warning.frog) — With error_in = {"status": false, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays result = true.
-- [Is Warning](Error/error.is_warning.worked/is_warning.frog) — With error_in = {"status": false, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays result = true.
-- [Read Call Chain](Error/error.read_call_chain.worked/read_call_chain.frog) — With error_in = {"status": true, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays has_location = true.
-- [Read Error Code](Error/error.read_code.worked/read_code.frog) — With error_in = {"status": true, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays code = 41.
-- [Read Description](Error/error.read_description.worked/read_description.frog) — With error_in = {"status": true, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays description = "sensor unplugged".
-- [Read Location](Error/error.read_location.worked/read_location.frog) — With error_in = {"status": true, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays location = "read-sensor".
-- [Translate Error Code](Error/error.translate_code.worked/translate_code.frog) — Translate sensor error code 41 to 101. The status remains true and the original location is retained. Translation clears the description associated with the previous code.
-- [Upgrade To Error](Error/error.upgrade_to_error.worked/upgrade_to_error.frog) — With error_in = {"status": false, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays error_out = {"status": true, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}.
-- [Write Error Code](Error/error.write_code.worked/write_code.frog) — With code = 101, error_in = {"status": true, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays error_out = {"status": true, "code": 101, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}.
-- [Numeric Integration](Mathematics/math.calculus.numeric_integration.worked/numeric_integration.frog) — With input_array = [2, 2, 2], dt = 1, Run displays result = 4, error = 0.
-- [Quadrature](Mathematics/math.calculus.quadrature.worked/quadrature.frog) — With integrand = "2", upper_limit = 3, lower_limit = 1, Run displays result = 4, error = 0.
-- [Uneven Numeric Integration](Mathematics/math.calculus.uneven_numeric_integration.worked/uneven_numeric_integration.frog) — With x = [2, 2, 2], t = [0, 1, 3], Run displays result = 6, error = 0.
-- [Cubic Spline Fit](Mathematics/math.fitting.cubic_spline_fit.worked/cubic_spline_fit.frog) — With x = [0, 1, 2, ...] (6 elements), y = [1, 3, 5, ...] (6 elements), balance_parameter = 0.4, Run displays best_fit = [1, 3, 5, ...] (6 elements).
-- [Curve Fit](Mathematics/math.fitting.curve_fit.worked/curve_fit.frog) — With x = [0, 1, 2, ...] (6 elements), y = [1, 3, 5, ...] (6 elements), Run displays best_fit = [1, 3, 5, ...] (6 elements).
-- [Exp Fit](Mathematics/math.fitting.exponential_fit.worked/exponential_fit.frog) — With x = [0, 1, 2, ...] (6 elements), y = [2.0, 1.2130613194252668, 0.7357588823428847, ...] (6 elements), tolerance = 1e-10, Run displays amplitude = 2, damping = -0.5.
-- [Exp Fit Coef](Mathematics/math.fitting.exponential_fit_coefficients.worked/exponential_fit_coefficients.frog) — With x = [0, 1, 2, ...] (6 elements), y = [2.0, 1.2130613194252668, 0.7357588823428847, ...] (6 elements), tolerance = 1e-10, Run displays amplitude = 2, damping = -0.5.
-- [Fit on a Sphere](Mathematics/math.fitting.fitting_on_sphere.worked/fitting_on_sphere.frog) — With x = [3, -1, 1, ...] (6 elements), y = [2, 2, 4, ...] (6 elements), z = [3, 3, 3, ...] (6 elements), Run displays center = [1, 2, 3], radius = 2.
-- [Linear Fit](Mathematics/math.fitting.linear_fit.worked/linear_fit.frog) — With x = [0, 1, 2, ...] (6 elements), y = [1, 3, 5, ...] (6 elements), tolerance = 1e-10, Run displays slope = 2, intercept = 1.
-- [Linear Fit Coef](Mathematics/math.fitting.linear_fit_coefficients.worked/linear_fit_coefficients.frog) — With x = [0, 1, 2, ...] (6 elements), y = [1, 3, 5, ...] (6 elements), Run displays slope = 2, intercept = 1.
-- [Polynomial Fit](Mathematics/math.fitting.polynomial_fit.worked/polynomial_fit.frog) — With x = [0, 1, 2, ...] (6 elements), y = [1, 6, 17, ...] (6 elements), polynomial_order = 2, Run displays coefficients = [1, 2, 3].
-- [Poly Fit Coef](Mathematics/math.fitting.polynomial_fit_coefficients.worked/polynomial_fit_coefficients.frog) — With x = [0, 1, 2, ...] (6 elements), y = [1, 6, 17, ...] (6 elements), polynomial_order = 2, Run displays coefficients = [1, 2, 3].
-- [Power Fit](Mathematics/math.fitting.power_fit.worked/power_fit.frog) — With x = [1, 2, 3, ...] (6 elements), y = [3, 12, 27, ...] (6 elements), tolerance = 1e-10, Run displays amplitude = 3, power = 2.
-- [Power Fit Coef](Mathematics/math.fitting.power_fit_coefficients.worked/power_fit_coefficients.frog) — With x = [1, 2, 3, ...] (6 elements), y = [3, 12, 27, ...] (6 elements), tolerance = 1e-10, Run displays amplitude = 3, power = 2.
-- [Absolute Angle Difference](Mathematics/math.geometry.absolute_angle_difference.worked/absolute_angle_difference.frog) — With a = 0.75, b = 0.25, Run displays angle_out = 0.5, error = 0.
-- [Angle Rotation](Mathematics/math.geometry.angle_rotation.worked/angle_rotation.frog) — With angle = 0.25, delta = 0.5, Run displays angle_out = 0.75, error = 0.
-- [Bisect Angle](Mathematics/math.geometry.bisect_angle.worked/bisect_angle.frog) — With angle_units = 2, angle_range = 1, shortest_arc = false, start = 10, end = 350, Run displays angle_out = 180.0, error = 0.
-- [Complementary Angle](Mathematics/math.geometry.complementary_angle.worked/complementary_angle.frog) — With angle_units = 2, angle_range = 1, angle = 30, Run displays angle_out = 60, error = 0.
-- [Convex Hull](Mathematics/math.geometry.convex_hull.worked/convex_hull.frog) — With x = [0, 2, 2, 0, 1], y = [0, 0, 2, 2, 1], Run displays hull = [0, 1, 2, 3, 0], error = 0.
-- [Convex Polygon Intersection](Mathematics/math.geometry.convex_polygon_intersection.worked/convex_polygon_intersection.frog) — With x1 = [0, 2, 2, 0], y1 = [0, 0, 2, 2], x2 = [1, 3, 3, 1], y2 = [1, 1, 3, 3], Run displays intersection_x = [1, 2, 2, 1], intersection_y = [1, 1, 2, 2], error = 0.
-- [3D Coordinate Conversion](Mathematics/math.geometry.coordinate_conversion_3d.worked/coordinate_conversion_3d.frog) — With conversion_type = 0, axis1 = 2.0, axis2 = 2.0, axis3 = 3.0, Run displays axis1_out = 4.123105625617661, axis2_out = 0.7853981633974483, axis3_out = 0.7559694104239078, error = 0.
-- [Cross Product](Mathematics/math.geometry.cross_product.worked/cross_product.frog) — With a = [1, 0, 0], b = [0, 1, 0], Run displays cross = [0, 0, 1], error = 0.
-- [Delaunay Triangulation](Mathematics/math.geometry.delaunay_triangulation.worked/delaunay_triangulation.frog) — With x = [0, 2, 0], y = [0, 0, 2], Run displays triangles = 1 x 3 array, error = 0.
-- [Check for Included Angle](Mathematics/math.geometry.included_angle.worked/included_angle.frog) — With angle_units = 2, angle_range = 1, coerce_angle = false, angle = 5, start = 350, end = 10, Run displays angle_out = 5, included = true, error = 0.
-- [Point in Polygon](Mathematics/math.geometry.point_in_polygon.worked/point_in_polygon.frog) — With x = [0, 4, 0], y = [0, 0, 3], x_query = 1, y_query = 1, Run displays inside = true, boundary = false, error = 0.
-- [Polygon Area](Mathematics/math.geometry.polygon_area.worked/polygon_area.frog) — With x = [0, 4, 0], y = [0, 0, 3], Run displays signed_area = 6, error = 0.
-- [Polygon Centroid](Mathematics/math.geometry.polygon_centroid.worked/polygon_centroid.frog) — With x = [0, 6, 0], y = [0, 0, 3], Run displays centroid_x = 2, centroid_y = 1, error = 0.
-- [2D Rotation](Mathematics/math.geometry.rotation_2d.worked/rotation_2d.frog) — With theta = 1.5707963267948966, x = 1.0, y = 2.0, Run displays x_out = 2.0, y_out = -1.0, error = 0.
-- [3D Rot. (Direct)](Mathematics/math.geometry.rotation_3d_direction.worked/rotation_3d_direction.frog) — With x = 1.0, y = 2.0, z = 3.0, direction_cosines = 3 x 3 array, Run displays x_out = 2.0, y_out = -1.0, z_out = 3.0, error = 0.
-- [2D Shift](Mathematics/math.geometry.shift_2d.worked/shift_2d.frog) — With dx = 2.0, dy = -3.0, x = 1.0, y = 2.0, Run displays x_out = 3.0, y_out = -1.0, error = 0.
-- [3D Shift](Mathematics/math.geometry.shift_3d.worked/shift_3d.frog) — With dx = 2.0, dy = -3.0, dz = 4.0, x = 1.0, y = 2.0, z = 3.0, Run displays x_out = 3.0, y_out = -1.0, z_out = 7.0, error = 0.
-- [Supplementary Angle](Mathematics/math.geometry.supplementary_angle.worked/supplementary_angle.frog) — With angle_units = 2, angle_range = 1, angle = 30, Run displays angle_out = 150, error = 0.
-- [Voronoi Diagram](Mathematics/math.geometry.voronoi_diagram.worked/voronoi_diagram.frog) — With x = [0, 2, 0], y = [0, 0, 2], Run displays vertices = 1 x 2 array, edges = 3 x 2 array, directions = 3 x 2 array, sites = 3 x 2 array, edge_kind = [1, 1, 1], error = 0.
-- [Wrap Angle](Mathematics/math.geometry.wrap_angle.worked/wrap_angle.frog) — With angle = 0.5, Run displays angle_out = 0.5, error = 0.
-- [Create Mesh Grid (2D)](Mathematics/math.interpolation.create_mesh_grid_2d.worked/create_mesh_grid_2d.frog) — With x_domain = [10, 20, 30], y_domain = [1, 2], Run displays x = 2 x 3 array, y = 2 x 3 array, error = 0.
-- [Interpolate 1D](Mathematics/math.interpolation.interpolate_1d.worked/interpolate_1d.frog) — With x = [0, 2, 4], y = [1, 5, 9], method = 1, ntimes = 1, Run displays yi = [1, 3, 5, 7, 9], xi_used = [0, 1, 2, 3, 4], error = 0.
-- [Interpolate 1D Fourier](Mathematics/math.interpolation.interpolate_1d_fourier.worked/interpolate_1d_fourier.frog) — With x = [3, -2, 7, 1, 9], n = 5, type = 0, dt_in = 0.4, Run displays y = [3, -2, 7, 1, 9], interpolation_size = 5, dt_out = 0.4, error = 0.
-- [Interpolate 2D](Mathematics/math.interpolation.interpolate_2d.worked/interpolate_2d.frog) — With x = [0, 2], y = [0, 4], z = 2 x 2 array, method = 1, ntimes = 1, Run displays zi = 3 x 3 array, xi_used = 3 x 3 array, yi_used = 3 x 3 array, error = 0.
-- [Interpolate 2D Scattered](Mathematics/math.interpolation.interpolate_2d_scattered.worked/interpolate_2d_scattered.frog) — With x = [0, 1, 0], y = [0, 0, 1], z = [1, 3, 4], xi = 1 x 2 array, yi = 1 x 2 array, method = 0, Run displays zi = 1 x 2 array.
-- [Polynomial Interpolation](Mathematics/math.interpolation.polynomial_interpolation.worked/polynomial_interpolation.frog) — With x = [0, 1, 2], y = [0, 1, 4], x_value = 1, Run displays interpolation_value = 1, interpolation_error = 0, error = 0.
-- [Rational Interpolation](Mathematics/math.interpolation.rational_interpolation.worked/rational_interpolation.frog) — With x = [0, 1, 2], y = [1, 2, 5], x_value = 0.5, Run displays interpolation_value = 1.4, interpolation_error = 0.06666666666666667, error = 0.
-- [Spline Interpolant](Mathematics/math.interpolation.spline_interpolant.worked/spline_interpolant.frog) — With x = [0, 1, 2], y = [0, 1, 8], initial_boundary = 0, final_boundary = 12, Run displays interpolant = [0, 6, 12], error = 0.
-- [Spline Interpolation](Mathematics/math.interpolation.spline_interpolation.worked/spline_interpolation.frog) — With x = [0, 1, 2], y = [0, 1, 0], interpolant = [0, 0, 0], x_value = 0.5, Run displays interpolation_value = 0.5, error = 0.
-- [asum](Mathematics/math.linear_algebra.blas.asum.worked/asum.frog) — With x = [-3, 4], Run displays result = 7.
-- [axpy](Mathematics/math.linear_algebra.blas.axpy.worked/axpy.frog) — With x = [2, 3], y = [4, 5], alpha = 2, Run displays result = [8, 11].
-- [copy](Mathematics/math.linear_algebra.blas.copy.worked/copy.frog) — With x = [2, 3], y = [0, 0], Run displays result = [2, 3].
-- [ddot](Mathematics/math.linear_algebra.blas.ddot.worked/ddot.frog) — With x = [2, 3], y = [4, 5], Run displays result = 23.
-- [dger](Mathematics/math.linear_algebra.blas.dger.worked/dger.frog) — With x = [1, 2], y = [3, 4], a = 2 x 2 array, alpha = 1, Run displays result = 2 x 2 array.
-- [dsymv](Mathematics/math.linear_algebra.blas.dsymv.worked/dsymv.frog) — With a = 2 x 2 array, x = [2, 3], y = [0, 0], alpha = 1, beta = 0, Run displays result = [4, 9].
-- [gemm](Mathematics/math.linear_algebra.blas.gemm.worked/gemm.frog) — With a = 2 x 2 array, b = 2 x 2 array, c = 2 x 2 array, alpha = 1, beta = 0, Run displays result = 2 x 2 array.
-- [gemv](Mathematics/math.linear_algebra.blas.gemv.worked/gemv.frog) — With a = 2 x 2 array, x = [1, 2], y = [0, 0], alpha = 1, beta = 0, Run displays result = [5, 11].
-- [nrm2](Mathematics/math.linear_algebra.blas.nrm2.worked/nrm2.frog) — With x = [3, 4], Run displays result = 5.
-- [rot](Mathematics/math.linear_algebra.blas.rot.worked/rot.frog) — With x = [1, 2], y = [3, 4], c = 0, s = 1, Run displays x_out = [3, 4], y_out = [-1, -2].
-- [swap](Mathematics/math.linear_algebra.blas.swap.worked/swap.frog) — With x = [2, 3], y = [4, 5], Run displays x_out = [4, 5], y_out = [2, 3].
-- [symm](Mathematics/math.linear_algebra.blas.symm.worked/symm.frog) — With a = 2 x 2 array, b = 2 x 2 array, c = 2 x 2 array, alpha = 1, beta = 0, Run displays result = 2 x 2 array.
-- [trmm](Mathematics/math.linear_algebra.blas.trmm.worked/trmm.frog) — With a = 2 x 2 array, b = 2 x 2 array, alpha = 1, Run displays result = 2 x 2 array.
-- [trmv](Mathematics/math.linear_algebra.blas.trmv.worked/trmv.frog) — With a = 2 x 2 array, x = [2, 3], Run displays result = [4, 9].
-- [trsm](Mathematics/math.linear_algebra.blas.trsm.worked/trsm.frog) — With a = 2 x 2 array, x = 2 x 2 array, alpha = 1, Run displays result = 2 x 2 array.
-- [trsv](Mathematics/math.linear_algebra.blas.trsv.worked/trsv.frog) — With a = 2 x 2 array, x = [4, 9], Run displays result = [2, 3].
-- [Matrix Characteristic Polynomial](Mathematics/math.linear_algebra.characteristic_polynomial.worked/characteristic_polynomial.frog) — With a = 2 x 2 array, Run displays result = [6, -5, 1].
-- [Cholesky](Mathematics/math.linear_algebra.cholesky.worked/cholesky.frog) — With a = 2 x 2 array, Run displays result = 2 x 2 array.
-- [Cholesky Update](Mathematics/math.linear_algebra.cholesky_update.worked/cholesky_update.frog) — With r = 2 x 2 array, x = [0, 0], Run displays result = 2 x 2 array.
-- [Condition Number](Mathematics/math.linear_algebra.condition_number.worked/condition_number.frog) — With a = 2 x 2 array, Run displays result = 2.
-- [Determinant](Mathematics/math.linear_algebra.determinant.worked/determinant.frog) — With a = 2 x 2 array, Run displays result = -2.
-- [Dot Product](Mathematics/math.linear_algebra.dot_product.worked/dot_product.frog) — With x = [2, 3], y = [4, 5], Run displays result = 23.
-- [Inverse Matrix](Mathematics/math.linear_algebra.inverse_matrix.worked/inverse_matrix.frog) — With a = 2 x 2 array, Run displays result = 2 x 2 array.
-- [Kronecker Prod](Mathematics/math.linear_algebra.kronecker_product.worked/kronecker_product.frog) — With a = 1 x 2 array, b = 2 x 1 array, Run displays result = 2 x 2 array.
-- [LU](Mathematics/math.linear_algebra.lu.worked/lu.frog) — With a = 2 x 2 array, Run displays l = 2 x 2 array, u = 2 x 2 array.
-- [Matrix Balance](Mathematics/math.linear_algebra.matrix_balance.worked/matrix_balance.frog) — With a = 2 x 2 array, Run displays result = 2 x 2 array.
-- [Matrix Exp](Mathematics/math.linear_algebra.matrix_exp.worked/matrix_exp.frog) — With a = 2 x 2 array, Run displays result = 2 x 2 array.
-- [A x B](Mathematics/math.linear_algebra.matrix_multiply.worked/matrix_multiply.frog) — With a = 2 x 2 array, b = 2 x 2 array, Run displays result = 2 x 2 array.
-- [Matrix Norm](Mathematics/math.linear_algebra.matrix_norm.worked/matrix_norm.frog) — With a = 2 x 2 array, Run displays result = 3.
-- [Matrix Power](Mathematics/math.linear_algebra.matrix_power.worked/matrix_power.frog) — With a = 2 x 2 array, n = 3, Run displays result = 2 x 2 array.
-- [Matrix Rank](Mathematics/math.linear_algebra.matrix_rank.worked/matrix_rank.frog) — With a = 2 x 2 array, Run displays result = 1.
-- [Outer Product](Mathematics/math.linear_algebra.outer_product.worked/outer_product.frog) — With x = [1, 2], y = [3, 4], Run displays result = 2 x 2 array.
-- [PseudoInv](Mathematics/math.linear_algebra.pseudoinverse.worked/pseudoinverse.frog) — With a = 2 x 2 array, Run displays result = 2 x 2 array.
-- [Solve Linear Eqs](Mathematics/math.linear_algebra.solve_linear_equations.worked/solve_linear_equations.frog) — With a = 2 x 2 array, b = [9, 8], Run displays result = [2, 3].
-- [Create Special Matrix](Mathematics/math.linear_algebra.special_matrix.worked/special_matrix.frog) — With matrix_size = 2, Run displays result = 2 x 2 array.
-- [Subspaces Angle](Mathematics/math.linear_algebra.subspaces_angle.worked/subspaces_angle.frog) — With a = 2 x 1 array, b = 2 x 1 array, Run displays result = 0.7853981633974483.
-- [SVD](Mathematics/math.linear_algebra.svd.worked/svd.frog) — With a = 2 x 2 array, Run displays singular_values = [3, 2].
-- [Trace](Mathematics/math.linear_algebra.trace.worked/trace.frog) — With a = 2 x 2 array, Run displays result = 5.
-- [Vector Norm](Mathematics/math.linear_algebra.vector_norm.worked/vector_norm.frog) — With x = [3, 4], Run displays result = 5.
-- [CG nD](Mathematics/math.optimization.cg_nd.worked/cg_nd.frog) — With start = [-4, 3], variables = ["u", "v"], formula = "(u-1)^2+4*(v+2)^2+3", Run displays minimum = [1, -2], cost = 3.
-- [Chebyshev Approx](Mathematics/math.optimization.chebyshev.worked/chebyshev.frog) — With start = -1, end = 1, order = 2, points = 3, formula = "x*x", Run displays coefficients = [0.5, 0, 0.5].
-- [LP](Mathematics/math.optimization.lp.worked/lp.frog) — With c = [3, 2], m = 3 x 2 array, b = [-4, -2, -3], Run displays maximum = 10, solution = [2, 2].
-- [Downhill Simplex nD](Mathematics/math.optimization.simplex_nd.worked/simplex_nd.frog) — With start = [-4, 3], variables = ["u", "v"], formula = "(u-1)^2+4*(v+2)^2+3", Run displays minimum = [1, -2], cost = 3.
-- [Unconstr NLP](Mathematics/math.optimization.unconstrained.conjugate_gradient.formula.worked/formula.frog) — With start = [-4, 3], variables = ["u", "v"], formula = "(u-1)^2+4*(v+2)^2+3", error_in = {"status": false, "code": 0, "source": ""}, Run displays minimum = [1, -2], cost = 3.
-- [Unconstr NLP](Mathematics/math.optimization.unconstrained.quasi_newton.formula.worked/formula.frog) — With start = [-4, 3], variables = ["u", "v"], formula = "(u-1)^2+4*(v+2)^2+3", error_in = {"status": false, "code": 0, "source": ""}, Run displays minimum = [1, -2], cost = 3.
-- [Unconstr NLP](Mathematics/math.optimization.unconstrained.simplex.formula.worked/formula.frog) — With start = [-4, 3], variables = ["u", "v"], formula = "(u-1)^2+4*(v+2)^2+3", error_in = {"status": false, "code": 0, "source": ""}, Run displays minimum = [1, -2], cost = 3.
-- [Add Poly](Mathematics/math.polynomial.add.worked/add.frog) — With p = [1, 2], q = [3, 4], Run displays result = [4, 6], error = 0.
-- [Bessel](Mathematics/math.polynomial.bessel.worked/bessel.frog) — With n = 0, x = 2, Run displays result = 1, error = 0.
-- [Chebyshev](Mathematics/math.polynomial.chebyshev.worked/chebyshev.frog) — With n = 2, x = 0.5, Run displays result = -0.5, error = 0.
-- [Poly Composite](Mathematics/math.polynomial.compose.worked/compose.frog) — With p = [1, 2], q = [3, 4], Run displays result = [7, 8], error = 0.
-- [nth Derivative](Mathematics/math.polynomial.derivative.worked/derivative.frog) — With p = [1, 2, 3], order = 1, Run displays result = [2, 6], error = 0.
-- [Divide Poly](Mathematics/math.polynomial.divide.worked/divide.frog) — With p = [3, 10, 8], q = [1, 2], Run displays quotient = [3, 4], remainder = [0], error = 0.
-- [Poly Eigenvalue](Mathematics/math.polynomial.eigenvalues.worked/eigenvalues.frog) — With coefficients = 2 x 1 x 1 array, Run displays error = -9602.
-- [Poly Evaluation](Mathematics/math.polynomial.evaluate.worked/evaluate.frog) — With p = [1, 2], x = 3, Run displays result = 7, error = 0.
-- [Create Poly](Mathematics/math.polynomial.from_roots.worked/from_roots.frog) — With roots = [1, 1, -2], Run displays result = [2, -3, 0, 1], error = 0.
-- [Poly GCD](Mathematics/math.polynomial.gcd.worked/gcd.frog) — With p = [0], q = [0], Run displays result = [0], error = 0.
-- [Integral](Mathematics/math.polynomial.integral.worked/integral.frog) — With p = [2, 6], start = 0, end = 2, Run displays result = 16, error = 0.
-- [Poly LCM](Mathematics/math.polynomial.lcm.worked/lcm.frog) — With p = [2, -3, 1], q = [0], Run displays result = [0], error = 0.
-- [Legendre](Mathematics/math.polynomial.legendre.worked/legendre.frog) — With n = 2, x = 1, Run displays result = 1, error = 0.
-- [Lin. Evaluation](Mathematics/math.polynomial.linear_evaluate.worked/linear_evaluate.frog) — With x = [-1, 0, 4], a = 2, b = -3, Run displays result = [-5, -3, 5], error = 0.
-- [Evaluate Polynomial with Matrix](Mathematics/math.polynomial.matrix_evaluate.worked/matrix_evaluate.frog) — With p = [2, -3, 1], a = 2 x 3 array, Run displays error = -9601.
-- [Multiply Poly](Mathematics/math.polynomial.multiply.worked/multiply.frog) — With p = [1, 2], q = [3, 4], Run displays result = [3, 10, 8], error = 0.
-- [Negative Feedback with Rational Polynomials](Mathematics/math.polynomial.negative_feedback.worked/negative_feedback.frog) — With numerator = [1, 1], denominator = [2, 1], numerator2 = [2], denominator2 = [3, 1], Run displays numerator_out = [3, 4, 1], denominator_out = [8, 7, 1], error = 0.
-- [Normalize with Highest Den Term](Mathematics/math.polynomial.normalize_high.worked/normalize_high.frog) — With numerator = [2, 4], denominator = [4, 6, 2], Run displays numerator_out = [1, 2], denominator_out = [2, 3, 1], error = 0.
-- [Normalize with Lowest Den Term](Mathematics/math.polynomial.normalize_low.worked/normalize_low.frog) — With numerator = [2, 4], denominator = [4, 6, 2], Run displays numerator_out = [0.5, 1], denominator_out = [1, 1.5, 0.5], error = 0.
-- [Order of Poly](Mathematics/math.polynomial.order.worked/order.frog) — With p = [1, 2, 3], Run displays order = 2, error = 0.
-- [Create Orthogonal Polynomial](Mathematics/math.polynomial.orthogonal.worked/orthogonal.frog) — With order = 3, Run displays result = [0, -3, 0, 4], error = 0.
-- [Pade Approximation](Mathematics/math.polynomial.pade.worked/pade.frog) — With derivatives = [0, 0, 1], m = 1, n = 1, Run displays error = -9602.
-- [Polynomial Plot](Mathematics/math.polynomial.plot.worked/plot.frog) — With p = [2, -3, 1], samples = 1, Run displays error = -9603.
-- [Positive Feedback with Rational Polynomials](Mathematics/math.polynomial.positive_feedback.worked/positive_feedback.frog) — With numerator = [1], denominator = [1], numerator2 = [1], denominator2 = [1], Run displays error = -9602.
-- [Indef. Integral](Mathematics/math.polynomial.primitive.worked/primitive.frog) — With p = [2, 6], Run displays result = [0, 2, 3], error = 0.
-- [Add Rational Polynomials](Mathematics/math.polynomial.rational_add.worked/rational_add.frog) — With numerator = [1, 1], denominator = [2, 1], numerator2 = [2], denominator2 = [3, 1], Run displays numerator_out = [7, 6, 1], denominator_out = [6, 5, 1], error = 0.
-- [nth Derivative of Rational Polynomial](Mathematics/math.polynomial.rational_derivative.worked/rational_derivative.frog) — With numerator = [1], denominator = [1, 1], Run displays numerator_out = [-1], denominator_out = [1, 2, 1], error = 0.
-- [Divide Rational Polynomials](Mathematics/math.polynomial.rational_divide.worked/rational_divide.frog) — With numerator = [1, 1], denominator = [2, 1], numerator2 = [2], denominator2 = [3, 1], Run displays numerator_out = [3, 4, 1], denominator_out = [4, 2], error = 0.
-- [1D Rational Polynomial Evaluation](Mathematics/math.polynomial.rational_evaluate.worked/rational_evaluate.frog) — With numerator = [1], denominator = [1, 1], x = [-1], Run displays error = -9602.
-- [Multiply Rational Polynomials](Mathematics/math.polynomial.rational_multiply.worked/rational_multiply.frog) — With numerator = [1, 1], denominator = [2, 1], numerator2 = [2], denominator2 = [3, 1], Run displays numerator_out = [2, 2], denominator_out = [6, 5, 1], error = 0.
-- [Subtract Rational Polynomials](Mathematics/math.polynomial.rational_subtract.worked/rational_subtract.frog) — With numerator = [1, 1], denominator = [2, 1], numerator2 = [2], denominator2 = [3, 1], Run displays numerator_out = [-1, 2, 1], denominator_out = [6, 5, 1], error = 0.
-- [Real Zeros Counter](Mathematics/math.polynomial.real_zeros.worked/real_zeros.frog) — With p = [2, -3, 1], start = 3, end = 1, Run displays error = -9603.
-- [Remove Residue from Denominator](Mathematics/math.polynomial.remove_residue.worked/remove_residue.frog) — With numerator = [0], denominator = [0], Run displays error = -9602.
-- [Remove Zeros](Mathematics/math.polynomial.remove_zeros.worked/remove_zeros.frog) — With p = [0, 2, 0, 0], Run displays result = [0, 2], removed = 2, error = 0.
-- [Poly Roots](Mathematics/math.polynomial.roots.worked/roots.frog) — With p = [0], Run displays error = -9603.
-- [Subtract Poly](Mathematics/math.polynomial.subtract.worked/subtract.frog) — With p = [4, 6], q = [1, 2], Run displays result = [3, 4], error = 0.
-- [Unique Numbers and Multiplicity](Mathematics/math.polynomial.unique.worked/unique.frog) — With numbers = [1, 1, 2, 3, 3], Run displays result = [1, 2, 3], multiplicity = [2, 1, 2], error = 0.
-- [1D ANOVA](Mathematics/math.statistics.anova.anova_1d.worked/anova_1d.frog) — With x = [1, 2, 3, ...] (9 elements), index_a = [0, 0, 0, ...] (9 elements), levels_a = 3, Run displays f = 27.0, sig_a = 0.001.
-- [2D ANOVA](Mathematics/math.statistics.anova.anova_2d.worked/anova_2d.frog) — With x = [6.5, 8.5, 9.5, ...] (8 elements), observations_per_cell = 2, index_a = [0, 0, 0, ...] (8 elements), index_b = [0, 0, 1, ...] (8 elements), levels_a = 2, levels_b = 2, Run displays sig_a = 0.1161165235168156, sig_b = 0.01613008990009255.
-- [Correlation Test](Mathematics/math.statistics.hypothesis.correlation_test.worked/correlation_test.frog) — With x = [1, 2, 3, 4, 5], y = [1, 4, 2, 5, 3], type = 0, alternative = 0, Run displays r = 0.5, p_value = 0.39100221895577025, reject = false, critical = 0.8783394481598046, error = 0.
-- [Rank Transformation](Mathematics/math.statistics.hypothesis.rank_transformation.worked/rank_transformation.frog) — With x = [10, 30, 20, 20], Run displays ranks = 4 array, t_sum = 6.0.
-- [Sign Test](Mathematics/math.statistics.hypothesis.sign_test.worked/sign_test.frog) — With x = [1, 2, 3, 4, 5], median0 = 0.0, alpha = 0.1, Run displays reject = true, p_value = 0.0625, error = 0.
-- [Wilcoxon Signed Rank Test](Mathematics/math.statistics.hypothesis.wilcoxon.worked/wilcoxon.frog) — With x = [1, 2, 3, 4, 5], mean0 = 0.0, alpha = 0.1, Run displays reject = true, p_value = 0.0625, error = 0.
-- [Correlation Coefficient (Kendall Tau)](Mathematics/math.statistics.kendall.worked/kendall.frog) — With x = [1, 2, 3], y = [4, 8, 12], Run displays r = 1, r_squared = 1.
-- [Mean](Mathematics/math.statistics.mean.worked/mean.frog) — With x = [2, 4, 9], Run displays mean = 5, error = 0.
-- [Measures of Mean](Mathematics/math.statistics.measures_of_mean.worked/measures_of_mean.frog) — With x = [1, 4, 16], type = 1, Run displays mean = 4, error = 0.
-- [Measures of Spread](Mathematics/math.statistics.measures_of_spread.worked/measures_of_spread.frog) — With x = [1, 2, 3, 4], type = 1, Run displays spread = 3, error = 0.
-- [Median](Mathematics/math.statistics.median.worked/median.frog) — With x = [9, 2, 4], Run displays median = 4, error = 0.
-- [Mode](Mathematics/math.statistics.mode.worked/mode.frog) — With x = [4, 4, 4], intervals = 100, Run displays mode = 4, error = 0.
-- [Moment about Mean](Mathematics/math.statistics.moment.worked/moment.frog) — With x = [1, 3], order = 2, Run displays moment = 1, error = 0.
-- [MSE](Mathematics/math.statistics.mse.worked/mse.frog) — With x = [1, 4], y = [3, 2], Run displays mse = 4, error = 0.
-- [Correlation Coefficient (Pearson)](Mathematics/math.statistics.pearson.worked/pearson.frog) — With x = [1, 2, 3], y = [4, 8, 12], Run displays r = 1, r_squared = 1.
-- [Percentiles](Mathematics/math.statistics.percentiles.worked/percentiles.frog) — With x = [1, 3, 5], p = 50, Run displays percentile = 3, error = 0.
-- [Continuous CDF](Mathematics/math.statistics.probability.continuous_cdf.worked/continuous_cdf.frog) — With a = 2, b = 3, x = 0.5, Run displays error = 0, cdf = 0.6875.
-- [Continuous Inverse CDF](Mathematics/math.statistics.probability.continuous_inverse_cdf.worked/continuous_inverse_cdf.frog) — With a = 2, b = 3, probability = 0.6875, Run displays error = 0, quantile = 0.5.
-- [Continuous Moments](Mathematics/math.statistics.probability.continuous_moments.worked/continuous_moments.frog) — With a = 2, b = 3, Run displays error = 0, mean = 0.4, variance = 0.04.
-- [Continuous PDF](Mathematics/math.statistics.probability.continuous_pdf.worked/continuous_pdf.frog) — With a = 2, b = 3, x = 0.5, Run displays error = 0, pdf = 1.5.
-- [Discrete CDF](Mathematics/math.statistics.probability.discrete_cdf.worked/discrete_cdf.frog) — With p = 0.3, x = 1, Run displays error = 0, cdf = 1.
-- [Discrete Inverse CDF](Mathematics/math.statistics.probability.discrete_inverse_cdf.worked/discrete_inverse_cdf.frog) — With p = 0.3, probability = 0.7, Run displays error = 0, quantile = 0.
-- [Discrete Moments](Mathematics/math.statistics.probability.discrete_moments.worked/discrete_moments.frog) — With p = 0.3, Run displays error = 0, mean = 0.3, variance = 0.21.
-- [Discrete PF](Mathematics/math.statistics.probability.discrete_pf.worked/discrete_pf.frog) — With p = 0.3, x = 1, Run displays error = 0, pf = 0.3.
-- [RMS](Mathematics/math.statistics.rms.worked/rms.frog) — With x = [3, -3, 3, -3], Run displays rms = 3, error = 0.
-- [Skewness and Kurtosis](Mathematics/math.statistics.skewness_kurtosis.worked/skewness_kurtosis.frog) — With x = [1, 2, 3, 4], weighting = 0, Run displays skewness = 0, kurtosis = 1.8, error = 0.
-- [Correlation Coefficient (Spearman)](Mathematics/math.statistics.spearman.worked/spearman.frog) — With x = [1, 2, 3], y = [12, 8, 4], Run displays r = -1, r_squared = 1.
-- [Std Deviation and Variance](Mathematics/math.statistics.std_variance.worked/std_variance.frog) — With x = [7], weighting = 1, Run displays mean = 7, std_deviation = 0, variance = 0.
-- [Add Array Elements](Numeric/numeric.add_array_elements.worked/add_array_elements.frog) — With value = [2, 3, 5], Run displays result = 10.
-- [Complex To Polar](Numeric/numeric.complex.complex_to_polar.worked/complex_to_polar.frog) — With z = "3+4i", Run displays r = 5, theta = 0.9272952180016122.
-- [Complex To Re/Im](Numeric/numeric.complex.complex_to_real_imaginary.worked/complex_to_real_imaginary.frog) — With z = "3+4i", Run displays re = 3, im = 4.
-- [Complex Conjugate](Numeric/numeric.complex.conjugate.worked/conjugate.frog) — With z = "3+4i", Run displays result = {"real": 3, "imaginary": -4}.
-- [Polar To Complex](Numeric/numeric.complex.polar_to_complex.worked/polar_to_complex.frog) — With r = 3, theta = 0, Run displays z = {"real": 3, "imaginary": 0}.
-- [Polar To Re/Im](Numeric/numeric.complex.polar_to_real_imaginary.worked/polar_to_real_imaginary.frog) — With r = 3, theta = 0, Run displays re = 3, im = 0.
-- [Re/Im To Complex](Numeric/numeric.complex.real_imaginary_to_complex.worked/real_imaginary_to_complex.frog) — With re = 3, im = 4, Run displays z = {"real": 3, "imaginary": 4}.
-- [Re/Im To Polar](Numeric/numeric.complex.real_imaginary_to_polar.worked/real_imaginary_to_polar.frog) — With re = 3, im = 4, Run displays r = 5, theta = 0.9272952180016122.
-- [Boolean To Integer](Numeric/numeric.conversion.boolean_to_integer.worked/boolean_to_integer.frog) — With value = false, Run displays result = 0.
-- [Number To Boolean Array](Numeric/numeric.conversion.number_to_boolean_array.worked/number_to_boolean_array.frog) — With value = 5, Run displays result = [True, False, True, ...] (8 elements).
-- [To DBL](Numeric/numeric.conversion.to_dbl.worked/to_dbl.frog) — With value = 42, Run displays result = 42.
-- [To I16](Numeric/numeric.conversion.to_i16.worked/to_i16.frog) — With value = 42, Run displays result = 42.
-- [To I32](Numeric/numeric.conversion.to_i32.worked/to_i32.frog) — With value = 42, Run displays result = 42.
-- [To I64](Numeric/numeric.conversion.to_i64.worked/to_i64.frog) — With value = 42, Run displays result = 42.
-- [To I8](Numeric/numeric.conversion.to_i8.worked/to_i8.frog) — With value = 42, Run displays result = 42.
-- [To SGL](Numeric/numeric.conversion.to_sgl.worked/to_sgl.frog) — With value = 42, Run displays result = 42.
-- [To U16](Numeric/numeric.conversion.to_u16.worked/to_u16.frog) — With value = 42, Run displays result = 42.
-- [To U32](Numeric/numeric.conversion.to_u32.worked/to_u32.frog) — With value = 42, Run displays result = 42.
-- [To U64](Numeric/numeric.conversion.to_u64.worked/to_u64.frog) — With value = 42, Run displays result = 42.
-- [To U8](Numeric/numeric.conversion.to_u8.worked/to_u8.frog) — With value = 42, Run displays result = 42.
-- [Adapt To Type](Numeric/numeric.data_manipulation.adapt_to_type.worked/adapt_to_type.frog) — With x = 1065353217, Run displays result = 1065353217.
-- [Join Numbers](Numeric/numeric.data_manipulation.join_numbers.worked/join_numbers.frog) — With hi = 1, lo = 2, Run displays result = 65538.
-- [Logical Shift](Numeric/numeric.data_manipulation.logical_shift.worked/logical_shift.frog) — With x = 3, y = 2, Run displays result = 12.
-- [Reinterpret Number](Numeric/numeric.data_manipulation.reinterpret_number.worked/reinterpret_number.frog) — With data_in = 1.0000000000000002, Run displays data_out = 1.0000000000000002.
-- [Rotate](Numeric/numeric.data_manipulation.rotate.worked/rotate.frog) — With x = 2147483649, y = 1, Run displays result = 3.
-- [Rotate Left With Carry](Numeric/numeric.data_manipulation.rotate_left_with_carry.worked/rotate_left_with_carry.frog) — With value_in = 2147483649, carry = true, Run displays value_out = 3, carry_out = true.
-- [Rotate Right With Carry](Numeric/numeric.data_manipulation.rotate_right_with_carry.worked/rotate_right_with_carry.frog) — With value_in = 3, carry = true, Run displays value_out = 2147483649, carry_out = true.
-- [Split Number](Numeric/numeric.data_manipulation.split_number.worked/split_number.frog) — With x = 65538, Run displays hi = 1, lo = 2.
-- [Swap Bytes](Numeric/numeric.data_manipulation.swap_bytes.worked/swap_bytes.frog) — With x = 4660, Run displays result = 13330.
-- [Swap Words](Numeric/numeric.data_manipulation.swap_words.worked/swap_words.frog) — With x = 65538, Run displays result = 131073.
-- [In Range](Numeric/numeric.in_range.worked/in_range.frog) — With upper_limit = 5, x = 8, lower_limit = 2, Run displays coerced = 5, in_range = false.
-- [Multiply Array Elements](Numeric/numeric.multiply_array_elements.worked/multiply_array_elements.frog) — With value = [2, 2, 6], Run displays result = 24.
-- [Convert RTD Reading](Numeric/numeric.scaling.convert_rtd_reading.worked/convert_rtd_reading.frog) — With voltage = 0.1, Ro = 100, Iex = 0.001, A = 0.0039083, B = -5.775e-07, Run displays temperature = 0.
-- [Sign](Numeric/numeric.sign.worked/sign.frog) — With in = -6, Run displays result = -1.
-- [Get Common/Relative Paths](path/path.common_relative.worked/common_relative.frog) — With path_1 = "C:\\folder\\a", path_2 = "C:\\folder\\a", Run displays common_path = "C:\\folder\\a", path_1_to_common = ".", common_to_path_1 = ".", path_2_to_common = ".", common_to_path_2 = ".".
-- [Compose Path](path/path.compose.worked/compose.frog) — With base_path = "C:\\work", name_or_relative_path = "first.txt", Run displays result = "C:\\work\\first.txt".
-- [Decompose Path](path/path.decompose.worked/decompose.frog) — With path = "file.txt", Run displays stripped_path = ".", name = "file.txt".
-- [Empty String/Path?](path/path.empty_string_or_path.worked/empty_string_or_path.frog) — With value = ".", Run displays result = true.
-- [String To Path](path/path.from_string.worked/from_string.frog) — With value = ".", Run displays result = ".".
-- [String Array To Path](path/path.from_string_array.worked/from_string_array.frog) — With array = ["C", "dir", "file.txt"], Run displays path = "C:\\dir\\file.txt".
-- [Get File Extension](path/path.get_file_extension.worked/get_file_extension.frog) — With file = "notes.TXT", error_in = {"status": false, "code": 0, "source": ""}, Run displays lowercase_extension = "txt", unmodified_extension = "TXT", error_out = {"status": false, "code": 0, "source": ""}.
-- [Is Path Not Empty](path/path.is_not_empty.worked/is_not_empty.frog) — With path = ".", Run displays result = false.
-- [Replace File Extension](path/path.replace_file_extension.worked/replace_file_extension.frog) — With value = "Report.TxT", new_extension = ".csv", Run displays result = "Report.csv", previous_extension = "TxT".
-- [Path To String](path/path.to_string.worked/to_string.frog) — With value = ".", Run displays result = ".".
-- [Path To String Array](path/path.to_string_array.worked/to_string_array.frog) — With path = "C:\\dir\\file.txt", Run displays relative = false, array = ["C", "dir", "file.txt"].
-- [Path Type](path/path.type.worked/type.frog) — With path = "a\\b", Run displays result = 1.
-- [Append Multiline String](string/string.append_multiline.worked/append_multiline.frog) — With initial_string = "prefix:", value = "a\r\nb\u0000c\n", line_index = 2, Run displays result = "prefix:".
-- [Append True/False String](string/string.append_true_false.worked/append_true_false.frog) — With value = "prefix:", true_string = "YES", false_string = "NO", selector = true, Run displays result = "prefix:YES".
-- [String Constant](string/string.constant.worked/constant.frog) — Run displays the built-in value value = "Welcome".
-- [Array To Spreadsheet String](string/string.conversion.array_to_spreadsheet_string.worked/array_to_spreadsheet_string.frog) — With array = 2 x 2 array, format = "%.;%d", delimiter = ";", Run displays string = "1;2\r\n3;4\r\n".
-- [Decimal String To Number](string/string.conversion.decimal_string_to_number.worked/decimal_string_to_number.frog) — With value = "3tail", Run displays result = 3, offset_past_number = 1.
-- [Delimited String To String Array](string/string.conversion.delimited_string_to_string_array.worked/delimited_string_to_string_array.frog) — With value = "A::B|C", delimiter = "::", Run displays result = ["A", "B|C"].
-- [Flatten To JSON](string/string.conversion.flatten_to_json.worked/flatten_to_json.frog) — With value = -3, error_in = {"status": false, "code": 0, "source": ""}, Run displays result = "-3", error_out = {"status": false, "code": 0, "source": ""}.
-- [Flatten To String](string/string.conversion.flatten_to_string.worked/flatten_to_string.frog) — With anything = true, error_in = {"status": false, "code": 0, "source": ""}, Run displays flattened_string = "\u0001", error_out = {"status": false, "code": 0, "source": ""}.
-- [Floating String To Number](string/string.conversion.floating_string_to_number.worked/floating_string_to_number.frog) — With value = "12.5tail", default_value = 0, use_system_decimal_point = false, Run displays result = 12.5, offset_past_number = 4.
-- [Format Into String](string/string.conversion.format_into_string.worked/format_into_string.frog) — With value = 3, format_string = "%.;%x", error_in = {"status": false, "code": 0, "source": ""}, Run displays result = "3", error_out = {"status": false, "code": 0, "source": ""}.
-- [Format Value](string/string.conversion.format_value.worked/format_value.frog) — With value = -2.5, format_string = "%.;%f", initial_string = "prefix:", Run displays result = "prefix:-2.500000".
-- [Hex String To Number](string/string.conversion.hex_string_to_number.worked/hex_string_to_number.frog) — With value = "x 7!", offset = 2, default_value = 1, Run displays result = 7, offset_past_number = 3.
-- [Number To Decimal String](string/string.conversion.number_to_decimal_string.worked/number_to_decimal_string.frog) — With value = 3, width = 2, Run displays result = " 3".
-- [Number To Engineering String](string/string.conversion.number_to_engineering_string.worked/number_to_engineering_string.frog) — With value = 2.5, precision = 2, use_system_decimal_point = false, Run displays result = "2.50E+0".
-- [Number To Exponential String](string/string.conversion.number_to_exponential_string.worked/number_to_exponential_string.frog) — With value = 2.5, precision = 2, use_system_decimal_point = false, Run displays result = "2.50E+0".
-- [Number To Fractional String](string/string.conversion.number_to_fractional_string.worked/number_to_fractional_string.frog) — With value = 2.5, precision = 2, use_system_decimal_point = false, Run displays result = "2.50".
-- [Number To Hex String](string/string.conversion.number_to_hex_string.worked/number_to_hex_string.frog) — With value = 255, Run displays result = "FF".
-- [Number To Octal String](string/string.conversion.number_to_octal_string.worked/number_to_octal_string.frog) — With value = 15, Run displays result = "17".
-- [Octal String To Number](string/string.conversion.octal_string_to_number.worked/octal_string_to_number.frog) — With value = "x 7!", offset = 2, default_value = 1, Run displays result = 7, offset_past_number = 3.
-- [Path To String](string/string.conversion.path_to_string.worked/path_to_string.frog) — With value = "dir\\file.txt", Run displays result = "dir\\file.txt".
-- [Path To String Array](string/string.conversion.path_to_string_array.worked/path_to_string_array.frog) — With value = "C:\\dir\\file.txt", Run displays result = ["C", "dir", "file.txt"], relative = false.
-- [Relative Path To Portable String](string/string.conversion.relative_path_to_portable_string.worked/relative_path_to_portable_string.frog) — With value = "a\\b\\c", Run displays result = "a/b/c", error_out = {"status": false, "code": 0, "source": ""}.
-- [Scan From String](string/string.conversion.scan_from_string.worked/scan_from_string.frog) — With value = "N:3;tail", format_string = "%.;N:%d;", default_value = 1, error_in = {"status": false, "code": 0, "source": ""}, Run displays result = 3, remaining_string = "tail", offset_past_scan = 4, error_out = {"status": false, "code": 0, "source": ""}.
-- [Scan Value](string/string.conversion.scan_value.worked/scan_value.frog) — With value = "N:3;tail", format_string = "%.;N:%d;", default_value = 1, Run displays result = 3, output_string = "tail".
-- [Spreadsheet String To Array](string/string.conversion.spreadsheet_string_to_array.worked/spreadsheet_string_to_array.frog) — With string = "3\t\t2\r\n", format = "%.;%d", delimiter = "\t", array_type = 0 x 0 array, Run displays array = 1 x 3 array.
-- [String Array To Delimited String](string/string.conversion.string_array_to_delimited_string.worked/string_array_to_delimited_string.frog) — With value = ["A", "B", "C"], Run displays result = "A\tB\tC".
-- [String Array To Path](string/string.conversion.string_array_to_path.worked/string_array_to_path.frog) — With value = ["C", "dir", "file.txt"], Run displays result = "C:\\dir\\file.txt".
-- [String To Path](string/string.conversion.string_to_path.worked/string_to_path.frog) — With value = "dir\\file.txt", Run displays result = "dir\\file.txt".
-- [Unflatten From JSON](string/string.conversion.unflatten_from_json.worked/unflatten_from_json.frog) — With value = "-3", type = 4, error_in = {"status": false, "code": 0, "source": ""}, Run displays result = -3, error_out = {"status": false, "code": 0, "source": ""}.
-- [Unflatten From String](string/string.conversion.unflatten_from_string.worked/unflatten_from_string.frog) — With binary_string = "ABCDrest", type = 0, error_in = {"status": false, "code": 0, "source": ""}, Run displays value = 1094861636, remainder = "rest", error_out = {"status": false, "code": 0, "source": ""}.
-- [Dropdown String Constant](string/string.dropdown_constant.worked/dropdown_constant.frog) — Select Manual in the dropdown and Run in Simulation to read its length (6). Select Auto and Run again to read 4.
-- [Empty String/Path?](string/string.empty_string_or_path.worked/empty_string_or_path.frog) — With value = "", Run displays result = true.
-- [Escape String](string/string.escape.worked/escape.frog) — With value = "A+B", escapes = 2 array, Run displays result = "1+22".
-- [Lexical Class](string/string.lexical_class.worked/lexical_class.frog) — With value = 97, Run displays result = 5.
-- [Match Pattern](string/string.match_pattern.worked/match_pattern.frog) — With value = "aaLEVEL", regular_expression = "^LEVEL", offset = 2, Run displays before_substring = "aa", match_substring = "LEVEL", after_substring = "", offset_past_match = 7.
-- [Match Regular Expression](string/string.match_regular_expression.worked/match_regular_expression.frog) — With value = "abc", regular_expression = "(Z)", error_in = {"status": false, "code": 0, "source": ""}, Run displays before_match = "abc", whole_match = "", after_match = "", offset_past_match = -1, error_out = {"status": false, "code": 0, "source": ""}, submatch = "".
-- [Normalize End Of Line](string/string.normalize_end_of_line.worked/normalize_end_of_line.frog) — With value = "A\rB\nC\r\n", Run displays result = "A\r\nB\r\nC\r\n".
-- [Carriage Return Constant](string/string.other_constants.carriage_return.worked/carriage_return.frog) — Run displays the built-in value value = "\r".
-- [Empty String Constant](string/string.other_constants.empty_string.worked/empty_string.frog) — Run displays the built-in value value = "".
-- [End Of Line Constant](string/string.other_constants.end_of_line.worked/end_of_line.frog) — Run displays the built-in value value = "\r\n".
-- [Line Feed Constant](string/string.other_constants.line_feed.worked/line_feed.frog) — Run displays the built-in value value = "\n".
-- [Space Constant](string/string.other_constants.space.worked/space.frog) — Run displays the built-in value value = " ".
-- [Tab Constant](string/string.other_constants.tab.worked/tab.frog) — Run displays the built-in value value = "\t".
-- [Scan Tokens](string/string.scan_tokens.worked/scan_tokens.frog) — With value = "abc", offset = 3, Run displays string_out = "abc", offset_past_token = -1, result = "", token_index = -2.
-- [Search 1D String Array](string/string.search_1d_array.worked/search_1d_array.frog) — With value = ["dog", "CAT2", "cat99"], regular_expression = "cat[0-9]+", ignore_case = false, start_index = 0, Run displays result = "cat99", index_of_element = 2.
-- [Search And Replace Pattern](string/string.search_replace_pattern.worked/search_replace_pattern.frog) — With value = "a12b34c", regular_expression = "[0-9]+", replace_string = "#", replace_all = false, Run displays result = "a#b34c", offset_past_match = 2.
-- [Search And Replace Regular Expression](string/string.search_replace_regular_expression.worked/search_replace_regular_expression.frog) — With value = "cat", search_string = "(cat|dog)", replace_string = "\\$", error_in = {"status": false, "code": 0, "source": ""}, Run displays result = "$", number_of_replacements = 1, offset_past_replacement = 1, error_out = {"status": false, "code": 0, "source": ""}.
-- [Trim Whitespace](string/string.trim_whitespace.worked/trim_whitespace.frog) — With value = "  Maple  ", Run displays result = "Maple".
-- [Select](Structures/structures.select.worked/select.frog) — With true = 4294967295, select = true, false = -13, Run displays result = 4294967295.
-- [Unflatten From XML](File/file.unflatten_from_xml.worked/unflatten_from_xml.frog) — In the Simulation profile, decode a signed I32 from a literal XML element. The I32 wired to type is a prototype, so the output is -42 even though the prototype value is 0. The example reads no file.
-- [Euler Method](Mathematics/math.ode.euler.worked/euler.frog) — Integrate dx/dt = 2 from x(0) = 1. Two explicit Euler steps of 0.5 s give x = 1, 2, 3; the rows of X Values correspond in order to the three Times.
-- [Format Date/Time String](Timestamp/timestamp.format_date_time.worked/format_date_time.frog) — Format a fixed time of 90,061 seconds from the FROG Timestamp epoch (January 1, 1904). UTC formatting gives 1904-01-02 01:01:01 on every computer without reading the clock.
-- [RK 4th Order](Mathematics/math.ode.rk4.worked/rk4.frog) — Integrate dx/dt = t from x(0) = 0 using two RK4 steps. Read x(t) = t²/2 at 0, 0.5 and 1.
-- [CK 5th Order](Mathematics/math.ode.cash_karp54.worked/cash_karp54.frog) — Integrate dx/dt = 2 using a single Cash–Karp step from 0 to 1. The exact solution from x(0) = 1 ends at 3.
-- [Linear nth Order Numeric](Mathematics/math.ode.linear_nth_numeric.worked/linear_nth_numeric.frog) — Solve x″ = 0 from x(0) = 1 and x′(0) = 2. Three samples of the line x(t) = 1 + 2t show how the coefficients and initial derivatives are ordered.
-- [Linear System Numeric](Mathematics/math.ode.linear_system_numeric.worked/linear_system_numeric.frog) — Integrate a two-state linear system with x′ = v, v′ = 0, x(0) = 1 and v(0) = 2. Each output row contains position and velocity at its sample time.
-- [Number To Hex String](Numeric/numeric.conversion.number_to_hex_string.worked/number_to_hex_string.frog) — With value = 255, Run displays result = "FF".
-- [Number To Octal String](Numeric/numeric.conversion.number_to_octal_string.worked/number_to_octal_string.frog) — With value = 15, Run displays result = "17".
-- [Boolean Array To Number](Boolean/boolean.array_to_number.worked/array_to_number.frog) — Convert the bits true, false, true into the unsigned integer 5. The first element is bit zero.
-- [Boolean Array To Number](Numeric/numeric.conversion.boolean_array_to_number.worked/boolean_array_to_number.frog) — Convert the bits true, false, true into the unsigned integer 5. The first element is bit zero.
-- [Boolean Array To Number](array/array.conversion.boolean_array_to_number.worked/boolean_array_to_number.frog) — Read the least-significant bit first. The array [true, false, true] represents 5.
-- [Number To Boolean Array](array/array.conversion.number_to_boolean_array.worked/number_to_boolean_array.frog) — The U8 value 5 produces eight bits, with bits 0 and 2 set.
-- [AND Array Elements](Boolean/boolean.and_array_elements.worked/and_array_elements.frog) — Reduce the three flags [true, false, true] to a single Boolean result.
-- [OR Array Elements](Boolean/boolean.or_array_elements.worked/or_array_elements.frog) — Reduce the three flags [true, false, true] to a single Boolean result.
-- [Empty Array?](Comparison/comparison.empty_array.worked/empty_array.frog) — Test a non-empty numeric Array of two elements. The empty-array indicator is false.
-- [Reshape Array](array/array.reshape.worked/reshape.frog) — Resize a one-dimensional I32 array from four values to two; the prefix [4, 8] remains.
-- [Multiply-Accumulate](Numeric/numeric.multiply_accumulate.worked/multiply_accumulate.frog) — Initialize the accumulator to 10 and add the product of 2 and 3. The indicator reads 16.
-- [Mantissa & Exponent](Numeric/numeric.data_manipulation.mantissa_exponent.worked/mantissa_exponent.frog) — Normalize 12 as 1.5 times 2 cubed. The mantissa indicator reads 1.5 and the exponent indicator reads 3.
-- [To CDB](Numeric/numeric.conversion.to_cdb.worked/to_cdb.frog) — Convert the real I32 value 7 into a complex value with zero imaginary part.
-- [To CSG](Numeric/numeric.conversion.to_csg.worked/to_csg.frog) — Convert the real I32 value 7 into a complex value with zero imaginary part.
-- [Prime Factor](Mathematics/math.discrete.prime_factor.worked/prime_factor.frog) — Factor the positive integer 84 into 2, 2, 3 and 7.
-- [Continued Fraction](Mathematics/math.discrete.continued_fraction.worked/continued_fraction.frog) — A single numerator 3 and denominator 2 give 1.5 with error code zero.
-- [Goodness of Fit](Mathematics/math.fitting.goodness_of_fit.worked/goodness_of_fit.frog) — Compare a fitted line with its exact observations. The residual sum of squares and RMSE are zero and R squared is one.
-- [Get Matrix Diagonal](array/array.matrix.get_diagonal.worked/get_diagonal.frog) — Read the main diagonal of a 3 by 3 matrix as a column containing 1, 5 and 9.
-- [Set Matrix Diagonal](array/array.matrix.set_diagonal.worked/set_diagonal.frog) — Replace the entire main diagonal of a 3 by 3 matrix with zero.
-- [Get Matrix Elements](array/array.matrix.get_elements.worked/get_elements.frog) — Read row 1 and column 2 of a zero-indexed matrix. Two scalar indices select the scalar 6.
-- [Set Matrix Elements](array/array.matrix.set_elements.worked/set_elements.frog) — Replace the value 6 at row 1 and column 2 with 42; the other eight cells are unchanged.
-- [Get Matrix Subset](array/array.matrix.get_subset.worked/get_subset.frog) — Extract rows 1 through 2 and columns 0 through 1. Both upper bounds are inclusive.
-- [Reshape Matrix](array/array.matrix.reshape.worked/reshape.frog) — Resize a 2 by 3 matrix to 3 by 2. Preserve cells at their row and column coordinates, drop the third column and fill the additional row with zeros.
-- [Spreadsheet String To Array](array/array.conversion.spreadsheet_string_to_array.worked/spreadsheet_string_to_array.frog) — Parse two lines of semicolon-separated decimal numbers into a 2 by 2 matrix.
-- [Convert Thermistor Reading](Numeric/numeric.scaling.convert_thermistor_reading.worked/convert_thermistor_reading.frog) — Convert a calibrated sensor voltage using the displayed excitation and calibration parameters. Compare the output to the independent decimal calibration reference.
-- [Convert Strain Gauge Reading](Numeric/numeric.scaling.convert_strain_gauge_reading.worked/convert_strain_gauge_reading.frog) — Convert a calibrated sensor voltage using the displayed excitation and calibration parameters. Compare the output to the independent decimal calibration reference.
-- [Convert Thermocouple Reading](Numeric/numeric.scaling.convert_thermocouple_reading.worked/convert_thermocouple_reading.frog) — Convert 0.001 V from a type B thermocouple using the independent calibration vector.
-- [Matrix Sqrt](Mathematics/math.linear_algebra.matrix_sqrt.worked/matrix_sqrt.frog) — Take the principal square root of a positive diagonal matrix with diagonal 4 and 9. The diagonal of the result is 2 and 3.
-- [Matrix Log](Mathematics/math.linear_algebra.matrix_log.worked/matrix_log.frog) — The principal matrix logarithm of the identity is the zero matrix.
-- [QR](Mathematics/math.linear_algebra.qr.worked/qr.frog) — Factor a positive diagonal matrix without pivoting. For this diagonal input the native QR factors are Q = I and R = A.
-- [Hessenberg](Mathematics/math.linear_algebra.hessenberg.worked/hessenberg.frog) — A two-by-two diagonal matrix already has Hessenberg form. Reduce the whole matrix and compare its entries.
-- [Schur](Mathematics/math.linear_algebra.schur.worked/schur.frog) — A real diagonal matrix is already in Schur form. Inspect the factor and the orthogonal basis.
-- [QZ](Mathematics/math.linear_algebra.qz.worked/qz.frog) — Decompose two diagonal matrices with B equal to the identity. Inspect the two real Schur factors.
-- [iamax](Mathematics/math.linear_algebra.blas.iamax.worked/iamax.frog) — Find the position of the largest magnitude in [2, -7, 3] at unit stride.
-- [iamin](Mathematics/math.linear_algebra.blas.iamin.worked/iamin.frog) — Find the position of the smallest magnitude in [5, -2, 8] at unit stride.
-- [rotg](Mathematics/math.linear_algebra.blas.rotg.worked/rotg.frog) — Construct the real Givens rotation for 3 and 4. The radius is 5, cosine is 0.6 and sine is 0.8.
-- [Euler Angles To Direction Cosines](Mathematics/math.geometry.euler_to_direction.worked/euler_to_direction.frog) — Convert three zero Euler angles to the identity direction-cosine matrix.
-- [3D Rot. (Euler)](Mathematics/math.geometry.rotation_3d_euler.worked/rotation_3d_euler.frog) — A zero Euler rotation preserves the vector (1, 2, 3).
-- [Search Ordered Table](Mathematics/math.interpolation.search_ordered_table.worked/search_ordered_table.frog) — Locate 25 halfway between 20 and 30 in a zero-based ordered table. The fractional index is 1.5.
-- [Hermite Interpolation 1D](Mathematics/math.interpolation.hermite_interpolation_1d.worked/hermite_interpolation_1d.frog) — Sample the straight line y = 2x at 0.5 and 1.5. The interpolated ordinates are 1 and 3.
-- [Spline Interpolation 1D](Mathematics/math.interpolation.spline_interpolation_1d.worked/spline_interpolation_1d.frog) — Sample the straight line y = 2x at 0.5 and 1.5. The interpolated ordinates are 1 and 3.
-- [Covariance Matrix](Mathematics/math.statistics.covariance_matrix.worked/covariance_matrix.frog) — Treat the rows [1,2], [2,4], [3,6] as paired observations. Their sample covariance matrix contains 1, 2, 2 and 4.
-- [zdotc](Mathematics/math.linear_algebra.blas.zdotc.worked/zdotc.frog) — Take the conjugate inner product of 1+i with itself. The squared magnitude is 2.
-- [zdotu](Mathematics/math.linear_algebra.blas.zdotu.worked/zdotu.frog) — Multiply 1+i by itself without conjugation. The result is 2i.
-- [dsyr](Mathematics/math.linear_algebra.blas.dsyr.worked/dsyr.frog) — Add the outer product of [0, 3] with itself to the identity. The second diagonal entry becomes 10.
-- [dsyr2](Mathematics/math.linear_algebra.blas.dsyr2.worked/dsyr2.frog) — Update the identity with xy transpose plus yx transpose for x = [0,2] and y = [0,3]. The second diagonal entry becomes 13.
-- [syrk](Mathematics/math.linear_algebra.blas.syrk.worked/syrk.frog) — Multiply a diagonal matrix by its transpose. Its diagonal entries 2 and 3 produce 4 and 9.
-- [syr2k](Mathematics/math.linear_algebra.blas.syr2k.worked/syr2k.frog) — Form A times the identity plus its transpose. The two diagonal entries become 4 and 6.
-- [T Test](Mathematics/math.statistics.hypothesis.t_test.worked/t_test.frog) — Test the sample [1,2,3,4,5] against mean 2 using the displayed one-sided alternative. The p-value is about 0.885 and the null hypothesis is retained at 5%.
-- [Z Test](Mathematics/math.statistics.hypothesis.z_test.worked/z_test.frog) — Test five observations against the stated mean and standard deviation. Inspect the one-sided probability and the decision at 5%.
-- [Contingency Table](Mathematics/math.statistics.hypothesis.contingency_table.worked/contingency_table.frog) — Compare the paired counts [[10,20],[20,10]]. The chi-square statistic is approximately 6.667 and its upper-tail probability is about 0.00982.
-- [3D ANOVA](Mathematics/math.statistics.anova.anova_3d.worked/anova_3d.frog) — Analyse a balanced experiment with two levels per factor and two observations per cell. Read the eight-row ANOVA table.
-- [Histogram (Express)](Mathematics/math.statistics.histogram_express.worked/histogram_express.frog) — Use two fixed histogram bins and reset the express histogram for this observation. Inspect the centers and their counts.
-- [Roots Classification](Mathematics/math.polynomial.classify_roots.worked/classify_roots.frog) — Classify five roots into real roots, conjugate pairs and unpaired complex roots.
-- [Contour Line](Mathematics/math.geometry.contour_line.worked/contour_line.frog) — Trace the level supplied to the sampled matrix. The matrix of contour vertices and the curve offsets expose the path.
-- [Derivative x(t)](Mathematics/math.calculus.derivative_xt.worked/derivative_xt.frog) — Differentiate the sampled values [1,4,9] at a half-unit interval with the supplied boundary conditions. The derivative is [6,8,12].
-- [Integral x(t)](Mathematics/math.calculus.integral_xt.worked/integral_xt.frog) — Integrate samples [1,4,9] at an interval of 0.5 using the displayed method and boundary values.
-- [Decimal String To Number](Numeric/numeric.conversion.decimal_string_to_number.worked/decimal_string_to_number.frog) — Use the unary conversion in the Numeric palette. Convert '-42' to -42.
-- [Hex String To Number](Numeric/numeric.conversion.hex_string_to_number.worked/hex_string_to_number.frog) — Use the unary conversion in the Numeric palette. Convert '2A' to 42.
-- [Octal String To Number](Numeric/numeric.conversion.octal_string_to_number.worked/octal_string_to_number.frog) — Use the unary conversion in the Numeric palette. Convert '52' to 42.
-- [Floating String To Number](Numeric/numeric.conversion.floating_string_to_number.worked/floating_string_to_number.frog) — Use the unary conversion in the Numeric palette. Convert '12.5' to 12.5.
-- [Number To Fractional String](Numeric/numeric.conversion.number_to_fractional_string.worked/number_to_fractional_string.frog) — Use the unary conversion in the Numeric palette. Convert 12.5 to '12.500000'.
-- [Number To Engineering String](Numeric/numeric.conversion.number_to_engineering_string.worked/number_to_engineering_string.frog) — Use the unary conversion in the Numeric palette. Convert 1000 to '1.000000E+3'.
-- [Number To Exponential String](Numeric/numeric.conversion.number_to_exponential_string.worked/number_to_exponential_string.frog) — Use the unary conversion in the Numeric palette. Convert 1000 to '1.000000E+3'.
-- [Decimate 1D Array](array/array.decimate_1d.worked/decimate_1d.frog) — Split [1,2,3,4,5,6] into two alternating streams. Read [1,3,5] and [2,4,6] at their terminals.
-- [Flatten To Byte Array](Numeric/numeric.data_manipulation.flatten_to_byte_array.worked/flatten_to_byte_array.frog) — Flatten the U16 value 258 in big-endian order. The two bytes are 1 then 2.
-- [Generate Error Report](Error/error.generate_report.worked/generate_report.frog) — Generate a readable report for an incoming cluster without an error. The string indicator displays Success.
-- [Compare Paths](path/path.compare.worked/compare.frog) — Compare the paths C:/data and C:/data/logs. The child lies inside the parent and the relative path is logs.
-- [To Timestamp](Timestamp/timestamp.to_timestamp.worked/to_timestamp.frog) — Convert one and a half seconds after the FROG timestamp epoch. Inspect the integer second and exact half-second fraction.
-- [Histogram](Mathematics/math.statistics.histogram.worked/histogram.frog) — Count ten measurements in eight bins. The indicators show the counts and the eight bin centers.
-- [General Histogram](Mathematics/math.statistics.general_histogram.worked/general_histogram.frog) — Count the five values 0 through 4 in two explicit bins, observing their boundary-inclusion rules. The counts are 2 and 3.
-- [Statistics](Mathematics/math.statistics.statistics_express.worked/statistics_express.frog) — Compute the arithmetic mean of [2,6,1] with the default express configuration. The result is 3.
-- [PFE](Mathematics/math.polynomial.pfe.worked/pfe.frog) — Expand (3+2x)/(2+3x+x²) into partial fractions. Inspect its real poles at -2 and -1 and their multiplicities.
-- [Sort Complex Numbers](Mathematics/math.polynomial.sort_complex.worked/sort_complex.frog) — Sort the three complex numbers by the default order and display their original zero-based indices.
-- [Direction Cosines To Euler Angles](Mathematics/math.geometry.direction_to_euler.worked/direction_to_euler.frog) — Extract three zero Euler angles from the identity direction-cosine matrix with the displayed rotation order.
-- [Number To Decimal String](Numeric/numeric.conversion.number_to_decimal_string.worked/number_to_decimal_string.frog) — Use the unary conversion in the Numeric palette. Convert 42 to '42'.
-- [Set Matrix Subset](array/array.matrix.set_subset.worked/set_subset.frog) — Replace the center of a three-by-three matrix with 9 at zero-based row 1 and column 1.
-- [Interleave 1D Arrays](array/array.interleave_1d.worked/interleave_1d.frog) — Interleave two three-element I32 arrays to obtain 1 through 6 in order.
-- [Build Error Cluster](Error/error.build_cluster.worked/build_cluster.frog) — Start with an incoming error 17 from Input sensor, then request creation of error 42. The original error passes through intact.
-- [Gauss Fit Coef](Mathematics/math.fitting.gaussian_fit_coefficients.worked/gaussian_fit_coefficients.frog) — Fit nine samples of a Gaussian pulse with peak 5 at x=1 and standard deviation 2. Read the recovered center and amplitude.
-- [Gauss Peak Fit](Mathematics/math.fitting.gaussian_peak_fit.worked/gaussian_peak_fit.frog) — Fit nine samples of a Gaussian pulse with peak 5 at x=1 and standard deviation 2. Read the recovered center and amplitude.
-- [Exp Fit Intvl](Mathematics/math.fitting.exponential_fit_intervals.worked/exponential_fit_intervals.frog) — Inspect the confidence bounds when the sample follows the supplied exponential model exactly. The zero residual makes both bounds coincide with its fitted values.
-- [Log Fit Intvl](Mathematics/math.fitting.logarithm_fit_intervals.worked/logarithm_fit_intervals.frog) — Inspect the confidence bounds when the sample follows the supplied logarithm model exactly. The zero residual makes both bounds coincide with its fitted values.
-- [Power Fit Intvl](Mathematics/math.fitting.power_fit_intervals.worked/power_fit_intervals.frog) — Inspect the confidence bounds when the sample follows the supplied power model exactly. The zero residual makes both bounds coincide with its fitted values.
-- [Poly Fit Intvl](Mathematics/math.fitting.polynomial_fit_intervals.worked/polynomial_fit_intervals.frog) — Inspect the confidence bounds when the sample follows the supplied polynomial model exactly. The zero residual makes both bounds coincide with its fitted values.
-- [Gauss Fit Intvl](Mathematics/math.fitting.gaussian_fit_intervals.worked/gaussian_fit_intervals.frog) — Inspect the confidence bounds when the sample follows the supplied gaussian model exactly. The zero residual makes both bounds coincide with its fitted values.
-- [Linear Fit Intvl](Mathematics/math.fitting.linear_fit_intervals.worked/linear_fit_intervals.frog) — Compute the confidence intervals for the exact line y=2x+1 using its known slope and intercept. Both bounds reproduce the fitted line.
-- [Logarithm Fit](Mathematics/math.fitting.logarithm_fit.worked/logarithm_fit.frog) — Recover amplitude 2 and scale 3 from six samples of 2 log10(3x).
-- [Log Fit Coef](Mathematics/math.fitting.logarithm_fit_coefficients.worked/logarithm_fit_coefficients.frog) — Recover amplitude 2 and scale 3 from six samples of 2 log10(3x).
-- [Gen. Linear Fit](Mathematics/math.fitting.general_linear_fit.worked/general_linear_fit.frog) — Fit intercept and slope using the two columns of the design matrix for y = 1 + 2x. The coefficient vector is [1,2].
-- [B-Spline Fit](Mathematics/math.fitting.b_spline_fit.worked/b_spline_fit.frog) — Fit the line y = 1 + 2x with four spline control points. The sampled fitted ordinates reproduce the line.
-- [zhemm](Mathematics/math.linear_algebra.blas.zhemm.worked/zhemm.frog) — Multiply a Hermitian diagonal matrix by the identity, using complex storage. The diagonal is unchanged.
-- [zhemv](Mathematics/math.linear_algebra.blas.zhemv.worked/zhemv.frog) — Apply a Hermitian diagonal matrix to [1+i, 2]. The output is [2+2i, 6].
-- [zgerc](Mathematics/math.linear_algebra.blas.zgerc.worked/zgerc.frog) — Conjugate the second vector in a complex rank-one update. For x = y = 1+i the only matrix entry becomes 2.
-- [zgeru](Mathematics/math.linear_algebra.blas.zgeru.worked/zgeru.frog) — Use an unconjugated complex outer product. Its single entry is (1+i) squared, or 2i.
-- [zher](Mathematics/math.linear_algebra.blas.zher.worked/zher.frog) — Perform a Hermitian rank-one update of a one-by-one matrix. The squared magnitude of 1+i is 2.
-- [zher2](Mathematics/math.linear_algebra.blas.zher2.worked/zher2.frog) — Apply both conjugate outer products to a zero matrix. With identical vectors 1+i, their sum is 4.
-- [zher2k](Mathematics/math.linear_algebra.blas.zher2k.worked/zher2k.frog) — Add a complex matrix product to its Hermitian transpose using one-by-one matrices with real entries 2 and 3. The stored result is 12.
-- [Poly From PFE](Mathematics/math.polynomial.from_pfe.worked/from_pfe.frog) — Reconstruct the rational polynomial with simple poles -2 and -1 and residues 1. Its coefficient vectors represent (3+2x)/(2+3x+x²).
-- [drotmg](Mathematics/math.linear_algebra.blas.drotmg.worked/drotmg.frog) — Construct the modified Givens rotation of 3 and 4 with both scale factors equal to 1. The leading component is 6.25 and the flag is 1.
-- [drotm](Mathematics/math.linear_algebra.blas.drotm.worked/drotm.frog) — Use the expanded modified Givens matrix for (3,4) to rotate the vector. The two components become 6.25 and 0.
-- [Sylvester Eqs](Mathematics/math.linear_algebra.sylvester_equations.worked/sylvester_equations.frog) — Solve A X + X B = C for two diagonal matrices A and B. Each result equals one divided by the sum of its row and column eigenvalues.
-- [Lyapunov Eqs](Mathematics/math.linear_algebra.lyapunov_equations.worked/lyapunov_equations.frog) — Solve the continuous Lyapunov equation for the stable diagonal system with rates -1 and -2. The solution diagonal is one half and one quarter.
-- [Test Matrix Type](Mathematics/math.linear_algebra.test_matrix_type.worked/test_matrix_type.frog) — Test whether the diagonal matrix diag(1,0) is positive semidefinite. The result is true despite its zero eigenvalue.
-- [Eigenvalues and Vectors](Mathematics/math.linear_algebra.eigenvalues_vectors.worked/eigenvalues_vectors.frog) — For the one-by-one matrix [3] the unique eigenvalue is 3. Inspect the complex-valued eigenvalue array.
-- [Generalized SVD](Mathematics/math.linear_algebra.generalized_svd.worked/generalized_svd.frog) — Find the generalized singular value of the one-by-one matrix pair A = 3 and B = 4. Their singular-value ratio is 0.75.
-- [zherk](Mathematics/math.linear_algebra.blas.zherk.worked/zherk.frog) — Compute a one-by-one Hermitian rank-k product using the real-valued complex entry 2. The Hermitian product is 4.
-- [Generalized Eigenvalues and Vectors](Mathematics/math.linear_algebra.generalized_eigenvalues_vectors.worked/generalized_eigenvalues_vectors.frog) — Solve A v = lambda B v for one-dimensional A = 6 and B = 2. The generalized eigenvalue is 3.
-- [Back Transform Eigenvectors](Mathematics/math.linear_algebra.back_transform_eigenvectors.worked/back_transform_eigenvectors.frog) — Apply back-transformation to unit eigenvectors with unity scale. With no balancing change the eigenvector matrix stays the identity.
-- [Remove Outlier](Mathematics/math.fitting.remove_outliers.worked/remove_outliers.frog) — Reject the sample 99 outside the supplied y interval [0,5] and retain the other three points with their original abscissas.
-- [Random Number (Range)](Numeric/numeric.random_range.worked/random_range.frog) — Request a random number between 4 and 4. A range with equal bounds has just one possible value, 4.
-- [Override Call Chain](Error/error.override_call_chain.worked/override_call_chain.frog) — Record the location Count samples in the error source while retaining status false and code zero.
-- [Write Current Call Chain](Error/error.write_current_call_chain.worked/write_current_call_chain.frog) — Write the current call chain to a clean Error Cluster with zero frames removed. Observe the resulting clean error.
-- [Create Real Matrix From Eigenvalues](Mathematics/math.linear_algebra.real_matrix_from_eigenvalues.worked/real_matrix_from_eigenvalues.frog) — Construct the real companion matrix for roots 2 and 3. Its characteristic polynomial is t squared minus 5t plus 6. The last row is [-6,5].
-- [Evaluate Interpolating Polynomial](Mathematics/math.interpolation.evaluate_interpolating_polynomial.worked/evaluate_interpolating_polynomial.frog) — Evaluate the interval polynomial 2 + 3x on [0,2]. Coefficients are stored in increasing power. Its values at 0, 1 and 2 are 2, 5 and 8.
-- [Create Interpolating Polynomial](Mathematics/math.interpolation.create_interpolating_polynomial.worked/create_interpolating_polynomial.frog) — Build a one-piece polynomial representation on [0,2] with coefficients [2,3]. Read back the breakpoints and the full coefficient matrix.
-- [Write Call Chain](Error/error.write_call_chain.worked/write_call_chain.frog) — Write the two call sites Main and Read in order. Inspect their encoding in the error source and the unchanged status and code.
-- [Get Type Information](variant/variant.data_type_analysis.get_type_info.worked/get_type_info.frog) — Inspect a double value of 12.5. The type name is f64 and the value has no type definition.
-- [Get Array Information](variant/variant.data_type_analysis.get_array_info.worked/get_array_info.frog) — Inspect a two-row matrix. Read the array rank, independently of the values it contains.
-- [Is Or Contains G Type](variant/variant.data_type_analysis.is_or_contains_g_type.worked/is_or_contains_g_type.frog) — Determine whether an ordinary DBL value contains a G type. Read the Boolean result and the error output.
-- [Get Numeric Information](variant/variant.data_type_analysis.get_numeric_info.worked/get_numeric_info.frog) — Inspect an I32 numeric value. It has no enumeration names and inspection completes successfully.
-- [Date/Time To Timestamp](Timestamp/timestamp.from_date_time.worked/from_date_time.frog) — Construire le 1er janvier 1904, une demi-seconde après minuit UTC. Le calendrier déduit le jour de semaine et le jour de l’année.
-- [Timestamp To Date/Time](Timestamp/timestamp.to_date_time.worked/to_date_time.frog) — Décomposer en UTC le 31 décembre 2001 à minuit et une demi-seconde. La date est un lundi, le 365e jour de l’année.
-- [Format Into String](Numeric/numeric.conversion.format_into_string.worked/format_into_string.frog) — Formater le DBL 12,5 avec la conversion unaire de la palette numérique. Vérifier le point décimal et les six chiffres après le point dans la chaîne 12.500000.
-- [Build Matrix](array/array.matrix.build.worked/build.frog) — Former une matrice de trois lignes et deux colonnes. Le premier vecteur remplit la colonne gauche, le second la droite. Lire successivement les lignes [2,1], [4,3] et [6,5].
-- [Is Error Cluster — examine the type of a Variant](variant/variant.is-error-cluster.typed-inputs/main.frog) — Box I32 17 and a Cluster with status, code and source fields. Is Error Cluster reports false for the number and true for the error record.
-- [Heat 1D — solve and render a constant temperature field](Mathematics/math.pde.heat1d.constant-field/main.frog) — Sample x and t from 0 to 1 at three points each. With zero source and temperature 2 at both boundaries and at t=0, the solver and renderer both return a 3 by 3 Array filled with 2.
-- [CSV — write and read a spreadsheet](File/file.csv.write-read/spreadsheet.frog) — Choose an absolute base filename in a writable folder (for example, readings.csv), then run in Simulation. Create Incrementing reserves a new file. Write two rows separated by semicolons, read the four numbers back, then delete the file that this example created. An existing file with the chosen name is preserved.
-- [Write, read and remove a named attribute](variant/variant.attribute-lifecycle/attributes.frog) — Attach a DBL gain of 2.5 to a Variant containing 12. Read gain, remove it, then look it up again with a default of -1. The second lookup reports that the name is missing.
-- [Recover a typed value from flattened Variant bytes](variant/variant.binary-roundtrip/binary-roundtrip.frog) — Box the I32 value 42. Carry its type descriptor alongside the bytes through the decoder. An I32 specimen of zero selects the output type and the recovered value is 42.
-- [Édition uniquement — Appeler une fonction Python](Connectivity/connectivity.python.node.editable/node.frog) — Relier la session Python du premier appel au nœud, puis au dernier appel. Le paramètre vaut 21. Le module d’exercice attendu définit double_value(x) avec return 2*x.
-- [Édition uniquement — Récupérer une version](Connectivity/connectivity.source_control.get_latest_version.editable/get_latest_version.frog) — Suivre la référence du projet et le fil d’erreur depuis l’ouverture jusqu’à la fermeture. Le diagramme montre le contrat de l’opération sans lancer de client de gestion de sources.
-- [Édition uniquement — Remettre un fichier](Connectivity/connectivity.source_control.check_in.editable/check_in.frog) — Suivre la référence du projet et le fil d’erreur depuis l’ouverture jusqu’à la fermeture. Le diagramme montre le contrat de l’opération sans lancer de client de gestion de sources.
-- [Édition uniquement — Réserver un fichier](Connectivity/connectivity.source_control.check_out.editable/check_out.frog) — Suivre la référence du projet et le fil d’erreur depuis l’ouverture jusqu’à la fermeture. Le diagramme montre le contrat de l’opération sans lancer de client de gestion de sources.
-- [Édition uniquement — Ajouter un fichier au projet](Connectivity/connectivity.source_control.add.editable/add.frog) — Suivre la référence du projet et le fil d’erreur depuis l’ouverture jusqu’à la fermeture. Le diagramme montre le contrat de l’opération sans lancer de client de gestion de sources.
-- [Édition uniquement — Retirer un fichier du projet](Connectivity/connectivity.source_control.remove.editable/remove.frog) — Suivre la référence du projet et le fil d’erreur depuis l’ouverture jusqu’à la fermeture. Le diagramme montre le contrat de l’opération sans lancer de client de gestion de sources.
-- [Édition uniquement — Consulter le statut](Connectivity/connectivity.source_control.file_status.editable/file_status.frog) — Suivre la référence du projet et le fil d’erreur depuis l’ouverture jusqu’à la fermeture. Le diagramme montre le contrat de l’opération sans lancer de client de gestion de sources.
-- [Édition uniquement — Annuler une réservation](Connectivity/connectivity.source_control.undo_check_out.editable/undo_check_out.frog) — Suivre la référence du projet et le fil d’erreur depuis l’ouverture jusqu’à la fermeture. Le diagramme montre le contrat de l’opération sans lancer de client de gestion de sources.
-- [Édition uniquement — Lire les propriétés du fichier](Connectivity/connectivity.source_control.file_properties.editable/file_properties.frog) — Suivre la référence du projet et le fil d’erreur depuis l’ouverture jusqu’à la fermeture. Le diagramme montre le contrat de l’opération sans lancer de client de gestion de sources.
-- [Édition uniquement — Consulter l’historique](Connectivity/connectivity.source_control.file_history.editable/file_history.frog) — Suivre la référence du projet et le fil d’erreur depuis l’ouverture jusqu’à la fermeture. Le diagramme montre le contrat de l’opération sans lancer de client de gestion de sources.
-- [Édition uniquement — Comparer deux versions du fichier](Connectivity/connectivity.source_control.compare_files.editable/compare_files.frog) — Suivre la référence du projet et le fil d’erreur depuis l’ouverture jusqu’à la fermeture. Le diagramme montre le contrat de l’opération sans lancer de client de gestion de sources.
-- [Édition uniquement — Comparer deux versions du diagramme](Connectivity/connectivity.source_control.compare_vis.editable/compare_vis.frog) — Suivre la référence du projet et le fil d’erreur depuis l’ouverture jusqu’à la fermeture. Le diagramme montre le contrat de l’opération sans lancer de client de gestion de sources.
-- [Édition uniquement — Examiner la référence de projet](Connectivity/connectivity.source_control.not_a_reference.editable/not_a_reference.frog) — Suivre la référence du projet et le fil d’erreur depuis l’ouverture jusqu’à la fermeture. Le diagramme montre le contrat de l’opération sans lancer de client de gestion de sources.
-- [Édition uniquement — Inspecter une clé](Connectivity/connectivity.registry.query_key_info.editable/query_key_info.frog) — Suivre la référence de clé depuis son obtention jusqu’à Close Key. Le chemin et les noms sont des valeurs pédagogiques. Ce montage est destiné à l’édition.
-- [Édition uniquement — Énumérer les sous-clés](Connectivity/connectivity.registry.enum_keys.editable/enum_keys.frog) — Suivre la référence de clé depuis son obtention jusqu’à Close Key. Le chemin et les noms sont des valeurs pédagogiques. Ce montage est destiné à l’édition.
-- [Édition uniquement — Énumérer les valeurs](Connectivity/connectivity.registry.enum_values_simple.editable/enum_values_simple.frog) — Suivre la référence de clé depuis son obtention jusqu’à Close Key. Le chemin et les noms sont des valeurs pédagogiques. Ce montage est destiné à l’édition.
-- [Édition uniquement — Lire une valeur](Connectivity/connectivity.registry.read_value_simple.editable/read_value_simple.frog) — Suivre la référence de clé depuis son obtention jusqu’à Close Key. Le chemin et les noms sont des valeurs pédagogiques. Ce montage est destiné à l’édition.
-- [Édition uniquement — Écrire une valeur](Connectivity/connectivity.registry.write_value_simple.editable/write_value_simple.frog) — Suivre la référence de clé depuis son obtention jusqu’à Close Key. Le chemin et les noms sont des valeurs pédagogiques. Ce montage est destiné à l’édition.
-- [Édition uniquement — Supprimer une valeur de test](Connectivity/connectivity.registry.delete_value.editable/delete_value.frog) — Suivre la référence de clé depuis son obtention jusqu’à Close Key. Le chemin et les noms sont des valeurs pédagogiques. Ce montage est destiné à l’édition.
-- [Édition uniquement — Supprimer une sous-clé de test](Connectivity/connectivity.registry.delete_key.editable/delete_key.frog) — Suivre la référence de clé depuis son obtention jusqu’à Close Key. Le chemin et les noms sont des valeurs pédagogiques. Ce montage est destiné à l’édition.
-- [Édition uniquement — Acquérir les données d’une manette](Connectivity/connectivity.input_device.acquire_input_data.editable/acquire_input_data.frog) — Choisir l’index 0. Suivre la référence de manette depuis l’initialisation vers l’acquisition puis la fermeture. Examiner les sorties d’axes, de boutons et de direction.
-- [Édition uniquement — Identifier le clavier](Connectivity/connectivity.input_device.initialize_keyboard.editable/initialize_keyboard.frog) — Compter les périphériques du type choisi dans l’inventaire, puis examiner la référence device_id de l’initialisation.
-- [Édition uniquement — Identifier la souris](Connectivity/connectivity.input_device.initialize_mouse.editable/initialize_mouse.frog) — Compter les périphériques du type choisi dans l’inventaire, puis examiner la référence device_id de l’initialisation.
-- [Lire la position et la taille d’un fichier](File/file.readonly.inspection/inspection.frog) — En Simulation, saisir le chemin absolu d’un fichier non vide, par exemple le Readme.md de cet exemple. Ouvrir en lecture seule, avancer d’un octet et lire la position. Après fermeture, vérifier la taille et le type du fichier.
-- [Réduire un fichier réservé de quatre à deux octets](File/file.reserve.write.truncate/tronquer.frog) — En Simulation, saisir un nom de fichier de base dans un dossier accessible en écriture. Réserver un nouveau fichier, y écrire FROG, vider le tampon, puis ramener sa taille à deux octets. Le texte relu est FR. Seul le fichier réservé par le montage est supprimé.
-- [Vérifier l’intervalle d’un tirage aléatoire](Numeric/numeric.random_zero_one.interval/tirage.frog) — Lire un tirage DBL. Sa valeur est supérieure ou égale à zéro et strictement inférieure à un. Les deux comparaisons utilisent le même tirage.
-- [Édition uniquement — Horodater deux relevés](array/array.other_constants.timestamp.worked/horodater-deux-releves.frog) — Examiner les instants 0 et 1,5 seconde.
-- [Édition uniquement — Conserver une acquisition dans un tableau](array/array.other_constants.waveform.worked/conserver-une-acquisition-dans-un-tableau.frog) — Déplier la première acquisition pour lire les trois échantillons espacés de 0,25 s.
-- [Mesures en face avant](array/array.terminal.worked/mesures-en-face-avant.frog) — La commande contient les mesures 12, 14 et 18. Son terminal alimente Array Size. Ajouter une quatrième mesure en face avant fait passer le compte de 3 à 4.
-- [Acquisition active en face avant](Boolean/boolean.terminal.worked/acquisition-active-en-face-avant.frog) — Modifier la commande et suivre son terminal sur le diagramme.
-- [Tension en face avant](Numeric/numeric.numeric_terminal.worked/tension-en-face-avant.frog) — Modifier la commande et suivre son terminal sur le diagramme.
-- [Essais en face avant](Numeric/numeric.int_terminal.worked/essais-en-face-avant.frog) — Modifier la commande et suivre son terminal sur le diagramme.
-- [Mode en face avant](Numeric/numeric.ring_terminal.worked/mode-en-face-avant.frog) — Modifier la commande et suivre son terminal sur le diagramme.
-- [Fichier de mesure en face avant](path/path.terminal.worked/fichier-de-mesure-en-face-avant.frog) — Modifier la commande et suivre son terminal sur le diagramme.
-- [error in en face avant](Error/error.terminal.worked/error-in-en-face-avant.frog) — Modifier la commande et suivre son terminal sur le diagramme.
-- [Édition uniquement — Mesure typée en face avant](variant/variant.terminal.worked/mesure-typee-en-face-avant.frog) — Modifier la commande et suivre son terminal sur le diagramme.
-- [Compter 42 pièces](Numeric/numeric.int_constant.worked/compter-42-pieces.frog) — Suivre la valeur sélectionnée jusqu’à l’indicateur.
-- [Lire la valeur RVB d’une couleur](Numeric/numeric.color_box_constant.worked/lire-la-valeur-rvb-d-une-couleur.frog) — Suivre la valeur sélectionnée jusqu’à l’indicateur.
-- [Choisir un calibre](Numeric/numeric.ring_constant.worked/choisir-un-calibre.frog) — Suivre la valeur sélectionnée jusqu’à l’indicateur.
-- [Associer une image à un mode](Numeric/numeric.picture_ring.worked/associer-une-image-a-un-mode.frog) — Suivre la valeur sélectionnée jusqu’à l’indicateur.
-- [Tester le signe de l’infini positif](Numeric/numeric.other_constants.positive_infinity.worked/tester-le-signe-de-l-infini-positif.frog) — Comparer la constante DBL à zéro et lire le booléen.
-- [Tester le signe de l’infini négatif](Numeric/numeric.other_constants.negative_infinity.worked/tester-le-signe-de-l-infini-negatif.frog) — Comparer la constante DBL à zéro et lire le booléen.
-- [Édition uniquement — Convertir une mesure en virgule fixe complexe](Numeric/numeric.conversion.to_cfx.worked/convertir-une-mesure-en-virgule-fixe-complexe.frog) — Suivre la conversion de la mesure vers une représentation fixe, puis vers un affichage DBL.
-- [Édition uniquement — Convertir une mesure en virgule fixe](Numeric/numeric.conversion.to_fxp.worked/convertir-une-mesure-en-virgule-fixe.frog) — Suivre la conversion de la mesure vers une représentation fixe, puis vers un affichage DBL.
-- [Décoder une mesure dans une trame](Numeric/numeric.data_manipulation.unflatten_from_byte_array.worked/decoder-la-trame.frog) — Les huit premiers octets codent le DBL 12,5 en ordre réseau. Le dernier octet, 165, appartient au prochain champ.
-- [Édition uniquement — Assembler des mesures en enregistrements](cluster/cluster.build_array.worked/assembler-des-mesures-en-enregistrements.frog) — Suivre les deux entrées puis la sortie tableau jusqu’au compteur d’enregistrements.
-- [Édition uniquement — Extraire les mesures par indice](cluster/cluster.index_build_array.worked/extraire-les-mesures-par-indice.frog) — Suivre les deux entrées puis la sortie tableau jusqu’au compteur d’enregistrements.
-- [Parcourir les deux entrées d’une Map](collection/collection.map.to_array.worked/parcourir-les-deux-entrees-d-une-map.frog) — Lire le nombre d’éléments après le passage dans la structure.
-- [Recueillir les trois éléments d’un Set](collection/collection.set.to_array.worked/recueillir-les-trois-elements-d-un-set.frog) — Lire le nombre d’éléments après le passage dans la structure.
-- [Accéder à la mesure B en place](collection/collection.map.in_place_access.worked/acceder-a-la-mesure-b-en-place.frog) — Lire le nombre d’éléments après le passage dans la structure.
-- [Retrouver deux erreurs regroupées](Error/error.demultiplex.worked/retrouver-deux-erreurs-regroupees.frog) — Les voies Mesure et Lecture portent les codes 17 et 23. Regrouper les deux erreurs puis compter les entrées retrouvées.
-- [Regrouper deux voies d’erreur](Error/error.multiplex.worked/regrouper-deux-voies-d-erreur.frog) — La première voie est saine, la seconde signale le code 17. Examiner la sortie du multiplexeur.
-- [Édition uniquement — Fermer une référence de document](ApplicationControl/application_control.close_reference.worked/fermer-une-reference-de-document.frog) — La référence du diagramme entre dans la fermeture. Suivre le fil d’erreur.
-- [Édition uniquement — Préparer une commande locale](Connectivity/connectivity.system_exec.worked/preparer-une-commande-locale.frog) — Suivre la commande echo FROG depuis la constante jusqu’au nœud. Repérer les trois sorties qui recevraient le texte, le code retour et l’erreur.
-- [Copier une mesure](File/file.copy.worked/copier-une-mesure.frog) — Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic.
-- [Déplacer une copie de travail](File/file.move.worked/deplacer-une-copie-de-travail.frog) — Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic.
-- [Créer un dossier de relevés](File/file.create_folder.worked/creer-un-dossier-de-releves.frog) — Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic.
-- [Lister les relevés TSV](File/file.list_folder.worked/lister-les-releves-tsv.frog) — Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic. Dans un dossier contenant uniquement a.tsv, on trouve un relevé.
-- [Compter les relevés dans une arborescence](File/file.recursive_list.worked/compter-les-releves-dans-une-arborescence.frog) — Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic. Dans un dossier contenant uniquement a.tsv, on trouve un relevé.
-- [Lire le XML d’un relevé](File/file.read_xml.worked/lire-le-xml-d-un-releve.frog) — Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic. Choisir un fichier LVData contenant un relevé DBL.
-- [Écrire un relevé XML](File/file.write_xml.worked/ecrire-un-releve-xml.frog) — Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic. Choisir un nouveau nom de fichier .xml.
-- [Examiner les permissions d’un fichier](File/file.get_permissions.worked/examiner-les-permissions-d-un-fichier.frog) — Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic.
-- [Rendre une copie accessible en écriture](File/file.set_permissions.worked/rendre-une-copie-accessible-en-ecriture.frog) — Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic. Sous Windows, le bit 128 autorise l’écriture sur cette copie.
-- [Lire les métadonnées de type et de créateur](File/file.get_type_creator.worked/lire-les-metadonnees-de-type-et-de-createur.frog) — Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic. Avec un fichier .log, le profil Windows renvoie LVDL et LBVW.
-- [Édition uniquement — Associer un type et un créateur à une copie](File/file.set_type_creator.worked/associer-un-type-et-un-createur-a-une-copie.frog) — Le chemin relatif releves/acquisition.tsv est fictif. Modifier ce chemin sur la face avant et suivre son fil jusqu’à la fonction.
-- [Édition uniquement — Localiser le relevé dans son dossier](File/file.show_in_file_system.worked/localiser-le-releve-dans-son-dossier.frog) — Le chemin relatif releves/acquisition.tsv est fictif. Modifier ce chemin sur la face avant et suivre son fil jusqu’à la fonction.
-- [Examiner la capacité du volume d’un relevé](File/file.volume_info.worked/examiner-la-capacite-du-volume-d-un-releve.frog) — Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic.
-- [Lire trois octets dans un tampon](File/file.binary_read_preallocated.worked/lire-trois-octets-dans-un-tampon.frog) — Choisir une copie de travail. Ouvrir en lecture seule, suivre la référence jusqu’à la fermeture et examiner le diagnostic. Le fichier de démonstration contient les trois caractères ASCII 123.
-- [Fixer le partage d’un fichier ouvert](File/file.deny_access.worked/fixer-le-partage-d-un-fichier-ouvert.frog) — Choisir une copie de travail. Ouvrir en lecture seule, suivre la référence jusqu’à la fermeture et examiner le diagnostic.
-- [Sérialiser puis relire une tension en XML](File/file.flatten_to_xml.worked/serialiser-puis-relire-une-tension-en-xml.frog) — Observer le XML produit puis relire la tension avec un témoin DBL. La valeur relue doit être 12,5.
-- [Édition uniquement — Chercher un minimum par la méthode de Brent](Mathematics/math.optimization.brent.worked/chercher-un-minimum-par-la-methode-de-brent.frog) — Pour vérifier le problème à la main, annuler chaque carré de la formule. Lire la position et le coût sur deux indicateurs distincts.
-- [Édition uniquement — Chercher un minimum par la section dorée](Mathematics/math.optimization.golden.worked/chercher-un-minimum-par-la-section-doree.frog) — Pour vérifier le problème à la main, annuler chaque carré de la formule. Lire la position et le coût sur deux indicateurs distincts.
-- [Localiser le creux d’une parabole](Mathematics/math.optimization.minima_1d.worked/localiser-le-creux-d-une-parabole.frog) — Pour vérifier le problème à la main, annuler chaque carré de la formule. Lire la position et le coût sur deux indicateurs distincts.
-- [Localiser le minimum d’un paraboloïde](Mathematics/math.optimization.minima_nd.worked/localiser-le-minimum-d-un-paraboloide.frog) — Pour vérifier le problème à la main, annuler chaque carré de la formule. Lire la position et le coût sur deux indicateurs distincts.
-- [Édition uniquement — Borner un problème d’optimisation entre 0 et 4](Mathematics/math.optimization.constrained.worked/borner-un-probleme-d-optimisation-entre-0-et-4.frog) — Examiner les bornes et le point de départ. Relier une référence de fonction compatible pour fournir l’objectif.
-- [Édition uniquement — Initialiser une recherche globale avec deux points](Mathematics/math.optimization.global.worked/initialiser-une-recherche-globale-avec-deux-points.frog) — Examiner les bornes et le point de départ. Relier une référence de fonction compatible pour fournir l’objectif.
-- [Minimiser un coût quadratique par points intérieurs](Mathematics/math.optimization.qp.ip.worked/minimiser-un-cout-quadratique-par-points-interieurs.frog) — Examiner les bornes et le point de départ. Le terme quadratique et le terme linéaire décrivent x² − 4x.
-- [Édition uniquement — Ajuster trois mesures · avec bornes](Mathematics/math.fitting.constrained_nonlinear_curve_fit.worked/ajuster-trois-mesures-avec-bornes.frog) — Les couples (0,1), (1,3) et (2,5) suivent le modèle a + bx. Le terminal de référence attend un modèle appelable compatible.
-- [Édition uniquement — Ajuster trois mesures · paramètres](Mathematics/math.fitting.nonlinear_curve_fit.worked/ajuster-trois-mesures-parametres.frog) — Les couples (0,1), (1,3) et (2,5) suivent le modèle a + bx. Le terminal de référence attend un modèle appelable compatible.
-- [Édition uniquement — Ajuster trois mesures · intervalles](Mathematics/math.fitting.nonlinear_curve_fit_intervals.worked/ajuster-trois-mesures-intervalles.frog) — Les couples (0,1), (1,3) et (2,5) suivent le modèle a + bx. Le terminal de référence attend un modèle appelable compatible.
-- [Trouver l’expression d’une décroissance exponentielle](Mathematics/math.ode.linear_nth_symbolic.worked/trouver-l-expression-d-une-decroissance-exponentielle.frog) — Examiner la solution symbolique de la décroissance de valeur initiale 1.
-- [Résoudre deux décroissances symboliquement](Mathematics/math.ode.linear_system_symbolic.worked/resoudre-deux-decroissances-symboliquement.frog) — Les deux états décroissent indépendamment aux taux 1 et 2.
-- [Échantillonner une décroissance avec Runge–Kutta](Mathematics/math.ode.solve.worked/echantillonner-une-decroissance-avec-rungekutta.frog) — Discrétiser la décroissance de x sur une seconde. Sa solution analytique est exp(−t).
-- [Résoudre une équation implicite avec Radau](Mathematics/math.dae.radau_iia5.worked/resoudre-une-equation-implicite-avec-radau.frog) — Relier le résidu dx + x, la condition x(0) = 1 et la dérivée initiale −1.
-- [Édition uniquement — Étudier une rampe échantillonnée](Mathematics/math.calculus.time_domain_math.worked/etudier-une-rampe-echantillonnee.frog) — Quatre échantillons d’une rampe, espacés de 0,25 s, permettent d’examiner le signal en entrée et en sortie.
-- [Calculer le potentiel sur une plaque carrée](Mathematics/math.pde.define_equation.helmholtz2d.numeric.worked/potentiel-plaque-carree.frog) — La grille a trois points par axe. Le potentiel imposé vaut 0 à gauche et 2 à droite. Sur les deux autres bords, il passe par 1 au milieu. En l’absence de source, chaque ligne de la solution contient 0, 1 et 2.
-- [Évaluer une fonction de Hankel cylindrique](Mathematics/math.special.hankel_cyl.worked/evaluer-une-fonction-de-hankel-cylindrique.frog) — À l’argument 2 et à l’ordre zéro, lire sur l’indicateur complexe les composantes réelle et imaginaire.
-- [Évaluer une fonction de Hankel sphérique](Mathematics/math.special.hankel_sph.worked/evaluer-une-fonction-de-hankel-spherique.frog) — À l’argument 2 et à l’ordre zéro, lire sur l’indicateur complexe les composantes réelle et imaginaire.
-- [Lire les composantes de Kelvin ber et bei](Mathematics/math.special.kelvin_be.worked/lire-les-composantes-de-kelvin-ber-et-bei.frog) — À l’argument 2 et à l’ordre zéro, lire sur l’indicateur complexe les composantes réelle et imaginaire.
-- [Lire les composantes de Kelvin ker et kei](Mathematics/math.special.kelvin_ke.worked/lire-les-composantes-de-kelvin-ker-et-kei.frog) — À l’argument 2 et à l’ordre zéro, lire sur l’indicateur complexe les composantes réelle et imaginaire.
-- [Compter quatre tirages · continu](Mathematics/math.statistics.probability.continuous_random.worked/compter-quatre-tirages-continu.frog) — Fixer la graine et vérifier la longueur du tableau obtenu.
-- [Compter quatre tirages · discret](Mathematics/math.statistics.probability.discrete_random.worked/compter-quatre-tirages-discret.frog) — Fixer la graine et vérifier la longueur du tableau obtenu.
-- [Édition uniquement — Situer le composant actif](path/path.get_component_directory.worked/situer-le-composant-actif.frog) — Repérer la sortie Chemin du composant. Un document autonome ne fournit pas la liaison avec un composant propriétaire.
-- [Trouver un dossier système](path/path.get_system_directory.worked/trouver-un-dossier-systeme.frog) — Tester si le chemin renvoyé est renseigné. Son emplacement dépend du poste.
-- [Demander un chemin temporaire pour un relevé](path/path.generate_temporary_file.worked/demander-un-chemin-temporaire-pour-un-releve.frog) — Demander un nom temporaire pour un relevé TSV et vérifier que le chemin est renseigné. Le fichier reste à créer.
-- [Édition uniquement — Reconnaître une référence invalide](path/path.not_a_refnum_constant.worked/reconnaitre-une-reference-invalide.frog) — Relier la constante de référence invalide au prédicat de validité.
-- [Édition uniquement — Examiner la pile des appels](Structures/structures.call_chain.worked/examiner-la-pile-des-appels.frog) — Compter les documents présents dans la pile lorsque le programme est lancé.
-- [Examiner la remise à zéro du chronomètre](Structures/structures.elapsed_time.worked/examiner-la-remise-a-zero-du-chronometre.frog) — Réinitialiser le chronomètre avec une cible de dix secondes. Le seuil ne doit pas être atteint à l’initialisation.
-- [Mémoriser la dernière mesure](Structures/structures.feedback_node.worked/memoriser-la-derniere-mesure.frog) — Au premier passage, distinguer la valeur initiale 3 et la nouvelle mesure 12.
-- [Édition uniquement — Lire le compteur de millisecondes](Structures/structures.tick_count.worked/lire-le-compteur-de-millisecondes.frog) — Le compteur U32 dépend de la session. Suivre sa valeur jusqu’à l’indicateur.
-- [Édition uniquement — Câbler une attente de 10 ms](Structures/structures.wait.worked/cabler-une-attente-de-10-ms.frog) — Le délai est fourni en millisecondes au terminal de temporisation.
-- [Édition uniquement — Attendre le prochain multiple de 10 ms](Structures/structures.wait_until_next.worked/attendre-le-prochain-multiple-de-10-ms.frog) — Le délai est fourni en millisecondes au terminal de temporisation.
-- [Édition uniquement — Vérifier une référence de rendez-vous](Synchronization/synchronization.rendezvous.not_a_rendezvous.worked/reference-de-rendez-vous.frog) — Créer un rendez-vous pour deux participants. Suivre la référence jusqu’au prédicat.
-- [Édition uniquement — Vérifier une référence de sémaphore](Synchronization/synchronization.semaphore.not_a_semaphore.worked/reference-de-semaphore.frog) — Obtenir un sémaphore de capacité deux. Suivre la référence jusqu’au prédicat.
-- [Édition uniquement — Lire l’horloge de la session](Timestamp/timestamp.get_current_time.worked/lire-l-horloge-de-la-session.frog) — Afficher l’horodatage retourné par le système. La valeur exacte dépend de l’instant de lecture.
-- [Édition uniquement — Formater une date et son heure](Timestamp/timestamp.get_date_time_string.worked/formater-une-date-et-son-heure.frog) — Convertir un instant fixe en deux textes selon les réglages régionaux du poste.
-- [Édition uniquement — Examiner le type d’un Variant vide](variant/variant.constant.worked/examiner-le-type-d-un-variant-vide.frog) — Relier le Variant à l’inspection de type et suivre le nom déclaré.
-- [Retirer la liaison de type d’une mesure](variant/variant.data_type_analysis.disconnect_g_types.worked/mesure-sans-liaison.frog) — Examiner la donnée typée et son diagnostic.
-- [Chercher les types contenus dans une mesure](variant/variant.data_type_analysis.find_contained_data_types.worked/types-contenus.frog) — Examiner la donnée typée et son diagnostic.
-- [Examiner les champs du cluster de mesures](variant/variant.data_type_analysis.get_cluster_info.worked/champs-du-cluster.frog) — Examiner la donnée typée et son diagnostic.
-- [Présenter un DBL à l’inspection de virgule fixe](variant/variant.data_type_analysis.get_fixed_point_info.worked/examen-virgule-fixe.frog) — Examiner la donnée typée et son diagnostic.
-- [Présenter un DBL à l’inspection de référence matérielle](variant/variant.data_type_analysis.get_hardware_reference_info.worked/reference-materielle.frog) — Examiner la donnée typée et son diagnostic.
-- [Distinguer un DBL d’une référence](variant/variant.data_type_analysis.get_refnum_info.worked/distinguer-un-dbl-d-une-reference.frog) — Examiner la donnée typée et son diagnostic.
-- [Reconnaître une référence matérielle personnalisée incompatible](variant/variant.data_type_analysis.get_user_defined_hardware_reference_info.worked/materiel-type.frog) — Examiner la donnée typée et son diagnostic.
-- [Reconnaître une référence personnalisée incompatible](variant/variant.data_type_analysis.get_user_defined_refnum_info.worked/reference-typee.frog) — Examiner la donnée typée et son diagnostic.
-- [Examiner le type des échantillons d’une acquisition](variant/variant.data_type_analysis.get_waveform_info.worked/type-des-echantillons.frog) — Examiner la donnée typée et son diagnostic.
+- [Read a control by reference](ApplicationControl/application_control.read_value/main.frog) · [Instructions](ApplicationControl/application_control.read_value/Readme.md)
+- [Write a value without raising an event](ApplicationControl/application_control.silent_write/main.frog) · [Instructions](ApplicationControl/application_control.silent_write/Readme.md)
+- [Restore a control default](ApplicationControl/application_control.reinitialize/main.frog) · [Instructions](ApplicationControl/application_control.reinitialize/Readme.md)
+- [Edit only — Close a document reference](ApplicationControl/application_control.close_reference.worked/fermer-une-reference-de-document.frog) · [Instructions](ApplicationControl/application_control.close_reference.worked/Readme.md)
+- [Narrow a control reference](ApplicationControl/application_control.to_more_specific_class.worked/narrow-control-reference.frog) · [Instructions](ApplicationControl/application_control.to_more_specific_class.worked/Readme.md)
+
+## Array (54)
+
+- [Rotate 1D Array — right](array/array.rotate.right/main.frog) · [Instructions](array/array.rotate.right/Readme.md)
+- [Rotate 1D Array — left](array/array.rotate.left/main.frog) · [Instructions](array/array.rotate.left/Readme.md)
+- [Rotate 1D Array — full-cycle](array/array.rotate.full-cycle/main.frog) · [Instructions](array/array.rotate.full-cycle/Readme.md)
+- [Reverse exact I64 elements](array/array.reverse.exact-i64/main.frog) · [Instructions](array/array.reverse.exact-i64/Readme.md)
+- [Split 1D Array — middle](array/array.split.middle/main.frog) · [Instructions](array/array.split.middle/Readme.md)
+- [Split 1D Array — negative](array/array.split.negative/main.frog) · [Instructions](array/array.split.negative/Readme.md)
+- [Split 1D Array — past-end](array/array.split.past-end/main.frog) · [Instructions](array/array.split.past-end/Readme.md)
+- [Transpose a 2 × 3 Array](array/array.transpose.rectangular/main.frog) · [Instructions](array/array.transpose.rectangular/Readme.md)
+- [Read both Array dimensions](array/array.size.rank2/main.frog) · [Instructions](array/array.size.rank2/Readme.md)
+- [Reverse String elements without altering bytes](array/array.reverse.strings-nul/main.frog) · [Instructions](array/array.reverse.strings-nul/Readme.md)
+- [Transpose an empty rectangular shape](array/array.transpose.empty-shape/main.frog) · [Instructions](array/array.transpose.empty-shape/Readme.md)
+- [String bytes retain UTF-8 and NUL](array/array.bytes.utf8-nul/main.frog) · [Instructions](array/array.bytes.utf8-nul/Readme.md)
+- [Convert bytes including NUL to String](array/array.bytes.to-string/main.frog) · [Instructions](array/array.bytes.to-string/Readme.md)
+- [Array To Cluster pads missing elements](array/array.to-cluster.padding/main.frog) · [Instructions](array/array.to-cluster.padding/Readme.md)
+- [Array To Cluster ignores excess elements](array/array.to-cluster.excess/main.frog) · [Instructions](array/array.to-cluster.excess/Readme.md)
+- [Cluster To Array preserves homogeneous I64 — alternate palette entry](array/array.cluster-to-array.alias/main.frog) · [Instructions](array/array.cluster-to-array.alias/Readme.md)
+- [Array To Spreadsheet String — Array](array/array.conversion.array_to_spreadsheet_string.worked/array_to_spreadsheet_string.frog) · [Instructions](array/array.conversion.array_to_spreadsheet_string.worked/Readme.md)
+- [Delete From Array](array/array.delete.worked/delete.frog) · [Instructions](array/array.delete.worked/Readme.md)
+- [Index Array](array/array.index.worked/index.frog) · [Instructions](array/array.index.worked/Readme.md)
+- [Initialize Array](array/array.initialize.worked/initialize.frog) · [Instructions](array/array.initialize.worked/Readme.md)
+- [Insert Into Array](array/array.insert.worked/insert.frog) · [Instructions](array/array.insert.worked/Readme.md)
+- [Interpolate 1D Array](array/array.interpolate_1d.worked/interpolate_1d.frog) · [Instructions](array/array.interpolate_1d.worked/Readme.md)
+- [Matrix Size](array/array.matrix.size.worked/size.frog) · [Instructions](array/array.matrix.size.worked/Readme.md)
+- [Transpose Matrix](array/array.matrix.transpose.worked/transpose.frog) · [Instructions](array/array.matrix.transpose.worked/Readme.md)
+- [Array Max & Min](array/array.max_min.worked/max_min.frog) · [Instructions](array/array.max_min.worked/Readme.md)
+- [Boolean Array Constant](array/array.other_constants.boolean.worked/boolean.frog) · [Instructions](array/array.other_constants.boolean.worked/Readme.md)
+- [Cluster Array Constant](array/array.other_constants.cluster.worked/cluster.frog) · [Instructions](array/array.other_constants.cluster.worked/Readme.md)
+- [DBL Array Constant](array/array.other_constants.double_precision.worked/double_precision.frog) · [Instructions](array/array.other_constants.double_precision.worked/Readme.md)
+- [Error Array Constant](array/array.other_constants.error.worked/error.frog) · [Instructions](array/array.other_constants.error.worked/Readme.md)
+- [Integer Array Constant](array/array.other_constants.integer.worked/integer.frog) · [Instructions](array/array.other_constants.integer.worked/Readme.md)
+- [Path Array Constant](array/array.other_constants.path.worked/path.frog) · [Instructions](array/array.other_constants.path.worked/Readme.md)
+- [String Array Constant](array/array.other_constants.string.worked/string.frog) · [Instructions](array/array.other_constants.string.worked/Readme.md)
+- [Replace Array Subset](array/array.replace_subset.worked/replace_subset.frog) · [Instructions](array/array.replace_subset.worked/Readme.md)
+- [Search 1D Array](array/array.search_1d.worked/search_1d.frog) · [Instructions](array/array.search_1d.worked/Readme.md)
+- [Sort 1D Array](array/array.sort_1d.worked/sort_1d.frog) · [Instructions](array/array.sort_1d.worked/Readme.md)
+- [Array Subset](array/array.subset.worked/subset.frog) · [Instructions](array/array.subset.worked/Readme.md)
+- [Threshold 1D Array](array/array.threshold_1d.worked/threshold_1d.frog) · [Instructions](array/array.threshold_1d.worked/Readme.md)
+- [Boolean Array To Number — Array](array/array.conversion.boolean_array_to_number.worked/boolean_array_to_number.frog) · [Instructions](array/array.conversion.boolean_array_to_number.worked/Readme.md)
+- [Number To Boolean Array — Array](array/array.conversion.number_to_boolean_array.worked/number_to_boolean_array.frog) · [Instructions](array/array.conversion.number_to_boolean_array.worked/Readme.md)
+- [Reshape Array](array/array.reshape.worked/reshape.frog) · [Instructions](array/array.reshape.worked/Readme.md)
+- [Get Matrix Diagonal](array/array.matrix.get_diagonal.worked/get_diagonal.frog) · [Instructions](array/array.matrix.get_diagonal.worked/Readme.md)
+- [Set Matrix Diagonal](array/array.matrix.set_diagonal.worked/set_diagonal.frog) · [Instructions](array/array.matrix.set_diagonal.worked/Readme.md)
+- [Get Matrix Elements](array/array.matrix.get_elements.worked/get_elements.frog) · [Instructions](array/array.matrix.get_elements.worked/Readme.md)
+- [Set Matrix Elements](array/array.matrix.set_elements.worked/set_elements.frog) · [Instructions](array/array.matrix.set_elements.worked/Readme.md)
+- [Get Matrix Subset](array/array.matrix.get_subset.worked/get_subset.frog) · [Instructions](array/array.matrix.get_subset.worked/Readme.md)
+- [Reshape Matrix](array/array.matrix.reshape.worked/reshape.frog) · [Instructions](array/array.matrix.reshape.worked/Readme.md)
+- [Spreadsheet String To Array — Array](array/array.conversion.spreadsheet_string_to_array.worked/spreadsheet_string_to_array.frog) · [Instructions](array/array.conversion.spreadsheet_string_to_array.worked/Readme.md)
+- [Decimate 1D Array](array/array.decimate_1d.worked/decimate_1d.frog) · [Instructions](array/array.decimate_1d.worked/Readme.md)
+- [Set Matrix Subset](array/array.matrix.set_subset.worked/set_subset.frog) · [Instructions](array/array.matrix.set_subset.worked/Readme.md)
+- [Interleave 1D Arrays](array/array.interleave_1d.worked/interleave_1d.frog) · [Instructions](array/array.interleave_1d.worked/Readme.md)
+- [Build a matrix from two columns](array/array.matrix.build.worked/build.frog) · [Instructions](array/array.matrix.build.worked/Readme.md)
+- [Edit only — Compare two timestamps](array/array.other_constants.timestamp.worked/horodater-deux-releves.frog) · [Instructions](array/array.other_constants.timestamp.worked/Readme.md)
+- [Edit only — Store a waveform in an array](array/array.other_constants.waveform.worked/conserver-une-acquisition-dans-un-tableau.frog) · [Instructions](array/array.other_constants.waveform.worked/Readme.md)
+- [Count front panel measurements](array/array.terminal.worked/mesures-en-face-avant.frog) · [Instructions](array/array.terminal.worked/Readme.md)
+
+## Boolean (38)
+
+- [AND — truth 00](Boolean/boolean.and.truth_00/main.frog) · [Instructions](Boolean/boolean.and.truth_00/Readme.md)
+- [AND — truth 01](Boolean/boolean.and.truth_01/main.frog) · [Instructions](Boolean/boolean.and.truth_01/Readme.md)
+- [AND — truth 10](Boolean/boolean.and.truth_10/main.frog) · [Instructions](Boolean/boolean.and.truth_10/Readme.md)
+- [AND — truth 11](Boolean/boolean.and.truth_11/main.frog) · [Instructions](Boolean/boolean.and.truth_11/Readme.md)
+- [OR — truth 00](Boolean/boolean.or.truth_00/main.frog) · [Instructions](Boolean/boolean.or.truth_00/Readme.md)
+- [OR — truth 01](Boolean/boolean.or.truth_01/main.frog) · [Instructions](Boolean/boolean.or.truth_01/Readme.md)
+- [OR — truth 10](Boolean/boolean.or.truth_10/main.frog) · [Instructions](Boolean/boolean.or.truth_10/Readme.md)
+- [OR — truth 11](Boolean/boolean.or.truth_11/main.frog) · [Instructions](Boolean/boolean.or.truth_11/Readme.md)
+- [Exclusive OR — truth 00](Boolean/boolean.xor.truth_00/main.frog) · [Instructions](Boolean/boolean.xor.truth_00/Readme.md)
+- [Exclusive OR — truth 01](Boolean/boolean.xor.truth_01/main.frog) · [Instructions](Boolean/boolean.xor.truth_01/Readme.md)
+- [Exclusive OR — truth 10](Boolean/boolean.xor.truth_10/main.frog) · [Instructions](Boolean/boolean.xor.truth_10/Readme.md)
+- [Exclusive OR — truth 11](Boolean/boolean.xor.truth_11/main.frog) · [Instructions](Boolean/boolean.xor.truth_11/Readme.md)
+- [NAND — truth 00](Boolean/boolean.nand.truth_00/main.frog) · [Instructions](Boolean/boolean.nand.truth_00/Readme.md)
+- [NAND — truth 01](Boolean/boolean.nand.truth_01/main.frog) · [Instructions](Boolean/boolean.nand.truth_01/Readme.md)
+- [NAND — truth 10](Boolean/boolean.nand.truth_10/main.frog) · [Instructions](Boolean/boolean.nand.truth_10/Readme.md)
+- [NAND — truth 11](Boolean/boolean.nand.truth_11/main.frog) · [Instructions](Boolean/boolean.nand.truth_11/Readme.md)
+- [NOR — truth 00](Boolean/boolean.nor.truth_00/main.frog) · [Instructions](Boolean/boolean.nor.truth_00/Readme.md)
+- [NOR — truth 01](Boolean/boolean.nor.truth_01/main.frog) · [Instructions](Boolean/boolean.nor.truth_01/Readme.md)
+- [NOR — truth 10](Boolean/boolean.nor.truth_10/main.frog) · [Instructions](Boolean/boolean.nor.truth_10/Readme.md)
+- [NOR — truth 11](Boolean/boolean.nor.truth_11/main.frog) · [Instructions](Boolean/boolean.nor.truth_11/Readme.md)
+- [XNOR — truth 00](Boolean/boolean.xnor.truth_00/main.frog) · [Instructions](Boolean/boolean.xnor.truth_00/Readme.md)
+- [XNOR — truth 01](Boolean/boolean.xnor.truth_01/main.frog) · [Instructions](Boolean/boolean.xnor.truth_01/Readme.md)
+- [XNOR — truth 10](Boolean/boolean.xnor.truth_10/main.frog) · [Instructions](Boolean/boolean.xnor.truth_10/Readme.md)
+- [XNOR — truth 11](Boolean/boolean.xnor.truth_11/main.frog) · [Instructions](Boolean/boolean.xnor.truth_11/Readme.md)
+- [Implies — truth 00](Boolean/boolean.implies.truth_00/main.frog) · [Instructions](Boolean/boolean.implies.truth_00/Readme.md)
+- [Implies — truth 01](Boolean/boolean.implies.truth_01/main.frog) · [Instructions](Boolean/boolean.implies.truth_01/Readme.md)
+- [Implies — truth 10](Boolean/boolean.implies.truth_10/main.frog) · [Instructions](Boolean/boolean.implies.truth_10/Readme.md)
+- [Implies — truth 11](Boolean/boolean.implies.truth_11/main.frog) · [Instructions](Boolean/boolean.implies.truth_11/Readme.md)
+- [NOT — truth 0](Boolean/boolean.not.truth_0/main.frog) · [Instructions](Boolean/boolean.not.truth_0/Readme.md)
+- [NOT — truth 1](Boolean/boolean.not.truth_1/main.frog) · [Instructions](Boolean/boolean.not.truth_1/Readme.md)
+- [True Constant — direct indicator](Boolean/boolean.true_constant.direct_indicator/main.frog) · [Instructions](Boolean/boolean.true_constant.direct_indicator/Readme.md)
+- [False Constant — direct indicator](Boolean/boolean.false_constant.direct_indicator/main.frog) · [Instructions](Boolean/boolean.false_constant.direct_indicator/Readme.md)
+- [Number To Boolean Array — Boolean](Boolean/boolean.number_to_array.worked/number_to_array.frog) · [Instructions](Boolean/boolean.number_to_array.worked/Readme.md)
+- [Boolean To Integer — Boolean](Boolean/boolean.to_integer.worked/to_integer.frog) · [Instructions](Boolean/boolean.to_integer.worked/Readme.md)
+- [Boolean Array To Number — Boolean](Boolean/boolean.array_to_number.worked/array_to_number.frog) · [Instructions](Boolean/boolean.array_to_number.worked/Readme.md)
+- [AND Array Elements](Boolean/boolean.and_array_elements.worked/and_array_elements.frog) · [Instructions](Boolean/boolean.and_array_elements.worked/Readme.md)
+- [OR Array Elements](Boolean/boolean.or_array_elements.worked/or_array_elements.frog) · [Instructions](Boolean/boolean.or_array_elements.worked/Readme.md)
+- [Display acquisition status](Boolean/boolean.terminal.worked/acquisition-active-en-face-avant.frog) · [Instructions](Boolean/boolean.terminal.worked/Readme.md)
+
+## Cluster (15)
+
+- [Construct a heterogeneous Cluster](cluster/cluster.bundle.construct/main.frog) · [Instructions](cluster/cluster.bundle.construct/Readme.md)
+- [Replace one ordered Cluster field](cluster/cluster.bundle.replace-one/main.frog) · [Instructions](cluster/cluster.bundle.replace-one/Readme.md)
+- [Bundle — preserve-all](cluster/cluster.bundle.preserve-all/main.frog) · [Instructions](cluster/cluster.bundle.preserve-all/Readme.md)
+- [Bundle — replace-middle](cluster/cluster.bundle.replace-middle/main.frog) · [Instructions](cluster/cluster.bundle.replace-middle/Readme.md)
+- [Bundle — replace-outer](cluster/cluster.bundle.replace-outer/main.frog) · [Instructions](cluster/cluster.bundle.replace-outer/Readme.md)
+- [Unbundle derives its outputs from the incoming Cluster](cluster/cluster.unbundle.schema-arity/main.frog) · [Instructions](cluster/cluster.unbundle.schema-arity/Readme.md)
+- [Cluster To Array promotes numeric fields](cluster/cluster.to-array.promotion/main.frog) · [Instructions](cluster/cluster.to-array.promotion/Readme.md)
+- [Cluster To Array preserves homogeneous I64](cluster/cluster.to-array.exact-i64/main.frog) · [Instructions](cluster/cluster.to-array.exact-i64/Readme.md)
+- [Array To Cluster pads missing elements — alternate palette entry](cluster/cluster.array-to-cluster.alias/main.frog) · [Instructions](cluster/cluster.array-to-cluster.alias/Readme.md)
+- [Unbundle preserves field order and exact types](cluster/cluster.unbundle.order/main.frog) · [Instructions](cluster/cluster.unbundle.order/Readme.md)
+- [Read a nested field by stable identity](cluster/cluster.unbundle-by-name.nested/main.frog) · [Instructions](cluster/cluster.unbundle-by-name.nested/Readme.md)
+- [Replace one nested Cluster field](cluster/cluster.bundle-by-name.replace-nested/main.frog) · [Instructions](cluster/cluster.bundle-by-name.replace-nested/Readme.md)
+- [Named rows keep selected field order](cluster/cluster.by-name.ni-layout-order/main.frog) · [Instructions](cluster/cluster.by-name.ni-layout-order/Readme.md)
+- [Edit only — Build an array of records](cluster/cluster.build_array.worked/assembler-des-mesures-en-enregistrements.frog) · [Instructions](cluster/cluster.build_array.worked/Readme.md)
+- [Edit only — Extract measurements by index](cluster/cluster.index_build_array.worked/extraire-les-mesures-par-indice.frog) · [Instructions](cluster/cluster.index_build_array.worked/Readme.md)
+
+## Collection (32)
+
+- [Build Map — last repeated key wins](collection/collection.map.build.duplicate-key/main.frog) · [Instructions](collection/collection.map.build.duplicate-key/Readme.md)
+- [Insert Into Map — new](collection/collection.map.insert.new/main.frog) · [Instructions](collection/collection.map.insert.new/Readme.md)
+- [Insert Into Map — replace](collection/collection.map.insert.replace/main.frog) · [Instructions](collection/collection.map.insert.replace/Readme.md)
+- [Insert Into Map — unchanged](collection/collection.map.insert.unchanged/main.frog) · [Instructions](collection/collection.map.insert.unchanged/Readme.md)
+- [Remove From Map — present key](collection/collection.map.remove.found/main.frog) · [Instructions](collection/collection.map.remove.found/Readme.md)
+- [Remove From Map — missing key](collection/collection.map.remove.missing/main.frog) · [Instructions](collection/collection.map.remove.missing/Readme.md)
+- [Look In Map — found](collection/collection.map.look.found/main.frog) · [Instructions](collection/collection.map.look.found/Readme.md)
+- [Look In Map — missing-default](collection/collection.map.look.missing-default/main.frog) · [Instructions](collection/collection.map.look.missing-default/Readme.md)
+- [Look In Map — missing-intrinsic](collection/collection.map.look.missing-intrinsic/main.frog) · [Instructions](collection/collection.map.look.missing-intrinsic/Readme.md)
+- [Map extrema compare keys](collection/collection.map.extrema.keys/main.frog) · [Instructions](collection/collection.map.extrema.keys/Readme.md)
+- [Map extrema — empty](collection/collection.map.extrema.empty/main.frog) · [Instructions](collection/collection.map.extrema.empty/Readme.md)
+- [Build Set — deduplicate and order](collection/collection.set.build.deduplicate/main.frog) · [Instructions](collection/collection.set.build.deduplicate/Readme.md)
+- [Insert Into Set — new element](collection/collection.set.insert.new/main.frog) · [Instructions](collection/collection.set.insert.new/Readme.md)
+- [Insert Into Set — existing element](collection/collection.set.insert.existing/main.frog) · [Instructions](collection/collection.set.insert.existing/Readme.md)
+- [Remove From Set — present element](collection/collection.set.remove.found/main.frog) · [Instructions](collection/collection.set.remove.found/Readme.md)
+- [Remove From Set — missing element](collection/collection.set.remove.missing/main.frog) · [Instructions](collection/collection.set.remove.missing/Readme.md)
+- [Set membership — absent](collection/collection.set.contains.missing/main.frog) · [Instructions](collection/collection.set.contains.missing/Readme.md)
+- [Set membership — present](collection/collection.set.contains.found/main.frog) · [Instructions](collection/collection.set.contains.found/Readme.md)
+- [Set extrema](collection/collection.set.extrema.values/main.frog) · [Instructions](collection/collection.set.extrema.values/Readme.md)
+- [Set extrema — empty](collection/collection.set.extrema.empty/main.frog) · [Instructions](collection/collection.set.extrema.empty/Readme.md)
+- [Set algebra — union](collection/collection.set.algebra.union/main.frog) · [Instructions](collection/collection.set.algebra.union/Readme.md)
+- [Set algebra — intersection](collection/collection.set.algebra.intersection/main.frog) · [Instructions](collection/collection.set.algebra.intersection/Readme.md)
+- [Set algebra — difference](collection/collection.set.algebra.difference/main.frog) · [Instructions](collection/collection.set.algebra.difference/Readme.md)
+- [Set algebra — symmetric-difference](collection/collection.set.algebra.symmetric-difference/main.frog) · [Instructions](collection/collection.set.algebra.symmetric-difference/Readme.md)
+- [Cartesian product with two element types](collection/collection.set.cartesian.independent-types/main.frog) · [Instructions](collection/collection.set.cartesian.independent-types/Readme.md)
+- [Set size](collection/collection.size.set/main.frog) · [Instructions](collection/collection.size.set/Readme.md)
+- [Map size](collection/collection.size.map/main.frog) · [Instructions](collection/collection.size.map/Readme.md)
+- [A default value is still an element](collection/collection.empty.default-element/main.frog) · [Instructions](collection/collection.empty.default-element/Readme.md)
+- [An empty collection](collection/collection.empty.true/main.frog) · [Instructions](collection/collection.empty.true/Readme.md)
+- [Visit two map entries](collection/collection.map.to_array.worked/parcourir-les-deux-entrees-d-une-map.frog) · [Instructions](collection/collection.map.to_array.worked/Readme.md)
+- [Collect three set elements](collection/collection.set.to_array.worked/recueillir-les-trois-elements-d-un-set.frog) · [Instructions](collection/collection.set.to_array.worked/Readme.md)
+- [Read measurement B in place](collection/collection.map.in_place_access.worked/acceder-a-la-mesure-b-en-place.frog) · [Instructions](collection/collection.map.in_place_access.worked/Readme.md)
+
+## Comparison (49)
+
+- [Equal? — exact i32](Comparison/comparison.equal.exact_i32/main.frog) · [Instructions](Comparison/comparison.equal.exact_i32/Readme.md)
+- [Equal? — exact i64](Comparison/comparison.equal.exact_i64/main.frog) · [Instructions](Comparison/comparison.equal.exact_i64/Readme.md)
+- [Equal? — exact u64](Comparison/comparison.equal.exact_u64/main.frog) · [Instructions](Comparison/comparison.equal.exact_u64/Readme.md)
+- [Equal? — exact f64](Comparison/comparison.equal.exact_f64/main.frog) · [Instructions](Comparison/comparison.equal.exact_f64/Readme.md)
+- [Not Equal? — exact i32](Comparison/comparison.not_equal.exact_i32/main.frog) · [Instructions](Comparison/comparison.not_equal.exact_i32/Readme.md)
+- [Not Equal? — exact i64](Comparison/comparison.not_equal.exact_i64/main.frog) · [Instructions](Comparison/comparison.not_equal.exact_i64/Readme.md)
+- [Not Equal? — exact u64](Comparison/comparison.not_equal.exact_u64/main.frog) · [Instructions](Comparison/comparison.not_equal.exact_u64/Readme.md)
+- [Not Equal? — exact f64](Comparison/comparison.not_equal.exact_f64/main.frog) · [Instructions](Comparison/comparison.not_equal.exact_f64/Readme.md)
+- [Greater? — exact i32](Comparison/comparison.greater.exact_i32/main.frog) · [Instructions](Comparison/comparison.greater.exact_i32/Readme.md)
+- [Greater? — exact i64](Comparison/comparison.greater.exact_i64/main.frog) · [Instructions](Comparison/comparison.greater.exact_i64/Readme.md)
+- [Greater? — exact u64](Comparison/comparison.greater.exact_u64/main.frog) · [Instructions](Comparison/comparison.greater.exact_u64/Readme.md)
+- [Greater? — exact f64](Comparison/comparison.greater.exact_f64/main.frog) · [Instructions](Comparison/comparison.greater.exact_f64/Readme.md)
+- [Less? — exact i32](Comparison/comparison.less.exact_i32/main.frog) · [Instructions](Comparison/comparison.less.exact_i32/Readme.md)
+- [Less? — exact i64](Comparison/comparison.less.exact_i64/main.frog) · [Instructions](Comparison/comparison.less.exact_i64/Readme.md)
+- [Less? — exact u64](Comparison/comparison.less.exact_u64/main.frog) · [Instructions](Comparison/comparison.less.exact_u64/Readme.md)
+- [Less? — exact f64](Comparison/comparison.less.exact_f64/main.frog) · [Instructions](Comparison/comparison.less.exact_f64/Readme.md)
+- [Greater Or Equal? — exact i32](Comparison/comparison.greater_or_equal.exact_i32/main.frog) · [Instructions](Comparison/comparison.greater_or_equal.exact_i32/Readme.md)
+- [Greater Or Equal? — exact i64](Comparison/comparison.greater_or_equal.exact_i64/main.frog) · [Instructions](Comparison/comparison.greater_or_equal.exact_i64/Readme.md)
+- [Greater Or Equal? — exact u64](Comparison/comparison.greater_or_equal.exact_u64/main.frog) · [Instructions](Comparison/comparison.greater_or_equal.exact_u64/Readme.md)
+- [Greater Or Equal? — exact f64](Comparison/comparison.greater_or_equal.exact_f64/main.frog) · [Instructions](Comparison/comparison.greater_or_equal.exact_f64/Readme.md)
+- [Less Or Equal? — exact i32](Comparison/comparison.less_or_equal.exact_i32/main.frog) · [Instructions](Comparison/comparison.less_or_equal.exact_i32/Readme.md)
+- [Less Or Equal? — exact i64](Comparison/comparison.less_or_equal.exact_i64/main.frog) · [Instructions](Comparison/comparison.less_or_equal.exact_i64/Readme.md)
+- [Less Or Equal? — exact u64](Comparison/comparison.less_or_equal.exact_u64/main.frog) · [Instructions](Comparison/comparison.less_or_equal.exact_u64/Readme.md)
+- [Less Or Equal? — exact f64](Comparison/comparison.less_or_equal.exact_f64/main.frog) · [Instructions](Comparison/comparison.less_or_equal.exact_f64/Readme.md)
+- [Equal To 0? — negative](Comparison/comparison.equal_zero.negative/main.frog) · [Instructions](Comparison/comparison.equal_zero.negative/Readme.md)
+- [Equal To 0? — zero](Comparison/comparison.equal_zero.zero/main.frog) · [Instructions](Comparison/comparison.equal_zero.zero/Readme.md)
+- [Equal To 0? — positive](Comparison/comparison.equal_zero.positive/main.frog) · [Instructions](Comparison/comparison.equal_zero.positive/Readme.md)
+- [Not Equal To 0? — negative](Comparison/comparison.not_equal_zero.negative/main.frog) · [Instructions](Comparison/comparison.not_equal_zero.negative/Readme.md)
+- [Not Equal To 0? — zero](Comparison/comparison.not_equal_zero.zero/main.frog) · [Instructions](Comparison/comparison.not_equal_zero.zero/Readme.md)
+- [Not Equal To 0? — positive](Comparison/comparison.not_equal_zero.positive/main.frog) · [Instructions](Comparison/comparison.not_equal_zero.positive/Readme.md)
+- [Greater Than 0? — negative](Comparison/comparison.greater_zero.negative/main.frog) · [Instructions](Comparison/comparison.greater_zero.negative/Readme.md)
+- [Greater Than 0? — zero](Comparison/comparison.greater_zero.zero/main.frog) · [Instructions](Comparison/comparison.greater_zero.zero/Readme.md)
+- [Greater Than 0? — positive](Comparison/comparison.greater_zero.positive/main.frog) · [Instructions](Comparison/comparison.greater_zero.positive/Readme.md)
+- [Less Than 0? — negative](Comparison/comparison.less_zero.negative/main.frog) · [Instructions](Comparison/comparison.less_zero.negative/Readme.md)
+- [Less Than 0? — zero](Comparison/comparison.less_zero.zero/main.frog) · [Instructions](Comparison/comparison.less_zero.zero/Readme.md)
+- [Less Than 0? — positive](Comparison/comparison.less_zero.positive/main.frog) · [Instructions](Comparison/comparison.less_zero.positive/Readme.md)
+- [Greater Or Equal To 0? — negative](Comparison/comparison.greater_or_equal_zero.negative/main.frog) · [Instructions](Comparison/comparison.greater_or_equal_zero.negative/Readme.md)
+- [Greater Or Equal To 0? — zero](Comparison/comparison.greater_or_equal_zero.zero/main.frog) · [Instructions](Comparison/comparison.greater_or_equal_zero.zero/Readme.md)
+- [Greater Or Equal To 0? — positive](Comparison/comparison.greater_or_equal_zero.positive/main.frog) · [Instructions](Comparison/comparison.greater_or_equal_zero.positive/Readme.md)
+- [Less Or Equal To 0? — negative](Comparison/comparison.less_or_equal_zero.negative/main.frog) · [Instructions](Comparison/comparison.less_or_equal_zero.negative/Readme.md)
+- [Less Or Equal To 0? — zero](Comparison/comparison.less_or_equal_zero.zero/main.frog) · [Instructions](Comparison/comparison.less_or_equal_zero.zero/Readme.md)
+- [Less Or Equal To 0? — positive](Comparison/comparison.less_or_equal_zero.positive/main.frog) · [Instructions](Comparison/comparison.less_or_equal_zero.positive/Readme.md)
+- [Decimal Digit?](Comparison/comparison.decimal_digit.worked/decimal_digit.frog) · [Instructions](Comparison/comparison.decimal_digit.worked/Readme.md)
+- [Empty String/Path? — Comparison](Comparison/comparison.empty_string_or_path.worked/empty_string_or_path.frog) · [Instructions](Comparison/comparison.empty_string_or_path.worked/Readme.md)
+- [Hex Digit?](Comparison/comparison.hex_digit.worked/hex_digit.frog) · [Instructions](Comparison/comparison.hex_digit.worked/Readme.md)
+- [Not A Number/Path/Refnum?](Comparison/comparison.not_a_number_path_refnum.worked/not_a_number_path_refnum.frog) · [Instructions](Comparison/comparison.not_a_number_path_refnum.worked/Readme.md)
+- [Octal Digit?](Comparison/comparison.octal_digit.worked/octal_digit.frog) · [Instructions](Comparison/comparison.octal_digit.worked/Readme.md)
+- [White Space?](Comparison/comparison.white_space.worked/white_space.frog) · [Instructions](Comparison/comparison.white_space.worked/Readme.md)
+- [Empty Array?](Comparison/comparison.empty_array.worked/empty_array.frog) · [Instructions](Comparison/comparison.empty_array.worked/Readme.md)
+
+## Connectivity (33)
+
+- [Pass an i32 to C](Connectivity/native_call.i32.minimum/main.frog) · [Instructions](Connectivity/native_call.i32.minimum/Readme.md)
+- [Pass a u32 to C](Connectivity/native_call.u32.maximum/main.frog) · [Instructions](Connectivity/native_call.u32.maximum/Readme.md)
+- [Pass an i64 to C](Connectivity/native_call.i64.exact_above_2pow53/main.frog) · [Instructions](Connectivity/native_call.i64.exact_above_2pow53/Readme.md)
+- [Pass a u64 to C](Connectivity/native_call.u64.maximum/main.frog) · [Instructions](Connectivity/native_call.u64.maximum/Readme.md)
+- [Pass an f64 to C](Connectivity/native_call.f64.exact/main.frog) · [Instructions](Connectivity/native_call.f64.exact/Readme.md)
+- [Map visible ports to C arguments](Connectivity/native_call.visual_order_independent/main.frog) · [Instructions](Connectivity/native_call.visual_order_independent/Readme.md)
+- [Handle a missing native library](Connectivity/native_call.missing_library/main.frog) · [Instructions](Connectivity/native_call.missing_library/Readme.md)
+- [Skip a native call on error](Connectivity/native_call.upstream_error/main.frog) · [Instructions](Connectivity/native_call.upstream_error/Readme.md)
+- [Diagnostic — Reject a pointer in a scalar call](Connectivity/native_call.pointer_refused_scalar5/main.frog) · [Instructions](Connectivity/native_call.pointer_refused_scalar5/Readme.md)
+- [Edit only — Call a Python function](Connectivity/connectivity.python.node.editable/node.frog) · [Instructions](Connectivity/connectivity.python.node.editable/Readme.md)
+- [Edit only — Get a revision](Connectivity/connectivity.source_control.get_latest_version.editable/get_latest_version.frog) · [Instructions](Connectivity/connectivity.source_control.get_latest_version.editable/Readme.md)
+- [Edit only — Check in a file](Connectivity/connectivity.source_control.check_in.editable/check_in.frog) · [Instructions](Connectivity/connectivity.source_control.check_in.editable/Readme.md)
+- [Edit only — Check out a file](Connectivity/connectivity.source_control.check_out.editable/check_out.frog) · [Instructions](Connectivity/connectivity.source_control.check_out.editable/Readme.md)
+- [Edit only — Add a project file](Connectivity/connectivity.source_control.add.editable/add.frog) · [Instructions](Connectivity/connectivity.source_control.add.editable/Readme.md)
+- [Edit only — Remove a project file](Connectivity/connectivity.source_control.remove.editable/remove.frog) · [Instructions](Connectivity/connectivity.source_control.remove.editable/Readme.md)
+- [Edit only — Check file status](Connectivity/connectivity.source_control.file_status.editable/file_status.frog) · [Instructions](Connectivity/connectivity.source_control.file_status.editable/Readme.md)
+- [Edit only — Undo a checkout](Connectivity/connectivity.source_control.undo_check_out.editable/undo_check_out.frog) · [Instructions](Connectivity/connectivity.source_control.undo_check_out.editable/Readme.md)
+- [Edit only — Inspect file properties](Connectivity/connectivity.source_control.file_properties.editable/file_properties.frog) · [Instructions](Connectivity/connectivity.source_control.file_properties.editable/Readme.md)
+- [Edit only — Read a file history](Connectivity/connectivity.source_control.file_history.editable/file_history.frog) · [Instructions](Connectivity/connectivity.source_control.file_history.editable/Readme.md)
+- [Edit only — Compare file revisions](Connectivity/connectivity.source_control.compare_files.editable/compare_files.frog) · [Instructions](Connectivity/connectivity.source_control.compare_files.editable/Readme.md)
+- [Edit only — Compare diagram revisions](Connectivity/connectivity.source_control.compare_vis.editable/compare_vis.frog) · [Instructions](Connectivity/connectivity.source_control.compare_vis.editable/Readme.md)
+- [Edit only — Inspect a project reference](Connectivity/connectivity.source_control.not_a_reference.editable/not_a_reference.frog) · [Instructions](Connectivity/connectivity.source_control.not_a_reference.editable/Readme.md)
+- [Edit only — Inspect a registry key](Connectivity/connectivity.registry.query_key_info.editable/query_key_info.frog) · [Instructions](Connectivity/connectivity.registry.query_key_info.editable/Readme.md)
+- [Edit only — List registry subkeys](Connectivity/connectivity.registry.enum_keys.editable/enum_keys.frog) · [Instructions](Connectivity/connectivity.registry.enum_keys.editable/Readme.md)
+- [Edit only — List registry values](Connectivity/connectivity.registry.enum_values_simple.editable/enum_values_simple.frog) · [Instructions](Connectivity/connectivity.registry.enum_values_simple.editable/Readme.md)
+- [Edit only — Read a registry value](Connectivity/connectivity.registry.read_value_simple.editable/read_value_simple.frog) · [Instructions](Connectivity/connectivity.registry.read_value_simple.editable/Readme.md)
+- [Edit only — Write a registry value](Connectivity/connectivity.registry.write_value_simple.editable/write_value_simple.frog) · [Instructions](Connectivity/connectivity.registry.write_value_simple.editable/Readme.md)
+- [Edit only — Delete a sample registry value](Connectivity/connectivity.registry.delete_value.editable/delete_value.frog) · [Instructions](Connectivity/connectivity.registry.delete_value.editable/Readme.md)
+- [Edit only — Delete a sample registry subkey](Connectivity/connectivity.registry.delete_key.editable/delete_key.frog) · [Instructions](Connectivity/connectivity.registry.delete_key.editable/Readme.md)
+- [Edit only — Read a game controller](Connectivity/connectivity.input_device.acquire_input_data.editable/acquire_input_data.frog) · [Instructions](Connectivity/connectivity.input_device.acquire_input_data.editable/Readme.md)
+- [Edit only — Identify a keyboard](Connectivity/connectivity.input_device.initialize_keyboard.editable/initialize_keyboard.frog) · [Instructions](Connectivity/connectivity.input_device.initialize_keyboard.editable/Readme.md)
+- [Edit only — Identify a mouse](Connectivity/connectivity.input_device.initialize_mouse.editable/initialize_mouse.frog) · [Instructions](Connectivity/connectivity.input_device.initialize_mouse.editable/Readme.md)
+- [Edit only — Inspect a local command](Connectivity/connectivity.system_exec.worked/preparer-une-commande-locale.frog) · [Instructions](Connectivity/connectivity.system_exec.worked/Readme.md)
+
+## DialogUserInterface (1)
+
+- [Register, send and flush a user event](DialogUserInterface/events.user_event.register_generate_flush_cleanup/main.frog) · [Instructions](DialogUserInterface/events.user_event.register_generate_flush_cleanup/Readme.md)
+
+## Error (25)
+
+- [Prefer an error to a warning](Error/error.retain_first.error_before_warning/main.frog) · [Instructions](Error/error.retain_first.error_before_warning/Readme.md)
+- [Clear all three error fields](Error/error.clear.complete_record/main.frog) · [Instructions](Error/error.clear.complete_record/Readme.md)
+- [Keep the first warning](Error/error.retain_first.warning_priority/main.frog) · [Instructions](Error/error.retain_first.warning_priority/Readme.md)
+- [Inspect a clear error cluster](Error/error.display.clean_record/main.frog) · [Instructions](Error/error.display.clean_record/Readme.md)
+- [Downgrade To Warning](Error/error.downgrade_to_warning.worked/downgrade_to_warning.frog) · [Instructions](Error/error.downgrade_to_warning.worked/Readme.md)
+- [Filter Error Code](Error/error.filter_code.worked/filter_code.frog) · [Instructions](Error/error.filter_code.worked/Readme.md)
+- [Is Error](Error/error.is_error.worked/is_error.frog) · [Instructions](Error/error.is_error.worked/Readme.md)
+- [Is Error Or Warning](Error/error.is_error_or_warning.worked/is_error_or_warning.frog) · [Instructions](Error/error.is_error_or_warning.worked/Readme.md)
+- [Is Warning](Error/error.is_warning.worked/is_warning.frog) · [Instructions](Error/error.is_warning.worked/Readme.md)
+- [Read Call Chain](Error/error.read_call_chain.worked/read_call_chain.frog) · [Instructions](Error/error.read_call_chain.worked/Readme.md)
+- [Read Error Code](Error/error.read_code.worked/read_code.frog) · [Instructions](Error/error.read_code.worked/Readme.md)
+- [Read Description](Error/error.read_description.worked/read_description.frog) · [Instructions](Error/error.read_description.worked/Readme.md)
+- [Read Location](Error/error.read_location.worked/read_location.frog) · [Instructions](Error/error.read_location.worked/Readme.md)
+- [Translate Error Code](Error/error.translate_code.worked/translate_code.frog) · [Instructions](Error/error.translate_code.worked/Readme.md)
+- [Upgrade To Error](Error/error.upgrade_to_error.worked/upgrade_to_error.frog) · [Instructions](Error/error.upgrade_to_error.worked/Readme.md)
+- [Write Error Code](Error/error.write_code.worked/write_code.frog) · [Instructions](Error/error.write_code.worked/Readme.md)
+- [Generate Error Report](Error/error.generate_report.worked/generate_report.frog) · [Instructions](Error/error.generate_report.worked/Readme.md)
+- [Build Error Cluster](Error/error.build_cluster.worked/build_cluster.frog) · [Instructions](Error/error.build_cluster.worked/Readme.md)
+- [Override Call Chain](Error/error.override_call_chain.worked/override_call_chain.frog) · [Instructions](Error/error.override_call_chain.worked/Readme.md)
+- [Write Current Call Chain](Error/error.write_current_call_chain.worked/write_current_call_chain.frog) · [Instructions](Error/error.write_current_call_chain.worked/Readme.md)
+- [Write Call Chain](Error/error.write_call_chain.worked/write_call_chain.frog) · [Instructions](Error/error.write_call_chain.worked/Readme.md)
+- [Pass an error cluster](Error/error.terminal.worked/error-in-en-face-avant.frog) · [Instructions](Error/error.terminal.worked/Readme.md)
+- [Recover two merged errors](Error/error.demultiplex.worked/retrouver-deux-erreurs-regroupees.frog) · [Instructions](Error/error.demultiplex.worked/Readme.md)
+- [Merge two error paths](Error/error.multiplex.worked/regrouper-deux-voies-d-erreur.frog) · [Instructions](Error/error.multiplex.worked/Readme.md)
+- [Read the error handler message](Error/error.simple_handler.worked/read-error-message.frog) · [Instructions](Error/error.simple_handler.worked/Readme.md)
+
+## File (23)
+
+- [Check an empty Windows path](File/file.exists.empty_drive_list/main.frog) · [Instructions](File/file.exists.empty_drive_list/Readme.md)
+- [Reject a relative path without a base](File/file.read.relative_path_rejected/main.frog) · [Instructions](File/file.read.relative_path_rejected/Readme.md)
+- [Skip a read after an upstream error](File/file.read.upstream_error/main.frog) · [Instructions](File/file.read.upstream_error/Readme.md)
+- [Unflatten From XML](File/file.unflatten_from_xml.worked/unflatten_from_xml.frog) · [Instructions](File/file.unflatten_from_xml.worked/Readme.md)
+- [CSV — write and read a spreadsheet](File/file.csv.write-read/spreadsheet.frog) · [Instructions](File/file.csv.write-read/Readme.md)
+- [Read file position and size](File/file.readonly.inspection/inspection.frog) · [Instructions](File/file.readonly.inspection/Readme.md)
+- [Truncate a new file to two bytes](File/file.reserve.write.truncate/tronquer.frog) · [Instructions](File/file.reserve.write.truncate/Readme.md)
+- [Copy a measurement file](File/file.copy.worked/copier-une-mesure.frog) · [Instructions](File/file.copy.worked/Readme.md)
+- [Move a working copy](File/file.move.worked/deplacer-une-copie-de-travail.frog) · [Instructions](File/file.move.worked/Readme.md)
+- [Create a folder for measurements](File/file.create_folder.worked/creer-un-dossier-de-releves.frog) · [Instructions](File/file.create_folder.worked/Readme.md)
+- [List TSV files](File/file.list_folder.worked/lister-les-releves-tsv.frog) · [Instructions](File/file.list_folder.worked/Readme.md)
+- [Count files recursively](File/file.recursive_list.worked/compter-les-releves-dans-une-arborescence.frog) · [Instructions](File/file.recursive_list.worked/Readme.md)
+- [Read an XML measurement](File/file.read_xml.worked/lire-le-xml-d-un-releve.frog) · [Instructions](File/file.read_xml.worked/Readme.md)
+- [Write an XML measurement](File/file.write_xml.worked/ecrire-un-releve-xml.frog) · [Instructions](File/file.write_xml.worked/Readme.md)
+- [Read file permissions](File/file.get_permissions.worked/examiner-les-permissions-d-un-fichier.frog) · [Instructions](File/file.get_permissions.worked/Readme.md)
+- [Allow writes to a copy](File/file.set_permissions.worked/rendre-une-copie-accessible-en-ecriture.frog) · [Instructions](File/file.set_permissions.worked/Readme.md)
+- [Read file type and creator](File/file.get_type_creator.worked/lire-les-metadonnees-de-type-et-de-createur.frog) · [Instructions](File/file.get_type_creator.worked/Readme.md)
+- [Edit only — Set type and creator metadata](File/file.set_type_creator.worked/associer-un-type-et-un-createur-a-une-copie.frog) · [Instructions](File/file.set_type_creator.worked/Readme.md)
+- [Edit only — Locate a measurement in its folder](File/file.show_in_file_system.worked/localiser-le-releve-dans-son-dossier.frog) · [Instructions](File/file.show_in_file_system.worked/Readme.md)
+- [Check volume capacity](File/file.volume_info.worked/examiner-la-capacite-du-volume-d-un-releve.frog) · [Instructions](File/file.volume_info.worked/Readme.md)
+- [Read three bytes into a buffer](File/file.binary_read_preallocated.worked/lire-trois-octets-dans-un-tampon.frog) · [Instructions](File/file.binary_read_preallocated.worked/Readme.md)
+- [Set sharing for an open file](File/file.deny_access.worked/fixer-le-partage-d-un-fichier-ouvert.frog) · [Instructions](File/file.deny_access.worked/Readme.md)
+- [Round-trip a voltage through XML](File/file.flatten_to_xml.worked/serialiser-puis-relire-une-tension-en-xml.frog) · [Instructions](File/file.flatten_to_xml.worked/Readme.md)
+
+## Mathematics (449)
+
+- [Sine — radian identity](Mathematics/math.trigonometric.sin.radian_identity/main.frog) · [Instructions](Mathematics/math.trigonometric.sin.radian_identity/Readme.md)
+- [Cosine — radian identity](Mathematics/math.trigonometric.cos.radian_identity/main.frog) · [Instructions](Mathematics/math.trigonometric.cos.radian_identity/Readme.md)
+- [Tangent — radian identity](Mathematics/math.trigonometric.tan.radian_identity/main.frog) · [Instructions](Mathematics/math.trigonometric.tan.radian_identity/Readme.md)
+- [Cosecant — radian identity](Mathematics/math.trigonometric.csc.radian_identity/main.frog) · [Instructions](Mathematics/math.trigonometric.csc.radian_identity/Readme.md)
+- [Secant — radian identity](Mathematics/math.trigonometric.sec.radian_identity/main.frog) · [Instructions](Mathematics/math.trigonometric.sec.radian_identity/Readme.md)
+- [Cotangent — radian identity](Mathematics/math.trigonometric.cot.radian_identity/main.frog) · [Instructions](Mathematics/math.trigonometric.cot.radian_identity/Readme.md)
+- [Inverse Cosecant — radian identity](Mathematics/math.trigonometric.acsc.radian_identity/main.frog) · [Instructions](Mathematics/math.trigonometric.acsc.radian_identity/Readme.md)
+- [Inverse Secant — radian identity](Mathematics/math.trigonometric.asec.radian_identity/main.frog) · [Instructions](Mathematics/math.trigonometric.asec.radian_identity/Readme.md)
+- [Inverse Cotangent — radian identity](Mathematics/math.trigonometric.acot.radian_identity/main.frog) · [Instructions](Mathematics/math.trigonometric.acot.radian_identity/Readme.md)
+- [Inverse Sine — radian identity](Mathematics/math.trigonometric.asin.radian_identity/main.frog) · [Instructions](Mathematics/math.trigonometric.asin.radian_identity/Readme.md)
+- [Inverse Cosine — radian identity](Mathematics/math.trigonometric.acos.radian_identity/main.frog) · [Instructions](Mathematics/math.trigonometric.acos.radian_identity/Readme.md)
+- [Inverse Tangent — radian identity](Mathematics/math.trigonometric.atan.radian_identity/main.frog) · [Instructions](Mathematics/math.trigonometric.atan.radian_identity/Readme.md)
+- [Sinc — radian identity](Mathematics/math.trigonometric.sinc.radian_identity/main.frog) · [Instructions](Mathematics/math.trigonometric.sinc.radian_identity/Readme.md)
+- [Sine — pi over six](Mathematics/math.trigonometric.sin.pi_over_six/main.frog) · [Instructions](Mathematics/math.trigonometric.sin.pi_over_six/Readme.md)
+- [Inverse Tangent (2 Input) — ordered y x](Mathematics/math.trigonometric.atan2.ordered_y_x/main.frog) · [Instructions](Mathematics/math.trigonometric.atan2.ordered_y_x/Readme.md)
+- [Sine and Cosine — zero](Mathematics/math.trigonometric.sincos.zero/main.frog) · [Instructions](Mathematics/math.trigonometric.sincos.zero/Readme.md)
+- [Hyperbolic Sine — real identity](Mathematics/math.hyperbolic.sinh.real_identity/main.frog) · [Instructions](Mathematics/math.hyperbolic.sinh.real_identity/Readme.md)
+- [Hyperbolic Cosine — real identity](Mathematics/math.hyperbolic.cosh.real_identity/main.frog) · [Instructions](Mathematics/math.hyperbolic.cosh.real_identity/Readme.md)
+- [Hyperbolic Tangent — real identity](Mathematics/math.hyperbolic.tanh.real_identity/main.frog) · [Instructions](Mathematics/math.hyperbolic.tanh.real_identity/Readme.md)
+- [Hyperbolic Secant — real identity](Mathematics/math.hyperbolic.sech.real_identity/main.frog) · [Instructions](Mathematics/math.hyperbolic.sech.real_identity/Readme.md)
+- [Hyperbolic Cosecant — real identity](Mathematics/math.hyperbolic.csch.real_identity/main.frog) · [Instructions](Mathematics/math.hyperbolic.csch.real_identity/Readme.md)
+- [Hyperbolic Cotangent — real identity](Mathematics/math.hyperbolic.coth.real_identity/main.frog) · [Instructions](Mathematics/math.hyperbolic.coth.real_identity/Readme.md)
+- [Inverse Hyperbolic Sine — real identity](Mathematics/math.hyperbolic.asinh.real_identity/main.frog) · [Instructions](Mathematics/math.hyperbolic.asinh.real_identity/Readme.md)
+- [Inverse Hyperbolic Cosine — real identity](Mathematics/math.hyperbolic.acosh.real_identity/main.frog) · [Instructions](Mathematics/math.hyperbolic.acosh.real_identity/Readme.md)
+- [Inverse Hyperbolic Tangent — real identity](Mathematics/math.hyperbolic.atanh.real_identity/main.frog) · [Instructions](Mathematics/math.hyperbolic.atanh.real_identity/Readme.md)
+- [Inverse Hyperbolic Secant — real identity](Mathematics/math.hyperbolic.asech.real_identity/main.frog) · [Instructions](Mathematics/math.hyperbolic.asech.real_identity/Readme.md)
+- [Inverse Hyperbolic Cosecant — real identity](Mathematics/math.hyperbolic.acsch.real_identity/main.frog) · [Instructions](Mathematics/math.hyperbolic.acsch.real_identity/Readme.md)
+- [Inverse Hyperbolic Cotangent — real identity](Mathematics/math.hyperbolic.acoth.real_identity/main.frog) · [Instructions](Mathematics/math.hyperbolic.acoth.real_identity/Readme.md)
+- [Exponential — real identity](Mathematics/math.exponential.exponential.real_identity/main.frog) · [Instructions](Mathematics/math.exponential.exponential.real_identity/Readme.md)
+- [Exponential (Arg) -1 — real identity](Mathematics/math.exponential.exponential_minus_one.real_identity/main.frog) · [Instructions](Mathematics/math.exponential.exponential_minus_one.real_identity/Readme.md)
+- [Power Of 10 — real identity](Mathematics/math.exponential.power_of_10.real_identity/main.frog) · [Instructions](Mathematics/math.exponential.power_of_10.real_identity/Readme.md)
+- [Power Of 2 — real identity](Mathematics/math.exponential.power_of_2.real_identity/main.frog) · [Instructions](Mathematics/math.exponential.power_of_2.real_identity/Readme.md)
+- [Natural Logarithm — real identity](Mathematics/math.exponential.natural_logarithm.real_identity/main.frog) · [Instructions](Mathematics/math.exponential.natural_logarithm.real_identity/Readme.md)
+- [Natural Logarithm (Arg +1) — real identity](Mathematics/math.exponential.natural_logarithm_plus_one.real_identity/main.frog) · [Instructions](Mathematics/math.exponential.natural_logarithm_plus_one.real_identity/Readme.md)
+- [Logarithm Base 10 — real identity](Mathematics/math.exponential.logarithm_base_10.real_identity/main.frog) · [Instructions](Mathematics/math.exponential.logarithm_base_10.real_identity/Readme.md)
+- [Logarithm Base 2 — real identity](Mathematics/math.exponential.logarithm_base_2.real_identity/main.frog) · [Instructions](Mathematics/math.exponential.logarithm_base_2.real_identity/Readme.md)
+- [Power Of X — ordered y x](Mathematics/math.exponential.power_of_x.ordered_y_x/main.frog) · [Instructions](Mathematics/math.exponential.power_of_x.ordered_y_x/Readme.md)
+- [Y-th Root of X — ordered y x](Mathematics/math.exponential.y_th_root_of_x.ordered_y_x/main.frog) · [Instructions](Mathematics/math.exponential.y_th_root_of_x.ordered_y_x/Readme.md)
+- [Logarithm Base X — ordered y x](Mathematics/math.exponential.logarithm_base_x.ordered_y_x/main.frog) · [Instructions](Mathematics/math.exponential.logarithm_base_x.ordered_y_x/Readme.md)
+- [Exponential (Arg) -1 — near zero](Mathematics/math.exponential.exponential_minus_one.near_zero/main.frog) · [Instructions](Mathematics/math.exponential.exponential_minus_one.near_zero/Readme.md)
+- [Natural Logarithm (Arg +1) — near zero](Mathematics/math.exponential.natural_logarithm_plus_one.near_zero/main.frog) · [Instructions](Mathematics/math.exponential.natural_logarithm_plus_one.near_zero/Readme.md)
+- [Spike — piecewise 0](Mathematics/math.gating.spike.piecewise_0/main.frog) · [Instructions](Mathematics/math.gating.spike.piecewise_0/Readme.md)
+- [Spike — piecewise 1](Mathematics/math.gating.spike.piecewise_1/main.frog) · [Instructions](Mathematics/math.gating.spike.piecewise_1/Readme.md)
+- [Spike — piecewise 2](Mathematics/math.gating.spike.piecewise_2/main.frog) · [Instructions](Mathematics/math.gating.spike.piecewise_2/Readme.md)
+- [Spike — piecewise 3](Mathematics/math.gating.spike.piecewise_3/main.frog) · [Instructions](Mathematics/math.gating.spike.piecewise_3/Readme.md)
+- [Square — piecewise 0](Mathematics/math.gating.square.piecewise_0/main.frog) · [Instructions](Mathematics/math.gating.square.piecewise_0/Readme.md)
+- [Square — piecewise 1](Mathematics/math.gating.square.piecewise_1/main.frog) · [Instructions](Mathematics/math.gating.square.piecewise_1/Readme.md)
+- [Square — piecewise 2](Mathematics/math.gating.square.piecewise_2/main.frog) · [Instructions](Mathematics/math.gating.square.piecewise_2/Readme.md)
+- [Square — piecewise 3](Mathematics/math.gating.square.piecewise_3/main.frog) · [Instructions](Mathematics/math.gating.square.piecewise_3/Readme.md)
+- [Step — piecewise 0](Mathematics/math.gating.step.piecewise_0/main.frog) · [Instructions](Mathematics/math.gating.step.piecewise_0/Readme.md)
+- [Step — piecewise 1](Mathematics/math.gating.step.piecewise_1/main.frog) · [Instructions](Mathematics/math.gating.step.piecewise_1/Readme.md)
+- [Step — piecewise 2](Mathematics/math.gating.step.piecewise_2/main.frog) · [Instructions](Mathematics/math.gating.step.piecewise_2/Readme.md)
+- [Bessel J — reference 1](Mathematics/math.special.bessel_cyl_j.reference_1/main.frog) · [Instructions](Mathematics/math.special.bessel_cyl_j.reference_1/Readme.md)
+- [Bessel J — reference 2](Mathematics/math.special.bessel_cyl_j.reference_2/main.frog) · [Instructions](Mathematics/math.special.bessel_cyl_j.reference_2/Readme.md)
+- [Bessel J — reference 3](Mathematics/math.special.bessel_cyl_j.reference_3/main.frog) · [Instructions](Mathematics/math.special.bessel_cyl_j.reference_3/Readme.md)
+- [Bessel Y — reference 1](Mathematics/math.special.bessel_cyl_y.reference_1/main.frog) · [Instructions](Mathematics/math.special.bessel_cyl_y.reference_1/Readme.md)
+- [Bessel Y — reference 2](Mathematics/math.special.bessel_cyl_y.reference_2/main.frog) · [Instructions](Mathematics/math.special.bessel_cyl_y.reference_2/Readme.md)
+- [Bessel Y — reference 3](Mathematics/math.special.bessel_cyl_y.reference_3/main.frog) · [Instructions](Mathematics/math.special.bessel_cyl_y.reference_3/Readme.md)
+- [Bessel I — reference 1](Mathematics/math.special.bessel_mod_i.reference_1/main.frog) · [Instructions](Mathematics/math.special.bessel_mod_i.reference_1/Readme.md)
+- [Bessel I — reference 2](Mathematics/math.special.bessel_mod_i.reference_2/main.frog) · [Instructions](Mathematics/math.special.bessel_mod_i.reference_2/Readme.md)
+- [Bessel I — reference 3](Mathematics/math.special.bessel_mod_i.reference_3/main.frog) · [Instructions](Mathematics/math.special.bessel_mod_i.reference_3/Readme.md)
+- [Bessel K — reference 1](Mathematics/math.special.bessel_mod_k.reference_1/main.frog) · [Instructions](Mathematics/math.special.bessel_mod_k.reference_1/Readme.md)
+- [Bessel K — reference 2](Mathematics/math.special.bessel_mod_k.reference_2/main.frog) · [Instructions](Mathematics/math.special.bessel_mod_k.reference_2/Readme.md)
+- [Bessel K — reference 3](Mathematics/math.special.bessel_mod_k.reference_3/main.frog) · [Instructions](Mathematics/math.special.bessel_mod_k.reference_3/Readme.md)
+- [Bessel j — reference 1](Mathematics/math.special.bessel_sph_j.reference_1/main.frog) · [Instructions](Mathematics/math.special.bessel_sph_j.reference_1/Readme.md)
+- [Bessel j — reference 2](Mathematics/math.special.bessel_sph_j.reference_2/main.frog) · [Instructions](Mathematics/math.special.bessel_sph_j.reference_2/Readme.md)
+- [Bessel j — reference 3](Mathematics/math.special.bessel_sph_j.reference_3/main.frog) · [Instructions](Mathematics/math.special.bessel_sph_j.reference_3/Readme.md)
+- [Bessel y — reference 1](Mathematics/math.special.bessel_sph_y.reference_1/main.frog) · [Instructions](Mathematics/math.special.bessel_sph_y.reference_1/Readme.md)
+- [Bessel y — reference 2](Mathematics/math.special.bessel_sph_y.reference_2/main.frog) · [Instructions](Mathematics/math.special.bessel_sph_y.reference_2/Readme.md)
+- [Bessel y — reference 3](Mathematics/math.special.bessel_sph_y.reference_3/main.frog) · [Instructions](Mathematics/math.special.bessel_sph_y.reference_3/Readme.md)
+- [Airy Ai, Bi — reference 1](Mathematics/math.special.airy_ai_bi.reference_1/main.frog) · [Instructions](Mathematics/math.special.airy_ai_bi.reference_1/Readme.md)
+- [Airy Ai, Bi — reference 2](Mathematics/math.special.airy_ai_bi.reference_2/main.frog) · [Instructions](Mathematics/math.special.airy_ai_bi.reference_2/Readme.md)
+- [Airy Ai, Bi — reference 3](Mathematics/math.special.airy_ai_bi.reference_3/main.frog) · [Instructions](Mathematics/math.special.airy_ai_bi.reference_3/Readme.md)
+- [Struve — reference 1](Mathematics/math.special.struve_h.reference_1/main.frog) · [Instructions](Mathematics/math.special.struve_h.reference_1/Readme.md)
+- [Struve — reference 2](Mathematics/math.special.struve_h.reference_2/main.frog) · [Instructions](Mathematics/math.special.struve_h.reference_2/Readme.md)
+- [Struve — reference 3](Mathematics/math.special.struve_h.reference_3/main.frog) · [Instructions](Mathematics/math.special.struve_h.reference_3/Readme.md)
+- [Gamma — reference 1](Mathematics/math.gamma.complete.reference_1/main.frog) · [Instructions](Mathematics/math.gamma.complete.reference_1/Readme.md)
+- [Gamma — reference 2](Mathematics/math.gamma.complete.reference_2/main.frog) · [Instructions](Mathematics/math.gamma.complete.reference_2/Readme.md)
+- [Gamma — reference 3](Mathematics/math.gamma.complete.reference_3/main.frog) · [Instructions](Mathematics/math.gamma.complete.reference_3/Readme.md)
+- [Stirling — reference 1](Mathematics/math.gamma.stirling_leading.reference_1/main.frog) · [Instructions](Mathematics/math.gamma.stirling_leading.reference_1/Readme.md)
+- [Stirling — reference 2](Mathematics/math.gamma.stirling_leading.reference_2/main.frog) · [Instructions](Mathematics/math.gamma.stirling_leading.reference_2/Readme.md)
+- [Stirling — reference 3](Mathematics/math.gamma.stirling_leading.reference_3/main.frog) · [Instructions](Mathematics/math.gamma.stirling_leading.reference_3/Readme.md)
+- [Ln Gamma — reference 1](Mathematics/math.gamma.log_complete.reference_1/main.frog) · [Instructions](Mathematics/math.gamma.log_complete.reference_1/Readme.md)
+- [Ln Gamma — reference 2](Mathematics/math.gamma.log_complete.reference_2/main.frog) · [Instructions](Mathematics/math.gamma.log_complete.reference_2/Readme.md)
+- [Ln Gamma — reference 3](Mathematics/math.gamma.log_complete.reference_3/main.frog) · [Instructions](Mathematics/math.gamma.log_complete.reference_3/Readme.md)
+- [Digamma — reference 1](Mathematics/math.gamma.digamma.reference_1/main.frog) · [Instructions](Mathematics/math.gamma.digamma.reference_1/Readme.md)
+- [Digamma — reference 2](Mathematics/math.gamma.digamma.reference_2/main.frog) · [Instructions](Mathematics/math.gamma.digamma.reference_2/Readme.md)
+- [Digamma — reference 3](Mathematics/math.gamma.digamma.reference_3/main.frog) · [Instructions](Mathematics/math.gamma.digamma.reference_3/Readme.md)
+- [Ln(n!) — reference 1](Mathematics/math.gamma.log_factorial.reference_1/main.frog) · [Instructions](Mathematics/math.gamma.log_factorial.reference_1/Readme.md)
+- [Ln(n!) — reference 2](Mathematics/math.gamma.log_factorial.reference_2/main.frog) · [Instructions](Mathematics/math.gamma.log_factorial.reference_2/Readme.md)
+- [Ln(n!) — reference 3](Mathematics/math.gamma.log_factorial.reference_3/main.frog) · [Instructions](Mathematics/math.gamma.log_factorial.reference_3/Readme.md)
+- [Beta — reference 1](Mathematics/math.beta.complete.reference_1/main.frog) · [Instructions](Mathematics/math.beta.complete.reference_1/Readme.md)
+- [Beta — reference 2](Mathematics/math.beta.complete.reference_2/main.frog) · [Instructions](Mathematics/math.beta.complete.reference_2/Readme.md)
+- [Beta — reference 3](Mathematics/math.beta.complete.reference_3/main.frog) · [Instructions](Mathematics/math.beta.complete.reference_3/Readme.md)
+- [Beta — Regularized Incomplete — reference 1](Mathematics/math.beta.regularized_lower.reference_1/main.frog) · [Instructions](Mathematics/math.beta.regularized_lower.reference_1/Readme.md)
+- [Beta — Regularized Incomplete — reference 2](Mathematics/math.beta.regularized_lower.reference_2/main.frog) · [Instructions](Mathematics/math.beta.regularized_lower.reference_2/Readme.md)
+- [Beta — Regularized Incomplete — reference 3](Mathematics/math.beta.regularized_lower.reference_3/main.frog) · [Instructions](Mathematics/math.beta.regularized_lower.reference_3/Readme.md)
+- [Gamma — Regularized Incomplete — reference 1](Mathematics/math.gamma.regularized_lower.reference_1/main.frog) · [Instructions](Mathematics/math.gamma.regularized_lower.reference_1/Readme.md)
+- [Gamma — Regularized Incomplete — reference 2](Mathematics/math.gamma.regularized_lower.reference_2/main.frog) · [Instructions](Mathematics/math.gamma.regularized_lower.reference_2/Readme.md)
+- [Gamma — Regularized Incomplete — reference 3](Mathematics/math.gamma.regularized_lower.reference_3/main.frog) · [Instructions](Mathematics/math.gamma.regularized_lower.reference_3/Readme.md)
+- [GammaC — reference 1](Mathematics/math.gamma.regularized_upper.reference_1/main.frog) · [Instructions](Mathematics/math.gamma.regularized_upper.reference_1/Readme.md)
+- [GammaC — reference 2](Mathematics/math.gamma.regularized_upper.reference_2/main.frog) · [Instructions](Mathematics/math.gamma.regularized_upper.reference_2/Readme.md)
+- [GammaC — reference 3](Mathematics/math.gamma.regularized_upper.reference_3/main.frog) · [Instructions](Mathematics/math.gamma.regularized_upper.reference_3/Readme.md)
+- [Gauss — reference 1](Mathematics/math.hypergeometric.gauss.reference_1/main.frog) · [Instructions](Mathematics/math.hypergeometric.gauss.reference_1/Readme.md)
+- [Gauss — reference 2](Mathematics/math.hypergeometric.gauss.reference_2/main.frog) · [Instructions](Mathematics/math.hypergeometric.gauss.reference_2/Readme.md)
+- [Gauss — reference 3](Mathematics/math.hypergeometric.gauss.reference_3/main.frog) · [Instructions](Mathematics/math.hypergeometric.gauss.reference_3/Readme.md)
+- [Kummer — reference 1](Mathematics/math.hypergeometric.kummer_m.reference_1/main.frog) · [Instructions](Mathematics/math.hypergeometric.kummer_m.reference_1/Readme.md)
+- [Kummer — reference 2](Mathematics/math.hypergeometric.kummer_m.reference_2/main.frog) · [Instructions](Mathematics/math.hypergeometric.kummer_m.reference_2/Readme.md)
+- [Kummer — reference 3](Mathematics/math.hypergeometric.kummer_m.reference_3/main.frog) · [Instructions](Mathematics/math.hypergeometric.kummer_m.reference_3/Readme.md)
+- [Tricomi — reference 1](Mathematics/math.hypergeometric.tricomi_u.reference_1/main.frog) · [Instructions](Mathematics/math.hypergeometric.tricomi_u.reference_1/Readme.md)
+- [Tricomi — reference 2](Mathematics/math.hypergeometric.tricomi_u.reference_2/main.frog) · [Instructions](Mathematics/math.hypergeometric.tricomi_u.reference_2/Readme.md)
+- [Tricomi — reference 3](Mathematics/math.hypergeometric.tricomi_u.reference_3/main.frog) · [Instructions](Mathematics/math.hypergeometric.tricomi_u.reference_3/Readme.md)
+- [Elliptic 1 — Complete K — reference 1](Mathematics/math.elliptic.first_kind.complete_k.reference_1/main.frog) · [Instructions](Mathematics/math.elliptic.first_kind.complete_k.reference_1/Readme.md)
+- [Elliptic 1 — Complete K — reference 2](Mathematics/math.elliptic.first_kind.complete_k.reference_2/main.frog) · [Instructions](Mathematics/math.elliptic.first_kind.complete_k.reference_2/Readme.md)
+- [Elliptic 1 — Complete K — reference 3](Mathematics/math.elliptic.first_kind.complete_k.reference_3/main.frog) · [Instructions](Mathematics/math.elliptic.first_kind.complete_k.reference_3/Readme.md)
+- [Elliptic 2 — Complete E — reference 1](Mathematics/math.elliptic.second_kind.complete_e.reference_1/main.frog) · [Instructions](Mathematics/math.elliptic.second_kind.complete_e.reference_1/Readme.md)
+- [Elliptic 2 — Complete E — reference 2](Mathematics/math.elliptic.second_kind.complete_e.reference_2/main.frog) · [Instructions](Mathematics/math.elliptic.second_kind.complete_e.reference_2/Readme.md)
+- [Elliptic 2 — Complete E — reference 3](Mathematics/math.elliptic.second_kind.complete_e.reference_3/main.frog) · [Instructions](Mathematics/math.elliptic.second_kind.complete_e.reference_3/Readme.md)
+- [Elliptic 1 — reference 1](Mathematics/math.elliptic.first_kind.incomplete_f.reference_1/main.frog) · [Instructions](Mathematics/math.elliptic.first_kind.incomplete_f.reference_1/Readme.md)
+- [Elliptic 1 — reference 2](Mathematics/math.elliptic.first_kind.incomplete_f.reference_2/main.frog) · [Instructions](Mathematics/math.elliptic.first_kind.incomplete_f.reference_2/Readme.md)
+- [Elliptic 1 — reference 3](Mathematics/math.elliptic.first_kind.incomplete_f.reference_3/main.frog) · [Instructions](Mathematics/math.elliptic.first_kind.incomplete_f.reference_3/Readme.md)
+- [Elliptic 2 — reference 1](Mathematics/math.elliptic.second_kind.incomplete_e.reference_1/main.frog) · [Instructions](Mathematics/math.elliptic.second_kind.incomplete_e.reference_1/Readme.md)
+- [Elliptic 2 — reference 2](Mathematics/math.elliptic.second_kind.incomplete_e.reference_2/main.frog) · [Instructions](Mathematics/math.elliptic.second_kind.incomplete_e.reference_2/Readme.md)
+- [Elliptic 2 — reference 3](Mathematics/math.elliptic.second_kind.incomplete_e.reference_3/main.frog) · [Instructions](Mathematics/math.elliptic.second_kind.incomplete_e.reference_3/Readme.md)
+- [Erf — reference 1](Mathematics/math.special.error_functions.erf.reference_1/main.frog) · [Instructions](Mathematics/math.special.error_functions.erf.reference_1/Readme.md)
+- [Erf — reference 2](Mathematics/math.special.error_functions.erf.reference_2/main.frog) · [Instructions](Mathematics/math.special.error_functions.erf.reference_2/Readme.md)
+- [Erf — reference 3](Mathematics/math.special.error_functions.erf.reference_3/main.frog) · [Instructions](Mathematics/math.special.error_functions.erf.reference_3/Readme.md)
+- [ErfC — reference 1](Mathematics/math.special.error_functions.erfc.reference_1/main.frog) · [Instructions](Mathematics/math.special.error_functions.erfc.reference_1/Readme.md)
+- [ErfC — reference 2](Mathematics/math.special.error_functions.erfc.reference_2/main.frog) · [Instructions](Mathematics/math.special.error_functions.erfc.reference_2/Readme.md)
+- [ErfC — reference 3](Mathematics/math.special.error_functions.erfc.reference_3/main.frog) · [Instructions](Mathematics/math.special.error_functions.erfc.reference_3/Readme.md)
+- [Scaled ErfC — reference 1](Mathematics/math.special.error_functions.erfcx.reference_1/main.frog) · [Instructions](Mathematics/math.special.error_functions.erfcx.reference_1/Readme.md)
+- [Scaled ErfC — reference 2](Mathematics/math.special.error_functions.erfcx.reference_2/main.frog) · [Instructions](Mathematics/math.special.error_functions.erfcx.reference_2/Readme.md)
+- [Scaled ErfC — reference 3](Mathematics/math.special.error_functions.erfcx.reference_3/main.frog) · [Instructions](Mathematics/math.special.error_functions.erfcx.reference_3/Readme.md)
+- [Inverse Erf — reference 1](Mathematics/math.special.error_functions.erfinv.reference_1/main.frog) · [Instructions](Mathematics/math.special.error_functions.erfinv.reference_1/Readme.md)
+- [Inverse Erf — reference 2](Mathematics/math.special.error_functions.erfinv.reference_2/main.frog) · [Instructions](Mathematics/math.special.error_functions.erfinv.reference_2/Readme.md)
+- [Inverse Erf — reference 3](Mathematics/math.special.error_functions.erfinv.reference_3/main.frog) · [Instructions](Mathematics/math.special.error_functions.erfinv.reference_3/Readme.md)
+- [Inverse ErfC — reference 1](Mathematics/math.special.error_functions.erfcinv.reference_1/main.frog) · [Instructions](Mathematics/math.special.error_functions.erfcinv.reference_1/Readme.md)
+- [Inverse ErfC — reference 2](Mathematics/math.special.error_functions.erfcinv.reference_2/main.frog) · [Instructions](Mathematics/math.special.error_functions.erfcinv.reference_2/Readme.md)
+- [Inverse ErfC — reference 3](Mathematics/math.special.error_functions.erfcinv.reference_3/main.frog) · [Instructions](Mathematics/math.special.error_functions.erfcinv.reference_3/Readme.md)
+- [Fresnel — reference 1](Mathematics/math.special.error_functions.fresnel.reference_1/main.frog) · [Instructions](Mathematics/math.special.error_functions.fresnel.reference_1/Readme.md)
+- [Fresnel — reference 2](Mathematics/math.special.error_functions.fresnel.reference_2/main.frog) · [Instructions](Mathematics/math.special.error_functions.fresnel.reference_2/Readme.md)
+- [Fresnel — reference 3](Mathematics/math.special.error_functions.fresnel.reference_3/main.frog) · [Instructions](Mathematics/math.special.error_functions.fresnel.reference_3/Readme.md)
+- [Dawson — reference 1](Mathematics/math.special.error_functions.dawson.reference_1/main.frog) · [Instructions](Mathematics/math.special.error_functions.dawson.reference_1/Readme.md)
+- [Dawson — reference 2](Mathematics/math.special.error_functions.dawson.reference_2/main.frog) · [Instructions](Mathematics/math.special.error_functions.dawson.reference_2/Readme.md)
+- [Dawson — reference 3](Mathematics/math.special.error_functions.dawson.reference_3/main.frog) · [Instructions](Mathematics/math.special.error_functions.dawson.reference_3/Readme.md)
+- [Exponential Integral — reference 1](Mathematics/math.special.exponential_integrals.expn.reference_1/main.frog) · [Instructions](Mathematics/math.special.exponential_integrals.expn.reference_1/Readme.md)
+- [Exponential Integral — reference 2](Mathematics/math.special.exponential_integrals.expn.reference_2/main.frog) · [Instructions](Mathematics/math.special.exponential_integrals.expn.reference_2/Readme.md)
+- [Exponential Integral — reference 3](Mathematics/math.special.exponential_integrals.expn.reference_3/main.frog) · [Instructions](Mathematics/math.special.exponential_integrals.expn.reference_3/Readme.md)
+- [Sine Integral — reference 1](Mathematics/math.special.exponential_integrals.si.reference_1/main.frog) · [Instructions](Mathematics/math.special.exponential_integrals.si.reference_1/Readme.md)
+- [Sine Integral — reference 2](Mathematics/math.special.exponential_integrals.si.reference_2/main.frog) · [Instructions](Mathematics/math.special.exponential_integrals.si.reference_2/Readme.md)
+- [Sine Integral — reference 3](Mathematics/math.special.exponential_integrals.si.reference_3/main.frog) · [Instructions](Mathematics/math.special.exponential_integrals.si.reference_3/Readme.md)
+- [Cosine Integral — reference 1](Mathematics/math.special.exponential_integrals.ci.reference_1/main.frog) · [Instructions](Mathematics/math.special.exponential_integrals.ci.reference_1/Readme.md)
+- [Cosine Integral — reference 2](Mathematics/math.special.exponential_integrals.ci.reference_2/main.frog) · [Instructions](Mathematics/math.special.exponential_integrals.ci.reference_2/Readme.md)
+- [Cosine Integral — reference 3](Mathematics/math.special.exponential_integrals.ci.reference_3/main.frog) · [Instructions](Mathematics/math.special.exponential_integrals.ci.reference_3/Readme.md)
+- [Dilogarithm — reference 1](Mathematics/math.special.exponential_integrals.dilogarithm.reference_1/main.frog) · [Instructions](Mathematics/math.special.exponential_integrals.dilogarithm.reference_1/Readme.md)
+- [Dilogarithm — reference 2](Mathematics/math.special.exponential_integrals.dilogarithm.reference_2/main.frog) · [Instructions](Mathematics/math.special.exponential_integrals.dilogarithm.reference_2/Readme.md)
+- [Dilogarithm — reference 3](Mathematics/math.special.exponential_integrals.dilogarithm.reference_3/main.frog) · [Instructions](Mathematics/math.special.exponential_integrals.dilogarithm.reference_3/Readme.md)
+- [Hyperbolic Sine Integral — reference 1](Mathematics/math.special.exponential_integrals.shi.reference_1/main.frog) · [Instructions](Mathematics/math.special.exponential_integrals.shi.reference_1/Readme.md)
+- [Hyperbolic Sine Integral — reference 2](Mathematics/math.special.exponential_integrals.shi.reference_2/main.frog) · [Instructions](Mathematics/math.special.exponential_integrals.shi.reference_2/Readme.md)
+- [Hyperbolic Sine Integral — reference 3](Mathematics/math.special.exponential_integrals.shi.reference_3/main.frog) · [Instructions](Mathematics/math.special.exponential_integrals.shi.reference_3/Readme.md)
+- [Hyperbolic Cosine Integral — reference 1](Mathematics/math.special.exponential_integrals.chi.reference_1/main.frog) · [Instructions](Mathematics/math.special.exponential_integrals.chi.reference_1/Readme.md)
+- [Hyperbolic Cosine Integral — reference 2](Mathematics/math.special.exponential_integrals.chi.reference_2/main.frog) · [Instructions](Mathematics/math.special.exponential_integrals.chi.reference_2/Readme.md)
+- [Hyperbolic Cosine Integral — reference 3](Mathematics/math.special.exponential_integrals.chi.reference_3/main.frog) · [Instructions](Mathematics/math.special.exponential_integrals.chi.reference_3/Readme.md)
+- [Jacobi Elliptic — reference 1](Mathematics/math.special.elliptic_parabolic_functions.jacobi_elliptic.reference_1/main.frog) · [Instructions](Mathematics/math.special.elliptic_parabolic_functions.jacobi_elliptic.reference_1/Readme.md)
+- [Jacobi Elliptic — reference 2](Mathematics/math.special.elliptic_parabolic_functions.jacobi_elliptic.reference_2/main.frog) · [Instructions](Mathematics/math.special.elliptic_parabolic_functions.jacobi_elliptic.reference_2/Readme.md)
+- [Jacobi Elliptic — reference 3](Mathematics/math.special.elliptic_parabolic_functions.jacobi_elliptic.reference_3/main.frog) · [Instructions](Mathematics/math.special.elliptic_parabolic_functions.jacobi_elliptic.reference_3/Readme.md)
+- [Parabolic Cylinder — reference 1](Mathematics/math.special.elliptic_parabolic_functions.parabolic_cylinder.reference_1/main.frog) · [Instructions](Mathematics/math.special.elliptic_parabolic_functions.parabolic_cylinder.reference_1/Readme.md)
+- [Parabolic Cylinder — reference 2](Mathematics/math.special.elliptic_parabolic_functions.parabolic_cylinder.reference_2/main.frog) · [Instructions](Mathematics/math.special.elliptic_parabolic_functions.parabolic_cylinder.reference_2/Readme.md)
+- [Parabolic Cylinder — reference 3](Mathematics/math.special.elliptic_parabolic_functions.parabolic_cylinder.reference_3/main.frog) · [Instructions](Mathematics/math.special.elliptic_parabolic_functions.parabolic_cylinder.reference_3/Readme.md)
+- [GCD — basic exact](Mathematics/math.discrete.gcd.basic_exact/main.frog) · [Instructions](Mathematics/math.discrete.gcd.basic_exact/Readme.md)
+- [LCM — basic exact](Mathematics/math.discrete.lcm.basic_exact/main.frog) · [Instructions](Mathematics/math.discrete.lcm.basic_exact/Readme.md)
+- [Factorial — basic exact](Mathematics/math.discrete.factorial.basic_exact/main.frog) · [Instructions](Mathematics/math.discrete.factorial.basic_exact/Readme.md)
+- [Check Prime — basic exact](Mathematics/math.discrete.check_prime.basic_exact/main.frog) · [Instructions](Mathematics/math.discrete.check_prime.basic_exact/Readme.md)
+- [Permute — basic exact](Mathematics/math.discrete.permute.basic_exact/main.frog) · [Instructions](Mathematics/math.discrete.permute.basic_exact/Readme.md)
+- [Binomial Coefficient — basic exact](Mathematics/math.discrete.binomial.basic_exact/main.frog) · [Instructions](Mathematics/math.discrete.binomial.basic_exact/Readme.md)
+- [Evaluate an arithmetic formula](Mathematics/math.formula.eval_string.precedence/main.frog) · [Instructions](Mathematics/math.formula.eval_string.precedence/Readme.md)
+- [Evaluate a polynomial at x=3](Mathematics/math.formula.single_scalar.polynomial/main.frog) · [Instructions](Mathematics/math.formula.single_scalar.polynomial/Readme.md)
+- [Evaluate a formula at three points](Mathematics/math.formula.single_array.polynomial/main.frog) · [Instructions](Mathematics/math.formula.single_array.polynomial/Readme.md)
+- [Bind three named formula variables](Mathematics/math.formula.multi_scalar.named-variables/main.frog) · [Instructions](Mathematics/math.formula.multi_scalar.named-variables/Readme.md)
+- [Evaluate named variables over three columns](Mathematics/math.formula.multi_array.variables-by-points/main.frog) · [Instructions](Mathematics/math.formula.multi_array.variables-by-points/Readme.md)
+- [Evaluate assignments with ordered outputs](Mathematics/math.formula.node.ordered-outputs/main.frog) · [Instructions](Mathematics/math.formula.node.ordered-outputs/Readme.md)
+- [Evaluate a persisted prepared expression](Mathematics/math.formula.parsed_string.reordered-bindings/main.frog) · [Instructions](Mathematics/math.formula.parsed_string.reordered-bindings/Readme.md)
+- [Evaluate a persisted prepared assignment program](Mathematics/math.formula.parsed_node.ordered-outputs/main.frog) · [Instructions](Mathematics/math.formula.parsed_node.ordered-outputs/Readme.md)
+- [Sample a formula with named parameters](Mathematics/math.formula.y_parameters.affine/main.frog) · [Instructions](Mathematics/math.formula.y_parameters.affine/Readme.md)
+- [Sample a two-variable surface](Mathematics/math.formula.surface.row-major/main.frog) · [Instructions](Mathematics/math.formula.surface.row-major/Readme.md)
+- [Sample a surface with parameters](Mathematics/math.formula.surface_parameters.weighted-grid/main.frog) · [Instructions](Mathematics/math.formula.surface_parameters.weighted-grid/Readme.md)
+- [Sample three parametric coordinates](Mathematics/math.formula.xyz.parameter-order/main.frog) · [Instructions](Mathematics/math.formula.xyz.parameter-order/Readme.md)
+- [Sample three coordinates with parameters](Mathematics/math.formula.xyz_parameters.named-parameters/main.frog) · [Instructions](Mathematics/math.formula.xyz_parameters.named-parameters/Readme.md)
+- [Sample two coordinates of a curve](Mathematics/math.formula.xy.polynomial-curve/main.frog) · [Instructions](Mathematics/math.formula.xy.polynomial-curve/Readme.md)
+- [Sample a curve with named parameters](Mathematics/math.formula.xy_parameters.affine-curve/main.frog) · [Instructions](Mathematics/math.formula.xy_parameters.affine-curve/Readme.md)
+- [Sample a polar quarter circle](Mathematics/math.formula.polar.quarter-circle/main.frog) · [Instructions](Mathematics/math.formula.polar.quarter-circle/Readme.md)
+- [Adaptive sampling keeps an exact straight line](Mathematics/math.formula.y_optimal.affine-no-refinement/main.frog) · [Instructions](Mathematics/math.formula.y_optimal.affine-no-refinement/Readme.md)
+- [Adaptive coordinates preserve a straight line](Mathematics/math.formula.xy_optimal.affine-no-refinement/main.frog) · [Instructions](Mathematics/math.formula.xy_optimal.affine-no-refinement/Readme.md)
+- [Adaptive polar sampling preserves parameter occurrences](Mathematics/math.formula.polar_optimal.zero-radius/main.frog) · [Instructions](Mathematics/math.formula.polar_optimal.zero-radius/Readme.md)
+- [Numeric Integration](Mathematics/math.calculus.numeric_integration.worked/numeric_integration.frog) · [Instructions](Mathematics/math.calculus.numeric_integration.worked/Readme.md)
+- [Quadrature](Mathematics/math.calculus.quadrature.worked/quadrature.frog) · [Instructions](Mathematics/math.calculus.quadrature.worked/Readme.md)
+- [Uneven Numeric Integration](Mathematics/math.calculus.uneven_numeric_integration.worked/uneven_numeric_integration.frog) · [Instructions](Mathematics/math.calculus.uneven_numeric_integration.worked/Readme.md)
+- [Cubic Spline Fit](Mathematics/math.fitting.cubic_spline_fit.worked/cubic_spline_fit.frog) · [Instructions](Mathematics/math.fitting.cubic_spline_fit.worked/Readme.md)
+- [Curve Fit](Mathematics/math.fitting.curve_fit.worked/curve_fit.frog) · [Instructions](Mathematics/math.fitting.curve_fit.worked/Readme.md)
+- [Exp Fit](Mathematics/math.fitting.exponential_fit.worked/exponential_fit.frog) · [Instructions](Mathematics/math.fitting.exponential_fit.worked/Readme.md)
+- [Exp Fit Coef](Mathematics/math.fitting.exponential_fit_coefficients.worked/exponential_fit_coefficients.frog) · [Instructions](Mathematics/math.fitting.exponential_fit_coefficients.worked/Readme.md)
+- [Fit on a Sphere](Mathematics/math.fitting.fitting_on_sphere.worked/fitting_on_sphere.frog) · [Instructions](Mathematics/math.fitting.fitting_on_sphere.worked/Readme.md)
+- [Linear Fit](Mathematics/math.fitting.linear_fit.worked/linear_fit.frog) · [Instructions](Mathematics/math.fitting.linear_fit.worked/Readme.md)
+- [Linear Fit Coef](Mathematics/math.fitting.linear_fit_coefficients.worked/linear_fit_coefficients.frog) · [Instructions](Mathematics/math.fitting.linear_fit_coefficients.worked/Readme.md)
+- [Polynomial Fit](Mathematics/math.fitting.polynomial_fit.worked/polynomial_fit.frog) · [Instructions](Mathematics/math.fitting.polynomial_fit.worked/Readme.md)
+- [Poly Fit Coef](Mathematics/math.fitting.polynomial_fit_coefficients.worked/polynomial_fit_coefficients.frog) · [Instructions](Mathematics/math.fitting.polynomial_fit_coefficients.worked/Readme.md)
+- [Power Fit](Mathematics/math.fitting.power_fit.worked/power_fit.frog) · [Instructions](Mathematics/math.fitting.power_fit.worked/Readme.md)
+- [Power Fit Coef](Mathematics/math.fitting.power_fit_coefficients.worked/power_fit_coefficients.frog) · [Instructions](Mathematics/math.fitting.power_fit_coefficients.worked/Readme.md)
+- [Absolute Angle Difference](Mathematics/math.geometry.absolute_angle_difference.worked/absolute_angle_difference.frog) · [Instructions](Mathematics/math.geometry.absolute_angle_difference.worked/Readme.md)
+- [Angle Rotation](Mathematics/math.geometry.angle_rotation.worked/angle_rotation.frog) · [Instructions](Mathematics/math.geometry.angle_rotation.worked/Readme.md)
+- [Bisect Angle](Mathematics/math.geometry.bisect_angle.worked/bisect_angle.frog) · [Instructions](Mathematics/math.geometry.bisect_angle.worked/Readme.md)
+- [Complementary Angle](Mathematics/math.geometry.complementary_angle.worked/complementary_angle.frog) · [Instructions](Mathematics/math.geometry.complementary_angle.worked/Readme.md)
+- [Convex Hull](Mathematics/math.geometry.convex_hull.worked/convex_hull.frog) · [Instructions](Mathematics/math.geometry.convex_hull.worked/Readme.md)
+- [Convex Polygon Intersection](Mathematics/math.geometry.convex_polygon_intersection.worked/convex_polygon_intersection.frog) · [Instructions](Mathematics/math.geometry.convex_polygon_intersection.worked/Readme.md)
+- [3D Coordinate Conversion](Mathematics/math.geometry.coordinate_conversion_3d.worked/coordinate_conversion_3d.frog) · [Instructions](Mathematics/math.geometry.coordinate_conversion_3d.worked/Readme.md)
+- [Cross Product](Mathematics/math.geometry.cross_product.worked/cross_product.frog) · [Instructions](Mathematics/math.geometry.cross_product.worked/Readme.md)
+- [Delaunay Triangulation](Mathematics/math.geometry.delaunay_triangulation.worked/delaunay_triangulation.frog) · [Instructions](Mathematics/math.geometry.delaunay_triangulation.worked/Readme.md)
+- [Check for Included Angle](Mathematics/math.geometry.included_angle.worked/included_angle.frog) · [Instructions](Mathematics/math.geometry.included_angle.worked/Readme.md)
+- [Point in Polygon](Mathematics/math.geometry.point_in_polygon.worked/point_in_polygon.frog) · [Instructions](Mathematics/math.geometry.point_in_polygon.worked/Readme.md)
+- [Polygon Area](Mathematics/math.geometry.polygon_area.worked/polygon_area.frog) · [Instructions](Mathematics/math.geometry.polygon_area.worked/Readme.md)
+- [Polygon Centroid](Mathematics/math.geometry.polygon_centroid.worked/polygon_centroid.frog) · [Instructions](Mathematics/math.geometry.polygon_centroid.worked/Readme.md)
+- [2D Rotation](Mathematics/math.geometry.rotation_2d.worked/rotation_2d.frog) · [Instructions](Mathematics/math.geometry.rotation_2d.worked/Readme.md)
+- [3D Rot. (Direct)](Mathematics/math.geometry.rotation_3d_direction.worked/rotation_3d_direction.frog) · [Instructions](Mathematics/math.geometry.rotation_3d_direction.worked/Readme.md)
+- [2D Shift](Mathematics/math.geometry.shift_2d.worked/shift_2d.frog) · [Instructions](Mathematics/math.geometry.shift_2d.worked/Readme.md)
+- [3D Shift](Mathematics/math.geometry.shift_3d.worked/shift_3d.frog) · [Instructions](Mathematics/math.geometry.shift_3d.worked/Readme.md)
+- [Supplementary Angle](Mathematics/math.geometry.supplementary_angle.worked/supplementary_angle.frog) · [Instructions](Mathematics/math.geometry.supplementary_angle.worked/Readme.md)
+- [Voronoi Diagram](Mathematics/math.geometry.voronoi_diagram.worked/voronoi_diagram.frog) · [Instructions](Mathematics/math.geometry.voronoi_diagram.worked/Readme.md)
+- [Wrap Angle](Mathematics/math.geometry.wrap_angle.worked/wrap_angle.frog) · [Instructions](Mathematics/math.geometry.wrap_angle.worked/Readme.md)
+- [Create Mesh Grid (2D)](Mathematics/math.interpolation.create_mesh_grid_2d.worked/create_mesh_grid_2d.frog) · [Instructions](Mathematics/math.interpolation.create_mesh_grid_2d.worked/Readme.md)
+- [Interpolate 1D](Mathematics/math.interpolation.interpolate_1d.worked/interpolate_1d.frog) · [Instructions](Mathematics/math.interpolation.interpolate_1d.worked/Readme.md)
+- [Interpolate 1D Fourier](Mathematics/math.interpolation.interpolate_1d_fourier.worked/interpolate_1d_fourier.frog) · [Instructions](Mathematics/math.interpolation.interpolate_1d_fourier.worked/Readme.md)
+- [Interpolate 2D](Mathematics/math.interpolation.interpolate_2d.worked/interpolate_2d.frog) · [Instructions](Mathematics/math.interpolation.interpolate_2d.worked/Readme.md)
+- [Interpolate 2D Scattered](Mathematics/math.interpolation.interpolate_2d_scattered.worked/interpolate_2d_scattered.frog) · [Instructions](Mathematics/math.interpolation.interpolate_2d_scattered.worked/Readme.md)
+- [Polynomial Interpolation](Mathematics/math.interpolation.polynomial_interpolation.worked/polynomial_interpolation.frog) · [Instructions](Mathematics/math.interpolation.polynomial_interpolation.worked/Readme.md)
+- [Rational Interpolation](Mathematics/math.interpolation.rational_interpolation.worked/rational_interpolation.frog) · [Instructions](Mathematics/math.interpolation.rational_interpolation.worked/Readme.md)
+- [Spline Interpolant](Mathematics/math.interpolation.spline_interpolant.worked/spline_interpolant.frog) · [Instructions](Mathematics/math.interpolation.spline_interpolant.worked/Readme.md)
+- [Spline Interpolation](Mathematics/math.interpolation.spline_interpolation.worked/spline_interpolation.frog) · [Instructions](Mathematics/math.interpolation.spline_interpolation.worked/Readme.md)
+- [asum](Mathematics/math.linear_algebra.blas.asum.worked/asum.frog) · [Instructions](Mathematics/math.linear_algebra.blas.asum.worked/Readme.md)
+- [axpy](Mathematics/math.linear_algebra.blas.axpy.worked/axpy.frog) · [Instructions](Mathematics/math.linear_algebra.blas.axpy.worked/Readme.md)
+- [copy](Mathematics/math.linear_algebra.blas.copy.worked/copy.frog) · [Instructions](Mathematics/math.linear_algebra.blas.copy.worked/Readme.md)
+- [ddot](Mathematics/math.linear_algebra.blas.ddot.worked/ddot.frog) · [Instructions](Mathematics/math.linear_algebra.blas.ddot.worked/Readme.md)
+- [dger](Mathematics/math.linear_algebra.blas.dger.worked/dger.frog) · [Instructions](Mathematics/math.linear_algebra.blas.dger.worked/Readme.md)
+- [dsymv](Mathematics/math.linear_algebra.blas.dsymv.worked/dsymv.frog) · [Instructions](Mathematics/math.linear_algebra.blas.dsymv.worked/Readme.md)
+- [gemm](Mathematics/math.linear_algebra.blas.gemm.worked/gemm.frog) · [Instructions](Mathematics/math.linear_algebra.blas.gemm.worked/Readme.md)
+- [gemv](Mathematics/math.linear_algebra.blas.gemv.worked/gemv.frog) · [Instructions](Mathematics/math.linear_algebra.blas.gemv.worked/Readme.md)
+- [nrm2](Mathematics/math.linear_algebra.blas.nrm2.worked/nrm2.frog) · [Instructions](Mathematics/math.linear_algebra.blas.nrm2.worked/Readme.md)
+- [rot](Mathematics/math.linear_algebra.blas.rot.worked/rot.frog) · [Instructions](Mathematics/math.linear_algebra.blas.rot.worked/Readme.md)
+- [swap](Mathematics/math.linear_algebra.blas.swap.worked/swap.frog) · [Instructions](Mathematics/math.linear_algebra.blas.swap.worked/Readme.md)
+- [symm](Mathematics/math.linear_algebra.blas.symm.worked/symm.frog) · [Instructions](Mathematics/math.linear_algebra.blas.symm.worked/Readme.md)
+- [trmm](Mathematics/math.linear_algebra.blas.trmm.worked/trmm.frog) · [Instructions](Mathematics/math.linear_algebra.blas.trmm.worked/Readme.md)
+- [trmv](Mathematics/math.linear_algebra.blas.trmv.worked/trmv.frog) · [Instructions](Mathematics/math.linear_algebra.blas.trmv.worked/Readme.md)
+- [trsm](Mathematics/math.linear_algebra.blas.trsm.worked/trsm.frog) · [Instructions](Mathematics/math.linear_algebra.blas.trsm.worked/Readme.md)
+- [trsv](Mathematics/math.linear_algebra.blas.trsv.worked/trsv.frog) · [Instructions](Mathematics/math.linear_algebra.blas.trsv.worked/Readme.md)
+- [Matrix Characteristic Polynomial](Mathematics/math.linear_algebra.characteristic_polynomial.worked/characteristic_polynomial.frog) · [Instructions](Mathematics/math.linear_algebra.characteristic_polynomial.worked/Readme.md)
+- [Cholesky](Mathematics/math.linear_algebra.cholesky.worked/cholesky.frog) · [Instructions](Mathematics/math.linear_algebra.cholesky.worked/Readme.md)
+- [Cholesky Update](Mathematics/math.linear_algebra.cholesky_update.worked/cholesky_update.frog) · [Instructions](Mathematics/math.linear_algebra.cholesky_update.worked/Readme.md)
+- [Condition Number](Mathematics/math.linear_algebra.condition_number.worked/condition_number.frog) · [Instructions](Mathematics/math.linear_algebra.condition_number.worked/Readme.md)
+- [Determinant](Mathematics/math.linear_algebra.determinant.worked/determinant.frog) · [Instructions](Mathematics/math.linear_algebra.determinant.worked/Readme.md)
+- [Dot Product](Mathematics/math.linear_algebra.dot_product.worked/dot_product.frog) · [Instructions](Mathematics/math.linear_algebra.dot_product.worked/Readme.md)
+- [Inverse Matrix](Mathematics/math.linear_algebra.inverse_matrix.worked/inverse_matrix.frog) · [Instructions](Mathematics/math.linear_algebra.inverse_matrix.worked/Readme.md)
+- [Kronecker Prod](Mathematics/math.linear_algebra.kronecker_product.worked/kronecker_product.frog) · [Instructions](Mathematics/math.linear_algebra.kronecker_product.worked/Readme.md)
+- [LU](Mathematics/math.linear_algebra.lu.worked/lu.frog) · [Instructions](Mathematics/math.linear_algebra.lu.worked/Readme.md)
+- [Matrix Balance](Mathematics/math.linear_algebra.matrix_balance.worked/matrix_balance.frog) · [Instructions](Mathematics/math.linear_algebra.matrix_balance.worked/Readme.md)
+- [Matrix Exp](Mathematics/math.linear_algebra.matrix_exp.worked/matrix_exp.frog) · [Instructions](Mathematics/math.linear_algebra.matrix_exp.worked/Readme.md)
+- [A x B](Mathematics/math.linear_algebra.matrix_multiply.worked/matrix_multiply.frog) · [Instructions](Mathematics/math.linear_algebra.matrix_multiply.worked/Readme.md)
+- [Matrix Norm](Mathematics/math.linear_algebra.matrix_norm.worked/matrix_norm.frog) · [Instructions](Mathematics/math.linear_algebra.matrix_norm.worked/Readme.md)
+- [Matrix Power](Mathematics/math.linear_algebra.matrix_power.worked/matrix_power.frog) · [Instructions](Mathematics/math.linear_algebra.matrix_power.worked/Readme.md)
+- [Matrix Rank](Mathematics/math.linear_algebra.matrix_rank.worked/matrix_rank.frog) · [Instructions](Mathematics/math.linear_algebra.matrix_rank.worked/Readme.md)
+- [Outer Product](Mathematics/math.linear_algebra.outer_product.worked/outer_product.frog) · [Instructions](Mathematics/math.linear_algebra.outer_product.worked/Readme.md)
+- [PseudoInv](Mathematics/math.linear_algebra.pseudoinverse.worked/pseudoinverse.frog) · [Instructions](Mathematics/math.linear_algebra.pseudoinverse.worked/Readme.md)
+- [Solve Linear Eqs](Mathematics/math.linear_algebra.solve_linear_equations.worked/solve_linear_equations.frog) · [Instructions](Mathematics/math.linear_algebra.solve_linear_equations.worked/Readme.md)
+- [Create Special Matrix](Mathematics/math.linear_algebra.special_matrix.worked/special_matrix.frog) · [Instructions](Mathematics/math.linear_algebra.special_matrix.worked/Readme.md)
+- [Subspaces Angle](Mathematics/math.linear_algebra.subspaces_angle.worked/subspaces_angle.frog) · [Instructions](Mathematics/math.linear_algebra.subspaces_angle.worked/Readme.md)
+- [SVD](Mathematics/math.linear_algebra.svd.worked/svd.frog) · [Instructions](Mathematics/math.linear_algebra.svd.worked/Readme.md)
+- [Trace](Mathematics/math.linear_algebra.trace.worked/trace.frog) · [Instructions](Mathematics/math.linear_algebra.trace.worked/Readme.md)
+- [Vector Norm](Mathematics/math.linear_algebra.vector_norm.worked/vector_norm.frog) · [Instructions](Mathematics/math.linear_algebra.vector_norm.worked/Readme.md)
+- [CG nD](Mathematics/math.optimization.cg_nd.worked/cg_nd.frog) · [Instructions](Mathematics/math.optimization.cg_nd.worked/Readme.md)
+- [Chebyshev Approx](Mathematics/math.optimization.chebyshev.worked/chebyshev.frog) · [Instructions](Mathematics/math.optimization.chebyshev.worked/Readme.md)
+- [LP](Mathematics/math.optimization.lp.worked/lp.frog) · [Instructions](Mathematics/math.optimization.lp.worked/Readme.md)
+- [Downhill Simplex nD](Mathematics/math.optimization.simplex_nd.worked/simplex_nd.frog) · [Instructions](Mathematics/math.optimization.simplex_nd.worked/Readme.md)
+- [Unconstr NLP — conjugate gradient](Mathematics/math.optimization.unconstrained.conjugate_gradient.formula.worked/formula.frog) · [Instructions](Mathematics/math.optimization.unconstrained.conjugate_gradient.formula.worked/Readme.md)
+- [Unconstr NLP — quasi newton](Mathematics/math.optimization.unconstrained.quasi_newton.formula.worked/formula.frog) · [Instructions](Mathematics/math.optimization.unconstrained.quasi_newton.formula.worked/Readme.md)
+- [Unconstr NLP — simplex](Mathematics/math.optimization.unconstrained.simplex.formula.worked/formula.frog) · [Instructions](Mathematics/math.optimization.unconstrained.simplex.formula.worked/Readme.md)
+- [Add Poly](Mathematics/math.polynomial.add.worked/add.frog) · [Instructions](Mathematics/math.polynomial.add.worked/Readme.md)
+- [Bessel](Mathematics/math.polynomial.bessel.worked/bessel.frog) · [Instructions](Mathematics/math.polynomial.bessel.worked/Readme.md)
+- [Chebyshev](Mathematics/math.polynomial.chebyshev.worked/chebyshev.frog) · [Instructions](Mathematics/math.polynomial.chebyshev.worked/Readme.md)
+- [Poly Composite](Mathematics/math.polynomial.compose.worked/compose.frog) · [Instructions](Mathematics/math.polynomial.compose.worked/Readme.md)
+- [nth Derivative](Mathematics/math.polynomial.derivative.worked/derivative.frog) · [Instructions](Mathematics/math.polynomial.derivative.worked/Readme.md)
+- [Divide Poly](Mathematics/math.polynomial.divide.worked/divide.frog) · [Instructions](Mathematics/math.polynomial.divide.worked/Readme.md)
+- [Poly Eigenvalue](Mathematics/math.polynomial.eigenvalues.worked/eigenvalues.frog) · [Instructions](Mathematics/math.polynomial.eigenvalues.worked/Readme.md)
+- [Poly Evaluation](Mathematics/math.polynomial.evaluate.worked/evaluate.frog) · [Instructions](Mathematics/math.polynomial.evaluate.worked/Readme.md)
+- [Create Poly](Mathematics/math.polynomial.from_roots.worked/from_roots.frog) · [Instructions](Mathematics/math.polynomial.from_roots.worked/Readme.md)
+- [Poly GCD](Mathematics/math.polynomial.gcd.worked/gcd.frog) · [Instructions](Mathematics/math.polynomial.gcd.worked/Readme.md)
+- [Integral](Mathematics/math.polynomial.integral.worked/integral.frog) · [Instructions](Mathematics/math.polynomial.integral.worked/Readme.md)
+- [Poly LCM](Mathematics/math.polynomial.lcm.worked/lcm.frog) · [Instructions](Mathematics/math.polynomial.lcm.worked/Readme.md)
+- [Legendre](Mathematics/math.polynomial.legendre.worked/legendre.frog) · [Instructions](Mathematics/math.polynomial.legendre.worked/Readme.md)
+- [Lin. Evaluation](Mathematics/math.polynomial.linear_evaluate.worked/linear_evaluate.frog) · [Instructions](Mathematics/math.polynomial.linear_evaluate.worked/Readme.md)
+- [Evaluate Polynomial with Matrix](Mathematics/math.polynomial.matrix_evaluate.worked/matrix_evaluate.frog) · [Instructions](Mathematics/math.polynomial.matrix_evaluate.worked/Readme.md)
+- [Multiply Poly](Mathematics/math.polynomial.multiply.worked/multiply.frog) · [Instructions](Mathematics/math.polynomial.multiply.worked/Readme.md)
+- [Negative Feedback with Rational Polynomials](Mathematics/math.polynomial.negative_feedback.worked/negative_feedback.frog) · [Instructions](Mathematics/math.polynomial.negative_feedback.worked/Readme.md)
+- [Normalize with Highest Den Term](Mathematics/math.polynomial.normalize_high.worked/normalize_high.frog) · [Instructions](Mathematics/math.polynomial.normalize_high.worked/Readme.md)
+- [Normalize with Lowest Den Term](Mathematics/math.polynomial.normalize_low.worked/normalize_low.frog) · [Instructions](Mathematics/math.polynomial.normalize_low.worked/Readme.md)
+- [Order of Poly](Mathematics/math.polynomial.order.worked/order.frog) · [Instructions](Mathematics/math.polynomial.order.worked/Readme.md)
+- [Create Orthogonal Polynomial](Mathematics/math.polynomial.orthogonal.worked/orthogonal.frog) · [Instructions](Mathematics/math.polynomial.orthogonal.worked/Readme.md)
+- [Pade Approximation](Mathematics/math.polynomial.pade.worked/pade.frog) · [Instructions](Mathematics/math.polynomial.pade.worked/Readme.md)
+- [Polynomial Plot](Mathematics/math.polynomial.plot.worked/plot.frog) · [Instructions](Mathematics/math.polynomial.plot.worked/Readme.md)
+- [Positive Feedback with Rational Polynomials](Mathematics/math.polynomial.positive_feedback.worked/positive_feedback.frog) · [Instructions](Mathematics/math.polynomial.positive_feedback.worked/Readme.md)
+- [Indef. Integral](Mathematics/math.polynomial.primitive.worked/primitive.frog) · [Instructions](Mathematics/math.polynomial.primitive.worked/Readme.md)
+- [Add Rational Polynomials](Mathematics/math.polynomial.rational_add.worked/rational_add.frog) · [Instructions](Mathematics/math.polynomial.rational_add.worked/Readme.md)
+- [nth Derivative of Rational Polynomial](Mathematics/math.polynomial.rational_derivative.worked/rational_derivative.frog) · [Instructions](Mathematics/math.polynomial.rational_derivative.worked/Readme.md)
+- [Divide Rational Polynomials](Mathematics/math.polynomial.rational_divide.worked/rational_divide.frog) · [Instructions](Mathematics/math.polynomial.rational_divide.worked/Readme.md)
+- [1D Rational Polynomial Evaluation](Mathematics/math.polynomial.rational_evaluate.worked/rational_evaluate.frog) · [Instructions](Mathematics/math.polynomial.rational_evaluate.worked/Readme.md)
+- [Multiply Rational Polynomials](Mathematics/math.polynomial.rational_multiply.worked/rational_multiply.frog) · [Instructions](Mathematics/math.polynomial.rational_multiply.worked/Readme.md)
+- [Subtract Rational Polynomials](Mathematics/math.polynomial.rational_subtract.worked/rational_subtract.frog) · [Instructions](Mathematics/math.polynomial.rational_subtract.worked/Readme.md)
+- [Real Zeros Counter](Mathematics/math.polynomial.real_zeros.worked/real_zeros.frog) · [Instructions](Mathematics/math.polynomial.real_zeros.worked/Readme.md)
+- [Remove Residue from Denominator](Mathematics/math.polynomial.remove_residue.worked/remove_residue.frog) · [Instructions](Mathematics/math.polynomial.remove_residue.worked/Readme.md)
+- [Remove Zeros](Mathematics/math.polynomial.remove_zeros.worked/remove_zeros.frog) · [Instructions](Mathematics/math.polynomial.remove_zeros.worked/Readme.md)
+- [Poly Roots](Mathematics/math.polynomial.roots.worked/roots.frog) · [Instructions](Mathematics/math.polynomial.roots.worked/Readme.md)
+- [Subtract Poly](Mathematics/math.polynomial.subtract.worked/subtract.frog) · [Instructions](Mathematics/math.polynomial.subtract.worked/Readme.md)
+- [Unique Numbers and Multiplicity](Mathematics/math.polynomial.unique.worked/unique.frog) · [Instructions](Mathematics/math.polynomial.unique.worked/Readme.md)
+- [1D ANOVA](Mathematics/math.statistics.anova.anova_1d.worked/anova_1d.frog) · [Instructions](Mathematics/math.statistics.anova.anova_1d.worked/Readme.md)
+- [2D ANOVA](Mathematics/math.statistics.anova.anova_2d.worked/anova_2d.frog) · [Instructions](Mathematics/math.statistics.anova.anova_2d.worked/Readme.md)
+- [Correlation Test](Mathematics/math.statistics.hypothesis.correlation_test.worked/correlation_test.frog) · [Instructions](Mathematics/math.statistics.hypothesis.correlation_test.worked/Readme.md)
+- [Rank Transformation](Mathematics/math.statistics.hypothesis.rank_transformation.worked/rank_transformation.frog) · [Instructions](Mathematics/math.statistics.hypothesis.rank_transformation.worked/Readme.md)
+- [Sign Test](Mathematics/math.statistics.hypothesis.sign_test.worked/sign_test.frog) · [Instructions](Mathematics/math.statistics.hypothesis.sign_test.worked/Readme.md)
+- [Wilcoxon Signed Rank Test](Mathematics/math.statistics.hypothesis.wilcoxon.worked/wilcoxon.frog) · [Instructions](Mathematics/math.statistics.hypothesis.wilcoxon.worked/Readme.md)
+- [Correlation Coefficient (Kendall Tau)](Mathematics/math.statistics.kendall.worked/kendall.frog) · [Instructions](Mathematics/math.statistics.kendall.worked/Readme.md)
+- [Mean](Mathematics/math.statistics.mean.worked/mean.frog) · [Instructions](Mathematics/math.statistics.mean.worked/Readme.md)
+- [Measures of Mean](Mathematics/math.statistics.measures_of_mean.worked/measures_of_mean.frog) · [Instructions](Mathematics/math.statistics.measures_of_mean.worked/Readme.md)
+- [Measures of Spread](Mathematics/math.statistics.measures_of_spread.worked/measures_of_spread.frog) · [Instructions](Mathematics/math.statistics.measures_of_spread.worked/Readme.md)
+- [Median](Mathematics/math.statistics.median.worked/median.frog) · [Instructions](Mathematics/math.statistics.median.worked/Readme.md)
+- [Mode](Mathematics/math.statistics.mode.worked/mode.frog) · [Instructions](Mathematics/math.statistics.mode.worked/Readme.md)
+- [Moment about Mean](Mathematics/math.statistics.moment.worked/moment.frog) · [Instructions](Mathematics/math.statistics.moment.worked/Readme.md)
+- [MSE](Mathematics/math.statistics.mse.worked/mse.frog) · [Instructions](Mathematics/math.statistics.mse.worked/Readme.md)
+- [Correlation Coefficient (Pearson)](Mathematics/math.statistics.pearson.worked/pearson.frog) · [Instructions](Mathematics/math.statistics.pearson.worked/Readme.md)
+- [Percentiles](Mathematics/math.statistics.percentiles.worked/percentiles.frog) · [Instructions](Mathematics/math.statistics.percentiles.worked/Readme.md)
+- [Continuous CDF](Mathematics/math.statistics.probability.continuous_cdf.worked/continuous_cdf.frog) · [Instructions](Mathematics/math.statistics.probability.continuous_cdf.worked/Readme.md)
+- [Continuous Inverse CDF](Mathematics/math.statistics.probability.continuous_inverse_cdf.worked/continuous_inverse_cdf.frog) · [Instructions](Mathematics/math.statistics.probability.continuous_inverse_cdf.worked/Readme.md)
+- [Continuous Moments](Mathematics/math.statistics.probability.continuous_moments.worked/continuous_moments.frog) · [Instructions](Mathematics/math.statistics.probability.continuous_moments.worked/Readme.md)
+- [Continuous PDF](Mathematics/math.statistics.probability.continuous_pdf.worked/continuous_pdf.frog) · [Instructions](Mathematics/math.statistics.probability.continuous_pdf.worked/Readme.md)
+- [Discrete CDF](Mathematics/math.statistics.probability.discrete_cdf.worked/discrete_cdf.frog) · [Instructions](Mathematics/math.statistics.probability.discrete_cdf.worked/Readme.md)
+- [Discrete Inverse CDF](Mathematics/math.statistics.probability.discrete_inverse_cdf.worked/discrete_inverse_cdf.frog) · [Instructions](Mathematics/math.statistics.probability.discrete_inverse_cdf.worked/Readme.md)
+- [Discrete Moments](Mathematics/math.statistics.probability.discrete_moments.worked/discrete_moments.frog) · [Instructions](Mathematics/math.statistics.probability.discrete_moments.worked/Readme.md)
+- [Discrete PF](Mathematics/math.statistics.probability.discrete_pf.worked/discrete_pf.frog) · [Instructions](Mathematics/math.statistics.probability.discrete_pf.worked/Readme.md)
+- [RMS](Mathematics/math.statistics.rms.worked/rms.frog) · [Instructions](Mathematics/math.statistics.rms.worked/Readme.md)
+- [Skewness and Kurtosis](Mathematics/math.statistics.skewness_kurtosis.worked/skewness_kurtosis.frog) · [Instructions](Mathematics/math.statistics.skewness_kurtosis.worked/Readme.md)
+- [Correlation Coefficient (Spearman)](Mathematics/math.statistics.spearman.worked/spearman.frog) · [Instructions](Mathematics/math.statistics.spearman.worked/Readme.md)
+- [Std Deviation and Variance](Mathematics/math.statistics.std_variance.worked/std_variance.frog) · [Instructions](Mathematics/math.statistics.std_variance.worked/Readme.md)
+- [Euler Method](Mathematics/math.ode.euler.worked/euler.frog) · [Instructions](Mathematics/math.ode.euler.worked/Readme.md)
+- [RK 4th Order](Mathematics/math.ode.rk4.worked/rk4.frog) · [Instructions](Mathematics/math.ode.rk4.worked/Readme.md)
+- [CK 5th Order](Mathematics/math.ode.cash_karp54.worked/cash_karp54.frog) · [Instructions](Mathematics/math.ode.cash_karp54.worked/Readme.md)
+- [Linear nth Order Numeric](Mathematics/math.ode.linear_nth_numeric.worked/linear_nth_numeric.frog) · [Instructions](Mathematics/math.ode.linear_nth_numeric.worked/Readme.md)
+- [Linear System Numeric](Mathematics/math.ode.linear_system_numeric.worked/linear_system_numeric.frog) · [Instructions](Mathematics/math.ode.linear_system_numeric.worked/Readme.md)
+- [Prime Factor](Mathematics/math.discrete.prime_factor.worked/prime_factor.frog) · [Instructions](Mathematics/math.discrete.prime_factor.worked/Readme.md)
+- [Continued Fraction](Mathematics/math.discrete.continued_fraction.worked/continued_fraction.frog) · [Instructions](Mathematics/math.discrete.continued_fraction.worked/Readme.md)
+- [Goodness of Fit](Mathematics/math.fitting.goodness_of_fit.worked/goodness_of_fit.frog) · [Instructions](Mathematics/math.fitting.goodness_of_fit.worked/Readme.md)
+- [Matrix Sqrt](Mathematics/math.linear_algebra.matrix_sqrt.worked/matrix_sqrt.frog) · [Instructions](Mathematics/math.linear_algebra.matrix_sqrt.worked/Readme.md)
+- [Matrix Log](Mathematics/math.linear_algebra.matrix_log.worked/matrix_log.frog) · [Instructions](Mathematics/math.linear_algebra.matrix_log.worked/Readme.md)
+- [QR](Mathematics/math.linear_algebra.qr.worked/qr.frog) · [Instructions](Mathematics/math.linear_algebra.qr.worked/Readme.md)
+- [Hessenberg](Mathematics/math.linear_algebra.hessenberg.worked/hessenberg.frog) · [Instructions](Mathematics/math.linear_algebra.hessenberg.worked/Readme.md)
+- [Schur](Mathematics/math.linear_algebra.schur.worked/schur.frog) · [Instructions](Mathematics/math.linear_algebra.schur.worked/Readme.md)
+- [QZ](Mathematics/math.linear_algebra.qz.worked/qz.frog) · [Instructions](Mathematics/math.linear_algebra.qz.worked/Readme.md)
+- [iamax](Mathematics/math.linear_algebra.blas.iamax.worked/iamax.frog) · [Instructions](Mathematics/math.linear_algebra.blas.iamax.worked/Readme.md)
+- [iamin](Mathematics/math.linear_algebra.blas.iamin.worked/iamin.frog) · [Instructions](Mathematics/math.linear_algebra.blas.iamin.worked/Readme.md)
+- [rotg](Mathematics/math.linear_algebra.blas.rotg.worked/rotg.frog) · [Instructions](Mathematics/math.linear_algebra.blas.rotg.worked/Readme.md)
+- [Euler Angles To Direction Cosines](Mathematics/math.geometry.euler_to_direction.worked/euler_to_direction.frog) · [Instructions](Mathematics/math.geometry.euler_to_direction.worked/Readme.md)
+- [3D Rot. (Euler)](Mathematics/math.geometry.rotation_3d_euler.worked/rotation_3d_euler.frog) · [Instructions](Mathematics/math.geometry.rotation_3d_euler.worked/Readme.md)
+- [Search Ordered Table](Mathematics/math.interpolation.search_ordered_table.worked/search_ordered_table.frog) · [Instructions](Mathematics/math.interpolation.search_ordered_table.worked/Readme.md)
+- [Hermite Interpolation 1D](Mathematics/math.interpolation.hermite_interpolation_1d.worked/hermite_interpolation_1d.frog) · [Instructions](Mathematics/math.interpolation.hermite_interpolation_1d.worked/Readme.md)
+- [Spline Interpolation 1D](Mathematics/math.interpolation.spline_interpolation_1d.worked/spline_interpolation_1d.frog) · [Instructions](Mathematics/math.interpolation.spline_interpolation_1d.worked/Readme.md)
+- [Covariance Matrix](Mathematics/math.statistics.covariance_matrix.worked/covariance_matrix.frog) · [Instructions](Mathematics/math.statistics.covariance_matrix.worked/Readme.md)
+- [zdotc](Mathematics/math.linear_algebra.blas.zdotc.worked/zdotc.frog) · [Instructions](Mathematics/math.linear_algebra.blas.zdotc.worked/Readme.md)
+- [zdotu](Mathematics/math.linear_algebra.blas.zdotu.worked/zdotu.frog) · [Instructions](Mathematics/math.linear_algebra.blas.zdotu.worked/Readme.md)
+- [dsyr](Mathematics/math.linear_algebra.blas.dsyr.worked/dsyr.frog) · [Instructions](Mathematics/math.linear_algebra.blas.dsyr.worked/Readme.md)
+- [dsyr2](Mathematics/math.linear_algebra.blas.dsyr2.worked/dsyr2.frog) · [Instructions](Mathematics/math.linear_algebra.blas.dsyr2.worked/Readme.md)
+- [syrk](Mathematics/math.linear_algebra.blas.syrk.worked/syrk.frog) · [Instructions](Mathematics/math.linear_algebra.blas.syrk.worked/Readme.md)
+- [syr2k](Mathematics/math.linear_algebra.blas.syr2k.worked/syr2k.frog) · [Instructions](Mathematics/math.linear_algebra.blas.syr2k.worked/Readme.md)
+- [T Test](Mathematics/math.statistics.hypothesis.t_test.worked/t_test.frog) · [Instructions](Mathematics/math.statistics.hypothesis.t_test.worked/Readme.md)
+- [Z Test](Mathematics/math.statistics.hypothesis.z_test.worked/z_test.frog) · [Instructions](Mathematics/math.statistics.hypothesis.z_test.worked/Readme.md)
+- [Contingency Table](Mathematics/math.statistics.hypothesis.contingency_table.worked/contingency_table.frog) · [Instructions](Mathematics/math.statistics.hypothesis.contingency_table.worked/Readme.md)
+- [3D ANOVA](Mathematics/math.statistics.anova.anova_3d.worked/anova_3d.frog) · [Instructions](Mathematics/math.statistics.anova.anova_3d.worked/Readme.md)
+- [Histogram (Express)](Mathematics/math.statistics.histogram_express.worked/histogram_express.frog) · [Instructions](Mathematics/math.statistics.histogram_express.worked/Readme.md)
+- [Roots Classification](Mathematics/math.polynomial.classify_roots.worked/classify_roots.frog) · [Instructions](Mathematics/math.polynomial.classify_roots.worked/Readme.md)
+- [Contour Line](Mathematics/math.geometry.contour_line.worked/contour_line.frog) · [Instructions](Mathematics/math.geometry.contour_line.worked/Readme.md)
+- [Derivative x(t)](Mathematics/math.calculus.derivative_xt.worked/derivative_xt.frog) · [Instructions](Mathematics/math.calculus.derivative_xt.worked/Readme.md)
+- [Integral x(t)](Mathematics/math.calculus.integral_xt.worked/integral_xt.frog) · [Instructions](Mathematics/math.calculus.integral_xt.worked/Readme.md)
+- [Histogram](Mathematics/math.statistics.histogram.worked/histogram.frog) · [Instructions](Mathematics/math.statistics.histogram.worked/Readme.md)
+- [General Histogram](Mathematics/math.statistics.general_histogram.worked/general_histogram.frog) · [Instructions](Mathematics/math.statistics.general_histogram.worked/Readme.md)
+- [Statistics](Mathematics/math.statistics.statistics_express.worked/statistics_express.frog) · [Instructions](Mathematics/math.statistics.statistics_express.worked/Readme.md)
+- [PFE](Mathematics/math.polynomial.pfe.worked/pfe.frog) · [Instructions](Mathematics/math.polynomial.pfe.worked/Readme.md)
+- [Sort Complex Numbers](Mathematics/math.polynomial.sort_complex.worked/sort_complex.frog) · [Instructions](Mathematics/math.polynomial.sort_complex.worked/Readme.md)
+- [Direction Cosines To Euler Angles](Mathematics/math.geometry.direction_to_euler.worked/direction_to_euler.frog) · [Instructions](Mathematics/math.geometry.direction_to_euler.worked/Readme.md)
+- [Gauss Fit Coef](Mathematics/math.fitting.gaussian_fit_coefficients.worked/gaussian_fit_coefficients.frog) · [Instructions](Mathematics/math.fitting.gaussian_fit_coefficients.worked/Readme.md)
+- [Gauss Peak Fit](Mathematics/math.fitting.gaussian_peak_fit.worked/gaussian_peak_fit.frog) · [Instructions](Mathematics/math.fitting.gaussian_peak_fit.worked/Readme.md)
+- [Exp Fit Intvl](Mathematics/math.fitting.exponential_fit_intervals.worked/exponential_fit_intervals.frog) · [Instructions](Mathematics/math.fitting.exponential_fit_intervals.worked/Readme.md)
+- [Log Fit Intvl](Mathematics/math.fitting.logarithm_fit_intervals.worked/logarithm_fit_intervals.frog) · [Instructions](Mathematics/math.fitting.logarithm_fit_intervals.worked/Readme.md)
+- [Power Fit Intvl](Mathematics/math.fitting.power_fit_intervals.worked/power_fit_intervals.frog) · [Instructions](Mathematics/math.fitting.power_fit_intervals.worked/Readme.md)
+- [Poly Fit Intvl](Mathematics/math.fitting.polynomial_fit_intervals.worked/polynomial_fit_intervals.frog) · [Instructions](Mathematics/math.fitting.polynomial_fit_intervals.worked/Readme.md)
+- [Gauss Fit Intvl](Mathematics/math.fitting.gaussian_fit_intervals.worked/gaussian_fit_intervals.frog) · [Instructions](Mathematics/math.fitting.gaussian_fit_intervals.worked/Readme.md)
+- [Linear Fit Intvl](Mathematics/math.fitting.linear_fit_intervals.worked/linear_fit_intervals.frog) · [Instructions](Mathematics/math.fitting.linear_fit_intervals.worked/Readme.md)
+- [Logarithm Fit](Mathematics/math.fitting.logarithm_fit.worked/logarithm_fit.frog) · [Instructions](Mathematics/math.fitting.logarithm_fit.worked/Readme.md)
+- [Log Fit Coef](Mathematics/math.fitting.logarithm_fit_coefficients.worked/logarithm_fit_coefficients.frog) · [Instructions](Mathematics/math.fitting.logarithm_fit_coefficients.worked/Readme.md)
+- [Gen. Linear Fit](Mathematics/math.fitting.general_linear_fit.worked/general_linear_fit.frog) · [Instructions](Mathematics/math.fitting.general_linear_fit.worked/Readme.md)
+- [B-Spline Fit](Mathematics/math.fitting.b_spline_fit.worked/b_spline_fit.frog) · [Instructions](Mathematics/math.fitting.b_spline_fit.worked/Readme.md)
+- [zhemm](Mathematics/math.linear_algebra.blas.zhemm.worked/zhemm.frog) · [Instructions](Mathematics/math.linear_algebra.blas.zhemm.worked/Readme.md)
+- [zhemv](Mathematics/math.linear_algebra.blas.zhemv.worked/zhemv.frog) · [Instructions](Mathematics/math.linear_algebra.blas.zhemv.worked/Readme.md)
+- [zgerc](Mathematics/math.linear_algebra.blas.zgerc.worked/zgerc.frog) · [Instructions](Mathematics/math.linear_algebra.blas.zgerc.worked/Readme.md)
+- [zgeru](Mathematics/math.linear_algebra.blas.zgeru.worked/zgeru.frog) · [Instructions](Mathematics/math.linear_algebra.blas.zgeru.worked/Readme.md)
+- [zher](Mathematics/math.linear_algebra.blas.zher.worked/zher.frog) · [Instructions](Mathematics/math.linear_algebra.blas.zher.worked/Readme.md)
+- [zher2](Mathematics/math.linear_algebra.blas.zher2.worked/zher2.frog) · [Instructions](Mathematics/math.linear_algebra.blas.zher2.worked/Readme.md)
+- [zher2k](Mathematics/math.linear_algebra.blas.zher2k.worked/zher2k.frog) · [Instructions](Mathematics/math.linear_algebra.blas.zher2k.worked/Readme.md)
+- [Poly From PFE](Mathematics/math.polynomial.from_pfe.worked/from_pfe.frog) · [Instructions](Mathematics/math.polynomial.from_pfe.worked/Readme.md)
+- [drotmg](Mathematics/math.linear_algebra.blas.drotmg.worked/drotmg.frog) · [Instructions](Mathematics/math.linear_algebra.blas.drotmg.worked/Readme.md)
+- [drotm](Mathematics/math.linear_algebra.blas.drotm.worked/drotm.frog) · [Instructions](Mathematics/math.linear_algebra.blas.drotm.worked/Readme.md)
+- [Sylvester Eqs](Mathematics/math.linear_algebra.sylvester_equations.worked/sylvester_equations.frog) · [Instructions](Mathematics/math.linear_algebra.sylvester_equations.worked/Readme.md)
+- [Lyapunov Eqs](Mathematics/math.linear_algebra.lyapunov_equations.worked/lyapunov_equations.frog) · [Instructions](Mathematics/math.linear_algebra.lyapunov_equations.worked/Readme.md)
+- [Test Matrix Type](Mathematics/math.linear_algebra.test_matrix_type.worked/test_matrix_type.frog) · [Instructions](Mathematics/math.linear_algebra.test_matrix_type.worked/Readme.md)
+- [Eigenvalues and Vectors](Mathematics/math.linear_algebra.eigenvalues_vectors.worked/eigenvalues_vectors.frog) · [Instructions](Mathematics/math.linear_algebra.eigenvalues_vectors.worked/Readme.md)
+- [Generalized SVD](Mathematics/math.linear_algebra.generalized_svd.worked/generalized_svd.frog) · [Instructions](Mathematics/math.linear_algebra.generalized_svd.worked/Readme.md)
+- [zherk](Mathematics/math.linear_algebra.blas.zherk.worked/zherk.frog) · [Instructions](Mathematics/math.linear_algebra.blas.zherk.worked/Readme.md)
+- [Generalized Eigenvalues and Vectors](Mathematics/math.linear_algebra.generalized_eigenvalues_vectors.worked/generalized_eigenvalues_vectors.frog) · [Instructions](Mathematics/math.linear_algebra.generalized_eigenvalues_vectors.worked/Readme.md)
+- [Back Transform Eigenvectors](Mathematics/math.linear_algebra.back_transform_eigenvectors.worked/back_transform_eigenvectors.frog) · [Instructions](Mathematics/math.linear_algebra.back_transform_eigenvectors.worked/Readme.md)
+- [Remove Outlier](Mathematics/math.fitting.remove_outliers.worked/remove_outliers.frog) · [Instructions](Mathematics/math.fitting.remove_outliers.worked/Readme.md)
+- [Create Real Matrix From Eigenvalues](Mathematics/math.linear_algebra.real_matrix_from_eigenvalues.worked/real_matrix_from_eigenvalues.frog) · [Instructions](Mathematics/math.linear_algebra.real_matrix_from_eigenvalues.worked/Readme.md)
+- [Evaluate Interpolating Polynomial](Mathematics/math.interpolation.evaluate_interpolating_polynomial.worked/evaluate_interpolating_polynomial.frog) · [Instructions](Mathematics/math.interpolation.evaluate_interpolating_polynomial.worked/Readme.md)
+- [Create Interpolating Polynomial](Mathematics/math.interpolation.create_interpolating_polynomial.worked/create_interpolating_polynomial.frog) · [Instructions](Mathematics/math.interpolation.create_interpolating_polynomial.worked/Readme.md)
+- [Heat 1D — solve and render a constant temperature field](Mathematics/math.pde.heat1d.constant-field/main.frog) · [Instructions](Mathematics/math.pde.heat1d.constant-field/Readme.md)
+- [Edit only — Find a minimum with Brent’s method](Mathematics/math.optimization.brent.worked/chercher-un-minimum-par-la-methode-de-brent.frog) · [Instructions](Mathematics/math.optimization.brent.worked/Readme.md)
+- [Edit only — Find a minimum by golden-section search](Mathematics/math.optimization.golden.worked/chercher-un-minimum-par-la-section-doree.frog) · [Instructions](Mathematics/math.optimization.golden.worked/Readme.md)
+- [Locate the minimum of a parabola](Mathematics/math.optimization.minima_1d.worked/localiser-le-creux-d-une-parabole.frog) · [Instructions](Mathematics/math.optimization.minima_1d.worked/Readme.md)
+- [Locate the minimum of a paraboloid](Mathematics/math.optimization.minima_nd.worked/localiser-le-minimum-d-un-paraboloide.frog) · [Instructions](Mathematics/math.optimization.minima_nd.worked/Readme.md)
+- [Edit only — Bound an optimization problem from 0 to 4](Mathematics/math.optimization.constrained.worked/borner-un-probleme-d-optimisation-entre-0-et-4.frog) · [Instructions](Mathematics/math.optimization.constrained.worked/Readme.md)
+- [Edit only — Start a global search from two points](Mathematics/math.optimization.global.worked/initialiser-une-recherche-globale-avec-deux-points.frog) · [Instructions](Mathematics/math.optimization.global.worked/Readme.md)
+- [Minimize a quadratic by interior points](Mathematics/math.optimization.qp.ip.worked/minimiser-un-cout-quadratique-par-points-interieurs.frog) · [Instructions](Mathematics/math.optimization.qp.ip.worked/Readme.md)
+- [Edit only — Fit three points within bounds](Mathematics/math.fitting.constrained_nonlinear_curve_fit.worked/ajuster-trois-mesures-avec-bornes.frog) · [Instructions](Mathematics/math.fitting.constrained_nonlinear_curve_fit.worked/Readme.md)
+- [Edit only — Fit two line parameters](Mathematics/math.fitting.nonlinear_curve_fit.worked/ajuster-trois-mesures-parametres.frog) · [Instructions](Mathematics/math.fitting.nonlinear_curve_fit.worked/Readme.md)
+- [Edit only — Inspect fitting intervals](Mathematics/math.fitting.nonlinear_curve_fit_intervals.worked/ajuster-trois-mesures-intervalles.frog) · [Instructions](Mathematics/math.fitting.nonlinear_curve_fit_intervals.worked/Readme.md)
+- [Solve an exponential decay symbolically](Mathematics/math.ode.linear_nth_symbolic.worked/trouver-l-expression-d-une-decroissance-exponentielle.frog) · [Instructions](Mathematics/math.ode.linear_nth_symbolic.worked/Readme.md)
+- [Solve two independent decays](Mathematics/math.ode.linear_system_symbolic.worked/resoudre-deux-decroissances-symboliquement.frog) · [Instructions](Mathematics/math.ode.linear_system_symbolic.worked/Readme.md)
+- [Sample a decay with Runge–Kutta](Mathematics/math.ode.solve.worked/echantillonner-une-decroissance-avec-rungekutta.frog) · [Instructions](Mathematics/math.ode.solve.worked/Readme.md)
+- [Solve an implicit equation with Radau](Mathematics/math.dae.radau_iia5.worked/resoudre-une-equation-implicite-avec-radau.frog) · [Instructions](Mathematics/math.dae.radau_iia5.worked/Readme.md)
+- [Edit only — Inspect a sampled ramp](Mathematics/math.calculus.time_domain_math.worked/etudier-une-rampe-echantillonnee.frog) · [Instructions](Mathematics/math.calculus.time_domain_math.worked/Readme.md)
+- [Compute the potential on a square plate](Mathematics/math.pde.define_equation.helmholtz2d.numeric.worked/potentiel-plaque-carree.frog) · [Instructions](Mathematics/math.pde.define_equation.helmholtz2d.numeric.worked/Readme.md)
+- [Evaluate a cylindrical Hankel function](Mathematics/math.special.hankel_cyl.worked/evaluer-une-fonction-de-hankel-cylindrique.frog) **Simulation runner only in 0.0.11.150** · [Instructions](Mathematics/math.special.hankel_cyl.worked/Readme.md)
+- [Evaluate a spherical Hankel function](Mathematics/math.special.hankel_sph.worked/evaluer-une-fonction-de-hankel-spherique.frog) **Simulation runner only in 0.0.11.150** · [Instructions](Mathematics/math.special.hankel_sph.worked/Readme.md)
+- [Inspect the Kelvin functions ber and bei](Mathematics/math.special.kelvin_be.worked/lire-les-composantes-de-kelvin-ber-et-bei.frog) **Simulation runner only in 0.0.11.150** · [Instructions](Mathematics/math.special.kelvin_be.worked/Readme.md)
+- [Inspect the Kelvin functions ker and kei](Mathematics/math.special.kelvin_ke.worked/lire-les-composantes-de-kelvin-ker-et-kei.frog) **Simulation runner only in 0.0.11.150** · [Instructions](Mathematics/math.special.kelvin_ke.worked/Readme.md)
+- [Count continuous random samples](Mathematics/math.statistics.probability.continuous_random.worked/compter-quatre-tirages-continu.frog) · [Instructions](Mathematics/math.statistics.probability.continuous_random.worked/Readme.md)
+- [Count discrete random samples](Mathematics/math.statistics.probability.discrete_random.worked/compter-quatre-tirages-discret.frog) · [Instructions](Mathematics/math.statistics.probability.discrete_random.worked/Readme.md)
+
+## Numeric (251)
+
+- [Add — scalar i8](Numeric/numeric.add.scalar_i8/main.frog) · [Instructions](Numeric/numeric.add.scalar_i8/Readme.md)
+- [Square — unary i8](Numeric/numeric.square.unary_i8/main.frog) · [Instructions](Numeric/numeric.square.unary_i8/Readme.md)
+- [Add — scalar u8](Numeric/numeric.add.scalar_u8/main.frog) · [Instructions](Numeric/numeric.add.scalar_u8/Readme.md)
+- [Square — unary u8](Numeric/numeric.square.unary_u8/main.frog) · [Instructions](Numeric/numeric.square.unary_u8/Readme.md)
+- [Add — scalar i16](Numeric/numeric.add.scalar_i16/main.frog) · [Instructions](Numeric/numeric.add.scalar_i16/Readme.md)
+- [Square — unary i16](Numeric/numeric.square.unary_i16/main.frog) · [Instructions](Numeric/numeric.square.unary_i16/Readme.md)
+- [Add — scalar u16](Numeric/numeric.add.scalar_u16/main.frog) · [Instructions](Numeric/numeric.add.scalar_u16/Readme.md)
+- [Square — unary u16](Numeric/numeric.square.unary_u16/main.frog) · [Instructions](Numeric/numeric.square.unary_u16/Readme.md)
+- [Add — scalar i32](Numeric/numeric.add.scalar_i32/main.frog) · [Instructions](Numeric/numeric.add.scalar_i32/Readme.md)
+- [Square — unary i32](Numeric/numeric.square.unary_i32/main.frog) · [Instructions](Numeric/numeric.square.unary_i32/Readme.md)
+- [Add — scalar u32](Numeric/numeric.add.scalar_u32/main.frog) · [Instructions](Numeric/numeric.add.scalar_u32/Readme.md)
+- [Square — unary u32](Numeric/numeric.square.unary_u32/main.frog) · [Instructions](Numeric/numeric.square.unary_u32/Readme.md)
+- [Add — scalar i64](Numeric/numeric.add.scalar_i64/main.frog) · [Instructions](Numeric/numeric.add.scalar_i64/Readme.md)
+- [Square — unary i64](Numeric/numeric.square.unary_i64/main.frog) · [Instructions](Numeric/numeric.square.unary_i64/Readme.md)
+- [Add — scalar u64](Numeric/numeric.add.scalar_u64/main.frog) · [Instructions](Numeric/numeric.add.scalar_u64/Readme.md)
+- [Square — unary u64](Numeric/numeric.square.unary_u64/main.frog) · [Instructions](Numeric/numeric.square.unary_u64/Readme.md)
+- [Add — scalar f32](Numeric/numeric.add.scalar_f32/main.frog) · [Instructions](Numeric/numeric.add.scalar_f32/Readme.md)
+- [Square — unary f32](Numeric/numeric.square.unary_f32/main.frog) · [Instructions](Numeric/numeric.square.unary_f32/Readme.md)
+- [Add — scalar f64](Numeric/numeric.add.scalar_f64/main.frog) · [Instructions](Numeric/numeric.add.scalar_f64/Readme.md)
+- [Square — unary f64](Numeric/numeric.square.unary_f64/main.frog) · [Instructions](Numeric/numeric.square.unary_f64/Readme.md)
+- [Add — mixed i32 f64 — mixed i32 f64](Numeric/numeric.add.mixed_i32_f64/main.frog) · [Instructions](Numeric/numeric.add.mixed_i32_f64/Readme.md)
+- [Add — scalar array](Numeric/numeric.add.scalar_array/main.frog) · [Instructions](Numeric/numeric.add.scalar_array/Readme.md)
+- [Add — arrays same shape](Numeric/numeric.add.arrays_same_shape/main.frog) · [Instructions](Numeric/numeric.add.arrays_same_shape/Readme.md)
+- [Add — typed empty](Numeric/numeric.add.typed_empty/main.frog) · [Instructions](Numeric/numeric.add.typed_empty/Readme.md)
+- [Square — array](Numeric/numeric.square.array/main.frog) · [Instructions](Numeric/numeric.square.array/Readme.md)
+- [Diagnostic — Add — incompatible shapes](Numeric/numeric.add.incompatible_shapes/main.frog) · [Instructions](Numeric/numeric.add.incompatible_shapes/Readme.md)
+- [Add — arity 2 — arity 2](Numeric/numeric.add.arity_2/main.frog) · [Instructions](Numeric/numeric.add.arity_2/Readme.md)
+- [Add — arity 3 — arity 3](Numeric/numeric.add.arity_3/main.frog) · [Instructions](Numeric/numeric.add.arity_3/Readme.md)
+- [Add — arity 4 — arity 4](Numeric/numeric.add.arity_4/main.frog) · [Instructions](Numeric/numeric.add.arity_4/Readme.md)
+- [Add — arity 5 — arity 5](Numeric/numeric.add.arity_5/main.frog) · [Instructions](Numeric/numeric.add.arity_5/Readme.md)
+- [Add — arity 6 — arity 6](Numeric/numeric.add.arity_6/main.frog) · [Instructions](Numeric/numeric.add.arity_6/Readme.md)
+- [Add — arity 7 — arity 7](Numeric/numeric.add.arity_7/main.frog) · [Instructions](Numeric/numeric.add.arity_7/Readme.md)
+- [Add — arity 8 — arity 8](Numeric/numeric.add.arity_8/main.frog) · [Instructions](Numeric/numeric.add.arity_8/Readme.md)
+- [Add — arity 9 — arity 9](Numeric/numeric.add.arity_9/main.frog) · [Instructions](Numeric/numeric.add.arity_9/Readme.md)
+- [Add — arity 10 — arity 10](Numeric/numeric.add.arity_10/main.frog) · [Instructions](Numeric/numeric.add.arity_10/Readme.md)
+- [Add — arity 11 — arity 11](Numeric/numeric.add.arity_11/main.frog) · [Instructions](Numeric/numeric.add.arity_11/Readme.md)
+- [Add — arity 12 — arity 12](Numeric/numeric.add.arity_12/main.frog) · [Instructions](Numeric/numeric.add.arity_12/Readme.md)
+- [Add — arity 13 — arity 13](Numeric/numeric.add.arity_13/main.frog) · [Instructions](Numeric/numeric.add.arity_13/Readme.md)
+- [Add — arity 14 — arity 14](Numeric/numeric.add.arity_14/main.frog) · [Instructions](Numeric/numeric.add.arity_14/Readme.md)
+- [Add — arity 15 — arity 15](Numeric/numeric.add.arity_15/main.frog) · [Instructions](Numeric/numeric.add.arity_15/Readme.md)
+- [Add — arity 16 — arity 16](Numeric/numeric.add.arity_16/main.frog) · [Instructions](Numeric/numeric.add.arity_16/Readme.md)
+- [Add — left fold f64](Numeric/numeric.add.left_fold_f64/main.frog) · [Instructions](Numeric/numeric.add.left_fold_f64/Readme.md)
+- [Add — left fold f32](Numeric/numeric.add.left_fold_f32/main.frog) · [Instructions](Numeric/numeric.add.left_fold_f32/Readme.md)
+- [Subtract — scalar i32](Numeric/numeric.subtract.scalar_i32/main.frog) · [Instructions](Numeric/numeric.subtract.scalar_i32/Readme.md)
+- [Multiply — scalar i32](Numeric/numeric.multiply.scalar_i32/main.frog) · [Instructions](Numeric/numeric.multiply.scalar_i32/Readme.md)
+- [Divide — scalar i32](Numeric/numeric.divide.scalar_i32/main.frog) · [Instructions](Numeric/numeric.divide.scalar_i32/Readme.md)
+- [Square Root — integer promotion i32](Numeric/numeric.square_root.integer_promotion_i32/main.frog) · [Instructions](Numeric/numeric.square_root.integer_promotion_i32/Readme.md)
+- [Reciprocal — integer promotion i32](Numeric/numeric.reciprocal.integer_promotion_i32/main.frog) · [Instructions](Numeric/numeric.reciprocal.integer_promotion_i32/Readme.md)
+- [Increment — scalar i32](Numeric/numeric.increment.scalar_i32/main.frog) · [Instructions](Numeric/numeric.increment.scalar_i32/Readme.md)
+- [Decrement — scalar i32](Numeric/numeric.decrement.scalar_i32/main.frog) · [Instructions](Numeric/numeric.decrement.scalar_i32/Readme.md)
+- [Subtract — scalar u32](Numeric/numeric.subtract.scalar_u32/main.frog) · [Instructions](Numeric/numeric.subtract.scalar_u32/Readme.md)
+- [Multiply — scalar u32](Numeric/numeric.multiply.scalar_u32/main.frog) · [Instructions](Numeric/numeric.multiply.scalar_u32/Readme.md)
+- [Divide — scalar u32](Numeric/numeric.divide.scalar_u32/main.frog) · [Instructions](Numeric/numeric.divide.scalar_u32/Readme.md)
+- [Square Root — integer promotion u32](Numeric/numeric.square_root.integer_promotion_u32/main.frog) · [Instructions](Numeric/numeric.square_root.integer_promotion_u32/Readme.md)
+- [Reciprocal — integer promotion u32](Numeric/numeric.reciprocal.integer_promotion_u32/main.frog) · [Instructions](Numeric/numeric.reciprocal.integer_promotion_u32/Readme.md)
+- [Increment — scalar u32](Numeric/numeric.increment.scalar_u32/main.frog) · [Instructions](Numeric/numeric.increment.scalar_u32/Readme.md)
+- [Decrement — scalar u32](Numeric/numeric.decrement.scalar_u32/main.frog) · [Instructions](Numeric/numeric.decrement.scalar_u32/Readme.md)
+- [Subtract — scalar i64](Numeric/numeric.subtract.scalar_i64/main.frog) · [Instructions](Numeric/numeric.subtract.scalar_i64/Readme.md)
+- [Multiply — scalar i64](Numeric/numeric.multiply.scalar_i64/main.frog) · [Instructions](Numeric/numeric.multiply.scalar_i64/Readme.md)
+- [Divide — scalar i64](Numeric/numeric.divide.scalar_i64/main.frog) · [Instructions](Numeric/numeric.divide.scalar_i64/Readme.md)
+- [Square Root — integer promotion i64](Numeric/numeric.square_root.integer_promotion_i64/main.frog) · [Instructions](Numeric/numeric.square_root.integer_promotion_i64/Readme.md)
+- [Reciprocal — integer promotion i64](Numeric/numeric.reciprocal.integer_promotion_i64/main.frog) · [Instructions](Numeric/numeric.reciprocal.integer_promotion_i64/Readme.md)
+- [Increment — scalar i64](Numeric/numeric.increment.scalar_i64/main.frog) · [Instructions](Numeric/numeric.increment.scalar_i64/Readme.md)
+- [Decrement — scalar i64](Numeric/numeric.decrement.scalar_i64/main.frog) · [Instructions](Numeric/numeric.decrement.scalar_i64/Readme.md)
+- [Subtract — scalar u64](Numeric/numeric.subtract.scalar_u64/main.frog) · [Instructions](Numeric/numeric.subtract.scalar_u64/Readme.md)
+- [Multiply — scalar u64](Numeric/numeric.multiply.scalar_u64/main.frog) · [Instructions](Numeric/numeric.multiply.scalar_u64/Readme.md)
+- [Divide — scalar u64](Numeric/numeric.divide.scalar_u64/main.frog) · [Instructions](Numeric/numeric.divide.scalar_u64/Readme.md)
+- [Square Root — integer promotion u64](Numeric/numeric.square_root.integer_promotion_u64/main.frog) · [Instructions](Numeric/numeric.square_root.integer_promotion_u64/Readme.md)
+- [Reciprocal — integer promotion u64](Numeric/numeric.reciprocal.integer_promotion_u64/main.frog) · [Instructions](Numeric/numeric.reciprocal.integer_promotion_u64/Readme.md)
+- [Increment — scalar u64](Numeric/numeric.increment.scalar_u64/main.frog) · [Instructions](Numeric/numeric.increment.scalar_u64/Readme.md)
+- [Decrement — scalar u64](Numeric/numeric.decrement.scalar_u64/main.frog) · [Instructions](Numeric/numeric.decrement.scalar_u64/Readme.md)
+- [Subtract — scalar f64](Numeric/numeric.subtract.scalar_f64/main.frog) · [Instructions](Numeric/numeric.subtract.scalar_f64/Readme.md)
+- [Multiply — scalar f64](Numeric/numeric.multiply.scalar_f64/main.frog) · [Instructions](Numeric/numeric.multiply.scalar_f64/Readme.md)
+- [Divide — scalar f64](Numeric/numeric.divide.scalar_f64/main.frog) · [Instructions](Numeric/numeric.divide.scalar_f64/Readme.md)
+- [Square Root — integer promotion f64](Numeric/numeric.square_root.integer_promotion_f64/main.frog) · [Instructions](Numeric/numeric.square_root.integer_promotion_f64/Readme.md)
+- [Reciprocal — integer promotion f64](Numeric/numeric.reciprocal.integer_promotion_f64/main.frog) · [Instructions](Numeric/numeric.reciprocal.integer_promotion_f64/Readme.md)
+- [Increment — scalar f64](Numeric/numeric.increment.scalar_f64/main.frog) · [Instructions](Numeric/numeric.increment.scalar_f64/Readme.md)
+- [Decrement — scalar f64](Numeric/numeric.decrement.scalar_f64/main.frog) · [Instructions](Numeric/numeric.decrement.scalar_f64/Readme.md)
+- [Negate — signed i32](Numeric/numeric.negate.signed_i32/main.frog) · [Instructions](Numeric/numeric.negate.signed_i32/Readme.md)
+- [Absolute Value — signed i32](Numeric/numeric.absolute_value.signed_i32/main.frog) · [Instructions](Numeric/numeric.absolute_value.signed_i32/Readme.md)
+- [Negate — signed i64](Numeric/numeric.negate.signed_i64/main.frog) · [Instructions](Numeric/numeric.negate.signed_i64/Readme.md)
+- [Absolute Value — signed i64](Numeric/numeric.absolute_value.signed_i64/main.frog) · [Instructions](Numeric/numeric.absolute_value.signed_i64/Readme.md)
+- [Negate — signed f64](Numeric/numeric.negate.signed_f64/main.frog) · [Instructions](Numeric/numeric.negate.signed_f64/Readme.md)
+- [Absolute Value — signed f64](Numeric/numeric.absolute_value.signed_f64/main.frog) · [Instructions](Numeric/numeric.absolute_value.signed_f64/Readme.md)
+- [Round To Nearest — ties even half](Numeric/numeric.round_nearest.ties_even_half/main.frog) · [Instructions](Numeric/numeric.round_nearest.ties_even_half/Readme.md)
+- [Round To Nearest — ties even one half](Numeric/numeric.round_nearest.ties_even_one_half/main.frog) · [Instructions](Numeric/numeric.round_nearest.ties_even_one_half/Readme.md)
+- [Round To Nearest — ties even two half](Numeric/numeric.round_nearest.ties_even_two_half/main.frog) · [Instructions](Numeric/numeric.round_nearest.ties_even_two_half/Readme.md)
+- [Round To Nearest — ties even negative half](Numeric/numeric.round_nearest.ties_even_negative_half/main.frog) · [Instructions](Numeric/numeric.round_nearest.ties_even_negative_half/Readme.md)
+- [Round To Nearest — ties even negative one half](Numeric/numeric.round_nearest.ties_even_negative_one_half/main.frog) · [Instructions](Numeric/numeric.round_nearest.ties_even_negative_one_half/Readme.md)
+- [Round To Nearest — ties even negative two half](Numeric/numeric.round_nearest.ties_even_negative_two_half/main.frog) · [Instructions](Numeric/numeric.round_nearest.ties_even_negative_two_half/Readme.md)
+- [Round Toward -Infinity — negative](Numeric/numeric.round_negative_infinity.negative/main.frog) · [Instructions](Numeric/numeric.round_negative_infinity.negative/Readme.md)
+- [Round Toward +Infinity — negative](Numeric/numeric.round_positive_infinity.negative/main.frog) · [Instructions](Numeric/numeric.round_positive_infinity.negative/Readme.md)
+- [Quotient & Remainder — signed x7 y3](Numeric/numeric.quotient_remainder.signed_x7_y3/main.frog) · [Instructions](Numeric/numeric.quotient_remainder.signed_x7_y3/Readme.md)
+- [Quotient & Remainder — signed xneg7 y3](Numeric/numeric.quotient_remainder.signed_xneg7_y3/main.frog) · [Instructions](Numeric/numeric.quotient_remainder.signed_xneg7_y3/Readme.md)
+- [Quotient & Remainder — signed x7 yneg3](Numeric/numeric.quotient_remainder.signed_x7_yneg3/main.frog) · [Instructions](Numeric/numeric.quotient_remainder.signed_x7_yneg3/Readme.md)
+- [Quotient & Remainder — signed xneg7 yneg3](Numeric/numeric.quotient_remainder.signed_xneg7_yneg3/main.frog) · [Instructions](Numeric/numeric.quotient_remainder.signed_xneg7_yneg3/Readme.md)
+- [Quotient & Remainder — signed x7 y0](Numeric/numeric.quotient_remainder.signed_x7_y0/main.frog) · [Instructions](Numeric/numeric.quotient_remainder.signed_x7_y0/Readme.md)
+- [Pi — value and persistence](Numeric/numeric.other_constants.pi.value_and_persistence/main.frog) · [Instructions](Numeric/numeric.other_constants.pi.value_and_persistence/Readme.md)
+- [Pi / 2 — value and persistence](Numeric/numeric.other_constants.pi_over_two.value_and_persistence/main.frog) · [Instructions](Numeric/numeric.other_constants.pi_over_two.value_and_persistence/Readme.md)
+- [2 Pi — value and persistence](Numeric/numeric.other_constants.two_pi.value_and_persistence/main.frog) · [Instructions](Numeric/numeric.other_constants.two_pi.value_and_persistence/Readme.md)
+- [1 / Pi — value and persistence](Numeric/numeric.other_constants.one_over_pi.value_and_persistence/main.frog) · [Instructions](Numeric/numeric.other_constants.one_over_pi.value_and_persistence/Readme.md)
+- [e — value and persistence](Numeric/numeric.other_constants.e.value_and_persistence/main.frog) · [Instructions](Numeric/numeric.other_constants.e.value_and_persistence/Readme.md)
+- [1 / e — value and persistence](Numeric/numeric.other_constants.one_over_e.value_and_persistence/main.frog) · [Instructions](Numeric/numeric.other_constants.one_over_e.value_and_persistence/Readme.md)
+- [Machine Epsilon — value and persistence](Numeric/numeric.other_constants.machine_epsilon.value_and_persistence/main.frog) · [Instructions](Numeric/numeric.other_constants.machine_epsilon.value_and_persistence/Readme.md)
+- [Ln 10 — value and persistence](Numeric/numeric.other_constants.ln_ten.value_and_persistence/main.frog) · [Instructions](Numeric/numeric.other_constants.ln_ten.value_and_persistence/Readme.md)
+- [Ln 2 — value and persistence](Numeric/numeric.other_constants.ln_two.value_and_persistence/main.frog) · [Instructions](Numeric/numeric.other_constants.ln_two.value_and_persistence/Readme.md)
+- [Ln Pi — value and persistence](Numeric/numeric.other_constants.ln_pi.value_and_persistence/main.frog) · [Instructions](Numeric/numeric.other_constants.ln_pi.value_and_persistence/Readme.md)
+- [Log10(e) — value and persistence](Numeric/numeric.other_constants.log10_e.value_and_persistence/main.frog) · [Instructions](Numeric/numeric.other_constants.log10_e.value_and_persistence/Readme.md)
+- [Ideal Gas Constant — value and persistence](Numeric/numeric.other_constants.ideal_gas.value_and_persistence/main.frog) · [Instructions](Numeric/numeric.other_constants.ideal_gas.value_and_persistence/Readme.md)
+- [Elementary Charge — value and persistence](Numeric/numeric.other_constants.elementary_charge.value_and_persistence/main.frog) · [Instructions](Numeric/numeric.other_constants.elementary_charge.value_and_persistence/Readme.md)
+- [Avogadro Constant — value and persistence](Numeric/numeric.other_constants.avogadro.value_and_persistence/main.frog) · [Instructions](Numeric/numeric.other_constants.avogadro.value_and_persistence/Readme.md)
+- [Rydberg Constant — value and persistence](Numeric/numeric.other_constants.rydberg.value_and_persistence/main.frog) · [Instructions](Numeric/numeric.other_constants.rydberg.value_and_persistence/Readme.md)
+- [Gravitational Constant — value and persistence](Numeric/numeric.other_constants.gravitational.value_and_persistence/main.frog) · [Instructions](Numeric/numeric.other_constants.gravitational.value_and_persistence/Readme.md)
+- [Planck Constant — value and persistence](Numeric/numeric.other_constants.planck.value_and_persistence/main.frog) · [Instructions](Numeric/numeric.other_constants.planck.value_and_persistence/Readme.md)
+- [Speed of Light — value and persistence](Numeric/numeric.other_constants.speed_of_light.value_and_persistence/main.frog) · [Instructions](Numeric/numeric.other_constants.speed_of_light.value_and_persistence/Readme.md)
+- [Max & Min — ascending i32](Numeric/numeric.max_min.ascending_i32/main.frog) · [Instructions](Numeric/numeric.max_min.ascending_i32/Readme.md)
+- [Max & Min — descending i32](Numeric/numeric.max_min.descending_i32/main.frog) · [Instructions](Numeric/numeric.max_min.descending_i32/Readme.md)
+- [Max & Min — ascending u32](Numeric/numeric.max_min.ascending_u32/main.frog) · [Instructions](Numeric/numeric.max_min.ascending_u32/Readme.md)
+- [Max & Min — descending u32](Numeric/numeric.max_min.descending_u32/main.frog) · [Instructions](Numeric/numeric.max_min.descending_u32/Readme.md)
+- [Max & Min — ascending i64](Numeric/numeric.max_min.ascending_i64/main.frog) · [Instructions](Numeric/numeric.max_min.ascending_i64/Readme.md)
+- [Max & Min — descending i64](Numeric/numeric.max_min.descending_i64/main.frog) · [Instructions](Numeric/numeric.max_min.descending_i64/Readme.md)
+- [Max & Min — ascending u64](Numeric/numeric.max_min.ascending_u64/main.frog) · [Instructions](Numeric/numeric.max_min.ascending_u64/Readme.md)
+- [Max & Min — descending u64](Numeric/numeric.max_min.descending_u64/main.frog) · [Instructions](Numeric/numeric.max_min.descending_u64/Readme.md)
+- [Max & Min — ascending f64](Numeric/numeric.max_min.ascending_f64/main.frog) · [Instructions](Numeric/numeric.max_min.ascending_f64/Readme.md)
+- [Max & Min — descending f64](Numeric/numeric.max_min.descending_f64/main.frog) · [Instructions](Numeric/numeric.max_min.descending_f64/Readme.md)
+- [Max & Min — bounds i32](Numeric/numeric.max_min.bounds_i32/main.frog) · [Instructions](Numeric/numeric.max_min.bounds_i32/Readme.md)
+- [Max & Min — bounds u32](Numeric/numeric.max_min.bounds_u32/main.frog) · [Instructions](Numeric/numeric.max_min.bounds_u32/Readme.md)
+- [Max & Min — bounds i64](Numeric/numeric.max_min.bounds_i64/main.frog) · [Instructions](Numeric/numeric.max_min.bounds_i64/Readme.md)
+- [Max & Min — bounds u64](Numeric/numeric.max_min.bounds_u64/main.frog) · [Instructions](Numeric/numeric.max_min.bounds_u64/Readme.md)
+- [Max & Min — bounds f64](Numeric/numeric.max_min.bounds_f64/main.frog) · [Instructions](Numeric/numeric.max_min.bounds_f64/Readme.md)
+- [Max & Min — nan x](Numeric/numeric.max_min.nan_x/main.frog) · [Instructions](Numeric/numeric.max_min.nan_x/Readme.md)
+- [Max & Min — nan y](Numeric/numeric.max_min.nan_y/main.frog) · [Instructions](Numeric/numeric.max_min.nan_y/Readme.md)
+- [Max & Min — nan both](Numeric/numeric.max_min.nan_both/main.frog) · [Instructions](Numeric/numeric.max_min.nan_both/Readme.md)
+- [Add — mixed i32 f64 — native owned mixed i32 f64](Numeric/numeric.add.native_owned_mixed_i32_f64/main.frog) · [Instructions](Numeric/numeric.add.native_owned_mixed_i32_f64/Readme.md)
+- [Add — scalar array i32](Numeric/numeric.add.native_owned_scalar_array_i32/main.frog) · [Instructions](Numeric/numeric.add.native_owned_scalar_array_i32/Readme.md)
+- [Add — array scalar i32](Numeric/numeric.add.native_owned_array_scalar_i32/main.frog) · [Instructions](Numeric/numeric.add.native_owned_array_scalar_i32/Readme.md)
+- [Add — arrays i32](Numeric/numeric.add.native_owned_arrays_i32/main.frog) · [Instructions](Numeric/numeric.add.native_owned_arrays_i32/Readme.md)
+- [Add — empty i32](Numeric/numeric.add.native_owned_empty_i32/main.frog) · [Instructions](Numeric/numeric.add.native_owned_empty_i32/Readme.md)
+- [Add — rank2 i32](Numeric/numeric.add.native_owned_rank2_i32/main.frog) · [Instructions](Numeric/numeric.add.native_owned_rank2_i32/Readme.md)
+- [Add — i64 precision](Numeric/numeric.add.native_owned_i64_precision/main.frog) · [Instructions](Numeric/numeric.add.native_owned_i64_precision/Readme.md)
+- [Add — u64 wrap](Numeric/numeric.add.native_owned_u64_wrap/main.frog) · [Instructions](Numeric/numeric.add.native_owned_u64_wrap/Readme.md)
+- [Add — i32 wrap](Numeric/numeric.add.native_owned_i32_wrap/main.frog) · [Instructions](Numeric/numeric.add.native_owned_i32_wrap/Readme.md)
+- [Add — i16 array promoted i32](Numeric/numeric.add.native_owned_i16_array_promoted_i32/main.frog) · [Instructions](Numeric/numeric.add.native_owned_i16_array_promoted_i32/Readme.md)
+- [Add — i64 extremes](Numeric/numeric.add.native_owned_i64_extremes/main.frog) · [Instructions](Numeric/numeric.add.native_owned_i64_extremes/Readme.md)
+- [Add — f64 left fold](Numeric/numeric.add.native_owned_f64_left_fold/main.frog) · [Instructions](Numeric/numeric.add.native_owned_f64_left_fold/Readme.md)
+- [Add — f32 left fold](Numeric/numeric.add.native_owned_f32_left_fold/main.frog) · [Instructions](Numeric/numeric.add.native_owned_f32_left_fold/Readme.md)
+- [Add — logical i128 then f64](Numeric/numeric.add.native_owned_logical_i128_then_f64/main.frog) · [Instructions](Numeric/numeric.add.native_owned_logical_i128_then_f64/Readme.md)
+- [Add — negative zero](Numeric/numeric.add.native_owned_negative_zero/main.frog) · [Instructions](Numeric/numeric.add.native_owned_negative_zero/Readme.md)
+- [Add — i64 direct f32 round](Numeric/numeric.add.native_owned_i64_direct_f32_round/main.frog) · [Instructions](Numeric/numeric.add.native_owned_i64_direct_f32_round/Readme.md)
+- [Add — arity 2 — native owned arity 2](Numeric/numeric.add.native_owned_arity_2/main.frog) · [Instructions](Numeric/numeric.add.native_owned_arity_2/Readme.md)
+- [Add — arity 3 — native owned arity 3](Numeric/numeric.add.native_owned_arity_3/main.frog) · [Instructions](Numeric/numeric.add.native_owned_arity_3/Readme.md)
+- [Add — arity 4 — native owned arity 4](Numeric/numeric.add.native_owned_arity_4/main.frog) · [Instructions](Numeric/numeric.add.native_owned_arity_4/Readme.md)
+- [Add — arity 5 — native owned arity 5](Numeric/numeric.add.native_owned_arity_5/main.frog) · [Instructions](Numeric/numeric.add.native_owned_arity_5/Readme.md)
+- [Add — arity 6 — native owned arity 6](Numeric/numeric.add.native_owned_arity_6/main.frog) · [Instructions](Numeric/numeric.add.native_owned_arity_6/Readme.md)
+- [Add — arity 7 — native owned arity 7](Numeric/numeric.add.native_owned_arity_7/main.frog) · [Instructions](Numeric/numeric.add.native_owned_arity_7/Readme.md)
+- [Add — arity 8 — native owned arity 8](Numeric/numeric.add.native_owned_arity_8/main.frog) · [Instructions](Numeric/numeric.add.native_owned_arity_8/Readme.md)
+- [Add — arity 9 — native owned arity 9](Numeric/numeric.add.native_owned_arity_9/main.frog) · [Instructions](Numeric/numeric.add.native_owned_arity_9/Readme.md)
+- [Add — arity 10 — native owned arity 10](Numeric/numeric.add.native_owned_arity_10/main.frog) · [Instructions](Numeric/numeric.add.native_owned_arity_10/Readme.md)
+- [Add — arity 11 — native owned arity 11](Numeric/numeric.add.native_owned_arity_11/main.frog) · [Instructions](Numeric/numeric.add.native_owned_arity_11/Readme.md)
+- [Add — arity 12 — native owned arity 12](Numeric/numeric.add.native_owned_arity_12/main.frog) · [Instructions](Numeric/numeric.add.native_owned_arity_12/Readme.md)
+- [Add — arity 13 — native owned arity 13](Numeric/numeric.add.native_owned_arity_13/main.frog) · [Instructions](Numeric/numeric.add.native_owned_arity_13/Readme.md)
+- [Add — arity 14 — native owned arity 14](Numeric/numeric.add.native_owned_arity_14/main.frog) · [Instructions](Numeric/numeric.add.native_owned_arity_14/Readme.md)
+- [Add — arity 15 — native owned arity 15](Numeric/numeric.add.native_owned_arity_15/main.frog) · [Instructions](Numeric/numeric.add.native_owned_arity_15/Readme.md)
+- [Add — arity 16 — native owned arity 16](Numeric/numeric.add.native_owned_arity_16/main.frog) · [Instructions](Numeric/numeric.add.native_owned_arity_16/Readme.md)
+- [Diagnostic — Add — shape length rejected](Numeric/numeric.add.native_owned_shape_length_rejected/main.frog) · [Instructions](Numeric/numeric.add.native_owned_shape_length_rejected/Readme.md)
+- [Diagnostic — Add — shape equal count rejected](Numeric/numeric.add.native_owned_shape_equal_count_rejected/main.frog) · [Instructions](Numeric/numeric.add.native_owned_shape_equal_count_rejected/Readme.md)
+- [Diagnostic — Add — nonfinite result rejected](Numeric/numeric.add.native_owned_nonfinite_result_rejected/main.frog) · [Instructions](Numeric/numeric.add.native_owned_nonfinite_result_rejected/Readme.md)
+- [Numeric String to byte Array — ascii](Numeric/numeric.conversion.string_to_byte_array.ascii/main.frog) · [Instructions](Numeric/numeric.conversion.string_to_byte_array.ascii/Readme.md)
+- [Numeric String to byte Array — empty](Numeric/numeric.conversion.string_to_byte_array.empty/main.frog) · [Instructions](Numeric/numeric.conversion.string_to_byte_array.empty/Readme.md)
+- [Numeric String to byte Array — utf8 nul](Numeric/numeric.conversion.string_to_byte_array.utf8-nul/main.frog) · [Instructions](Numeric/numeric.conversion.string_to_byte_array.utf8-nul/Readme.md)
+- [Numeric byte Array to String — ascii](Numeric/numeric.conversion.byte_array_to_string.ascii/main.frog) · [Instructions](Numeric/numeric.conversion.byte_array_to_string.ascii/Readme.md)
+- [Numeric byte Array to String — empty](Numeric/numeric.conversion.byte_array_to_string.empty/main.frog) · [Instructions](Numeric/numeric.conversion.byte_array_to_string.empty/Readme.md)
+- [Numeric byte Array to String — utf8 nul](Numeric/numeric.conversion.byte_array_to_string.utf8-nul/main.frog) · [Instructions](Numeric/numeric.conversion.byte_array_to_string.utf8-nul/Readme.md)
+- [Read an unnormalized binary String](Numeric/numeric.conversion.string_to_byte_array.binary-intermediate/main.frog) · [Instructions](Numeric/numeric.conversion.string_to_byte_array.binary-intermediate/Readme.md)
+- [Preserve all bytes through both Numeric aliases](Numeric/numeric.conversion.byte_array_to_string.binary-roundtrip/main.frog) · [Instructions](Numeric/numeric.conversion.byte_array_to_string.binary-roundtrip/Readme.md)
+- [Scale by a rounded power of two — half](Numeric/numeric.scale_power_two.half/main.frog) · [Instructions](Numeric/numeric.scale_power_two.half/Readme.md)
+- [Scale by a rounded power of two — above half](Numeric/numeric.scale_power_two.above-half/main.frog) · [Instructions](Numeric/numeric.scale_power_two.above-half/Readme.md)
+- [Scale by a rounded power of two — one half](Numeric/numeric.scale_power_two.one-half/main.frog) · [Instructions](Numeric/numeric.scale_power_two.one-half/Readme.md)
+- [Scale by a rounded power of two — two half](Numeric/numeric.scale_power_two.two-half/main.frog) · [Instructions](Numeric/numeric.scale_power_two.two-half/Readme.md)
+- [Scale by a rounded power of two — negative half](Numeric/numeric.scale_power_two.negative-half/main.frog) · [Instructions](Numeric/numeric.scale_power_two.negative-half/Readme.md)
+- [Scale by a rounded power of two — below negative half](Numeric/numeric.scale_power_two.below-negative-half/main.frog) · [Instructions](Numeric/numeric.scale_power_two.below-negative-half/Readme.md)
+- [Scale by a rounded power of two — negative one half](Numeric/numeric.scale_power_two.negative-one-half/main.frog) · [Instructions](Numeric/numeric.scale_power_two.negative-one-half/Readme.md)
+- [Scale by a rounded power of two — negative two half](Numeric/numeric.scale_power_two.negative-two-half/main.frog) · [Instructions](Numeric/numeric.scale_power_two.negative-two-half/Readme.md)
+- [Add Array Elements](Numeric/numeric.add_array_elements.worked/add_array_elements.frog) · [Instructions](Numeric/numeric.add_array_elements.worked/Readme.md)
+- [Complex To Polar](Numeric/numeric.complex.complex_to_polar.worked/complex_to_polar.frog) · [Instructions](Numeric/numeric.complex.complex_to_polar.worked/Readme.md)
+- [Complex To Re/Im](Numeric/numeric.complex.complex_to_real_imaginary.worked/complex_to_real_imaginary.frog) · [Instructions](Numeric/numeric.complex.complex_to_real_imaginary.worked/Readme.md)
+- [Complex Conjugate](Numeric/numeric.complex.conjugate.worked/conjugate.frog) · [Instructions](Numeric/numeric.complex.conjugate.worked/Readme.md)
+- [Polar To Complex](Numeric/numeric.complex.polar_to_complex.worked/polar_to_complex.frog) · [Instructions](Numeric/numeric.complex.polar_to_complex.worked/Readme.md)
+- [Polar To Re/Im](Numeric/numeric.complex.polar_to_real_imaginary.worked/polar_to_real_imaginary.frog) · [Instructions](Numeric/numeric.complex.polar_to_real_imaginary.worked/Readme.md)
+- [Re/Im To Complex](Numeric/numeric.complex.real_imaginary_to_complex.worked/real_imaginary_to_complex.frog) · [Instructions](Numeric/numeric.complex.real_imaginary_to_complex.worked/Readme.md)
+- [Re/Im To Polar](Numeric/numeric.complex.real_imaginary_to_polar.worked/real_imaginary_to_polar.frog) · [Instructions](Numeric/numeric.complex.real_imaginary_to_polar.worked/Readme.md)
+- [Boolean To Integer — Numeric](Numeric/numeric.conversion.boolean_to_integer.worked/boolean_to_integer.frog) · [Instructions](Numeric/numeric.conversion.boolean_to_integer.worked/Readme.md)
+- [Number To Boolean Array — Numeric](Numeric/numeric.conversion.number_to_boolean_array.worked/number_to_boolean_array.frog) · [Instructions](Numeric/numeric.conversion.number_to_boolean_array.worked/Readme.md)
+- [To DBL](Numeric/numeric.conversion.to_dbl.worked/to_dbl.frog) · [Instructions](Numeric/numeric.conversion.to_dbl.worked/Readme.md)
+- [To I16](Numeric/numeric.conversion.to_i16.worked/to_i16.frog) · [Instructions](Numeric/numeric.conversion.to_i16.worked/Readme.md)
+- [To I32](Numeric/numeric.conversion.to_i32.worked/to_i32.frog) · [Instructions](Numeric/numeric.conversion.to_i32.worked/Readme.md)
+- [To I64](Numeric/numeric.conversion.to_i64.worked/to_i64.frog) · [Instructions](Numeric/numeric.conversion.to_i64.worked/Readme.md)
+- [To I8](Numeric/numeric.conversion.to_i8.worked/to_i8.frog) · [Instructions](Numeric/numeric.conversion.to_i8.worked/Readme.md)
+- [To SGL](Numeric/numeric.conversion.to_sgl.worked/to_sgl.frog) · [Instructions](Numeric/numeric.conversion.to_sgl.worked/Readme.md)
+- [To U16](Numeric/numeric.conversion.to_u16.worked/to_u16.frog) · [Instructions](Numeric/numeric.conversion.to_u16.worked/Readme.md)
+- [To U32](Numeric/numeric.conversion.to_u32.worked/to_u32.frog) · [Instructions](Numeric/numeric.conversion.to_u32.worked/Readme.md)
+- [To U64](Numeric/numeric.conversion.to_u64.worked/to_u64.frog) · [Instructions](Numeric/numeric.conversion.to_u64.worked/Readme.md)
+- [To U8](Numeric/numeric.conversion.to_u8.worked/to_u8.frog) · [Instructions](Numeric/numeric.conversion.to_u8.worked/Readme.md)
+- [Adapt To Type](Numeric/numeric.data_manipulation.adapt_to_type.worked/adapt_to_type.frog) · [Instructions](Numeric/numeric.data_manipulation.adapt_to_type.worked/Readme.md)
+- [Join Numbers](Numeric/numeric.data_manipulation.join_numbers.worked/join_numbers.frog) · [Instructions](Numeric/numeric.data_manipulation.join_numbers.worked/Readme.md)
+- [Logical Shift](Numeric/numeric.data_manipulation.logical_shift.worked/logical_shift.frog) · [Instructions](Numeric/numeric.data_manipulation.logical_shift.worked/Readme.md)
+- [Reinterpret Number](Numeric/numeric.data_manipulation.reinterpret_number.worked/reinterpret_number.frog) · [Instructions](Numeric/numeric.data_manipulation.reinterpret_number.worked/Readme.md)
+- [Rotate](Numeric/numeric.data_manipulation.rotate.worked/rotate.frog) · [Instructions](Numeric/numeric.data_manipulation.rotate.worked/Readme.md)
+- [Rotate Left With Carry](Numeric/numeric.data_manipulation.rotate_left_with_carry.worked/rotate_left_with_carry.frog) · [Instructions](Numeric/numeric.data_manipulation.rotate_left_with_carry.worked/Readme.md)
+- [Rotate Right With Carry](Numeric/numeric.data_manipulation.rotate_right_with_carry.worked/rotate_right_with_carry.frog) · [Instructions](Numeric/numeric.data_manipulation.rotate_right_with_carry.worked/Readme.md)
+- [Split Number](Numeric/numeric.data_manipulation.split_number.worked/split_number.frog) · [Instructions](Numeric/numeric.data_manipulation.split_number.worked/Readme.md)
+- [Swap Bytes](Numeric/numeric.data_manipulation.swap_bytes.worked/swap_bytes.frog) · [Instructions](Numeric/numeric.data_manipulation.swap_bytes.worked/Readme.md)
+- [Swap Words](Numeric/numeric.data_manipulation.swap_words.worked/swap_words.frog) · [Instructions](Numeric/numeric.data_manipulation.swap_words.worked/Readme.md)
+- [In Range](Numeric/numeric.in_range.worked/in_range.frog) · [Instructions](Numeric/numeric.in_range.worked/Readme.md)
+- [Multiply Array Elements](Numeric/numeric.multiply_array_elements.worked/multiply_array_elements.frog) · [Instructions](Numeric/numeric.multiply_array_elements.worked/Readme.md)
+- [Convert RTD Reading](Numeric/numeric.scaling.convert_rtd_reading.worked/convert_rtd_reading.frog) · [Instructions](Numeric/numeric.scaling.convert_rtd_reading.worked/Readme.md)
+- [Sign](Numeric/numeric.sign.worked/sign.frog) · [Instructions](Numeric/numeric.sign.worked/Readme.md)
+- [Number To Hex String — Numeric](Numeric/numeric.conversion.number_to_hex_string.worked/number_to_hex_string.frog) · [Instructions](Numeric/numeric.conversion.number_to_hex_string.worked/Readme.md)
+- [Number To Octal String — Numeric](Numeric/numeric.conversion.number_to_octal_string.worked/number_to_octal_string.frog) · [Instructions](Numeric/numeric.conversion.number_to_octal_string.worked/Readme.md)
+- [Boolean Array To Number — Numeric](Numeric/numeric.conversion.boolean_array_to_number.worked/boolean_array_to_number.frog) · [Instructions](Numeric/numeric.conversion.boolean_array_to_number.worked/Readme.md)
+- [Multiply-Accumulate](Numeric/numeric.multiply_accumulate.worked/multiply_accumulate.frog) · [Instructions](Numeric/numeric.multiply_accumulate.worked/Readme.md)
+- [Mantissa & Exponent](Numeric/numeric.data_manipulation.mantissa_exponent.worked/mantissa_exponent.frog) · [Instructions](Numeric/numeric.data_manipulation.mantissa_exponent.worked/Readme.md)
+- [To CDB](Numeric/numeric.conversion.to_cdb.worked/to_cdb.frog) · [Instructions](Numeric/numeric.conversion.to_cdb.worked/Readme.md)
+- [To CSG](Numeric/numeric.conversion.to_csg.worked/to_csg.frog) · [Instructions](Numeric/numeric.conversion.to_csg.worked/Readme.md)
+- [Convert Thermistor Reading](Numeric/numeric.scaling.convert_thermistor_reading.worked/convert_thermistor_reading.frog) · [Instructions](Numeric/numeric.scaling.convert_thermistor_reading.worked/Readme.md)
+- [Convert Strain Gauge Reading](Numeric/numeric.scaling.convert_strain_gauge_reading.worked/convert_strain_gauge_reading.frog) · [Instructions](Numeric/numeric.scaling.convert_strain_gauge_reading.worked/Readme.md)
+- [Convert Thermocouple Reading](Numeric/numeric.scaling.convert_thermocouple_reading.worked/convert_thermocouple_reading.frog) · [Instructions](Numeric/numeric.scaling.convert_thermocouple_reading.worked/Readme.md)
+- [Decimal String To Number — Numeric](Numeric/numeric.conversion.decimal_string_to_number.worked/decimal_string_to_number.frog) · [Instructions](Numeric/numeric.conversion.decimal_string_to_number.worked/Readme.md)
+- [Hex String To Number — Numeric](Numeric/numeric.conversion.hex_string_to_number.worked/hex_string_to_number.frog) · [Instructions](Numeric/numeric.conversion.hex_string_to_number.worked/Readme.md)
+- [Octal String To Number — Numeric](Numeric/numeric.conversion.octal_string_to_number.worked/octal_string_to_number.frog) · [Instructions](Numeric/numeric.conversion.octal_string_to_number.worked/Readme.md)
+- [Floating String To Number — Numeric](Numeric/numeric.conversion.floating_string_to_number.worked/floating_string_to_number.frog) · [Instructions](Numeric/numeric.conversion.floating_string_to_number.worked/Readme.md)
+- [Number To Fractional String — Numeric](Numeric/numeric.conversion.number_to_fractional_string.worked/number_to_fractional_string.frog) · [Instructions](Numeric/numeric.conversion.number_to_fractional_string.worked/Readme.md)
+- [Number To Engineering String — Numeric](Numeric/numeric.conversion.number_to_engineering_string.worked/number_to_engineering_string.frog) · [Instructions](Numeric/numeric.conversion.number_to_engineering_string.worked/Readme.md)
+- [Number To Exponential String — Numeric](Numeric/numeric.conversion.number_to_exponential_string.worked/number_to_exponential_string.frog) · [Instructions](Numeric/numeric.conversion.number_to_exponential_string.worked/Readme.md)
+- [Flatten To Byte Array](Numeric/numeric.data_manipulation.flatten_to_byte_array.worked/flatten_to_byte_array.frog) · [Instructions](Numeric/numeric.data_manipulation.flatten_to_byte_array.worked/Readme.md)
+- [Number To Decimal String — Numeric](Numeric/numeric.conversion.number_to_decimal_string.worked/number_to_decimal_string.frog) · [Instructions](Numeric/numeric.conversion.number_to_decimal_string.worked/Readme.md)
+- [Random Number (Range)](Numeric/numeric.random_range.worked/random_range.frog) · [Instructions](Numeric/numeric.random_range.worked/Readme.md)
+- [Format a double as text](Numeric/numeric.conversion.format_into_string.worked/format_into_string.frog) · [Instructions](Numeric/numeric.conversion.format_into_string.worked/Readme.md)
+- [Check a random value against two bounds](Numeric/numeric.random_zero_one.interval/tirage.frog) · [Instructions](Numeric/numeric.random_zero_one.interval/Readme.md)
+- [Display a voltage](Numeric/numeric.numeric_terminal.worked/tension-en-face-avant.frog) · [Instructions](Numeric/numeric.numeric_terminal.worked/Readme.md)
+- [Display a trial count](Numeric/numeric.int_terminal.worked/essais-en-face-avant.frog) · [Instructions](Numeric/numeric.int_terminal.worked/Readme.md)
+- [Choose an operating mode](Numeric/numeric.ring_terminal.worked/mode-en-face-avant.frog) · [Instructions](Numeric/numeric.ring_terminal.worked/Readme.md)
+- [Count 42 parts](Numeric/numeric.int_constant.worked/compter-42-pieces.frog) · [Instructions](Numeric/numeric.int_constant.worked/Readme.md)
+- [Read an RGB color](Numeric/numeric.color_box_constant.worked/lire-la-valeur-rvb-d-une-couleur.frog) · [Instructions](Numeric/numeric.color_box_constant.worked/Readme.md)
+- [Choose a measurement range](Numeric/numeric.ring_constant.worked/choisir-un-calibre.frog) · [Instructions](Numeric/numeric.ring_constant.worked/Readme.md)
+- [Associate an image with a mode](Numeric/numeric.picture_ring.worked/associer-une-image-a-un-mode.frog) · [Instructions](Numeric/numeric.picture_ring.worked/Readme.md)
+- [Check the sign of positive infinity](Numeric/numeric.other_constants.positive_infinity.worked/tester-le-signe-de-l-infini-positif.frog) · [Instructions](Numeric/numeric.other_constants.positive_infinity.worked/Readme.md)
+- [Check the sign of negative infinity](Numeric/numeric.other_constants.negative_infinity.worked/tester-le-signe-de-l-infini-negatif.frog) · [Instructions](Numeric/numeric.other_constants.negative_infinity.worked/Readme.md)
+- [Edit only — Convert a complex fixed-point measurement](Numeric/numeric.conversion.to_cfx.worked/convertir-une-mesure-en-virgule-fixe-complexe.frog) · [Instructions](Numeric/numeric.conversion.to_cfx.worked/Readme.md)
+- [Edit only — Convert a fixed-point measurement](Numeric/numeric.conversion.to_fxp.worked/convertir-une-mesure-en-virgule-fixe.frog) · [Instructions](Numeric/numeric.conversion.to_fxp.worked/Readme.md)
+- [Decode a measurement from a frame](Numeric/numeric.data_manipulation.unflatten_from_byte_array.worked/decoder-la-trame.frog) · [Instructions](Numeric/numeric.data_manipulation.unflatten_from_byte_array.worked/Readme.md)
+
+## Path (22)
+
+- [Current FROG Path uses its source owner](path/path.current_frog_path.context/main.frog) · [Instructions](path/path.current_frog_path.context/Readme.md)
+- [Application Directory uses the saved root document directory](path/path.application_directory.context/main.frog) · [Instructions](path/path.application_directory.context/Readme.md)
+- [Default Directory uses the Studio installation](path/path.default_directory.context/main.frog) · [Instructions](path/path.default_directory.context/Readme.md)
+- [Temporary Directory follows the current system](path/path.temporary_directory.context/main.frog) · [Instructions](path/path.temporary_directory.context/Readme.md)
+- [Get Common/Relative Paths](path/path.common_relative.worked/common_relative.frog) · [Instructions](path/path.common_relative.worked/Readme.md)
+- [Compose Path](path/path.compose.worked/compose.frog) · [Instructions](path/path.compose.worked/Readme.md)
+- [Decompose Path](path/path.decompose.worked/decompose.frog) · [Instructions](path/path.decompose.worked/Readme.md)
+- [Empty String/Path? — Path](path/path.empty_string_or_path.worked/empty_string_or_path.frog) · [Instructions](path/path.empty_string_or_path.worked/Readme.md)
+- [String To Path — Path](path/path.from_string.worked/from_string.frog) · [Instructions](path/path.from_string.worked/Readme.md)
+- [String Array To Path — Path](path/path.from_string_array.worked/from_string_array.frog) · [Instructions](path/path.from_string_array.worked/Readme.md)
+- [Get File Extension](path/path.get_file_extension.worked/get_file_extension.frog) · [Instructions](path/path.get_file_extension.worked/Readme.md)
+- [Is Path Not Empty](path/path.is_not_empty.worked/is_not_empty.frog) · [Instructions](path/path.is_not_empty.worked/Readme.md)
+- [Replace File Extension](path/path.replace_file_extension.worked/replace_file_extension.frog) · [Instructions](path/path.replace_file_extension.worked/Readme.md)
+- [Path To String — Path](path/path.to_string.worked/to_string.frog) · [Instructions](path/path.to_string.worked/Readme.md)
+- [Path To String Array — Path](path/path.to_string_array.worked/to_string_array.frog) · [Instructions](path/path.to_string_array.worked/Readme.md)
+- [Path Type](path/path.type.worked/type.frog) · [Instructions](path/path.type.worked/Readme.md)
+- [Compare Paths](path/path.compare.worked/compare.frog) · [Instructions](path/path.compare.worked/Readme.md)
+- [Choose a measurement file](path/path.terminal.worked/fichier-de-mesure-en-face-avant.frog) · [Instructions](path/path.terminal.worked/Readme.md)
+- [Edit only — Locate an active component](path/path.get_component_directory.worked/situer-le-composant-actif.frog) · [Instructions](path/path.get_component_directory.worked/Readme.md)
+- [Find a system directory](path/path.get_system_directory.worked/trouver-un-dossier-systeme.frog) · [Instructions](path/path.get_system_directory.worked/Readme.md)
+- [Request a temporary TSV path](path/path.generate_temporary_file.worked/demander-un-chemin-temporaire-pour-un-releve.frog) · [Instructions](path/path.generate_temporary_file.worked/Readme.md)
+- [Edit only — Detect an invalid reference](path/path.not_a_refnum_constant.worked/reconnaitre-une-reference-invalide.frog) · [Instructions](path/path.not_a_refnum_constant.worked/Readme.md)
+
+## String (84)
+
+- [String Length — ascii](string/string.length.ascii/main.frog) · [Instructions](string/string.length.ascii/Readme.md)
+- [String Length — empty](string/string.length.empty/main.frog) · [Instructions](string/string.length.empty/Readme.md)
+- [String Length — utf8](string/string.length.utf8/main.frog) · [Instructions](string/string.length.utf8/Readme.md)
+- [String Length — nul](string/string.length.nul/main.frog) · [Instructions](string/string.length.nul/Readme.md)
+- [String Subset — basic](string/string.subset.basic/main.frog) · [Instructions](string/string.subset.basic/Readme.md)
+- [String Subset — defaults](string/string.subset.defaults/main.frog) · [Instructions](string/string.subset.defaults/Readme.md)
+- [String Subset — negative-offset](string/string.subset.negative-offset/main.frog) · [Instructions](string/string.subset.negative-offset/Readme.md)
+- [String Subset — outside](string/string.subset.outside/main.frog) · [Instructions](string/string.subset.outside/Readme.md)
+- [String Subset — zero-length](string/string.subset.zero-length/main.frog) · [Instructions](string/string.subset.zero-length/Readme.md)
+- [String Subset — negative-length](string/string.subset.negative-length/main.frog) · [Instructions](string/string.subset.negative-length/Readme.md)
+- [String Subset — excessive-length](string/string.subset.excessive-length/main.frog) · [Instructions](string/string.subset.excessive-length/Readme.md)
+- [string.reverse — bytes](string/string.reverse.ascii/main.frog) · [Instructions](string/string.reverse.ascii/Readme.md)
+- [string.rotate — bytes](string/string.rotate.ascii/main.frog) · [Instructions](string/string.rotate.ascii/Readme.md)
+- [string.to_upper — bytes](string/string.to_upper.ascii/main.frog) · [Instructions](string/string.to_upper.ascii/Readme.md)
+- [string.to_lower — bytes](string/string.to_lower.ascii/main.frog) · [Instructions](string/string.to_lower.ascii/Readme.md)
+- [Concatenate three Strings](string/string.concatenate.three/main.frog) · [Instructions](string/string.concatenate.three/Readme.md)
+- [Concatenate a String Array](string/string.concatenate.array1d/main.frog) · [Instructions](string/string.concatenate.array1d/Readme.md)
+- [Search/Split String — found](string/string.search-split.found/main.frog) · [Instructions](string/string.search-split.found/Readme.md)
+- [Search/Split String — missing](string/string.search-split.missing/main.frog) · [Instructions](string/string.search-split.missing/Readme.md)
+- [Split String at a byte offset](string/string.search-split.offset-only/main.frog) · [Instructions](string/string.search-split.offset-only/Readme.md)
+- [Replace Substring — default-length](string/string.replace-substring.default-length/main.frog) · [Instructions](string/string.replace-substring.default-length/Readme.md)
+- [Replace Substring — insert](string/string.replace-substring.insert/main.frog) · [Instructions](string/string.replace-substring.insert/Readme.md)
+- [Replace Substring — delete](string/string.replace-substring.delete/main.frog) · [Instructions](string/string.replace-substring.delete/Readme.md)
+- [Reverse bytes without repairing UTF-8](string/string.reverse.binary-intermediate/main.frog) · [Instructions](string/string.reverse.binary-intermediate/Readme.md)
+- [Convert ASCII codes without rounding I64](string/string.to-upper.exact-i64-array/main.frog) · [Instructions](string/string.to-upper.exact-i64-array/Readme.md)
+- [String Length preserves Cluster fields](string/string.length.cluster-tree/main.frog) · [Instructions](string/string.length.cluster-tree/Readme.md)
+- [Search And Replace String — first](string/string.search-replace.first/main.frog) · [Instructions](string/string.search-replace.first/Readme.md)
+- [Search And Replace String — all](string/string.search-replace.all/main.frog) · [Instructions](string/string.search-replace.all/Readme.md)
+- [Search And Replace String — delete-default](string/string.search-replace.delete-default/main.frog) · [Instructions](string/string.search-replace.delete-default/Readme.md)
+- [Search And Replace String — offset](string/string.search-replace.offset/main.frog) · [Instructions](string/string.search-replace.offset/Readme.md)
+- [Search And Replace String — not-found](string/string.search-replace.not-found/main.frog) · [Instructions](string/string.search-replace.not-found/Readme.md)
+- [Search And Replace String — incoming-error](string/string.search-replace.incoming-error/main.frog) · [Instructions](string/string.search-replace.incoming-error/Readme.md)
+- [Search And Replace String — empty-search.profile-error](string/string.search-replace.empty-search.profile-error/main.frog) · [Instructions](string/string.search-replace.empty-search.profile-error/Readme.md)
+- [Search And Replace String — offset-outside.profile-error](string/string.search-replace.offset-outside.profile-error/main.frog) · [Instructions](string/string.search-replace.offset-outside.profile-error/Readme.md)
+- [Search And Replace String — utf8-boundary.profile-error](string/string.search-replace.utf8-boundary.profile-error/main.frog) · [Instructions](string/string.search-replace.utf8-boundary.profile-error/Readme.md)
+- [Diagnostic — Search And Replace String — casefold-unavailable](string/string.search-replace.casefold-unavailable/main.frog) · [Instructions](string/string.search-replace.casefold-unavailable/Readme.md)
+- [Append Multiline String](string/string.append_multiline.worked/append_multiline.frog) · [Instructions](string/string.append_multiline.worked/Readme.md)
+- [Append True/False String](string/string.append_true_false.worked/append_true_false.frog) · [Instructions](string/string.append_true_false.worked/Readme.md)
+- [String Constant](string/string.constant.worked/constant.frog) · [Instructions](string/string.constant.worked/Readme.md)
+- [Array To Spreadsheet String — String](string/string.conversion.array_to_spreadsheet_string.worked/array_to_spreadsheet_string.frog) · [Instructions](string/string.conversion.array_to_spreadsheet_string.worked/Readme.md)
+- [Decimal String To Number — String](string/string.conversion.decimal_string_to_number.worked/decimal_string_to_number.frog) · [Instructions](string/string.conversion.decimal_string_to_number.worked/Readme.md)
+- [Delimited String To String Array](string/string.conversion.delimited_string_to_string_array.worked/delimited_string_to_string_array.frog) · [Instructions](string/string.conversion.delimited_string_to_string_array.worked/Readme.md)
+- [Flatten To JSON](string/string.conversion.flatten_to_json.worked/flatten_to_json.frog) · [Instructions](string/string.conversion.flatten_to_json.worked/Readme.md)
+- [Flatten To String](string/string.conversion.flatten_to_string.worked/flatten_to_string.frog) · [Instructions](string/string.conversion.flatten_to_string.worked/Readme.md)
+- [Floating String To Number — String](string/string.conversion.floating_string_to_number.worked/floating_string_to_number.frog) · [Instructions](string/string.conversion.floating_string_to_number.worked/Readme.md)
+- [Format Into String](string/string.conversion.format_into_string.worked/format_into_string.frog) · [Instructions](string/string.conversion.format_into_string.worked/Readme.md)
+- [Format Value](string/string.conversion.format_value.worked/format_value.frog) · [Instructions](string/string.conversion.format_value.worked/Readme.md)
+- [Hex String To Number — String](string/string.conversion.hex_string_to_number.worked/hex_string_to_number.frog) · [Instructions](string/string.conversion.hex_string_to_number.worked/Readme.md)
+- [Number To Decimal String — String](string/string.conversion.number_to_decimal_string.worked/number_to_decimal_string.frog) · [Instructions](string/string.conversion.number_to_decimal_string.worked/Readme.md)
+- [Number To Engineering String — String](string/string.conversion.number_to_engineering_string.worked/number_to_engineering_string.frog) · [Instructions](string/string.conversion.number_to_engineering_string.worked/Readme.md)
+- [Number To Exponential String — String](string/string.conversion.number_to_exponential_string.worked/number_to_exponential_string.frog) · [Instructions](string/string.conversion.number_to_exponential_string.worked/Readme.md)
+- [Number To Fractional String — String](string/string.conversion.number_to_fractional_string.worked/number_to_fractional_string.frog) · [Instructions](string/string.conversion.number_to_fractional_string.worked/Readme.md)
+- [Number To Hex String — String](string/string.conversion.number_to_hex_string.worked/number_to_hex_string.frog) · [Instructions](string/string.conversion.number_to_hex_string.worked/Readme.md)
+- [Number To Octal String — String](string/string.conversion.number_to_octal_string.worked/number_to_octal_string.frog) · [Instructions](string/string.conversion.number_to_octal_string.worked/Readme.md)
+- [Octal String To Number — String](string/string.conversion.octal_string_to_number.worked/octal_string_to_number.frog) · [Instructions](string/string.conversion.octal_string_to_number.worked/Readme.md)
+- [Path To String — String](string/string.conversion.path_to_string.worked/path_to_string.frog) · [Instructions](string/string.conversion.path_to_string.worked/Readme.md)
+- [Path To String Array — String](string/string.conversion.path_to_string_array.worked/path_to_string_array.frog) · [Instructions](string/string.conversion.path_to_string_array.worked/Readme.md)
+- [Relative Path To Portable String](string/string.conversion.relative_path_to_portable_string.worked/relative_path_to_portable_string.frog) · [Instructions](string/string.conversion.relative_path_to_portable_string.worked/Readme.md)
+- [Scan From String](string/string.conversion.scan_from_string.worked/scan_from_string.frog) · [Instructions](string/string.conversion.scan_from_string.worked/Readme.md)
+- [Scan Value](string/string.conversion.scan_value.worked/scan_value.frog) · [Instructions](string/string.conversion.scan_value.worked/Readme.md)
+- [Spreadsheet String To Array — String](string/string.conversion.spreadsheet_string_to_array.worked/spreadsheet_string_to_array.frog) · [Instructions](string/string.conversion.spreadsheet_string_to_array.worked/Readme.md)
+- [String Array To Delimited String](string/string.conversion.string_array_to_delimited_string.worked/string_array_to_delimited_string.frog) · [Instructions](string/string.conversion.string_array_to_delimited_string.worked/Readme.md)
+- [String Array To Path — String](string/string.conversion.string_array_to_path.worked/string_array_to_path.frog) · [Instructions](string/string.conversion.string_array_to_path.worked/Readme.md)
+- [String To Path — String](string/string.conversion.string_to_path.worked/string_to_path.frog) · [Instructions](string/string.conversion.string_to_path.worked/Readme.md)
+- [Unflatten From JSON](string/string.conversion.unflatten_from_json.worked/unflatten_from_json.frog) · [Instructions](string/string.conversion.unflatten_from_json.worked/Readme.md)
+- [Unflatten From String](string/string.conversion.unflatten_from_string.worked/unflatten_from_string.frog) · [Instructions](string/string.conversion.unflatten_from_string.worked/Readme.md)
+- [Dropdown String Constant](string/string.dropdown_constant.worked/dropdown_constant.frog) **Recovery preview only in 0.0.11.150** · [Instructions](string/string.dropdown_constant.worked/Readme.md)
+- [Empty String/Path? — String](string/string.empty_string_or_path.worked/empty_string_or_path.frog) · [Instructions](string/string.empty_string_or_path.worked/Readme.md)
+- [Escape String](string/string.escape.worked/escape.frog) · [Instructions](string/string.escape.worked/Readme.md)
+- [Lexical Class](string/string.lexical_class.worked/lexical_class.frog) · [Instructions](string/string.lexical_class.worked/Readme.md)
+- [Match Pattern](string/string.match_pattern.worked/match_pattern.frog) · [Instructions](string/string.match_pattern.worked/Readme.md)
+- [Match Regular Expression](string/string.match_regular_expression.worked/match_regular_expression.frog) · [Instructions](string/string.match_regular_expression.worked/Readme.md)
+- [Normalize End Of Line](string/string.normalize_end_of_line.worked/normalize_end_of_line.frog) · [Instructions](string/string.normalize_end_of_line.worked/Readme.md)
+- [Carriage Return Constant](string/string.other_constants.carriage_return.worked/carriage_return.frog) · [Instructions](string/string.other_constants.carriage_return.worked/Readme.md)
+- [Empty String Constant](string/string.other_constants.empty_string.worked/empty_string.frog) · [Instructions](string/string.other_constants.empty_string.worked/Readme.md)
+- [End Of Line Constant](string/string.other_constants.end_of_line.worked/end_of_line.frog) · [Instructions](string/string.other_constants.end_of_line.worked/Readme.md)
+- [Line Feed Constant](string/string.other_constants.line_feed.worked/line_feed.frog) · [Instructions](string/string.other_constants.line_feed.worked/Readme.md)
+- [Space Constant](string/string.other_constants.space.worked/space.frog) · [Instructions](string/string.other_constants.space.worked/Readme.md)
+- [Tab Constant](string/string.other_constants.tab.worked/tab.frog) · [Instructions](string/string.other_constants.tab.worked/Readme.md)
+- [Scan Tokens](string/string.scan_tokens.worked/scan_tokens.frog) · [Instructions](string/string.scan_tokens.worked/Readme.md)
+- [Search 1D String Array](string/string.search_1d_array.worked/search_1d_array.frog) · [Instructions](string/string.search_1d_array.worked/Readme.md)
+- [Search And Replace Pattern](string/string.search_replace_pattern.worked/search_replace_pattern.frog) · [Instructions](string/string.search_replace_pattern.worked/Readme.md)
+- [Search And Replace Regular Expression](string/string.search_replace_regular_expression.worked/search_replace_regular_expression.frog) · [Instructions](string/string.search_replace_regular_expression.worked/Readme.md)
+- [Trim Whitespace](string/string.trim_whitespace.worked/trim_whitespace.frog) · [Instructions](string/string.trim_whitespace.worked/Readme.md)
+
+## Structures (34)
+
+- [Pass a value through three frames](Structures/structure.sequence.three_frames/main.frog) · [Instructions](Structures/structure.sequence.three_frames/Readme.md)
+- [Accumulate four increments](Structures/structure.for.initialized_shift_register/main.frog) · [Instructions](Structures/structure.for.initialized_shift_register/Readme.md)
+- [Keep the initial value with zero iterations](Structures/structure.for.zero_iterations/main.frog) · [Instructions](Structures/structure.for.zero_iterations/Readme.md)
+- [Stop a While Loop on true](Structures/structure.while.stop_true_one_iteration/main.frog) · [Instructions](Structures/structure.while.stop_true_one_iteration/Readme.md)
+- [Continue a While Loop on true](Structures/structure.while.continue_false_one_iteration/main.frog) · [Instructions](Structures/structure.while.continue_false_one_iteration/Readme.md)
+- [Stop after the third increment](Structures/structure.while.three_iterations/main.frog) · [Instructions](Structures/structure.while.three_iterations/Readme.md)
+- [Limit a For Loop with an indexed input](Structures/structure.for.indexed_input_limits_count/main.frog) · [Instructions](Structures/structure.for.indexed_input_limits_count/Readme.md)
+- [Collect three loop results](Structures/structure.for.indexed_output/main.frog) · [Instructions](Structures/structure.for.indexed_output/Readme.md)
+- [Select a Boolean case](Structures/structure.case.bool.true/main.frog) · [Instructions](Structures/structure.case.bool.true/Readme.md)
+- [Select the other Boolean case](Structures/structure.case.bool.false/main.frog) · [Instructions](Structures/structure.case.bool.false/Readme.md)
+- [Match a signed 64-bit case](Structures/structure.case.i64.exact/main.frog) · [Instructions](Structures/structure.case.i64.exact/Readme.md)
+- [Match an unsigned 64-bit case](Structures/structure.case.u64.exact/main.frog) · [Instructions](Structures/structure.case.u64.exact/Readme.md)
+- [Match a string case](Structures/structure.case.string.exact/main.frog) · [Instructions](Structures/structure.case.string.exact/Readme.md)
+- [Select the alternate string case](Structures/structure.case.string.default/main.frog) · [Instructions](Structures/structure.case.string.default/Readme.md)
+- [Select a case by enum value](Structures/structure.case.enum.exact/main.frog) · [Instructions](Structures/structure.case.enum.exact/Readme.md)
+- [Update a value in place](Structures/structure.ipe.generic_modify/main.frog) · [Instructions](Structures/structure.ipe.generic_modify/Readme.md)
+- [Replace an array element in place](Structures/structure.ipe.array_index_replace/main.frog) · [Instructions](Structures/structure.ipe.array_index_replace/Readme.md)
+- [Handle an immediate timeout](Structures/structure.event.timeout_zero/main.frog) · [Instructions](Structures/structure.event.timeout_zero/Readme.md)
+- [Edit only — Inspect the enabled diagram](Structures/structure.diagram_disable.hidden_enabled/main.frog) · [Instructions](Structures/structure.diagram_disable.hidden_enabled/Readme.md)
+- [Edit only — Preserve a conditional symbol](Structures/structure.conditional_disable.saved_symbol/main.frog) · [Instructions](Structures/structure.conditional_disable.saved_symbol/Readme.md)
+- [Edit only — Inspect a Timed Loop schedule](Structures/structure.timed_loop.saved_schedule/main.frog) · [Instructions](Structures/structure.timed_loop.saved_schedule/Readme.md)
+- [Carry data across an empty frame](Structures/structure.sequence.native.flat_passages/main.frog) · [Instructions](Structures/structure.sequence.native.flat_passages/Readme.md)
+- [Stop test — Publish before the final wait](Structures/structure.sequence.native.flat_wait_abort/main.frog) · [Instructions](Structures/structure.sequence.native.flat_wait_abort/Readme.md)
+- [Run a stacked sequence](Structures/structure.sequence.native.stacked_passages/main.frog) · [Instructions](Structures/structure.sequence.native.stacked_passages/Readme.md)
+- [Stop test — Wait for the last stacked frame](Structures/structure.sequence.native.stacked_wait_abort/main.frog) · [Instructions](Structures/structure.sequence.native.stacked_wait_abort/Readme.md)
+- [Feed a later frame from an early output](Structures/structure.sequence.native.flat_late_input/main.frog) · [Instructions](Structures/structure.sequence.native.flat_late_input/Readme.md)
+- [Diagnostic — Detect a cycle in a stacked sequence](Structures/structure.sequence.native.stacked_late_cycle/main.frog) · [Instructions](Structures/structure.sequence.native.stacked_late_cycle/Readme.md)
+- [Select](Structures/structures.select.worked/select.frog) · [Instructions](Structures/structures.select.worked/Readme.md)
+- [Edit only — Inspect the call stack](Structures/structures.call_chain.worked/examiner-la-pile-des-appels.frog) · [Instructions](Structures/structures.call_chain.worked/Readme.md)
+- [Reset an elapsed time check](Structures/structures.elapsed_time.worked/examiner-la-remise-a-zero-du-chronometre.frog) · [Instructions](Structures/structures.elapsed_time.worked/Readme.md)
+- [Remember the previous measurement](Structures/structures.feedback_node.worked/memoriser-la-derniere-mesure.frog) · [Instructions](Structures/structures.feedback_node.worked/Readme.md)
+- [Edit only — Read the millisecond counter](Structures/structures.tick_count.worked/lire-le-compteur-de-millisecondes.frog) · [Instructions](Structures/structures.tick_count.worked/Readme.md)
+- [Edit only — Wire a ten-millisecond delay](Structures/structures.wait.worked/cabler-une-attente-de-10-ms.frog) · [Instructions](Structures/structures.wait.worked/Readme.md)
+- [Edit only — Wait for a ten-millisecond boundary](Structures/structures.wait_until_next.worked/attendre-le-prochain-multiple-de-10-ms.frog) · [Instructions](Structures/structures.wait_until_next.worked/Readme.md)
+
+## Synchronization (27)
+
+- [Semaphore capacity and release](Synchronization/sync.semaphore.capacity_and_cleanup/main.frog) · [Instructions](Synchronization/sync.semaphore.capacity_and_cleanup/Readme.md)
+- [Poll a full semaphore](Synchronization/sync.semaphore.poll_saturated/main.frog) · [Instructions](Synchronization/sync.semaphore.poll_saturated/Readme.md)
+- [Release a semaphore after an error](Synchronization/sync.semaphore.upstream_cleanup/main.frog) · [Instructions](Synchronization/sync.semaphore.upstream_cleanup/Readme.md)
+- [Invalid semaphore reference](Synchronization/sync.semaphore.typed_null/main.frog) · [Instructions](Synchronization/sync.semaphore.typed_null/Readme.md)
+- [Default rendezvous threshold](Synchronization/sync.rendezvous.defaults/main.frog) · [Instructions](Synchronization/sync.rendezvous.defaults/Readme.md)
+- [Lower the rendezvous threshold](Synchronization/sync.rendezvous.resize_negative/main.frog) · [Instructions](Synchronization/sync.rendezvous.resize_negative/Readme.md)
+- [Raise the rendezvous threshold](Synchronization/sync.rendezvous.resize_positive/main.frog) · [Instructions](Synchronization/sync.rendezvous.resize_positive/Readme.md)
+- [Destroy a rendezvous after an error](Synchronization/sync.rendezvous.upstream_error/main.frog) · [Instructions](Synchronization/sync.rendezvous.upstream_error/Readme.md)
+- [Invalid rendezvous reference](Synchronization/sync.rendezvous.typed_null/main.frog) · [Instructions](Synchronization/sync.rendezvous.typed_null/Readme.md)
+- [Prepare three independent participants](Synchronization/sync.rendezvous.three_participants/main.frog) · [Instructions](Synchronization/sync.rendezvous.three_participants/Readme.md)
+- [Three participants and two rounds](Synchronization/sync.rendezvous.two_generations/main.frog) · [Instructions](Synchronization/sync.rendezvous.two_generations/Readme.md)
+- [Wake three waiters with one occurrence](Synchronization/sync.occurrence.broadcast/main.frog) · [Instructions](Synchronization/sync.occurrence.broadcast/Readme.md)
+- [Keep two occurrences independent](Synchronization/sync.occurrence.distinct_nodes/main.frog) · [Instructions](Synchronization/sync.occurrence.distinct_nodes/Readme.md)
+- [Poll an occurrence without a signal](Synchronization/sync.occurrence.poll_no_signal/main.frog) · [Instructions](Synchronization/sync.occurrence.poll_no_signal/Readme.md)
+- [Stop test — Stop an indefinite wait](Synchronization/sync.occurrence.infinite_stop/main.frog) · [Instructions](Synchronization/sync.occurrence.infinite_stop/Readme.md)
+- [Invalid occurrence reference](Synchronization/sync.occurrence.typed_null/main.frog) · [Instructions](Synchronization/sync.occurrence.typed_null/Readme.md)
+- [Send a value through a queue](Synchronization/sync.queue.publish_receive/main.frog) · [Instructions](Synchronization/sync.queue.publish_receive/Readme.md)
+- [Read the last notification](Synchronization/sync.notifier.publish_receive/main.frog) · [Instructions](Synchronization/sync.notifier.publish_receive/Readme.md)
+- [Preview and flush a bounded queue](Synchronization/sync.queue.bounded_preview_lossy_flush/main.frog) · [Instructions](Synchronization/sync.queue.bounded_preview_lossy_flush/Readme.md)
+- [Inspect, cancel and release a notifier](Synchronization/sync.notifier.cancel_status_release/main.frog) · [Instructions](Synchronization/sync.notifier.cancel_status_release/Readme.md)
+- [Ignore a previous notification](Synchronization/sync.notifier.ignore_previous/main.frog) · [Instructions](Synchronization/sync.notifier.ignore_previous/Readme.md)
+- [Wait for multiple notifications](Synchronization/sync.notifier.multiple_available/main.frog) · [Instructions](Synchronization/sync.notifier.multiple_available/Readme.md)
+- [Keep source identities in notification history](Synchronization/sync.notifier.multiple_history_available/main.frog) · [Instructions](Synchronization/sync.notifier.multiple_history_available/Readme.md)
+- [Avoid replaying an old notification](Synchronization/sync.notifier.history_a_b_a/main.frog) · [Instructions](Synchronization/sync.notifier.history_a_b_a/Readme.md)
+- [Detect the first call in a loop](Synchronization/sync.first_call.iterations/main.frog) · [Instructions](Synchronization/sync.first_call.iterations/Readme.md)
+- [Edit only — Check a rendezvous reference](Synchronization/synchronization.rendezvous.not_a_rendezvous.worked/reference-de-rendez-vous.frog) · [Instructions](Synchronization/synchronization.rendezvous.not_a_rendezvous.worked/Readme.md)
+- [Edit only — Check a semaphore reference](Synchronization/synchronization.semaphore.not_a_semaphore.worked/reference-de-semaphore.frog) · [Instructions](Synchronization/synchronization.semaphore.not_a_semaphore.worked/Readme.md)
+
+## Timestamp (7)
+
+- [Edit only — Keep a timestamp across a save](Timestamp/timestamp.editor_managed.saved_value/main.frog) · [Instructions](Timestamp/timestamp.editor_managed.saved_value/Readme.md)
+- [Format Date/Time String](Timestamp/timestamp.format_date_time.worked/format_date_time.frog) · [Instructions](Timestamp/timestamp.format_date_time.worked/Readme.md)
+- [To Timestamp](Timestamp/timestamp.to_timestamp.worked/to_timestamp.frog) · [Instructions](Timestamp/timestamp.to_timestamp.worked/Readme.md)
+- [Convert a UTC date to a timestamp](Timestamp/timestamp.from_date_time.worked/from_date_time.frog) · [Instructions](Timestamp/timestamp.from_date_time.worked/Readme.md)
+- [Convert a timestamp to UTC](Timestamp/timestamp.to_date_time.worked/to_date_time.frog) · [Instructions](Timestamp/timestamp.to_date_time.worked/Readme.md)
+- [Edit only — Read the session clock](Timestamp/timestamp.get_current_time.worked/lire-l-horloge-de-la-session.frog) · [Instructions](Timestamp/timestamp.get_current_time.worked/Readme.md)
+- [Edit only — Format a date and time](Timestamp/timestamp.get_date_time_string.worked/formater-une-date-et-son-heure.frog) · [Instructions](Timestamp/timestamp.get_date_time_string.worked/Readme.md)
+
+## Variant (22)
+
+- [Variant retains an exact I64](variant/variant.exact-i64-roundtrip/main.frog) · [Instructions](variant/variant.exact-i64-roundtrip/Readme.md)
+- [Variant preserves an Array shape](variant/variant.rank2-roundtrip/main.frog) · [Instructions](variant/variant.rank2-roundtrip/Readme.md)
+- [Variant preserves a named Cluster](variant/variant.cluster-roundtrip/main.frog) · [Instructions](variant/variant.cluster-roundtrip/Readme.md)
+- [Variant type mismatch is a normal error](variant/variant.type-mismatch.error/main.frog) · [Instructions](variant/variant.type-mismatch.error/Readme.md)
+- [Get Type Information](variant/variant.data_type_analysis.get_type_info.worked/get_type_info.frog) · [Instructions](variant/variant.data_type_analysis.get_type_info.worked/Readme.md)
+- [Get Array Information](variant/variant.data_type_analysis.get_array_info.worked/get_array_info.frog) · [Instructions](variant/variant.data_type_analysis.get_array_info.worked/Readme.md)
+- [Is Or Contains G Type](variant/variant.data_type_analysis.is_or_contains_g_type.worked/is_or_contains_g_type.frog) · [Instructions](variant/variant.data_type_analysis.is_or_contains_g_type.worked/Readme.md)
+- [Get Numeric Information](variant/variant.data_type_analysis.get_numeric_info.worked/get_numeric_info.frog) · [Instructions](variant/variant.data_type_analysis.get_numeric_info.worked/Readme.md)
+- [Is Error Cluster — examine the type of a Variant](variant/variant.is-error-cluster.typed-inputs/main.frog) · [Instructions](variant/variant.is-error-cluster.typed-inputs/Readme.md)
+- [Write, read and remove a named attribute](variant/variant.attribute-lifecycle/attributes.frog) · [Instructions](variant/variant.attribute-lifecycle/Readme.md)
+- [Recover a typed value from flattened Variant bytes](variant/variant.binary-roundtrip/binary-roundtrip.frog) · [Instructions](variant/variant.binary-roundtrip/Readme.md)
+- [Edit only — Inspect a typed measurement](variant/variant.terminal.worked/mesure-typee-en-face-avant.frog) · [Instructions](variant/variant.terminal.worked/Readme.md)
+- [Edit only — Inspect an empty Variant](variant/variant.constant.worked/examiner-le-type-d-un-variant-vide.frog) · [Instructions](variant/variant.constant.worked/Readme.md)
+- [Remove a measurement type definition](variant/variant.data_type_analysis.disconnect_g_types.worked/mesure-sans-liaison.frog) · [Instructions](variant/variant.data_type_analysis.disconnect_g_types.worked/Readme.md)
+- [Find nested measurement types](variant/variant.data_type_analysis.find_contained_data_types.worked/types-contenus.frog) · [Instructions](variant/variant.data_type_analysis.find_contained_data_types.worked/Readme.md)
+- [Inspect measurement cluster fields](variant/variant.data_type_analysis.get_cluster_info.worked/champs-du-cluster.frog) · [Instructions](variant/variant.data_type_analysis.get_cluster_info.worked/Readme.md)
+- [Inspect a double as fixed-point data](variant/variant.data_type_analysis.get_fixed_point_info.worked/examen-virgule-fixe.frog) · [Instructions](variant/variant.data_type_analysis.get_fixed_point_info.worked/Readme.md)
+- [Inspect a double as a hardware reference](variant/variant.data_type_analysis.get_hardware_reference_info.worked/reference-materielle.frog) · [Instructions](variant/variant.data_type_analysis.get_hardware_reference_info.worked/Readme.md)
+- [Distinguish a double from a reference](variant/variant.data_type_analysis.get_refnum_info.worked/distinguer-un-dbl-d-une-reference.frog) · [Instructions](variant/variant.data_type_analysis.get_refnum_info.worked/Readme.md)
+- [Detect an incompatible hardware reference](variant/variant.data_type_analysis.get_user_defined_hardware_reference_info.worked/materiel-type.frog) · [Instructions](variant/variant.data_type_analysis.get_user_defined_hardware_reference_info.worked/Readme.md)
+- [Detect an incompatible custom reference](variant/variant.data_type_analysis.get_user_defined_refnum_info.worked/reference-typee.frog) · [Instructions](variant/variant.data_type_analysis.get_user_defined_refnum_info.worked/Readme.md)
+- [Inspect waveform sample types](variant/variant.data_type_analysis.get_waveform_info.worked/type-des-echantillons.frog) · [Instructions](variant/variant.data_type_analysis.get_waveform_info.worked/Readme.md)

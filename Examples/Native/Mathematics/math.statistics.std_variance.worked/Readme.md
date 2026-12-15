@@ -1,16 +1,31 @@
 # Std Deviation and Variance
 
-With x = [7], weighting = 1, Run displays mean = 7, std_deviation = 0, variance = 0.
+[Open the diagram](std_variance.frog)
 
 With x = [7], weighting = 1, Run displays mean = 7, std_deviation = 0, variance = 0.
 
-With x = [7], weighting = 1, Run displays mean = 7, std_deviation = 0, variance = 0.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-mean (f64) = 7
-std_deviation (f64) = 0
-variance (f64) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](std_variance.frog).
+- `` input-x `` (`` f64 ``) = `` {"shape":[1],"values":["7"]} ``
+- `` input-weighting `` (`` u16 ``) = `` 1 ``
+
+## What to check
+
+- `` mean `` (`` f64 ``) = `` 7 ``  
+  Absolute tolerance 1e-12, relative tolerance 1e-12
+- `` std_deviation `` (`` f64 ``) = `` 0 ``  
+  Absolute tolerance 1e-12, relative tolerance 1e-12
+- `` variance `` (`` f64 ``) = `` 0 ``  
+  Absolute tolerance 1e-12, relative tolerance 1e-12
+
+## Reference
+
+- Example `` math.statistics.std_variance.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.statistics.std_variance ``

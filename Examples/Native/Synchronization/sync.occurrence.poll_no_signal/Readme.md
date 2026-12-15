@@ -1,14 +1,26 @@
-# Occurrence : timeout zéro sans signal
+# Poll an occurrence without a signal
 
-Occurrence : timeout zéro sans signal
+[Open the diagram](main.frog)
 
-Le Generate crée l'occurrence vivante ; aucun Set n'est présent. Le Wait utilise timeout=0 et ignore_previous=True par défaut. Il retourne immédiatement timed_out=True et ne conserve aucun message fictif.
+A timeout of zero tests the unsignaled occurrence immediately.
 
-Occurrence : timeout zéro sans signal
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-timed_out (bool) = true
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` wait-timeout `` (`` i32 ``) = `` 0 ``
+
+## What to check
+
+- `` timed_out `` (`` bool ``) = `` true ``  
+  Exact match
+
+## Reference
+
+- Example `` sync.occurrence.poll_no_signal ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` synchronization.occurrences.wait ``, `` synchronization.occurrences.generate ``

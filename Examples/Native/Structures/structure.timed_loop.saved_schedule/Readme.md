@@ -1,13 +1,25 @@
-# Timed Loop : configuration des nœuds de temporisation
+# Edit only — Inspect a Timed Loop schedule
 
-Timed Loop : configuration des nœuds de temporisation
+[Open the diagram](main.frog)
 
-Les quatre nœuds de bordure conservent la configuration de temporisation et leurs lignes visibles. Cet exemple vérifie seulement la sauvegarde/réouverture du modèle actuel. Le backend canonique ne fournit pas encore de contrat d'exécution Timed Loop ; aucune précision temps réel ni exécution périodique n'est annoncée.
+Check that the timing terminals retain their configuration after reopening.
 
-Timed Loop : configuration des nœuds de temporisation
+## Try it
 
-Mode: persistence. Profile: studio-draft. Capability: studio/timed-loop-authoring.
-Expected:
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` condition `` (`` bool ``) = `` true ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` structure.timed_loop.saved_schedule ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` structures.timed_loop ``

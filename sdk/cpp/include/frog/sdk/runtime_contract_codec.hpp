@@ -44,6 +44,7 @@ inline constexpr std::uint8_t kPrivateCompactNumericArrayTag=17;
 inline constexpr std::uint8_t kNotAPathTag = 18;
 inline constexpr std::uint8_t kFloat80Tag = 19;
 inline constexpr std::uint8_t kFixedPointTag = 20;
+inline constexpr std::uint8_t kComplexFixedPointTag = 21;
 
 class Writer final {
 public:
@@ -100,6 +101,7 @@ public:
         else if(runtimeIsNotAPath(value))tag=kNotAPathTag;
         else if(runtimeFloat80(value))tag=kFloat80Tag;
         else if(runtimeFixedPoint(value))tag=kFixedPointTag;
+        else if(runtimeComplexFixedPoint(value))tag=kComplexFixedPointTag;
         else if(runtimeNullReferenceOwner(value))tag=15;
         else if(runtimeComplex(value))tag=13;
         else if(const auto *array=runtimeArray(value))
@@ -116,20 +118,27 @@ public:
             unsignedInteger(extended.significand());
             break;
         }
+        case kComplexFixedPointTag:
         case kFixedPointTag: {
-            const auto &fixed = *runtimeFixedPoint(value);
-            if (!typed_ || packed_ || !fixed.valid() || valueBytes_ > 16'000'000 - 14) {
+            const auto *pair = runtimeComplexFixedPoint(value);
+            const auto &fixed = pair ? pair->real() : *runtimeFixedPoint(value);
+            const auto payload = pair ? 23U : 14U;
+            if (!typed_ || packed_ || !fixed.valid() || (pair && !pair->valid()) || valueBytes_ > 16'000'000 - payload) {
                 valid_ = false;
                 break;
             }
             const auto &format = fixed.format();
-            valueBytes_ += 14;
+            valueBytes_ += payload;
             unsignedInteger(static_cast<std::uint8_t>(format.wordBits));
             unsignedInteger(static_cast<std::uint16_t>(format.integerBits + 256));
             boolean(format.signedEncoding);
             boolean(format.tracksOverflow);
             unsignedInteger(fixed.bits());
             boolean(fixed.overflow());
+            if (pair) {
+                unsignedInteger(pair->imaginary().bits());
+                boolean(pair->imaginary().overflow());
+            }
             break;
         }
         case kNotAPathTag:
@@ -396,6 +405,7 @@ public:
             value = std::move(*extended);
             return true;
         }
+        case kComplexFixedPointTag:
         case kFixedPointTag: {
             if (!typed_ || packed_) return fail("Fixed-point values require the typed artifact profile.");
             FixedPointFormat format;
@@ -408,9 +418,16 @@ public:
                 !unsignedInteger(bits) || !boolean(overflow)) return false;
             format.wordBits = wordBits;
             format.integerBits = static_cast<int>(biasedIntegerBits) - 256;
+            const bool complex = tag == kComplexFixedPointTag;
+            const auto payload = complex ? 23U : 14U;
             auto fixed = makeRuntimeFixedPoint(format, bits, overflow);
-            if (!fixed || valueBytes_ > 16'000'000 - 14) return fail("Invalid fixed-point payload or byte budget.");
-            valueBytes_ += 14;
+            if (!fixed || valueBytes_ > 16'000'000 - payload) return fail("Invalid fixed-point payload or byte budget.");
+            if (complex) {
+                if (!unsignedInteger(bits) || !boolean(overflow)) return false;
+                fixed = makeRuntimeComplexFixedPoint(*runtimeFixedPoint(*fixed), RuntimeFixedPoint(format, bits, overflow));
+                if (!fixed) return fail("Invalid complex fixed-point imaginary component.");
+            }
+            valueBytes_ += payload;
             value = std::move(*fixed);
             return true;
         }

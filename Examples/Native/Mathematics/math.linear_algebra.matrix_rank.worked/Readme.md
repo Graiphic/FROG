@@ -1,14 +1,26 @@
 # Matrix Rank
 
-With a = 2 x 2 array, Run displays result = 1.
+[Open the diagram](matrix_rank.frog)
 
 With a = 2 x 2 array, Run displays result = 1.
 
-With a = 2 x 2 array, Run displays result = 1.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (i32) = 1
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](matrix_rank.frog).
+- `` input-a `` (`` f64 ``) = `` {"shape":[2,2],"values":["1","2","2","4"]} ``
+
+## What to check
+
+- `` result `` (`` i32 ``) = `` 1 ``  
+  Exact match
+
+## Reference
+
+- Example `` math.linear_algebra.matrix_rank.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.linear_algebra.matrix_rank ``

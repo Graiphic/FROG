@@ -1,7 +1,27 @@
-# Édition uniquement — Supprimer une sous-clé de test
+# Edit only — Delete a sample registry subkey
 
-Suivre la référence de clé depuis son obtention jusqu’à Close Key. Le chemin et les noms sont des valeurs pédagogiques. Ce montage est destiné à l’édition.
+[Open the diagram](delete_key.frog)
 
-Déplacer un élément ou modifier une constante, puis sauvegarder et rouvrir le montage. La validation porte sur le document et ses connexions. Le fournisseur d’exécution de cette rubrique reste indisponible dans Studio.
+Identify the child path relative to the parent key before cleanup.
 
-[Open the actual FROG document](delete_key.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## Saved controls and constants
+
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` open_key-subkey `` (`` string ``) = `` "Software\\ExerciceFROG" ``
+- `` delete_key-subkey `` (`` string ``) = `` "Essai" ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` connectivity.registry.delete_key.editable ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` connectivity.registry.delete_key ``, `` connectivity.registry.open_key ``, `` connectivity.registry.close_key ``

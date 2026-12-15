@@ -1,13 +1,27 @@
-# Stacked Sequence : diagnostiquer une dépendance circulaire
+# Diagnostic — Detect a cycle in a stacked sequence
 
-Stacked Sequence : diagnostiquer une dépendance circulaire
+[Open the diagram](main.frog)
 
-Ce montage reprend le trajet extérieur de l'exemple Flat. Stacked doit disposer de toutes ses entrées avant la première frame et ne publie qu'à sa sortie finale : le trajet constitue donc un vrai cycle. Le Frontend commun doit le refuser lors de la dérivation du FIR avec IR_SEQUENCE_DEPENDENCY_CYCLE, sans produire de FIR exécutable ni réécrire le document. Un test séparé contrôle également la garde indépendante du FIR sur le même graphe canonique.
+A stacked sequence holds all outputs until its last frame finishes.
 
-Stacked Sequence : diagnostiquer une dépendance circulaire
+The wiring is identical to the flat sequence example. Here, frame 2 needs the output of the external increment, which waits for the entire stack to finish. This circular dependency must block execution. The diagnostic is intentional.
 
-Mode: expected-diagnostic. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-Diagnostic: IR_SEQUENCE_DEPENDENCY_CYCLE
+## Try it
 
-[Open the actual FROG document](main.frog).
+Check the diagnostic. Frame 2 needs the value that the sequence has not yet released.
+
+## Saved controls and constants
+
+- `` source `` (`` i64 ``) = `` 7 ``
+
+## What to check
+
+Look for `` IR_SEQUENCE_DEPENDENCY_CYCLE ``.
+
+## Reference
+
+- Example `` structure.sequence.native.stacked_late_cycle ``
+- Profile `` studio-draft ``
+- Mode `` expected-diagnostic ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` structures.sequence_structure ``, `` numeric.increment ``

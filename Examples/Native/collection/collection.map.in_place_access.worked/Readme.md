@@ -1,14 +1,26 @@
-# Accéder à la mesure B en place
+# Read measurement B in place
 
-Lire le nombre d’éléments après le passage dans la structure.
+[Open the diagram](acceder-a-la-mesure-b-en-place.frog)
 
-Lire le nombre d’éléments après le passage dans la structure.
+Locate key B and follow the measurement through the paired terminals.
 
-Lire le nombre d’éléments après le passage dans la structure.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-size (i32) = 2
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](acceder-a-la-mesure-b-en-place.frog).
+- `` input-ipe:pair_0:key:element_0 `` (`` string ``) = `` "B" ``
+
+## What to check
+
+- `` Items `` [`` size ``] (`` i32 ``) = `` 2 ``  
+  Exact match
+
+## Reference
+
+- Example `` collection.map.in_place_access.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` collection.map.in_place_access ``

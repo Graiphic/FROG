@@ -1,14 +1,26 @@
 # Empty Array?
 
-Test a non-empty numeric Array of two elements. The empty-array indicator is false.
+[Open the diagram](empty_array.frog)
 
 Test a non-empty numeric Array of two elements. The empty-array indicator is false.
 
-Test a non-empty numeric Array of two elements. The empty-array indicator is false.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (bool) = false
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](empty_array.frog).
+- `` input-x `` (`` f64 ``) = `` {"shape":[2],"values":["2","4"]} ``
+
+## What to check
+
+- `` result `` (`` bool ``) = `` false ``  
+  Exact match
+
+## Reference
+
+- Example `` comparison.empty_array.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` comparison.empty_array ``

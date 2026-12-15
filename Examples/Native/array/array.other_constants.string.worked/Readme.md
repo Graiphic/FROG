@@ -1,14 +1,26 @@
 # String Array Constant
 
-Run displays the built-in value value = ["Red", "Blue"].
+[Open the diagram](string.frog)
 
 Run displays the built-in value value = ["Red", "Blue"].
 
-Run displays the built-in value value = ["Red", "Blue"].
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-value (array<string>) = ["Red","Blue"]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](string.frog).
+- `` operation `` (`` string ``) = `` {"shape":[2],"values":["Red","Blue"]} ``
+
+## What to check
+
+- `` value `` (`` array<string> ``) = `` ["Red","Blue"] ``  
+  Exact match
+
+## Reference
+
+- Example `` array.other_constants.string.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` array.other_constants.string ``, `` array.other_terminals.string ``

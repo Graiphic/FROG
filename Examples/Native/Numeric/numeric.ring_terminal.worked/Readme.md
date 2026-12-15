@@ -1,14 +1,26 @@
-# Mode en face avant
+# Choose an operating mode
 
-Modifier la commande et suivre son terminal sur le diagramme.
+[Open the diagram](mode-en-face-avant.frog)
 
-Modifier la commande et suivre son terminal sur le diagramme.
+Select another item and compare its value with the terminal on the diagram.
 
-Modifier la commande et suivre son terminal sur le diagramme.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-value (u16) = 0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](mode-en-face-avant.frog).
+- `` Mode `` (`` u16 ``) = `` {"value.selected_value":0} ``
+
+## What to check
+
+- `` Value `` [`` value ``] (`` u16 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.ring_terminal.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.ring_terminal ``

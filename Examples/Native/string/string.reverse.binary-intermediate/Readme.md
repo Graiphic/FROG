@@ -1,14 +1,26 @@
 # Reverse bytes without repairing UTF-8
 
-Reverse moves bytes, not Unicode characters. Reversing the UTF-8 encoding of é creates bytes 169, 195. The next real function reads this binary intermediate as U8; no invalid UTF-8 string is saved as a literal.
+[Open the diagram](main.frog)
 
-Reverse moves bytes, not Unicode characters. Reversing the UTF-8 encoding of é creates bytes 169, 195. The next real function reads this binary intermediate as U8; no invalid UTF-8 string is saved as a literal.
+Reverse moves bytes, not Unicode characters. Reversing the UTF-8 encoding of é creates bytes 169, 195. The next real function reads this binary intermediate as U8. No invalid UTF-8 string is saved as a literal.
 
-Reverse moves bytes, not Unicode characters. Reversing the UTF-8 encoding of é creates bytes 169, 195. The next real function reads this binary intermediate as U8; no invalid UTF-8 string is saved as a literal.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.string.raw-bytes@1.
-Expected:
-result (array<u8>) = [169,195]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-value `` (`` string ``) = `` "é" ``
+
+## What to check
+
+- `` result `` (`` array<u8> ``) = `` [169,195] ``  
+  Exact match
+
+## Reference
+
+- Example `` string.reverse.binary-intermediate ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.reverse ``, `` array.conversion.string_to_byte_array ``

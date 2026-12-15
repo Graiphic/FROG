@@ -1,14 +1,26 @@
-# Compter 42 pièces
+# Count 42 parts
 
-Suivre la valeur sélectionnée jusqu’à l’indicateur.
+[Open the diagram](compter-42-pieces.frog)
 
-Suivre la valeur sélectionnée jusqu’à l’indicateur.
+Follow the integer value from the input to the count indicator.
 
-Suivre la valeur sélectionnée jusqu’à l’indicateur.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-value (i32) = 42
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](compter-42-pieces.frog).
+- `` operation `` (`` i32 ``) = `` 42 ``
+
+## What to check
+
+- `` Value `` [`` value ``] (`` i32 ``) = `` 42 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.int_constant.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.int_constant ``

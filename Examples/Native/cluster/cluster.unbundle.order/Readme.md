@@ -1,15 +1,24 @@
 # Unbundle preserves field order and exact types
 
-The incoming Cluster fixes the positional output count and types. Its I64 field must remain exact, and the String is a separate output terminal.
+[Open the diagram](main.frog)
 
 The incoming Cluster fixes the positional output count and types. Its I64 field must remain exact, and the String is a separate output terminal.
 
-The incoming Cluster fixes the positional output count and types. Its I64 field must remain exact, and the String is a separate output terminal.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-number (i64) = 9007199254740993
-text (string) = "kept"
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](main.frog).
+- `` number `` (`` i64 ``) = `` 9007199254740993 ``  
+  Exact match
+- `` text `` (`` string ``) = `` "kept" ``  
+  Exact match
+
+## Reference
+
+- Example `` cluster.unbundle.order ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` cluster.unbundle ``

@@ -1,14 +1,26 @@
 # Path Array Constant
 
-Run displays the built-in value value = ["first.txt", "second.txt"].
+[Open the diagram](path.frog)
 
 Run displays the built-in value value = ["first.txt", "second.txt"].
 
-Run displays the built-in value value = ["first.txt", "second.txt"].
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-value (array<path>) = ["first.txt","second.txt"]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](path.frog).
+- `` operation `` (`` path ``) = `` {"shape":[2],"values":["first.txt","second.txt"]} ``
+
+## What to check
+
+- `` value `` (`` array<path> ``) = `` ["first.txt","second.txt"] ``  
+  Exact match
+
+## Reference
+
+- Example `` array.other_constants.path.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` array.other_constants.path ``, `` array.other_terminals.path ``

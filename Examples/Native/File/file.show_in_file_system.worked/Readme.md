@@ -1,7 +1,26 @@
-# Édition uniquement — Localiser le relevé dans son dossier
+# Edit only — Locate a measurement in its folder
 
-Le chemin relatif releves/acquisition.tsv est fictif. Modifier ce chemin sur la face avant et suivre son fil jusqu’à la fonction.
+[Open the diagram](localiser-le-releve-dans-son-dossier.frog)
 
-Le chemin relatif releves/acquisition.tsv est fictif. Modifier ce chemin sur la face avant et suivre son fil jusqu’à la fonction. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.
+Follow the example path into the file selection operation.
 
-[Open the actual FROG document](localiser-le-releve-dans-son-dossier.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## Saved controls and constants
+
+- `` Working path `` (`` path ``) = `` "releves/acquisition.tsv" ``
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` file.show_in_file_system.worked ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` file.show_in_file_system ``

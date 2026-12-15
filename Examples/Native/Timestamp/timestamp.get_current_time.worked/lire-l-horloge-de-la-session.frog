@@ -1,17 +1,24 @@
 {
   "format": "frog.document.draft",
   "draft_revision": 3,
-  "storage": {"version": 1, "array_mode": "automatic"},
+  "storage": {
+    "version": 1,
+    "array_mode": "automatic"
+  },
   "language": "FROG",
-  "title": "Édition uniquement — Lire l’horloge de la session",
+  "title": "Edit only — Read the session clock",
   "metadata": {
-    "name": "Édition uniquement — Lire l’horloge de la session",
+    "name": "Edit only — Read the session clock",
     "name_source": "document",
-    "description": "Afficher l’horodatage retourné par le système. La valeur exacte dépend de l’instant de lecture. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.",
+    "description": "Find the timestamp output. The value depends on when the clock is read.\nEdit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.",
     "author": "",
     "automatic_versioning": false,
     "program_version": "0.0.0.0",
-    "tags": ["editor-only", "synthetic-data", "example"],
+    "tags": [
+      "editor-only",
+      "synthetic-data",
+      "example"
+    ],
     "documentation_uri": ""
   },
   "host": {
@@ -57,7 +64,7 @@
         "classId": "frog.widgets.numeric_indicator",
         "role": "indicator",
         "valueType": "timestamp",
-        "label": "Instant",
+        "label": "Time",
         "bounds": {
           "x": 32,
           "y": 40,
@@ -90,8 +97,8 @@
   "diagram": {
     "zoom_percent": 100,
     "viewport_origin": {
-      "x": 340,
-      "y": -40
+      "x": 210,
+      "y": 12
     },
     "nodes": [
       {
@@ -163,7 +170,7 @@
         "id": "example-explanation",
         "kind": "comment",
         "comment_auto_size": false,
-        "text": "Édition uniquement — Lire l’horloge de la session\nAfficher l’horodatage retourné par le système. La valeur exacte dépend de l’instant de lecture.",
+        "text": "Edit only — Read the session clock\nFind the timestamp output.\nCheck the wiring after saving and reopening a copy.",
         "vertical_arrangement": "none",
         "font": {
           "family": "",
@@ -177,9 +184,9 @@
         "group": "",
         "layout": {
           "x": 360,
-          "y": -20,
-          "width": 780,
-          "height": 140
+          "y": 30,
+          "width": 542,
+          "height": 90
         }
       }
     ],

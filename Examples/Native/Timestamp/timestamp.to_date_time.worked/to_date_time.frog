@@ -1,17 +1,25 @@
 {
   "format": "frog.document.draft",
   "draft_revision": 3,
-  "storage": {"version": 1, "array_mode": "automatic"},
+  "storage": {
+    "version": 1,
+    "array_mode": "automatic"
+  },
   "language": "FROG",
-  "title": "Timestamp To Date/Time",
+  "title": "Convert a timestamp to UTC",
   "metadata": {
-    "name": "Timestamp To Date/Time",
+    "name": "Convert a timestamp to UTC",
     "name_source": "document",
-    "description": "Décomposer en UTC le 31 décembre 2001 à minuit et une demi-seconde. La date est un lundi, le 365e jour de l’année.\n\nDécomposer en UTC le 31 décembre 2001 à minuit et une demi-seconde. La date est un lundi, le 365e jour de l’année.\n\nMode: execution. Profile: studio-draft. Capability: studio.native.composed@1.\nExpected:\ndate_time_rec (cluster<\"fractional_second\":f64,\"second\":i32,\"minute\":i32,\"hour\":i32,\"day_of_month\":i32,\"month\":i32,\"year\":i32,\"day_of_week\":i32,\"day_of_year\":i32,\"dst\":i32>) = {\"day_of_month\":31,\"day_of_week\":2,\"day_of_year\":365,\"dst\":0,\"fractional_second\":0.5,\"hour\":0,\"minute\":0,\"month\":12,\"second\":0,\"year\":2001}\n",
+    "description": "Find the date and fractional second for 31 December 2001 at 00:00:00.500 UTC.\nRun the example with the saved inputs.\nCompare the result with the values in Readme.md.",
     "author": "",
     "automatic_versioning": false,
     "program_version": "0.0.0.0",
-    "tags": ["typed", "deterministic", "timestamp", "example"],
+    "tags": [
+      "typed",
+      "deterministic",
+      "timestamp",
+      "example"
+    ],
     "documentation_uri": ""
   },
   "host": {
@@ -74,7 +82,7 @@
               "field_id": "fractional_second",
               "technical_name": "fractional_second",
               "logical_order": 0,
-              "widget":               {
+              "widget": {
                 "id": "date_time_rec.field.0",
                 "classId": "frog.widgets.numeric_indicator",
                 "role": "indicator",
@@ -112,7 +120,7 @@
               "field_id": "second",
               "technical_name": "second",
               "logical_order": 1,
-              "widget":               {
+              "widget": {
                 "id": "date_time_rec.field.1",
                 "classId": "frog.widgets.numeric_indicator",
                 "role": "indicator",
@@ -150,7 +158,7 @@
               "field_id": "minute",
               "technical_name": "minute",
               "logical_order": 2,
-              "widget":               {
+              "widget": {
                 "id": "date_time_rec.field.2",
                 "classId": "frog.widgets.numeric_indicator",
                 "role": "indicator",
@@ -188,7 +196,7 @@
               "field_id": "hour",
               "technical_name": "hour",
               "logical_order": 3,
-              "widget":               {
+              "widget": {
                 "id": "date_time_rec.field.3",
                 "classId": "frog.widgets.numeric_indicator",
                 "role": "indicator",
@@ -226,7 +234,7 @@
               "field_id": "day_of_month",
               "technical_name": "day_of_month",
               "logical_order": 4,
-              "widget":               {
+              "widget": {
                 "id": "date_time_rec.field.4",
                 "classId": "frog.widgets.numeric_indicator",
                 "role": "indicator",
@@ -264,7 +272,7 @@
               "field_id": "month",
               "technical_name": "month",
               "logical_order": 5,
-              "widget":               {
+              "widget": {
                 "id": "date_time_rec.field.5",
                 "classId": "frog.widgets.numeric_indicator",
                 "role": "indicator",
@@ -302,7 +310,7 @@
               "field_id": "year",
               "technical_name": "year",
               "logical_order": 6,
-              "widget":               {
+              "widget": {
                 "id": "date_time_rec.field.6",
                 "classId": "frog.widgets.numeric_indicator",
                 "role": "indicator",
@@ -340,7 +348,7 @@
               "field_id": "day_of_week",
               "technical_name": "day_of_week",
               "logical_order": 7,
-              "widget":               {
+              "widget": {
                 "id": "date_time_rec.field.7",
                 "classId": "frog.widgets.numeric_indicator",
                 "role": "indicator",
@@ -378,7 +386,7 @@
               "field_id": "day_of_year",
               "technical_name": "day_of_year",
               "logical_order": 8,
-              "widget":               {
+              "widget": {
                 "id": "date_time_rec.field.8",
                 "classId": "frog.widgets.numeric_indicator",
                 "role": "indicator",
@@ -416,7 +424,7 @@
               "field_id": "dst",
               "technical_name": "dst",
               "logical_order": 9,
-              "widget":               {
+              "widget": {
                 "id": "date_time_rec.field.9",
                 "classId": "frog.widgets.numeric_indicator",
                 "role": "indicator",
@@ -468,8 +476,8 @@
   "diagram": {
     "zoom_percent": 100,
     "viewport_origin": {
-      "x": 60,
-      "y": -40
+      "x": -70,
+      "y": 12
     },
     "nodes": [
       {
@@ -534,11 +542,12 @@
         "locked": false,
         "group": "",
         "layout": {
-          "x": 80,
-          "y": 175,
-          "width": 120,
-          "height": 32
-        }
+          "x": 85.0,
+          "y": 183.5,
+          "width": 109,
+          "height": 25
+        },
+        "constant_text_bounds_automatic": false
       },
       {
         "id": "input-to_utc",
@@ -611,7 +620,7 @@
         "id": "example-explanation",
         "kind": "comment",
         "comment_auto_size": false,
-        "text": "Timestamp To Date/Time\nDécomposer en UTC le 31 décembre 2001 à minuit et une demi-seconde. La date est un lundi, le 365e jour de l’année.\nEntrées -> opération -> indicateurs. Résultat attendu : date_time_rec (cluster<\"fractional_second\":f64,\"second\":i32,\"minute\":i32,\"hour\":i32,\"day_of_month\":i32,\"month\":i32,\"year\":i32,\"day_of_week\":i32,\"day_of_year\":i32,\"dst\":i32>) = {\"day_of_month\":31,\"day_of_week\":2,\"day_of_y...",
+        "text": "Convert a timestamp to UTC\nFind the date and fractional second for 31 December 2001 at 00:00:00.500 UTC.\nCompare the result with the values in Readme.md.",
         "vertical_arrangement": "none",
         "font": {
           "family": "",
@@ -625,9 +634,9 @@
         "group": "",
         "layout": {
           "x": 80,
-          "y": -20,
-          "width": 780,
-          "height": 140
+          "y": 30,
+          "width": 805,
+          "height": 90
         }
       }
     ],

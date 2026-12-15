@@ -1,14 +1,33 @@
-# Compter les relevés dans une arborescence
+# Count files recursively
 
-Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic. Dans un dossier contenant uniquement a.tsv, on trouve un relevé.
+[Open the diagram](compter-les-releves-dans-une-arborescence.frog)
 
-Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic. Dans un dossier contenant uniquement a.tsv, on trouve un relevé.
+Use a test folder containing only a.tsv. Expect one matching file.
 
-Renseigner les chemins avec un dossier d’exercice et des copies jetables de ses relevés. Suivre les sorties et le diagnostic. Dans un dossier contenant uniquement a.tsv, on trouve un relevé.
+## Try it
 
-Mode: interactive. Profile: studio-draft. Capability: studio.private-simulation.aggregate-text@1.
-Expected:
-error_out (cluster<"status":bool,"code":i32,"source":string>) = {"code":0,"source":"","status":false}
+Use absolute paths and disposable data in a writable practice folder. Check the file and error output with the simulation runner. Studio cannot run Recursive File List in this diagram.
 
+## Saved controls and constants
 
-[Open the actual FROG document](compter-les-releves-dans-une-arborescence.frog).
+- `` Working path `` (`` path ``) = `` "" ``
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` input-pattern `` (`` string ``) = `` "*.tsv" ``
+- `` input-exclude_folders `` (`` string ``) = `` {"shape":[1],"values":["archives"]} ``
+- `` input-include_llb `` (`` bool ``) = `` false ``
+- `` input-continue_on_error `` (`` bool ``) = `` false ``
+
+## What to check
+
+- `` error out `` [`` error_out ``] (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"code":0,"source":"","status":false} ``  
+  Exact match
+
+Values depending on the selected file or drive can vary. Use the specified fixture for a repeatable comparison.
+
+## Reference
+
+- Example `` file.recursive_list.worked ``
+- Profile `` studio-draft ``
+- Mode `` interactive ``
+- Backends `` simulation ``
+- Palette `` file.recursive_list ``

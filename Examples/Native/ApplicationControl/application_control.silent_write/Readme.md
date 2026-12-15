@@ -1,14 +1,28 @@
-# Property Node : écrire la valeur sans événement
+# Write a value without raising an event
 
-Property Node : écrire la valeur sans événement
+[Open the diagram](main.frog)
 
-La référence transportée dans un vrai cluster cible le contrôle B. Son état courant est True et sa valeur par défaut sauvegardée est False. Property Value lit/écrit l'état de la vraie session ; Invoke Reinitialize applique le défaut sauvegardé. Ce profil local ne prétend pas exécuter tous les membres proposés par l'éditeur.
+Use the Value property on control B and inspect its new state.
 
-Property Node : écrire la valeur sans événement
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/object-reference.local@1.
-Expected:
-result (bool) = false
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` A `` (`` bool ``) = `` true ``
+- `` B `` (`` bool ``) = `` true ``
+- `` written-value `` (`` false_constant ``) = `` false ``
+
+## What to check
+
+- `` result `` (`` bool ``) = `` false ``  
+  Exact match
+
+## Reference
+
+- Example `` application_control.silent_write ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` application_control.property_node ``, `` application_control.reference ``

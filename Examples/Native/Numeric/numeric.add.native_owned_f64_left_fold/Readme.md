@@ -1,14 +1,28 @@
-# Add: f64 left fold
+# Add — f64 left fold
 
-(1e16 + -1e16)+1 is1; reassociation would produce0. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+[Open the diagram](main.frog)
 
-(1e16 + -1e16)+1 is1; reassociation would produce0. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+Add 10¹⁶ and −10¹⁶ first. Adding 1 to their sum gives 1.
 
-(1e16 + -1e16)+1 is1; reassociation would produce0. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.numeric.aggregate-left-fold@1; finite owned numeric promotion.
-Expected:
-output-result (array<f64>) = [1]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` Array `` (`` frog.array<f64,rank=1> ``) = `` [1e+16] ``
+- `` b `` (`` f64 ``) = `` -1e+16 ``
+- `` in 3 `` (`` f64 ``) = `` 1 ``
+
+## What to check
+
+- `` Array `` [`` output-result ``] (`` array<f64> ``) = `` [1] ``  
+  Matching ieee bits
+
+## Reference
+
+- Example `` numeric.add.native_owned_f64_left_fold ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.add ``

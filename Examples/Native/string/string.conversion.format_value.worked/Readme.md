@@ -1,14 +1,28 @@
 # Format Value
 
-With value = -2.5, format_string = "%.;%f", initial_string = "prefix:", Run displays result = "prefix:-2.500000".
+[Open the diagram](format_value.frog)
 
 With value = -2.5, format_string = "%.;%f", initial_string = "prefix:", Run displays result = "prefix:-2.500000".
 
-With value = -2.5, format_string = "%.;%f", initial_string = "prefix:", Run displays result = "prefix:-2.500000".
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (string) = "prefix:-2.500000"
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](format_value.frog).
+- `` input-value `` (`` f64 ``) = `` -2.5 ``
+- `` input-format_string `` (`` string ``) = `` "%.;%f" ``
+- `` input-initial_string `` (`` string ``) = `` "prefix:" ``
+
+## What to check
+
+- `` result `` (`` string ``) = `` "prefix:-2.500000" ``  
+  Exact match
+
+## Reference
+
+- Example `` string.conversion.format_value.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.conversion.format_value ``

@@ -1,13 +1,26 @@
-# Conditional Disable : symbole sauvegardé et branches conservées
+# Edit only — Preserve a conditional symbol
 
-Conditional Disable : symbole sauvegardé et branches conservées
+[Open the diagram](main.frog)
 
-La branche affichée contient 99, tandis que la branche activée contient 7. Les deux sous-diagrammes, leur propriété d'activation et leurs fils restent présents après sauvegarde. Cet exemple est qualifié persistance uniquement : le pipeline Source/FIR général n'a pas encore intégré la projection de compilation existante ; aucun résultat d'exécution n'est revendiqué.
+Save and reopen the example. Compare the stored symbol and both branches.
 
-Conditional Disable : symbole sauvegardé et branches conservées
+## Try it
 
-Mode: persistence. Profile: studio-draft. Capability: studio/explicit-subdiagram-persistence.
-Expected:
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` release-value `` (`` i64 ``) = `` 7 ``
+- `` default-value `` (`` i64 ``) = `` 99 ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` structure.conditional_disable.saved_symbol ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` structures.conditional_disable_structure ``

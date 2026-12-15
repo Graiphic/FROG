@@ -1,7 +1,25 @@
-# Édition uniquement — Horodater deux relevés
+# Edit only — Compare two timestamps
 
-Examiner les instants 0 et 1,5 seconde.
+[Open the diagram](horodater-deux-releves.frog)
 
-Examiner les instants 0 et 1,5 seconde. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.
+Compare the instants at 0 and 1.5 seconds.
 
-[Open the actual FROG document](horodater-deux-releves.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## Saved controls and constants
+
+- `` operation `` (`` timestamp ``) = `` {"shape":[2],"values":["0","1.5"]} ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` array.other_constants.timestamp.worked ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` array.other_constants.timestamp ``, `` array.other_terminals.timestamp ``

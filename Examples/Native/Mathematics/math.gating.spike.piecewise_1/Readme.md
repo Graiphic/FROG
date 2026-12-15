@@ -1,16 +1,26 @@
 # Spike — piecewise 1
 
-Returns 1 for 0≤x<1 and 0 elsewhere; a nonperiodic unit rectangular pulse.
+[Open the diagram](main.frog)
 
-Primitive de fenêtrage/palier. Gating Square est périodique de période 2; elle ne calcule jamais le carré numérique x*x.
-Entrées : x (f64) = 0.
-Résultats attendus : result (f64) = 1.
+Returns 1 for 0≤x<1 and 0 elsewhere. A nonperiodic unit rectangular pulse.
 
-Returns 1 for 0≤x<1 and 0 elsewhere; a nonperiodic unit rectangular pulse.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-result (f64) = 1
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-x `` (`` f64 ``) = `` 0 ``
+
+## What to check
+
+- `` output-result `` (`` f64 ``) = `` 1 ``  
+  Matching ieee bits
+
+## Reference
+
+- Example `` math.gating.spike.piecewise_1 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.gating.spike ``

@@ -1,3 +1,4 @@
+#include "frog/semantics/declared_resource_type.hpp"
 #include "frog/semantics/ieee_value_text.hpp"
 #include "FrogDocumentArrayStorage.hpp"
 #include "FrogDocumentJsonValue.hpp"
@@ -34,11 +35,15 @@
 #include "frog_native_engine/CanonicalNumericText.hpp"
 #include "frog_native_engine/CanonicalNumericComplex.hpp"
 #include "frog_native_engine/CanonicalScalePowerTwo.hpp"
+#include "frog_native_engine/BesselFunctionIdentity.hpp"
 #include "frog_native_engine/ExponentialFunctionIdentity.hpp"
 #include "CanonicalPrivateInterfaceMap.hpp"
 #include "FrogDocumentConditionalDisable.hpp"
 #include "frog_native_engine/ApplicationControlSourceCodec.hpp"
 #include "frog_native_engine/CanonicalObjectReferenceDescriptor.hpp"
+#include "frog_native_engine/CanonicalPiGpio.hpp"
+#include "frog_native_engine/CanonicalPiStream.hpp"
+#include "frog_native_engine/CanonicalPiBoard.hpp"
 #include "frog_native_engine/FrogDocumentFormat.hpp"
 #include "frog_native_engine/CanonicalNativeCallScalar.hpp"
 #include "frog_native_engine/ConnectivityConfiguration.hpp"
@@ -49,10 +54,12 @@
 #include "frog_native_engine/CanonicalComposedMathNative.hpp"
 #include "frog/semantics/numeric_aggregate_contracts.hpp"
 #include "frog_native_engine/TrigonometricBinding.hpp"
+#include "frog_native_engine/GatingBinding.hpp"
 #include "frog_native_engine/HyperbolicBinding.hpp"
 #include "frog_native_engine/ErrorFunctionsBinding.hpp"
 #include "frog_native_engine/ExponentialIntegralsBinding.hpp"
 #include "frog_native_engine/EllipticBinding.hpp"
+#include "frog_native_engine/EllipticParabolicBinding.hpp"
 #include "frog_native_engine/HypergeometricBinding.hpp"
 #include "frog_native_engine/ExponentialBinding.hpp"
 #include "frog_native_engine/FunctionBindingCatalog.hpp"
@@ -411,7 +418,8 @@ bool scalarLiteral(const Json &node) {
     const auto *raw=node.member("type");if(!raw||raw->type!=Json::Type::String)return false;
     const auto id=bare(raw->string);
     return id=="numeric.numeric_constant"||id=="numeric.enum_constant"||id=="numeric.ring_constant"||id=="boolean.true_constant"||
-        id=="boolean.false_constant"||id=="string.constant"||id=="path.constant"||id=="timestamp.constant"||id=="variant.constant";
+        id=="boolean.false_constant"||id=="string.constant"||id=="string.dropdown_constant"||
+        id=="path.constant"||id=="timestamp.constant"||id=="variant.constant";
 }
 bool arrayLiteral(const Json &node) {
     const auto *raw=node.member("type");if(!raw||raw->type!=Json::Type::String)return false;
@@ -463,12 +471,15 @@ bool requiresScope(const Json &scope,unsigned depth) {
         // Fixed String presets are real zero-input literal producers. Route
         // their closed catalog identities before the configured scalar corridor.
         if(fixedStringConstant(node))return true;
+        if(const auto *type=node.member("type");type&&type->type==Json::Type::String&&
+            bare(type->string)=="string.dropdown_constant")return true;
         // Array constants use the existing composed codec even without an Array operation.
         if(arrayLiteral(node))return true;
         if(const auto *type=node.member("type");type&&type->type==Json::Type::String&&bare(type->string)=="variant.constant")return true;
         if(scalarLiteral(node))if(const auto *t=node.member("value_type");t&&t->type==Json::Type::String&&(t->string=="c32"||t->string=="c64"))return true;
         if(const auto *t=node.member("type");t&&t->type==Json::Type::String) {
             const auto id=bare(t->string);
+            if(pi_gpio::findAuthored(id)||pi_stream::findAuthored(id)||pi_board::findAuthored(id))return true;
             if(optimizationDefinition(t->string))return true;
             if(id=="array.index"&&node.member("index_default_if_out_of_bounds"))return true;
             if(id=="numeric.ring_constant")if(const auto *ring=node.member("ring_constant"))
@@ -509,7 +520,7 @@ bool requiresScope(const Json &scope,unsigned depth) {
                !canonicalScalarSelectionAuthoredContract(t->string))return true;
             if(tensorMath(id) || tensorView(id) || axisNormalization(id) || tensorPadBatch(id) || elementwiseDefinition(id) || tensorPool(id) || isTensorConv(id) || tensorShapeIdentity(id) || !tensorBinaryIdentity(id).empty() || !canonicalNumericConversionTarget(canonicalNumericAggregateMigrationIdentity(id)).empty())return true;
             if(id=="error.constant"||!canonicalErrorHandlingMigrationIdentity(id).empty()||
-               !canonicalVariantPrimitiveMigrationIdentity(id).empty()||id=="cluster.bundle"||id=="cluster.bundle_by_name"||id=="cluster.unbundle"||id=="string.search_replace")return true;
+               !canonicalVariantPrimitiveMigrationIdentity(id).empty()||id=="cluster.build"||id=="cluster.properties"||id=="cluster.bundle"||id=="cluster.bundle_by_name"||id=="cluster.unbundle"||id=="string.search_replace")return true;
             if(!canonicalDiscreteArrayMigrationIdentity(id).empty()||isOrdinaryDifferentialFunction(id)||isPartialDifferentialFunction(id)||isGeometryFunction(id)||isInterpolationFunction(id)||isStatisticsFunction(id)||isCalculusFunction(id)||isFittingFunction(id)||isBlasFunction(id)||isPolynomialFunction(id)||isLinearAlgebraFunction(id)||!canonicalScalePowerTwoMigrationIdentity(id).empty()||(id!="array.index"&&!canonicalArrayValueMigrationIdentity(id).empty())||!canonicalStringValueMigrationIdentity(id).empty()||!canonicalPathValueMigrationIdentity(id).empty()||!canonicalCursorIdentity(id).empty()||!canonicalMenuIdentity(id).empty()||!canonicalFileMigrationIdentity(id).empty()||!canonicalTimestampMigrationIdentity(id).empty()||(id.starts_with("math.formula.")&&frog::math::formula::operation(id))||id=="structures.feedback_node"||id=="synchronization.first_call"||id.starts_with("synchronization.queue.")||isNotifierFunction(id)||isSemaphoreFunction(id)||isRendezvousFunction(id)||isOccurrenceFunction(id)||isEventFunction(id)||id.starts_with("collection.")||id=="numeric.enum_constant"||
                 id.starts_with("map<")||id.starts_with("set<"))return true;
         }
@@ -600,7 +611,7 @@ struct Adapter {
         if(!type||bare(type->string)!="structures.feedback_node"||!mode||mode->string!="loop_entry"||!loop||loop->string.empty())return false;
         const auto owner=nodes.find(loop->string);if(owner==nodes.end()||owner->second.scope!=edge.scope)return false;
         const auto *kind=owner->second.raw->member("structure_type");
-        if(!kind||(kind->string!="while_loop"&&kind->string!="for_loop"))return false;
+        if(!kind||(kind->string!="while_loop"&&kind->string!="for_loop"&&kind->string!="timed_loop"))return false;
         auto scope=found->second.scope;
         while(scopeOwners.contains(scope)&&!scopeOwners.at(scope).empty()) {
             const auto &ancestor=scopeOwners.at(scope);if(ancestor==loop->string)return true;
@@ -682,11 +693,17 @@ struct Adapter {
             if(entry.fullTypeJson.size()>16U*1024U*1024U-descriptorBytes)
                 fail("/diagram","Complete connector schemas exceed the existing aggregate descriptor budget.","migration.composed_resource_limit", Domain::Control);
             descriptorBytes+=entry.fullTypeJson.size();
-            const auto full=source::parseJson(entry.fullTypeJson,nullptr,source::JsonNumberPolicy::PreserveLexeme);
+            auto full=source::parseJson(entry.fullTypeJson,nullptr,source::JsonNumberPolicy::PreserveLexeme);
             if(full&&entry.fullTypeJson.size()>maximumConnectorTypeBytes&&!connectorDeclarationsFit(*full))
                 fail(node->second.path,"Type declarations for port '"+entry.portId+"' exceed the 64 KiB per declaration or 4096 type limit.","migration.composed_resource_limit", Domain::Control);
             CanonicalObjectReferenceDiagnostic diagnostic;
-            const auto type=full?canonicalObjectReferenceReadType(*full,&diagnostic):std::nullopt;
+            auto type=full?canonicalObjectReferenceReadType(*full,&diagnostic):std::nullopt;
+            // "refnum" is the generic authoring atom, not a path or a number.
+            // Transport it in a dedicated class with no widget capabilities.
+            if (type && binding::fullTypeEqual(*type,binding::TypeRef::primitive("refnum"))) {
+                type=binding::TypeRef::reference("frog.refnum");
+                full=canonicalObjectReferenceWriteType(*type);
+            }
             if(!type||!type->known())fail(node->second.path,"A complete exact type schema is required for every connector.","migration.composed_resolution_invalid", Domain::Integrity);
             const auto resolvedPort=entry.input?inputIdentity(entry.nodeId,entry.portId):entry.portId;
             if(!entry.eventRegionId.empty()) {
@@ -1000,6 +1017,52 @@ struct Adapter {
         const auto selected=ordinal(configuration.member("selected_value"),at+"/enum_constant/selected_value");
         if(!values.contains(selected))fail(at,"Enum literal does not select a real authored item.", "migration.composed_source_invalid", Domain::Semantics);return result;
     }
+    Json dropdownStringLiteral(const Json &node,const std::string &at) {
+        if(const auto *declared=node.member("value_type");declared&&text(declared,at+"/value_type")!="string")
+            fail(at+"/value_type","Dropdown String literal must produce a String.",
+                 "migration.composed_literal_type_invalid",Domain::Semantics);
+
+        const auto cp=at+"/ring_constant";
+        const auto &configuration=objectAt(node.member("ring_constant"),cp);
+        fields(configuration,{"selected_value","allow_undefined_values","text_overflow_visible",
+                              "digital_display_visible","items","picture_ring"},cp);
+        const auto *picture=configuration.member("picture_ring");
+        if(node.member("enum_constant")||(picture&&flag(picture,cp+"/picture_ring")))
+            fail(cp,"Dropdown String requires a String choice list.",
+                 "migration.composed_source_invalid",Domain::Semantics);
+        for(const auto key:{"allow_undefined_values","text_overflow_visible","digital_display_visible"})
+            if(const auto *field=configuration.member(key))static_cast<void>(flag(field,cp+"/"+key));
+
+        const auto &items=arrayAt(configuration.member("items"),cp+"/items");
+        if(items.size()>4096)
+            fail(cp+"/items","Dropdown String choices exceed the bounded authored definition.",
+                 "migration.composed_source_invalid",Domain::Semantics);
+        const auto *selectedField=configuration.member("selected_value");
+        const auto selected=selectedField?ordinal(selectedField,cp+"/selected_value"):0U;
+
+        std::optional<std::string> selectedLabel;
+        for(std::size_t index=0;index<items.size();++index) {
+            const auto &item=items[index];
+            const auto ip=cp+"/items/"+std::to_string(index);
+            fields(item,{"id","label","value","disabled","visible"},ip);
+            if(const auto *id=item.member("id"))static_cast<void>(text(id,ip+"/id",true));
+            for(const auto key:{"disabled","visible"})
+                if(const auto *field=item.member(key))static_cast<void>(flag(field,ip+"/"+key));
+            auto label=text(item.member("label"),ip+"/label",true);
+            if(label.size()>1'000'000||!canonicalStringUtf8Valid(label))
+                fail(ip+"/label","Dropdown String label must remain bounded exact UTF-8.",
+                     "migration.composed_source_invalid",Domain::Integrity);
+            const auto *value=item.member("value");
+            const auto ordinalValue=value?ordinal(value,ip+"/value"):static_cast<std::uint32_t>(index);
+            // Match Studio's saved selection by numeric value in authored order.
+            // Visibility and disabled flags control editing, not the saved value.
+            if(!selectedLabel&&ordinalValue==selected)selectedLabel=std::move(label);
+        }
+        if(!selectedLabel)
+            fail(cp+"/selected_value","Dropdown String selected value "+std::to_string(selected)+" has no stored item.",
+                 "migration.dropdown_selection_invalid",Domain::Semantics);
+        return string(std::move(*selectedLabel));
+    }
     binding::TypeRef ringType(const Json &node,const std::string &at) {
         const auto cp=at+"/ring_constant";
         const auto &configuration=objectAt(node.member("ring_constant"),cp);
@@ -1123,6 +1186,15 @@ struct Adapter {
                     std::string why;auto exactValue=typedWidgetSourceValue(*materialized,&why);
                     if(!exactValue)fail(at,"The actual Array cell has no valid typed Source value: "+why, "migration.composed_source_invalid", Domain::Semantics);
                     elements.array.push_back(std::move(*exactValue));
+                } else if(element.kind==binding::TypeKind::Primitive&&element.name=="timestamp"&&
+                          (!parsed||parsed->type!=Json::Type::Object)) {
+                    // Like scalar Timestamp literals, decimal array cells store
+                    // binary64 seconds. Preserve already split Source objects.
+                    const auto exact=timestamp_source::lexical(lexical);
+                    if(!exact)fail(at+"/array_constant/values/"+std::to_string(elements.array.size()),
+                        "Timestamp Array cell cannot be projected exactly.",
+                        "migration.composed_source_invalid",Domain::Semantics);
+                    elements.array.push_back(*exact);
                 } else if(element.kind==binding::TypeKind::Primitive&&element.name=="bool") {
                     // These are the existing exact authored Boolean spellings
                     // from the scalar draft adapter, not public JSON coercion.
@@ -1145,6 +1217,12 @@ struct Adapter {
             value.type=enumType(raw,at);value.value=*raw.member("enum_constant")->member("selected_value");
         } else if(type=="numeric.ring_constant") {
             value.type=ringType(raw,at);value.value=*raw.member("ring_constant")->member("selected_value");
+        } else if(type=="string.dropdown_constant") {
+            value.type=port(id,"value",false).type;
+            if(value.type.kind!=binding::TypeKind::Primitive||value.type.name!="string")
+                fail(at,"Dropdown String output did not resolve to a String.",
+                     "migration.composed_resolution_invalid",Domain::Integrity);
+            value.value=dropdownStringLiteral(raw,at);
         } else if(type=="boolean.true_constant"||type=="boolean.false_constant") {
             value.type=binding::TypeRef::primitive("bool");const bool expected=type=="boolean.true_constant";
             if(const auto *v=raw.member("text");v&&text(v,at+"/text")!=(expected?"true":"false"))fail(at,"Boolean literal text contradicts its actual operation.", "migration.composed_source_invalid", Domain::Semantics);value.value=boolean(expected);
@@ -1676,6 +1754,9 @@ struct Adapter {
     std::string operation(const Json &node,const std::string &at) {
         const auto authored=text(node.member("type"),at+"/type"),id=bare(authored);
         if(authored==kNativeCallDiagramNodeType)return std::string(kNativeCallScalarOperationId);
+        if(const auto *gpio=pi_gpio::findAuthored(authored))return std::string(gpio->operationId);
+        if(const auto *stream=pi_stream::findAuthored(authored))return std::string(stream->operationId);
+        if(const auto *board=pi_board::findAuthored(authored))return std::string(board->operationId);
         if(!canonicalNumericBooleanConversionMigrationIdentity(authored).empty()) {
             auto mode=BooleanArraySignExtensionMode::IfOutputIsSigned;
             if(const auto *saved=node.member("boolean_array_sign_extension_mode")) {
@@ -1713,7 +1794,19 @@ struct Adapter {
             std::string why,terminal;if(!canonicalNumericIeeeConstantSignatureValid(fixed,signature,&why,&terminal))fail(at+"/"+terminal,why,"migration.fixed_constant_signature_invalid", Domain::Semantics);
             return std::string(fixed);
         }
-        if (const auto fixed = canonicalNumericFixedPointIdentity(authored); !fixed.empty()) {
+        const auto fixedIdentity = [&]() -> std::string_view {
+            const auto catalog = bare(authored);
+            if (catalog == "numeric.conversion.to_fxp" || catalog == "numeric.conversion.to_cfx" ||
+                catalog == "numeric.conversion.to_dbl" || catalog == "numeric.conversion.to_cdb") {
+                const auto nodeId = text(node.member("id"), at + "/id");
+                const auto &input = port(nodeId, "value", true);
+                for (const auto &candidate : runtime::numeric_fixed_point::contracts)
+                    if (candidate.catalog == catalog && input.type.canonical() == candidate.connectors[0].type)
+                        return candidate.id;
+            }
+            return canonicalNumericFixedPointIdentity(authored);
+        };
+        if (const auto fixed = fixedIdentity(); !fixed.empty()) {
             const auto nodeId = text(node.member("id"), at + "/id");
             std::vector<CanonicalNumericAggregatePort> signature;
             for (const auto &[key, value] : ports) if (std::get<0>(key) == nodeId)
@@ -1821,6 +1914,25 @@ struct Adapter {
             }
         }
         if(const auto scale=canonicalScalePowerTwoMigrationIdentity(authored);!scale.empty())return std::string(scale);
+        if(canonicalBesselComplexIdentity(authored)) {
+            const auto nodeId=text(node.member("id"),at+"/id");
+            const bool cylinder=id=="math.special.hankel_cyl";
+            const bool hankel=cylinder||id=="math.special.hankel_sph";
+            const auto matches=[&](std::string_view name, bool input, std::string_view type) {
+                const auto found=ports.find({nodeId,std::string(name),input});
+                return found!=ports.end()&&(!input||!found->second.sources.empty())&&
+                    binding::fullTypeEqual(found->second.type,binding::TypeRef::primitive(std::string(type)));
+            };
+            const auto count=std::count_if(ports.begin(),ports.end(),[&](const auto &entry) {
+                return std::get<0>(entry.first)==nodeId;
+            });
+            if(count!=(hankel?4:3)||!matches("x",true,"f64")||
+               !matches(cylinder?"v":"n",true,cylinder?"f64":"i32")||
+               (hankel&&!matches("type",true,"i32"))||!matches("value",false,"c64"))
+                fail(at,"Hankel and Kelvin require their complete wired scalar signature and a plain CDB output.",
+                     "migration.bessel_complex_signature_unavailable",Domain::FrontendCapability);
+            return authored;
+        }
         if(canonicalExponentialIdentity(authored))return authored;
         if(id=="array.index") {
             const auto count=node.member("index_array_outputs")?ordinal(node.member("index_array_outputs"),at+"/index_array_outputs"):1u;
@@ -1921,6 +2033,23 @@ struct Adapter {
         if(const auto menu=canonicalMenuIdentity(authored);!menu.empty())return std::string(menu);
         if(const auto cursor=canonicalCursorIdentity(authored);!cursor.empty())return std::string(cursor);
         if(const auto fileValue=canonicalFileMigrationIdentity(authored);!fileValue.empty())return std::string(fileValue);
+        if (id=="path.not_a_refnum_constant") {
+            const auto key=text(node.member("id"),at+"/id");
+            auto declared=binding::TypeRef::reference("frog.refnum");
+            if (const auto *hint=node.member("value_type");hint && hint->type==Json::Type::String) {
+                if (frog::semantics::declared_resource::find(hint->string)) {
+                    const auto &actual=port(key,"value",false).type;
+                    if(actual.canonical()!=hint->string || !actual.children.empty())
+                        fail(at,"The exact declared null reference type was lost.","migration.refnum_type_lost",Domain::Semantics);
+                    declared=actual;
+                } else if (hint->string.find("frog.ni.resource.")!=std::string::npos) {
+                    fail(at,"Resource descriptor absent from this provider.","migration.resource_not_installed",Domain::FrontendCapability);
+                }
+            }
+            if (!binding::fullTypeEqual(port(key,"value",false).type,declared) ||
+                std::count_if(ports.begin(),ports.end(),[&](const auto &p){return std::get<0>(p.first)==key;})!=1)
+                fail(at,"Not A Refnum requires exactly one opaque reference output.","migration.refnum_signature_invalid",Domain::Semantics);
+        }
         if(const auto pathValue=canonicalPathValueMigrationIdentity(authored);!pathValue.empty())return std::string(pathValue);
         if(id=="string.conversion.flatten_to_json") {
             const auto *ordinals=node.member("json_labview_ordinal_keys");
@@ -1975,6 +2104,8 @@ struct Adapter {
         }
         if(isContextPathFunction(authored))return "frog.studio."+id;
         if(const auto collection=canonicalCollectionOperationId(authored);!collection.empty())return std::string(collection);
+        if(id=="cluster.build")return "frog.studio.record.construct.v1";
+        if(id=="cluster.properties")return "frog.studio.record.select.v1";
         if(id=="cluster.bundle_by_name")return "frog.studio.record.bundle_by_name.v1";
         if(id=="cluster.unbundle_by_name")return "frog.studio.record.unbundle_by_name.v1";
         if(id=="cluster.bundle")return "frog.studio.record.bundle.v1";
@@ -2069,10 +2200,11 @@ struct Adapter {
                 fail(path+"/structure_subdiagram_label_alignment","Subdiagram label alignment requires a structure owner and left, center or right.",
                     "migration.presentation_invalid",Domain::Compatibility);
         }
-        for(const auto key:{"file_read_lines","file_convert_eol"})if(const auto *value=node.member(key)) {
+        for(const auto key:{"file_read_lines","file_convert_eol","file_xml_array"})if(const auto *value=node.member(key)) {
             const auto *type=node.member("type");
             const auto owner=type&&type->type==Json::Type::String?bare(type->string):std::string{};
-            const bool actual=key==std::string_view("file_read_lines")?owner=="file.text_read":
+            const bool actual=key==std::string_view("file_xml_array")?owner=="file.read_xml":
+                key==std::string_view("file_read_lines")?owner=="file.text_read":
                 owner=="file.text_read"||owner=="file.text_write";
             if(!actual||value->type!=Json::Type::Boolean)
                 fail(pointer(path,key),"File options must remain Boolean and belong to their actual File operation.","migration.file.configuration_invalid", Domain::Semantics);
@@ -2242,12 +2374,14 @@ struct Adapter {
         }
         for(const auto &[key,_]:node.object) {
             if(key=="studio_connectivity")continue;
-            if(presentation(key)||key=="physical_unit"||key=="numeric_color_box"||key=="file_read_lines"||key=="file_convert_eol"||key=="file_data_type"||key=="id"||key=="kind"||key=="type"||key=="widget"||key=="value_type"||key=="text"||key=="studio_native_call"||
+            if(presentation(key)||key=="physical_unit"||key=="numeric_color_box"||key=="file_read_lines"||key=="file_convert_eol"||key=="file_xml_array"||key=="file_data_type"||key=="id"||key=="kind"||key=="type"||key=="widget"||key=="value_type"||key=="text"||key=="studio_native_call"||
                 key=="timed_loop_subdiagram_label_text"||key=="timed_loop_schedule"||key=="timing_nodes"||key=="studio_timed_loop_options"||key=="timed_loop_background_opacity_percent"||key=="timed_loop_background_rgb"||key=="timed_loop_condition_normalized_x"||key=="timed_loop_condition_normalized_y"||key=="timed_loop_feedback_fields"||key=="timed_loop_feedback_timing_node_normalized_y"||key=="timed_loop_feedback_visible_row_count"||key=="timed_loop_initial_fields"||key=="timed_loop_initial_timing_node_normalized_y"||key=="timed_loop_initial_visible_row_count"||key=="timed_loop_iteration_normalized_x"||key=="timed_loop_iteration_normalized_y"||key=="timed_loop_result_fields"||key=="timed_loop_result_timing_node_normalized_y"||key=="timed_loop_result_visible_row_count"||key=="timed_loop_subframe_opacity_percent"||key=="timed_loop_subframe_rgb"||key=="timed_loop_update_fields"||key=="timed_loop_update_timing_node_normalized_y"||key=="timed_loop_update_visible_row_count"||
                 key=="structure_type"||key=="boundary"||key=="structure_terminals"||key=="structure_tunnels"||key=="regions"||
                 key=="constant_owner_node_id"||key=="constant_field_id"||key=="constant_field_order"||key=="constant_text_bounds_automatic"||key=="constant_array_cell_bounds_automatic"||
                 (key=="call"&&node.member("kind")&&(text(node.member("kind"),path)=="fitting_model_reference"||text(node.member("kind"),path)=="calculus_function_reference"))||key=="geometry_variant"||key=="interpolation_variant"||key=="statistics_variant"||key=="statistics_outputs"||key=="calculus_variant"||key=="fitting_variant"||key=="comparison_aggregates"||key=="binding_profile"||key=="case_profile"||key=="enum_constant"||key=="string_constant"||key=="path_constant"||
-                (key=="ring_constant"&&node.member("type")&&bare(text(node.member("type"),path))=="numeric.ring_constant")||
+                (key=="ring_constant"&&node.member("type")&&
+                 (bare(text(node.member("type"),path))=="numeric.ring_constant"||
+                  bare(text(node.member("type"),path))=="string.dropdown_constant"))||
                 key=="cluster_constant_collapsed"||key=="cluster_constant_autosizing"||key=="cluster_expanded_width"||key=="cluster_expanded_height"||
                 key=="cluster_function_terminals"||key=="cluster_field_names"||key=="cluster_field_id_paths"||key=="cluster_show_full_names"||
                 key=="string_function_terminals"||key=="array_function_terminals"||key=="array_edit_groups"||key=="reshape_array_dimensions"||key=="matrix_append_by_rows"||key=="retain_first_error_inputs"||key=="studio_application_control"||
@@ -2283,6 +2417,98 @@ struct Adapter {
                 !exact(*stored,serializeConnectivityConfiguration(*configuration)))
                 fail(at,"The Connectivity configuration cannot be represented losslessly by its authored operation.",
                     "migration.connectivity_configuration_unavailable",Domain::Compatibility);
+            // Only the typed Python, fixed device, registry and SCC signatures have a provider here.
+            // Nothing from a custom, optional or unavailable instance may be discarded.
+            if (configuration->catalogId == "connectivity.source_control.open_project" ||
+                configuration->catalogId == "connectivity.source_control.close_project" ||
+                configuration->catalogId == "connectivity.source_control.file_status" ||
+                configuration->catalogId == "connectivity.source_control.file_properties" ||
+                configuration->catalogId == "connectivity.source_control.file_history" ||
+                configuration->catalogId == "connectivity.source_control.compare_files" ||
+                configuration->catalogId == "connectivity.source_control.compare_vis" ||
+                configuration->catalogId == "connectivity.source_control.add" ||
+                configuration->catalogId == "connectivity.source_control.check_out" ||
+                configuration->catalogId == "connectivity.source_control.check_in" ||
+                configuration->catalogId == "connectivity.source_control.undo_check_out" ||
+                configuration->catalogId == "connectivity.source_control.get_latest_version" ||
+                configuration->catalogId == "connectivity.source_control.remove" ||
+                configuration->catalogId == "connectivity.registry.open_key" ||
+                configuration->catalogId == "connectivity.registry.create_key" ||
+                configuration->catalogId == "connectivity.registry.query_key_info" ||
+                configuration->catalogId == "connectivity.registry.enum_keys" ||
+                configuration->catalogId == "connectivity.registry.close_key" ||
+                configuration->catalogId == "connectivity.registry.delete_key" ||
+                configuration->catalogId == "connectivity.registry.enum_values_simple" ||
+                configuration->catalogId == "connectivity.registry.read_value_simple" ||
+                configuration->catalogId == "connectivity.registry.write_value_simple" ||
+                configuration->catalogId == "connectivity.registry.delete_value" ||
+                configuration->catalogId == "connectivity.input_device.initialize_joystick" ||
+                configuration->catalogId == "connectivity.input_device.initialize_keyboard" ||
+                configuration->catalogId == "connectivity.input_device.initialize_mouse" ||
+                configuration->catalogId == "connectivity.input_device.query_input_devices" ||
+                configuration->catalogId == "connectivity.input_device.acquire_input_data" ||
+                configuration->catalogId == "connectivity.input_device.close_input_device" ||
+                configuration->catalogId == "connectivity.python.open_session" ||
+                configuration->catalogId == "connectivity.python.node" ||
+                configuration->catalogId == "connectivity.python.close_session" ||
+                configuration->catalogId == "connectivity.source_control.not_a_reference") {
+                ConnectivityNodeConfiguration base;
+                base.catalogId = configuration->catalogId;
+                base.kind = ConnectivityNodeKind::Polymorphic;
+                if (base.catalogId.starts_with("connectivity.python.")) {
+                    base.family = ConnectivityReferenceFamily::Python;
+                    if (base.catalogId == "connectivity.python.node") {
+                        base.kind = ConnectivityNodeKind::Python;
+                        base.nextIdentity = configuration->nextIdentity;
+                        base.hasReturnValue = configuration->hasReturnValue;
+                        base.returnType = configuration->returnType;
+                        base.parameters = configuration->parameters;
+                        const auto scalar = [](const auto &t) {
+                            if (t.kind != binding::TypeKind::Primitive || t != binding::TypeRef::primitive(t.name)) return false;
+                            return t.name == "bool" || t.name == "string" ||
+                                t.name == "i8" || t.name == "u8" || t.name == "i16" || t.name == "u16" ||
+                                t.name == "i32" || t.name == "u32" || t.name == "i64" || t.name == "u64" ||
+                                t.name == "f32" || t.name == "f64";
+                        };
+                        const auto supported = [&](const auto &t) {
+                            return scalar(t) || (t.kind == binding::TypeKind::Array && t.children.size()==1 &&
+                                scalar(t.children.front()) && t.children.front().name != "string");
+                        };
+                        if (base.parameters.size()>32 || !base.hasReturnValue || !supported(base.returnType))
+                            fail(at,"The Python provider requires up to 32 typed inputs and a typed return specimen.",
+                                "migration.python.signature",Domain::FrontendCapability);
+                        // Parameter identities may contain holes after deletion. Reject an order
+                        // that the sorted FIR ports cannot reproduce rather than permuting args.
+                        std::uint64_t previous = 0;
+                        for (const auto &param:base.parameters) {
+                            std::uint64_t ordinalId = 0;
+                            if(param.id.starts_with("parameter_") && param.id.size()<=19) {
+                                for(const char c:std::string_view(param.id).substr(10)) {
+                                    if(c<'0' || c>'9') { ordinalId=0; break; }
+                                    ordinalId=ordinalId*10+(c-'0');
+                                }
+                            }
+                            if (ordinalId<=previous || ordinalId>=base.nextIdentity ||
+                                param.id!="parameter_"+std::to_string(ordinalId) ||
+                                !supported(param.valueType) || param.metadataAvailable || !param.memberParameterId.empty())
+                                fail(at,"Invalid Python input type or argument order at "+param.id,
+                                    "migration.python.parameter",Domain::FrontendCapability);
+                            previous=ordinalId;
+                        }
+                    }
+                }
+                if (base.catalogId.starts_with("connectivity.input_device."))
+                    base.family = ConnectivityReferenceFamily::InputDevice;
+                if (base.catalogId.starts_with("connectivity.registry.")) {
+                    base.family = ConnectivityReferenceFamily::Registry;
+                    if ((base.catalogId=="connectivity.registry.read_value_simple" ||
+                         base.catalogId=="connectivity.registry.write_value_simple") &&
+                        (configuration->instanceId=="str" || configuration->instanceId=="u32"))
+                        base.instanceId=configuration->instanceId;
+                }
+                base.unresolvedReason = configuration->unresolvedReason;
+                if (*configuration == base) return;
+            }
             fail(at,"No native execution provider is available for the authored Connectivity configuration: "+configuration->catalogId,
                 "migration.connectivity_provider_unavailable",Domain::FrontendCapability);
         }
@@ -2294,16 +2520,24 @@ struct Adapter {
             componentMappings(component,where);
         }
     }
+    static std::string recordOutputId(const std::string &authored,const std::string &portId) {
+        if(authored=="cluster.build"&&portId=="cluster")return "result";
+        if(authored=="cluster.properties"&&portId=="value")return "element1";
+        return portId;
+    }
     CanonicalObjectReferenceDescriptor recordDescriptor(const Json &node,const std::string &id,
         const std::string &path,const std::string &target) {
         const auto authored=bare(text(node.member("type"),path));
-        const bool select=authored=="cluster.unbundle"||authored=="cluster.unbundle_by_name";
+        const bool legacyBuild=authored=="cluster.build";
+        const bool legacyRead=authored=="cluster.properties";
+        const bool select=legacyRead||authored=="cluster.unbundle"||authored=="cluster.unbundle_by_name";
         const bool byName=authored.ends_with("_by_name");
         const auto rail=ports.find({id,"cluster",true});
         const bool connectedRail=rail!=ports.end()&&!rail->second.sources.empty();
-        const bool construct=authored=="cluster.bundle"&&!connectedRail;
+        const bool construct=legacyBuild||(authored=="cluster.bundle"&&!connectedRail);
+        if(legacyBuild&&connectedRail)fail(path,"Build Cluster has no replacement rail.", "migration.composed_source_invalid", Domain::Semantics);
         if(!construct&&!connectedRail)fail(path,"Bundle By Name and Unbundle require their actual connected complete Record rail.", "migration.composed_source_invalid", Domain::Semantics);
-        const auto &schema=construct?port(id,"result",false).type:port(id,"cluster",true).type;
+        const auto &schema=construct?port(id,legacyBuild?"cluster":"result",false).type:port(id,"cluster",true).type;
         if(schema.kind!=binding::TypeKind::Cluster)fail(path,"The real Bundle/Unbundle rail must be a complete Record.", "migration.composed_source_invalid", Domain::Semantics);
         std::vector<CanonicalObjectReferencePort> signature;std::vector<std::vector<std::string>> paths;
         struct ActivePort {std::string name;const Port *actual;bool input;unsigned row;};
@@ -2330,7 +2564,17 @@ struct Adapter {
         });
         for(const auto &entry:active) {
             const auto &actual=*entry.actual;const auto &name=entry.name;const auto row=entry.row;
-            signature.push_back({name,canonicalObjectReferencePhysicalType(actual.type).canonical(),encode(actual.schema),entry.input,entry.input,{}});
+            // The authored connectors are kept in the source snapshot. Only the
+            // execution descriptor and its edge endpoints use Record identities.
+            const auto mapped=entry.input?name:recordOutputId(authored,name);
+            signature.push_back({mapped,canonicalObjectReferencePhysicalType(actual.type).canonical(),encode(actual.schema),entry.input,entry.input,{}});
+            if(legacyRead&&!entry.input) {
+                const auto field=text(node.member("text"),path+"/text");
+                if(std::find(schema.fieldIds.begin(),schema.fieldIds.end(),field)==schema.fieldIds.end())
+                    fail(path+"/text","Cluster Properties requires an exact top-level field ID.","migration.composed_source_invalid", Domain::Semantics);
+                paths.push_back({field});
+                continue;
+            }
             if(!row)continue;
             if(byName) {
                 const auto &selected=arrayAt(node.member("cluster_field_id_paths"),path+"/cluster_field_id_paths");
@@ -2454,7 +2698,10 @@ struct Adapter {
                 }
             } else if(kind=="primitive") {
                 item.object.emplace("type",string(operation(node,at)));item.object.emplace("studio_authored_type",*node.member("type"));Json cfg=object();
-                if(!canonicalErrorHandlingMigrationIdentity(text(node.member("type"),at)).empty()||
+                if(pi_gpio::findAuthored(text(node.member("type"),at))||
+                   pi_stream::findAuthored(text(node.member("type"),at))||
+                   pi_board::findAuthored(text(node.member("type"),at))||
+                   !canonicalErrorHandlingMigrationIdentity(text(node.member("type"),at)).empty()||
                    !canonicalCursorIdentity(text(node.member("type"),at)).empty()||!canonicalMenuIdentity(text(node.member("type"),at)).empty()||
                    !canonicalFileMigrationIdentity(text(node.member("type"),at)).empty()||
                    !canonicalVariantAnalysisMigrationIdentity(text(node.member("type"),at)).empty()) {
@@ -2550,11 +2797,34 @@ struct Adapter {
                     };
                     DiagramNode owner;owner.fileReadLines=node.member("file_read_lines")?flag(node.member("file_read_lines"),at+"/file_read_lines"):false;
                     owner.fileConvertEol=node.member("file_convert_eol")?flag(node.member("file_convert_eol"),at+"/file_convert_eol"):true;
+                    // The XML selection is represented in the resolved output type, not a second file recipe.
+                    if (authored=="file.read_xml") {
+                        const bool split=node.member("file_xml_array")&&flag(node.member("file_xml_array"),at+"/file_xml_array");
+                        const auto scalar=binding::TypeRef::primitive("string");
+                        if (port(id,"xml",false).type!=(split?binding::TypeRef::array(scalar):scalar))
+                            fail(at+"/file_xml_array","The XML selection must match the resolved String or String array output.",
+                                 "migration.file.configuration_invalid",Domain::Semantics);
+                    }
                     if (const auto *name=node.member("file_xml_labview_root_name")) {
                         owner.fileXmlLabViewRootName=text(name,at+"/file_xml_labview_root_name",true);
                         if (owner.fileXmlLabViewRootName->size()>8192)
                             fail(at+"/file_xml_labview_root_name","The source XML name exceeds the File recipe bound.",
                                  "migration.file.configuration_invalid",Domain::Semantics);
+                    }
+                    if (authored=="connectivity.python.node") {
+                        if (!node.member("studio_connectivity"))
+                            fail(at,"Missing Python call configuration.","migration.python.signature",Domain::Semantics);
+                        const auto python=deserializeConnectivityConfiguration(*node.member("studio_connectivity"));
+                        if (!python || !wired("session_in",true) || !wired("module_path",true) ||
+                            !wired("function_name",true) || !wired("return_type",true) ||
+                            port(id,"return_type",true).type!=python->returnType ||
+                            port(id,"return_value",false).type!=python->returnType)
+                            fail(at,"A Python call requires its session, module, function and exact return specimen.",
+                                 "migration.python.signature",Domain::Semantics);
+                        for (const auto &arg:python->parameters)
+                            if (!wired(arg.id,true) || port(id,arg.id,true).type!=arg.valueType)
+                                fail(at,"Python argument is unwired or has a different type: "+arg.id,
+                                     "migration.python.parameter",Domain::Semantics);
                     }
                     const auto filePorts=canonicalFileWiringPorts(authored);
                     const auto configuration=canonicalFileNativeConfiguration(owner,
@@ -2597,7 +2867,7 @@ struct Adapter {
                     const std::vector<std::string> noRows;
                     item.object.emplace("studio_collection",canonicalCollectionConfiguration(isBuild?std::span<const std::string>{build.rows}:std::span<const std::string>{noRows}));
                 }
-                if(authored=="cluster.bundle_by_name"||authored=="cluster.unbundle_by_name"||authored=="cluster.bundle"||authored=="cluster.unbundle") {
+                if(authored=="cluster.build"||authored=="cluster.properties"||authored=="cluster.bundle_by_name"||authored=="cluster.unbundle_by_name"||authored=="cluster.bundle"||authored=="cluster.unbundle") {
                     const auto descriptor=recordDescriptor(node,id,at,target);
                     item.object["type"]=string(std::string(canonicalObjectReferenceOperation(descriptor.kind)));
                     Json activePorts=array();
@@ -2788,6 +3058,14 @@ struct Adapter {
         for(std::size_t i=0;i<es.size();++i) {
             const auto at=path+"/edges/"+std::to_string(i),id=text(es[i].member("id"),at+"/id");
             auto edge=es[i];
+            auto &from=edge.object.at("from");
+            const auto *sourceType=nodes.at(from.member("node")->string).raw->member("type");
+            if(sourceType&&sourceType->type==Json::Type::String&&
+               (sourceType->string.starts_with("frog.studio.cluster.")||sourceType->string.starts_with("cluster."))) {
+                const auto &portId=from.member("port")->string;
+                const auto mapped=recordOutputId(bare(sourceType->string),portId);
+                if(mapped!=portId)from.object["port"]=string(mapped);
+            }
             auto &to=edge.object.at("to");const auto &target=nodes.at(to.member("node")->string);
             if(const auto *type=target.raw->member("type");type&&type->type==Json::Type::String&&bare(type->string)=="array.build"&&to.member("port")->string=="input_2")
                 to.object["port"]=string("array_b");
@@ -2816,8 +3094,9 @@ bool canonicalDraftNeedsComposition(const Json &root,const CanonicalDraftResolve
             if(props->member("data_type.physical_unit"))return true;
     if(resolved&&resolved->requiresExactStudioForCountPorts)return true;
     if(resolved)for(const auto &scalar:resolved->scalars)
-        if(isTrigonometricFunction(scalar.authoredOperation)||isExponentialFunction(scalar.authoredOperation)||
-           isHyperbolicFunction(scalar.authoredOperation)||isErrorFunctionsFunction(scalar.authoredOperation)||isExponentialIntegralsFunction(scalar.authoredOperation)||isEllipticFunction(scalar.authoredOperation)||isHypergeometricFunction(scalar.authoredOperation))return true;
+        if(isGatingFunction(scalar.authoredOperation)||isTrigonometricFunction(scalar.authoredOperation)||isExponentialFunction(scalar.authoredOperation)||
+           isHyperbolicFunction(scalar.authoredOperation)||isErrorFunctionsFunction(scalar.authoredOperation)||isExponentialIntegralsFunction(scalar.authoredOperation)||isEllipticFunction(scalar.authoredOperation)||
+           isEllipticParabolicFunction(scalar.authoredOperation)||isHypergeometricFunction(scalar.authoredOperation))return true;
     const auto *revision = root.member("draft_revision");
     // Both presentation revisions can occur inside an owned widget payload.
     if (revision && revision->type == Json::Type::Number &&

@@ -1,7 +1,21 @@
-# Édition uniquement — Lire l’horloge de la session
+# Edit only — Read the session clock
 
-Afficher l’horodatage retourné par le système. La valeur exacte dépend de l’instant de lecture.
+[Open the diagram](lire-l-horloge-de-la-session.frog)
 
-Afficher l’horodatage retourné par le système. La valeur exacte dépend de l’instant de lecture. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.
+Find the timestamp output. The value depends on when the clock is read.
 
-[Open the actual FROG document](lire-l-horloge-de-la-session.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` timestamp.get_current_time.worked ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` timestamp.get_current_time ``

@@ -1,15 +1,29 @@
 # Re/Im To Polar
 
-With re = 3, im = 4, Run displays r = 5, theta = 0.9272952180016122.
+[Open the diagram](real_imaginary_to_polar.frog)
 
 With re = 3, im = 4, Run displays r = 5, theta = 0.9272952180016122.
 
-With re = 3, im = 4, Run displays r = 5, theta = 0.9272952180016122.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-r (f64) = 5
-theta (f64) = 0.9272952180016122
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](real_imaginary_to_polar.frog).
+- `` input-re `` (`` f64 ``) = `` 3 ``
+- `` input-im `` (`` f64 ``) = `` 4 ``
+
+## What to check
+
+- `` r `` (`` f64 ``) = `` 5 ``  
+  Exact match
+- `` theta `` (`` f64 ``) = `` 0.9272952180016122 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.complex.real_imaginary_to_polar.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.complex.real_imaginary_to_polar ``

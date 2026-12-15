@@ -1,13 +1,26 @@
-# Diagram Disable : la branche visible n'est pas la branche active
+# Edit only — Inspect the enabled diagram
 
-Diagram Disable : la branche visible n'est pas la branche active
+[Open the diagram](main.frog)
 
-La branche affichée contient 99, tandis que la branche activée contient 7. Les deux sous-diagrammes, leur propriété d'activation et leurs fils restent présents après sauvegarde. Cet exemple est qualifié persistance uniquement : le pipeline Source/FIR général n'a pas encore intégré la projection de compilation existante ; aucun résultat d'exécution n'est revendiqué.
+Compare 99 in the visible diagram with 7 in the enabled diagram.
 
-Diagram Disable : la branche visible n'est pas la branche active
+## Try it
 
-Mode: persistence. Profile: studio-draft. Capability: studio/explicit-subdiagram-persistence.
-Expected:
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` enabled-value `` (`` i64 ``) = `` 7 ``
+- `` disabled-value `` (`` i64 ``) = `` 99 ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` structure.diagram_disable.hidden_enabled ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` structures.disabled_structure ``

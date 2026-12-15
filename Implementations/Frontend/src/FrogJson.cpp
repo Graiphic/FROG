@@ -84,6 +84,7 @@ public:
         return error_;
     }
     [[nodiscard]] std::size_t position() const noexcept { return index_; }
+    [[nodiscard]] std::size_t valueCount() const noexcept { return valueCount_; }
 
     [[nodiscard]] std::optional<JsonValue> parseAuthoring() {
         if (source_.size() > kMaximumFrogDocumentBytes) return std::nullopt;
@@ -525,12 +526,31 @@ private:
         // Count immediate slots without constructing values. Exact reservation
         // avoids the simultaneous old/new multi-million-value vectors created
         // by geometric growth. This scan never admits grammar or skips parsing.
-        std::size_t slots=1,depth=0;bool quoted=false,escaped=false;
+        std::size_t slots=1,depth=0;
         for(std::size_t cursor=index_;cursor<source_.size();++cursor) {
             if((cursor&65535U)==0)pollJsonReadCheckpoint();
             const char ch=source_[cursor];
-            if(quoted){if(escaped)escaped=false;else if(ch=='\\')escaped=true;else if(ch=='"')quoted=false;continue;}
-            if(ch=='"'){quoted=true;continue;}
+            if(ch=='"'){
+                // A long embedded image otherwise incurs one scalar pass per
+                // enclosing array. Find candidate delimiters in bounded runs.
+                // A quote after an odd run of backslashes is part of the text.
+                const auto first=++cursor;
+                while(cursor<source_.size()){
+                    const auto count=(std::min)(source_.size()-cursor, std::size_t{65536}-(cursor&65535U));
+                    const auto quote=source_.substr(cursor,count).find('"');
+                    if(quote==std::string_view::npos){
+                        cursor+=count;
+                        pollJsonReadCheckpoint();
+                        continue;
+                    }
+                    cursor+=quote;
+                    auto start=cursor;
+                    while(start>first && source_[start-1]=='\\')--start;
+                    if((cursor-start)%2==0)break;
+                    ++cursor;
+                }
+                continue;
+            }
             if(ch=='['||ch=='{'){++depth;continue;}
             if(ch==']'||ch=='}'){if(depth==0)break;--depth;continue;}
             if(ch==','&&depth==0&&++slots>kMaximumFrogJsonValueCount)break;
@@ -589,21 +609,44 @@ const JsonValue *JsonValue::member(std::string_view name) const noexcept {
     return nullptr;
 }
 
+namespace internal {
+thread_local ScopedJsonReads *ScopedJsonReads::active_=nullptr;
+ScopedJsonReads::ScopedJsonReads() noexcept : previous_(active_) { active_=this; }
+ScopedJsonReads::~ScopedJsonReads() { active_=previous_; }
+const JsonValue *ScopedJsonReads::lookup(std::string_view bytes,JsonNumberPolicy policy) {
+    if(!active_ || bytes.size()<256*1024)return nullptr;
+    for(const auto &entry:active_->entries_)
+        if(policy==entry.policy && bytes==entry.bytes)return &entry.value;
+    return nullptr;
+}
+void ScopedJsonReads::remember(std::string_view bytes,JsonNumberPolicy policy,const JsonValue &value,std::size_t count) {
+    // Keep dense numeric trees and very large documents out of the scratch
+    // set. The normal admission limits still apply to every initial parse.
+    if(!active_ || bytes.size()<256*1024 || bytes.size()>8*1024*1024 ||
+       count>16384 || value.type!=JsonValue::Type::Object || active_->entries_.size()>=2)return;
+    active_->entries_.push_back({std::string(bytes),policy,value});
+}
+}
+
 std::optional<JsonValue> parseJson(
     std::string_view source,
     std::string *error,
     JsonNumberPolicy policy) {
-    JsonParser parser(source, policy);
-    auto value = parser.parse();
-    if (error != nullptr) {
-        *error = parser.error();
-    }
-    return value;
+    std::size_t ignored;
+    return parseJson(source,error,policy,ignored);
 }
 
 std::optional<JsonValue> parseJson(std::string_view source,std::string *error,
     JsonNumberPolicy policy,std::size_t &failureOffset) {
+    if(const auto *cached=internal::ScopedJsonReads::lookup(source,policy)) {
+        JsonValue copy=*cached;
+        pollJsonReadCheckpoint();
+        failureOffset=std::string_view::npos;
+        if(error)error->clear();
+        return copy;
+    }
     JsonParser parser(source,policy);auto value=parser.parse();
+    if(value)internal::ScopedJsonReads::remember(source,policy,*value,parser.valueCount());
     failureOffset=value?std::string_view::npos:parser.position();
     if(error)*error=parser.error();return value;
 }
@@ -626,8 +669,13 @@ void clearJsonTree(JsonValue &value) {
         // dismantle this owner's reference. Another owner retains that tree.
         if(frame.value->object.shared())frame.value->object.clear();
         if(frame.value->array.shared())frame.value->array.clear();
-        for (auto &[key, child] : frame.value->object) pending.push_back({&child, false});
-        for (auto &child : frame.value->array) pending.push_back({&child, false});
+        // A scalar is released by its containing vector/map. Scheduling two
+        // traversal frames per numeric cell only inflates the teardown stack.
+        const auto descend=[&](JsonValue &child) {
+            if(!child.object.empty() || !child.array.empty())pending.push_back({&child,false});
+        };
+        for (auto &[key, child] : frame.value->object) descend(child);
+        for (auto &child : frame.value->array) descend(child);
     }
 }
 

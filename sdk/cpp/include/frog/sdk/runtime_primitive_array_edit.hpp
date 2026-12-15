@@ -73,15 +73,34 @@ public:
     // result gets a fresh allocation so it cannot pin an oversized backing.
     static std::optional<RuntimeValue> sharedIntegerPrefix(const RuntimeIpeValue &source,
         const ValueType &type,const RuntimeValueOwner &owner,std::uint32_t count,std::size_t budget) {
-        if (!source.sealedArrayFor(type,&owner) || !source.packedCells() || source.shape().size()!=1 ||
-            (type.elementType!="i32" && type.elementType!="i16") || !count || count>source.elementCount()) return {};
+        if (source.shape().size()!=1 || !source.sealedArrayFor(type,&owner)) return {};
+        return sharedIntegerShape(source,type,owner,std::array{count},budget);
+    }
+
+    // Only the shape changes. The backing remains an immutable prefix, with
+    // the same owner and the full physical capacity charged to the view.
+    static std::optional<RuntimeValue> sharedIntegerShape(const RuntimeIpeValue &source,
+        const ValueType &output,const RuntimeValueOwner &owner,
+        std::span<const std::uint32_t> shape,std::size_t budget) {
+        if (!source.packedCells() || !source.appendMetadata_ || source.owner()!=owner ||
+            !runtimeValueOwnerValid(owner) || shape.empty() || shape.size()>16 ||
+            output.rank!=shape.size() || output.elementType!=source.elementType().canonicalName ||
+            (output.elementType!="i32" && output.elementType!="i16")) return {};
+        const auto count=array_detail::elementCount(shape);
         const auto capacity=source.arrayStorageCapacity();
-        const auto overhead=budgetBytes(type,0);
-        if (count<capacity/4+std::size_t(capacity%4!=0) || !overhead || *overhead>budget ||
+        const auto overhead=budgetBytes(output,0);
+        if (!count || !*count || *count>UINT32_MAX || *count>source.elementCount() ||
+            *count<capacity/4+std::size_t(capacity%4!=0) || !overhead || *overhead>budget ||
             source.arrayStorageBudgetBytes()>budget-*overhead) return {};
-        const std::array shape{count};
+        auto metadata=source.appendMetadata_;
+        if (output!=metadata->physical) {
+            const auto name=compound_detail::arrayTypeName(source.elementType(),shape.size());
+            if (output!=valueTypeFromCanonicalName(name)) return {};
+            metadata=std::make_shared<const RuntimeIpeValue::AppendMetadata>(
+                RuntimeIpeValue::AppendMetadata{name,output,source.elementType(),owner});
+        }
         return RuntimeValue{std::shared_ptr<const CompoundRuntimeValue>{new RuntimeIpeValue(
-            source.appendMetadata_,source.appendStorage_,shape,count,0,0)}};
+            std::move(metadata),source.appendStorage_,shape,static_cast<std::uint32_t>(*count),0,0)}};
     }
 
     FROG_ARRAY_EDIT_NOINLINE static std::unique_ptr<RuntimePrimitiveArrayEdit> begin(const RuntimeIpeValue &source,

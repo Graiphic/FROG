@@ -1,6 +1,6 @@
 # Graiphic Studio authoring document profile, version 1
 
-Source compatibility updated 27 November 2026. This page describes
+Source compatibility updated 15 December 2026. This page describes
 the output and admission of specific Studio producers. The
 [coverage matrix](../docs/studio-source-compatibility.md) attributes the tested
 capabilities to their Studio and Frontend identities.
@@ -252,6 +252,36 @@ arbitration. The separate
 [captured Event profile](Event%20Captured%20Profile%20v1.md) owns its public
 packet, Source ownership and supported lowering.
 
+### Feedback and sequence timing
+
+For `frog.studio.structures.feedback_node`, the output supplies a saved
+value before the current input updates the history. A delay of one means
+one activation. A wire that bends back to the left does not introduce
+state. An earlier frame can supply a later frame of a flat sequence if the
+dependency is acyclic. A result that depends on its own current input needs
+an explicit state boundary.
+
+The following fragment belongs to a diagram node. The four canonical
+configurations are `inverse`, `direct`, `inverse_activated` and
+`direct_activated`. The last two expose the activation terminal.
+
+```json
+{
+  "feedback_node_configuration": "inverse",
+  "feedback_delay": 1,
+  "feedback_initialization": "compile_or_load",
+  "feedback_initialization_explicit": false,
+  "feedback_initializer_loop_id": "",
+  "feedback_history": false,
+  "feedback_z_transform": false
+}
+```
+
+`feedback_delay` is an integer from 1 through 4294967295. The default is
+1. Retain the initialization policy and the loop identity when editing a
+saved node. Neither its orientation nor the way the wire is drawn changes
+the delay.
+
 ## Symbolic references and operations
 
 Revision 6 records `studio_application_control` with profile
@@ -358,11 +388,51 @@ rules. Preserve the serialized paths and identifiers. The presence of a path
 does not establish a resolved resource, a loaded DLL, an ABI match or a
 portable Run provider.
 
+## Run-time and shortcut menus
+
+The writer emits `host.run_time_menu` when a mode is set. Its `mode`, `file`
+and `definition` fields are strings. An embedded definition is serialized
+as a string, even when its contents are JSON. Keep a linked `.fmenu` file
+relative to the owning document and move both together. The optional
+`host.shortcut_menus` array uses the same fields plus a `source` string
+for each association. Use the item tag for dispatch. Editing the label or
+moving the item in the tree does not change the intended tag.
+
 ## Interface Map and Custom Pattern
 
 Widget `binding` uses `mode: "widget_value"`, explicit input/output ID,
 `interface_map_slot` and connection requirement. Slot identity is independent
 from its rectangle, display color and current list position.
+
+For example, the following `interface.map` fragment associates the public
+ports `x` and `y` with two front panel widgets.
+
+```json
+{
+  "widget_port_owners": {"x": "raw", "y": "calibrated"},
+  "binding_map_profile": "square_40x40_v1",
+  "layout_pattern_id": "pattern_04",
+  "visual_transforms": []
+}
+```
+
+In the same example, the control `raw` has this `binding` object.
+
+```json
+{
+  "mode": "widget_value",
+  "public_input_id": "x",
+  "interface_map_slot": "zone_1",
+  "connection_requirement": "required"
+}
+```
+
+The indicator uses `public_output_id` set to `y` and its own slot. At a
+call site, resolve each `source_port_id` against the callee and check
+`direction` and `value_type`. Compute the contact from the selected slot
+after applying the connector's visual transforms. Check that the wire
+ends there after type resolution. The pair `normalized_x`, `normalized_y`
+describes the position on the connector, not a document-wide pixel offset.
 
 Disconnect clears only the selected association and returns that slot to neutral
 appearance. It does not remove or renumber the slot. For an existing declared

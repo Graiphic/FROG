@@ -1,7 +1,25 @@
-# Édition uniquement — Fermer une référence de document
+# Edit only — Close a document reference
 
-La référence du diagramme entre dans la fermeture. Suivre le fil d’erreur.
+[Open the diagram](fermer-une-reference-de-document.frog)
 
-La référence du diagramme entre dans la fermeture. Suivre le fil d’erreur. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.
+Trace the document reference to the close operation and follow the error wire.
 
-[Open the actual FROG document](fermer-une-reference-de-document.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## Saved controls and constants
+
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` application_control.close_reference.worked ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` application_control.close_reference ``, `` application_control.reference ``

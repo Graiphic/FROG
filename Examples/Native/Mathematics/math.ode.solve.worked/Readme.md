@@ -1,15 +1,29 @@
-# Échantillonner une décroissance avec Runge–Kutta
+# Sample a decay with Runge–Kutta
 
-Discrétiser la décroissance de x sur une seconde. Sa solution analytique est exp(−t).
+[Open the diagram](echantillonner-une-decroissance-avec-rungekutta.frog)
 
-Discrétiser la décroissance de x sur une seconde. Sa solution analytique est exp(−t).
+Compare one second of simulated decay with exp(−t).
 
-Discrétiser la décroissance de x sur une seconde. Sa solution analytique est exp(−t).
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-error_out (cluster<"status":bool,"code":i32,"source":string>) = {"code":0,"source":"","status":false}
-max (f64) = 1.0
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](echantillonner-une-decroissance-avec-rungekutta.frog).
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` input-initial_values `` (`` f64 ``) = `` {"shape":[1],"values":["1"]} ``
+
+## What to check
+
+- `` error out `` [`` error_out ``] (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"code":0,"source":"","status":false} ``  
+  Exact match
+- `` Last time `` [`` max ``] (`` f64 ``) = `` 1.0 ``  
+  Exact match
+
+## Reference
+
+- Example `` math.ode.solve.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.ode.solve ``, `` array.max_min ``

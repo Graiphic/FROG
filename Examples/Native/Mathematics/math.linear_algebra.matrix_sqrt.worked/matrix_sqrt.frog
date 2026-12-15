@@ -1,17 +1,25 @@
 {
   "format": "frog.document.draft",
   "draft_revision": 5,
-  "storage": {"version": 1, "array_mode": "automatic"},
+  "storage": {
+    "version": 1,
+    "array_mode": "automatic"
+  },
   "language": "FROG",
   "title": "Matrix Sqrt",
   "metadata": {
     "name": "Matrix Sqrt",
     "name_source": "document",
-    "description": "Take the principal square root of a positive diagonal matrix with diagonal 4 and 9. The diagonal of the result is 2 and 3.\n\nTake the principal square root of a positive diagonal matrix with diagonal 4 and 9. The diagonal of the result is 2 and 3.\n\nMode: execution. Profile: studio-draft. Capability: studio.native.composed@1.\nExpected:\nresult (array<c64,rank=2>) = {\"elements\":[{\"imaginary\":0,\"real\":2},{\"imaginary\":0,\"real\":0},{\"imaginary\":0,\"real\":0},{\"imaginary\":0,\"real\":3}],\"shape\":[2,2]}\n",
+    "description": "Take the principal square root of a positive diagonal matrix with diagonal 4 and 9. The diagonal of the result is 2 and 3.\nRun the example with the saved inputs.\nCompare the result with the values in Readme.md.",
     "author": "",
     "automatic_versioning": false,
     "program_version": "0.0.0.0",
-    "tags": ["typed", "deterministic", "math", "example"],
+    "tags": [
+      "typed",
+      "deterministic",
+      "math",
+      "example"
+    ],
     "documentation_uri": ""
   },
   "host": {
@@ -67,10 +75,19 @@
         "props": {
           "layout.aura_band_px": 4,
           "dimensions.rank": 2,
-          "dimensions.shape": [0, 0],
+          "dimensions.shape": [
+            0,
+            0
+          ],
           "dimensions.allow_resize": true,
-          "viewport.first_indices": [0, 0],
-          "viewport.visible_counts": [1, 1],
+          "viewport.first_indices": [
+            0,
+            0
+          ],
+          "viewport.visible_counts": [
+            1,
+            1
+          ],
           "viewport.orientation": "vertical",
           "viewport.scrollbar_gap": 6,
           "index_display.visible": true,
@@ -90,9 +107,8 @@
           "element.class_id": "frog.widgets.numeric_indicator",
           "element.value_type": "c64",
           "element.role": "indicator",
-          "element.icon": false
-,
-          "element.template":           {
+          "element.icon": false,
+          "element.template": {
             "id": "result.element",
             "classId": "frog.widgets.numeric_indicator",
             "role": "indicator",
@@ -127,7 +143,6 @@
               "inheritanceVersion": 1
             }
           }
-
         },
         "runtime": {
           "sourceExample": "Examples/26_array_numeric_selection_roundtrip/main.frog",
@@ -145,8 +160,8 @@
   "diagram": {
     "zoom_percent": 100,
     "viewport_origin": {
-      "x": 60,
-      "y": -26
+      "x": -70,
+      "y": 52
     },
     "nodes": [
       {
@@ -210,16 +225,30 @@
         },
         "array_constant": {
           "rank": 2,
-          "shape": [2, 2],
-          "first_indices": [0, 0],
-          "visible_counts": [3, 3],
+          "shape": [
+            2,
+            2
+          ],
+          "first_indices": [
+            0,
+            0
+          ],
+          "visible_counts": [
+            3,
+            3
+          ],
           "one_dimensional_vertical": false,
           "cell_size": {
             "width": 48,
             "element_gap": 0,
             "height": 20
           },
-          "values": ["4", "0", "0", "9"],
+          "values": [
+            "4",
+            "0",
+            "0",
+            "9"
+          ],
           "element_label_visible": false
         },
         "hidden": false,
@@ -259,7 +288,7 @@
         "group": "",
         "layout": {
           "x": 700,
-          "y": 189,
+          "y": 189.125,
           "width": 66.3,
           "height": 29.75
         }
@@ -268,7 +297,7 @@
         "id": "example-explanation",
         "kind": "comment",
         "comment_auto_size": false,
-        "text": "Matrix Sqrt\nTake the principal square root of a positive diagonal matrix with diagonal 4 and 9. The diagonal of the result is 2 and 3.\nEntrées -> opération -> indicateurs. Résultat attendu : result (array<c64,rank=2>) = {\"elements\":[{\"imaginary\":0,\"real\":2},{\"imaginary\":0,\"real\":0},{\"imaginary\":0,\"real\":0},{\"imaginary\":0,\"real\":3}],\"shape\":[2,2]}\n",
+        "text": "Matrix Sqrt\nCompare the result with the values in Readme.md.",
         "vertical_arrangement": "none",
         "font": {
           "family": "",
@@ -282,9 +311,9 @@
         "group": "",
         "layout": {
           "x": 80,
-          "y": -6,
-          "width": 780,
-          "height": 140
+          "y": 70,
+          "width": 512,
+          "height": 64
         }
       }
     ],

@@ -1,14 +1,26 @@
 # White Space?
 
-With x = "0", Run displays result = false.
+[Open the diagram](white_space.frog)
 
 With x = "0", Run displays result = false.
 
-With x = "0", Run displays result = false.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (bool) = false
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](white_space.frog).
+- `` input-x `` (`` string ``) = `` "0" ``
+
+## What to check
+
+- `` result `` (`` bool ``) = `` false ``  
+  Exact match
+
+## Reference
+
+- Example `` comparison.white_space.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` comparison.white_space ``

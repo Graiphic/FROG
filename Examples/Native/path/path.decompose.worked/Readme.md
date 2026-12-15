@@ -1,15 +1,28 @@
 # Decompose Path
 
-With path = "file.txt", Run displays stripped_path = ".", name = "file.txt".
+[Open the diagram](decompose.frog)
 
 With path = "file.txt", Run displays stripped_path = ".", name = "file.txt".
 
-With path = "file.txt", Run displays stripped_path = ".", name = "file.txt".
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-stripped_path (path) = "."
-name (string) = "file.txt"
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](decompose.frog).
+- `` input-path `` (`` path ``) = `` "file.txt" ``
+
+## What to check
+
+- `` stripped_path `` (`` path ``) = `` "." ``  
+  Exact match
+- `` name `` (`` string ``) = `` "file.txt" ``  
+  Exact match
+
+## Reference
+
+- Example `` path.decompose.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` path.decompose ``

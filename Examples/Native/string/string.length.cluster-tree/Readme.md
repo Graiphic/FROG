@@ -1,14 +1,22 @@
 # String Length preserves Cluster fields
 
-Each String leaf is replaced by its byte length. Cluster field identities and names remain in the same order, including when UTF-8 uses several bytes.
+[Open the diagram](main.frog)
 
 Each String leaf is replaced by its byte length. Cluster field identities and names remain in the same order, including when UTF-8 uses several bytes.
 
-Each String leaf is replaced by its byte length. Cluster field identities and names remain in the same order, including when UTF-8 uses several bytes.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.string.raw-bytes@1.
-Expected:
-result (cluster<"accent":i32,"word":i32>) = {"accent":2,"word":4}
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](main.frog).
+- `` result `` (`` cluster<"accent":i32,"word":i32> ``) = `` {"accent":2,"word":4} ``  
+  Exact match
+
+## Reference
+
+- Example `` string.length.cluster-tree ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.length ``

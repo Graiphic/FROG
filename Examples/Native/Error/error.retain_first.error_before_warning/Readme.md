@@ -1,15 +1,24 @@
-# Retain First Error : une erreur prime sur un warning
+# Prefer an error to a warning
 
-Retain First Error : une erreur prime sur un warning
+[Open the diagram](main.frog)
 
-Le premier connecteur porte un warning 41 ; le deuxième porte une erreur 77. Retain First Error choisit d'abord la première erreur, puis seulement la première alerte s'il n'y a aucune erreur. La sortie attendue a status=True et code=77. Le type reste le vrai cluster status/code/source.
+Error 77 takes precedence over the earlier warning 41.
 
-Retain First Error : une erreur prime sur un warning
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-error_status (bool) = true
-error_code (i32) = 77
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](main.frog).
+- `` error_status `` (`` bool ``) = `` true ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 77 ``  
+  Exact match
+
+## Reference
+
+- Example `` error.retain_first.error_before_warning ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` error.retain_first ``, `` error.constant ``

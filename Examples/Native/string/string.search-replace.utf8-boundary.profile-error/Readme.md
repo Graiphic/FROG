@@ -1,18 +1,37 @@
 # Search And Replace String — utf8-boundary.profile-error
 
-The existing UTF-8 literal-search target reports replacement count and the offset in the resulting String. Omitted replacement deletes a match. This version rejects empty searches and invalid UTF-8 offsets with ordinary error 1; Unicode case-folding is an explicit unavailable-provider diagnostic.
+[Open the diagram](main.frog)
 
-The existing UTF-8 literal-search target reports replacement count and the offset in the resulting String. Omitted replacement deletes a match. This version rejects empty searches and invalid UTF-8 offsets with ordinary error 1; Unicode case-folding is an explicit unavailable-provider diagnostic.
+Check the replacement count and the byte offset in the result. A missing replacement deletes the match.
 
-The existing UTF-8 literal-search target reports replacement count and the offset in the resulting String. Omitted replacement deletes a match. This version rejects empty searches and invalid UTF-8 offsets with ordinary error 1; Unicode case-folding is an explicit unavailable-provider diagnostic.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.string.search_replace.v1.
-Expected:
-text-result (string) = "é"
-count-result (i32) = 0
-offset-result (i32) = -1
-error-status (bool) = true
-error-code (i32) = 1
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-value `` (`` string ``) = `` "é" ``
+- `` input-search_string `` (`` string ``) = `` "é" ``
+- `` input-replace_string `` (`` string ``) = `` "blue" ``
+- `` input-offset `` (`` i32 ``) = `` 1 ``
+
+## What to check
+
+- `` text-result `` (`` string ``) = `` "é" ``  
+  Exact match
+- `` count-result `` (`` i32 ``) = `` 0 ``  
+  Exact match
+- `` offset-result `` (`` i32 ``) = `` -1 ``  
+  Exact match
+- `` error-status `` (`` bool ``) = `` true ``  
+  Exact match
+- `` error-code `` (`` i32 ``) = `` 1 ``  
+  Exact match
+
+## Reference
+
+- Example `` string.search-replace.utf8-boundary.profile-error ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.search_replace ``, `` cluster.unbundle ``

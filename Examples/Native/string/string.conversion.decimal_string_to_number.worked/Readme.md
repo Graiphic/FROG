@@ -1,15 +1,28 @@
-# Decimal String To Number
+# Decimal String To Number — String
+
+[Open the diagram](decimal_string_to_number.frog)
 
 With value = "3tail", Run displays result = 3, offset_past_number = 1.
 
-With value = "3tail", Run displays result = 3, offset_past_number = 1.
+## Try it
 
-With value = "3tail", Run displays result = 3, offset_past_number = 1.
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (i32) = 3
-offset_past_number (i32) = 1
+## Saved controls and constants
 
+- `` input-value `` (`` string ``) = `` "3tail" ``
 
-[Open the actual FROG document](decimal_string_to_number.frog).
+## What to check
+
+- `` result `` (`` i32 ``) = `` 3 ``  
+  Exact match
+- `` offset_past_number `` (`` i32 ``) = `` 1 ``  
+  Exact match
+
+## Reference
+
+- Example `` string.conversion.decimal_string_to_number.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.conversion.decimal_string_to_number ``

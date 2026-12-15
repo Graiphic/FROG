@@ -1,16 +1,27 @@
 # Equal? — exact f64
 
-Tests equality of compatible values.
-
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : x (f64) = 3; y (f64) = 2.
-Résultats attendus : result (bool) = false.
+[Open the diagram](main.frog)
 
 Tests equality of compatible values.
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-result (bool) = false
+## Try it
 
+Run the example with the saved inputs.
 
-[Open the actual FROG document](main.frog).
+## Saved controls and constants
+
+- `` input-x `` (`` f64 ``) = `` 3 ``
+- `` input-y `` (`` f64 ``) = `` 2 ``
+
+## What to check
+
+- `` output-result `` (`` bool ``) = `` false ``  
+  Exact match
+
+## Reference
+
+- Example `` comparison.equal.exact_f64 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` comparison.equal ``

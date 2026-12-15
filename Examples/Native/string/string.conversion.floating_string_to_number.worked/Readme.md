@@ -1,15 +1,30 @@
-# Floating String To Number
+# Floating String To Number — String
+
+[Open the diagram](floating_string_to_number.frog)
 
 With value = "12.5tail", default_value = 0, use_system_decimal_point = false, Run displays result = 12.5, offset_past_number = 4.
 
-With value = "12.5tail", default_value = 0, use_system_decimal_point = false, Run displays result = 12.5, offset_past_number = 4.
+## Try it
 
-With value = "12.5tail", default_value = 0, use_system_decimal_point = false, Run displays result = 12.5, offset_past_number = 4.
+Run the example with the saved inputs.
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (f64) = 12.5
-offset_past_number (i32) = 4
+## Saved controls and constants
 
+- `` input-value `` (`` string ``) = `` "12.5tail" ``
+- `` input-default_value `` (`` f64 ``) = `` 0 ``
+- `` input-use_system_decimal_point `` (`` bool ``) = `` false ``
 
-[Open the actual FROG document](floating_string_to_number.frog).
+## What to check
+
+- `` result `` (`` f64 ``) = `` 12.5 ``  
+  Exact match
+- `` offset_past_number `` (`` i32 ``) = `` 4 ``  
+  Exact match
+
+## Reference
+
+- Example `` string.conversion.floating_string_to_number.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.conversion.floating_string_to_number ``

@@ -1,14 +1,28 @@
-# Évaluer une fonction de Hankel cylindrique
+# Evaluate a cylindrical Hankel function
 
-À l’argument 2 et à l’ordre zéro, lire sur l’indicateur complexe les composantes réelle et imaginaire.
+[Open the diagram](evaluer-une-fonction-de-hankel-cylindrique.frog)
 
-À l’argument 2 et à l’ordre zéro, lire sur l’indicateur complexe les composantes réelle et imaginaire.
+Read the real and imaginary parts at argument 2 and order zero.
 
-À l’argument 2 et à l’ordre zéro, lire sur l’indicateur complexe les composantes réelle et imaginaire.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.private-simulation.aggregate-text@1.
-Expected:
-value (c64) = {"imaginary":0.5103756726497451,"real":0.22389077914123567}
+Use the example runner in simulation. Studio 0.0.11.150 blocks Run for this operation before compilation.
 
+## Saved controls and constants
 
-[Open the actual FROG document](evaluer-une-fonction-de-hankel-cylindrique.frog).
+- `` input-x `` (`` f64 ``) = `` 2.0 ``
+- `` input-v `` (`` f64 ``) = `` 0 ``
+- `` input-type `` (`` i32 ``) = `` 0 ``
+
+## What to check
+
+- `` Value `` [`` value ``] (`` c64 ``) = `` {"imaginary":0.5103756726497451,"real":0.22389077914123567} ``  
+  Absolute tolerance 1e-07, relative tolerance 2e-07
+
+## Reference
+
+- Example `` math.special.hankel_cyl.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` simulation ``
+- Palette `` math.special.hankel_cyl ``

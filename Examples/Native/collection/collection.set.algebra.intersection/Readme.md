@@ -1,14 +1,22 @@
 # Set algebra — intersection
 
-The two operands share one invariant exact Set<T> model. The result uses mathematical membership, retaining each value once in the declared order.
+[Open the diagram](main.frog)
 
 The two operands share one invariant exact Set<T> model. The result uses mathematical membership, retaining each value once in the declared order.
 
-The two operands share one invariant exact Set<T> model. The result uses mathematical membership, retaining each value once in the declared order.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.collection@1.
-Expected:
-result (set<i32>) = {"elements":[3]}
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](main.frog).
+- `` result `` (`` set<i32> ``) = `` {"elements":[3]} ``  
+  Exact match
+
+## Reference
+
+- Example `` collection.set.algebra.intersection ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` collection.set.intersection ``

@@ -1,14 +1,26 @@
-# Format Into String
+# Format a double as text
 
-Formater le DBL 12,5 avec la conversion unaire de la palette numérique. Vérifier le point décimal et les six chiffres après le point dans la chaîne 12.500000.
+[Open the diagram](format_into_string.frog)
 
-Formater le DBL 12,5 avec la conversion unaire de la palette numérique. Vérifier le point décimal et les six chiffres après le point dans la chaîne 12.500000.
+Format the double 12.5 and compare the resulting string with the format.
 
-Formater le DBL 12,5 avec la conversion unaire de la palette numérique. Vérifier le point décimal et les six chiffres après le point dans la chaîne 12.500000.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (string) = "12.500000"
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](format_into_string.frog).
+- `` input-value `` (`` f64 ``) = `` 12.5 ``
+
+## What to check
+
+- `` result `` (`` string ``) = `` "12.500000" ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.conversion.format_into_string.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.conversion.format_into_string ``

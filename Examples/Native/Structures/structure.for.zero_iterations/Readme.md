@@ -1,14 +1,27 @@
-# For : zéro itération conserve l'initialisation
+# Keep the initial value with zero iterations
 
-For : zéro itération conserve l'initialisation
+[Open the diagram](main.frog)
 
-N=0 n'exécute aucun nœud du corps. Le registre de sortie conserve son initialisation extérieure 10. Un corps présent dans le fichier ne signifie pas qu'il doit s'exécuter au moins une fois dans For.
+Set the loop count to zero and inspect the initialized register at the exit.
 
-For : zéro itération conserve l'initialisation
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-result (i64) = 10
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` initial `` (`` i64 ``) = `` 10 ``
+- `` count `` (`` i64 ``) = `` 0 ``
+
+## What to check
+
+- `` result `` (`` i64 ``) = `` 10 ``  
+  Exact match
+
+## Reference
+
+- Example `` structure.for.zero_iterations ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` structures.for_loop ``, `` numeric.increment ``

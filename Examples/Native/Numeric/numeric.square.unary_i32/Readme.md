@@ -1,16 +1,26 @@
 # Square — unary i32
 
-Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
+[Open the diagram](main.frog)
 
-Square possède une seule entrée canonique in (anciens alias a/value conservés). Avec 3, la sortie result vaut 9. Ce n'est pas la fenêtre math.gating.square.
-Entrées : in (i32) = 3.
-Résultats attendus : result (i32) = 9.
+Multiply the input by itself and compare the square with the indicator.
 
-Numeric scalar, array or recursively numeric cluster; result preserves aggregate structure.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-result (i32) = 9
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-in `` (`` i32 ``) = `` 3 ``
+
+## What to check
+
+- `` output-result `` (`` i32 ``) = `` 9 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.square.unary_i32 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.square ``

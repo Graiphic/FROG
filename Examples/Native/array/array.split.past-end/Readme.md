@@ -1,15 +1,29 @@
 # Split 1D Array — past-end
 
-The second array starts at the split index. Indices outside the array clamp to its ends; elements are preserved.
+[Open the diagram](main.frog)
 
-The second array starts at the split index. Indices outside the array clamp to its ends; elements are preserved.
+The second array starts at the split index. Indices outside the array clamp to its ends. Elements are preserved.
 
-The second array starts at the split index. Indices outside the array clamp to its ends; elements are preserved.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.array.owned@1.
-Expected:
-before (array<i32>) = [1,2,3,4]
-after (array<i32>) = []
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-array `` (`` i32 ``) = `` {"shape":[4],"values":["1","2","3","4"]} ``
+- `` input-index `` (`` i32 ``) = `` 9 ``
+
+## What to check
+
+- `` before `` (`` array<i32> ``) = `` [1,2,3,4] ``  
+  Exact match
+- `` after `` (`` array<i32> ``) = `` [] ``  
+  Exact match
+
+## Reference
+
+- Example `` array.split.past-end ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` array.split_1d ``

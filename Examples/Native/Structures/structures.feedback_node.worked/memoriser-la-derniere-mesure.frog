@@ -1,17 +1,25 @@
 {
   "format": "frog.document.draft",
   "draft_revision": 3,
-  "storage": {"version": 1, "array_mode": "automatic"},
+  "storage": {
+    "version": 1,
+    "array_mode": "automatic"
+  },
   "language": "FROG",
-  "title": "Mémoriser la dernière mesure",
+  "title": "Remember the previous measurement",
   "metadata": {
-    "name": "Mémoriser la dernière mesure",
+    "name": "Remember the previous measurement",
     "name_source": "document",
-    "description": "Au premier passage, distinguer la valeur initiale 3 et la nouvelle mesure 12.\n\nAu premier passage, distinguer la valeur initiale 3 et la nouvelle mesure 12.\n\nMode: execution. Profile: studio-draft. Capability: studio.native.composed@1.\nExpected:\nresult (f64) = 3\n",
+    "description": "Compare the initial value 3 with the new sample 12 on the first iteration.\nRun the example with the saved inputs.\nCheck Result = 3",
     "author": "",
     "automatic_versioning": false,
     "program_version": "0.0.0.0",
-    "tags": ["typed", "deterministic", "structures", "example"],
+    "tags": [
+      "typed",
+      "deterministic",
+      "structures",
+      "example"
+    ],
     "documentation_uri": ""
   },
   "host": {
@@ -45,7 +53,7 @@
     "clear_indicators_when_called": false
   },
   "icon": {
-    "svg": "<?xml version=\"1.0\" encoding=\"iso-8859-1\"?>\r\n<!-- Generator: Adobe Illustrator 30.8.0, SVG Export Plug-In . SVG Version: 9.03 Build 0)  -->\r\n<svg version=\"1.1\" id=\"Calque_2_00000006700483018250724720000017192676652593040771_\"\r\n\t xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\" viewBox=\"0 0 22.9 15.16\"\r\n\t style=\"enable-background:new 0 0 22.9 15.16;\" xml:space=\"preserve\">\r\n<style type=\"text/css\">\r\n\t.frog-selection-shell{fill:#E3AA63;stroke:#AAB4C0;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}\n\t.st1{fill:#FFFFFF;}\r\n</style>\r\n<path class=\"frog-selection-shell\" d=\"M21.111,2.75H3.963c-1.2,0-2.174,0.973-2.174,2.174v5.313c0,1.2,0.973,2.174,2.174,2.174h17.148\n\tC19.05,9.512,19.05,5.648,21.111,2.75z\"/>\r\n<g>\r\n\t<path class=\"st1\" d=\"M12.353,6.196V4.581c0-0.089-0.056-0.171-0.146-0.209c-0.046-0.019-0.098-0.027-0.146-0.022\r\n\t\tc-0.048,0.005-0.091,0.023-0.13,0.05L7.78,7.4C7.72,7.444,7.683,7.511,7.683,7.58S7.72,7.717,7.78,7.761l4.151,2.999\r\n\t\tc0.078,0.056,0.185,0.067,0.276,0.029c0.09-0.038,0.146-0.12,0.146-0.209V8.965c2.45,0.04,4.332-0.244,5.689-0.524V6.892\r\n\t\tL12.353,6.196z\"/>\r\n\t<path class=\"st1\" d=\"M7.164,7.58c0-0.21,0.101-0.402,0.284-0.534L10.278,5V4.581c0-0.089-0.056-0.171-0.146-0.209\r\n\t\tc-0.045-0.019-0.098-0.027-0.146-0.022c-0.048,0.005-0.091,0.023-0.13,0.05L5.705,7.4C5.644,7.444,5.607,7.511,5.607,7.58\r\n\t\ts0.036,0.136,0.097,0.18l4.151,2.999c0.047,0.034,0.103,0.05,0.162,0.05c0.038,0,0.078-0.006,0.113-0.022\r\n\t\tc0.09-0.038,0.146-0.12,0.146-0.209v-0.418l-2.822-2.04C7.273,7.99,7.164,7.79,7.164,7.58z\"/>\r\n</g>\r\n</svg>\r\n"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\">\n  <path d=\"M5 5 H43 Q46 5 46 8 V39 Q46 42 43 42 H5 Q2 42 2 39 V8 Q2 5 5 5 Z\" fill=\"#29313A\"/>\n  <path id=\"type-header\" d=\"M5 5 H43 Q46 5 46 8 V25 H2 V8 Q2 5 5 5 Z\" fill=\"#245D6A\"/>\n  <path d=\"M2 25 H46\" stroke=\"#788A94\" stroke-width=\"1\"/>\n  <path id=\"direction\" d=\"M10 15 L17 10 V13.5 H38 V16.5 H17 V20 Z\" fill=\"#F5F9FA\"/>\n  <rect id=\"initializer-pin-stem\" x=\"23\" y=\"35\" width=\"2\" height=\"7\" fill=\"none\"/>\n  <circle id=\"initializer-pin\" cx=\"24\" cy=\"35\" r=\"2.5\" fill=\"none\"/>\n  <path id=\"initializer-star\" d=\"M24 29 V39 M19 34 H29 M20.5 30.5 L27.5 37.5 M20.5 37.5 L27.5 30.5\" fill=\"none\" stroke=\"#F5F9FA\" stroke-width=\"1.5\" stroke-linecap=\"round\"/>\n  <path class=\"frog-selection-shell\" d=\"M5 5 H43 Q46 5 46 8 V39 Q46 42 43 42 H5 Q2 42 2 39 V8 Q2 5 5 5 Z\" fill=\"none\" stroke=\"#ABB8C1\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/>\n</svg>\n"
   },
   "frontPanel": {
     "grid": {
@@ -57,7 +65,7 @@
         "classId": "frog.widgets.numeric_indicator",
         "role": "indicator",
         "valueType": "f64",
-        "label": "Résultat",
+        "label": "Result",
         "bounds": {
           "x": 32,
           "y": 40,
@@ -90,8 +98,8 @@
   "diagram": {
     "zoom_percent": 100,
     "viewport_origin": {
-      "x": 60,
-      "y": -40
+      "x": -29,
+      "y": 12
     },
     "nodes": [
       {
@@ -99,7 +107,7 @@
         "kind": "primitive",
         "type": "frog.studio.structures.feedback_node",
         "label": "Feedback Node",
-        "label_visible": true,
+        "label_visible": false,
         "palette_catalog_id": "structures.feedback_node",
         "label_auto_size": true,
         "label_vertical_arrangement": "none",
@@ -140,7 +148,7 @@
         "type": "frog.studio.numeric.numeric_constant",
         "value_type": "f64",
         "label": "Float Constant",
-        "label_visible": true,
+        "label_visible": false,
         "palette_catalog_id": "numeric.numeric_constant",
         "label_auto_size": true,
         "label_vertical_arrangement": "none",
@@ -163,8 +171,8 @@
         "locked": false,
         "group": "",
         "layout": {
-          "x": 80,
-          "y": 175,
+          "x": 227.5,
+          "y": 273.5,
           "width": 120,
           "height": 32
         }
@@ -175,7 +183,7 @@
         "type": "frog.studio.numeric.numeric_constant",
         "value_type": "f64",
         "label": "Float Constant",
-        "label_visible": true,
+        "label_visible": false,
         "palette_catalog_id": "numeric.numeric_constant",
         "label_auto_size": true,
         "label_vertical_arrangement": "none",
@@ -198,11 +206,12 @@
         "locked": false,
         "group": "",
         "layout": {
-          "x": 80,
-          "y": 250,
-          "width": 120,
-          "height": 32
-        }
+          "x": 504.0,
+          "y": 182.5,
+          "width": 32,
+          "height": 25
+        },
+        "constant_text_bounds_automatic": false
       },
       {
         "id": "result-terminal",
@@ -213,7 +222,7 @@
         "label_auto_size": true,
         "label_vertical_arrangement": "none",
         "label_offset": {
-          "x": 0,
+          "x": -124,
           "y": 0
         },
         "label_size": {
@@ -230,17 +239,18 @@
         "locked": false,
         "group": "",
         "layout": {
-          "x": 700,
-          "y": 160,
+          "x": 121.85,
+          "y": 180.125,
           "width": 66.3,
           "height": 29.75
-        }
+        },
+        "label_horizontal_anchor": "left"
       },
       {
         "id": "example-explanation",
         "kind": "comment",
         "comment_auto_size": false,
-        "text": "Mémoriser la dernière mesure\nAu premier passage, distinguer la valeur initiale 3 et la nouvelle mesure 12.\nEntrées -> opération -> indicateurs. Résultat attendu : result (f64) = 3\n",
+        "text": "Remember the previous measurement\nCompare the initial value 3 with the new sample 12 on the first iteration.\nCheck Result = 3",
         "vertical_arrangement": "none",
         "font": {
           "family": "",
@@ -254,9 +264,9 @@
         "group": "",
         "layout": {
           "x": 80,
-          "y": -20,
-          "width": 780,
-          "height": 140
+          "y": 30,
+          "width": 774,
+          "height": 90
         }
       }
     ],

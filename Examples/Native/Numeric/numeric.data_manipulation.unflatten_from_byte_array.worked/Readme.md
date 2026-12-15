@@ -1,16 +1,33 @@
-# Décoder une mesure dans une trame
+# Decode a measurement from a frame
 
-Les huit premiers octets codent le DBL 12,5 en ordre réseau. Le dernier octet, 165, appartient au prochain champ.
+[Open the diagram](decoder-la-trame.frog)
 
-Les huit premiers octets codent le DBL 12,5 en ordre réseau. Le dernier octet, 165, appartient au prochain champ.
+The first eight bytes encode 12.5 in network order. Byte 165 belongs to the next field.
 
-Les huit premiers octets codent le DBL 12,5 en ordre réseau. Le dernier octet, 165, appartient au prochain champ.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-value (f64) = 12.5
-remainder (array<u8>) = [165]
-error_out (cluster<"status":bool,"code":i32,"source":string>) = {"code":0,"source":"","status":false}
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](decoder-la-trame.frog).
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` input-data_bytes `` (`` u8 ``) = `` {"shape":[9],"values":["64","41","0","0","0","0","0","0","165"]} ``
+- `` input-type `` (`` f64 ``) = `` 0 ``
+- `` input-includes_size `` (`` bool ``) = `` false ``
+
+## What to check
+
+- `` Value `` [`` value ``] (`` f64 ``) = `` 12.5 ``  
+  Exact match
+- `` Bytes left `` [`` remainder ``] (`` array<u8> ``) = `` [165] ``  
+  Exact match
+- `` error out `` [`` error_out ``] (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"code":0,"source":"","status":false} ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.data_manipulation.unflatten_from_byte_array.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.data_manipulation.unflatten_from_byte_array ``

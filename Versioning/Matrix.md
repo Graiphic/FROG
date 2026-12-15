@@ -314,6 +314,17 @@ identify the wider import profile observed in signed Studio and the bounds of
 the standalone source checkpoint. Each execution target still makes its own
 admission decision from the graph and its providers.
 
+## 15 December 2026 source checkpoint
+
+Canonical Source and FIR remain at `0.1`. The Studio reader recognizes
+draft revisions 0 through 14. The ordinary writer profile covers revisions
+2 through 9 and 12 through 14. Reader admission and writer output have
+different ranges. Preserve the revision selected by the writer.
+
+The [Studio authoring profile](../Expression/Studio%20authoring%20document%20profile%20v1.md)
+describes feedback delay, menu associations and connector bindings. These
+are Studio draft fields. They do not change the canonical Source grammar.
+
 ## 6 December 2026 source checkpoint
 
 | Surface | Version | Checkpoint scope |

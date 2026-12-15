@@ -1,14 +1,27 @@
-# Add: arrays i32
+# Add — arrays i32
 
-Elementwise sums on exactly equal shapes. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+[Open the diagram](main.frog)
 
-Elementwise sums on exactly equal shapes. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+Match elements at the same position in two arrays of equal size.
 
-Elementwise sums on exactly equal shapes. Native finite owned profile; original scalar IEEE slots and explicit private Simulation examples remain separate.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.numeric.aggregate-left-fold@1; finite owned numeric promotion.
-Expected:
-output-result (array<i32>) = [11,22,33]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` Array `` (`` frog.array<i32,rank=1> ``) = `` [1,2,3] ``
+- `` Array `` (`` frog.array<i32,rank=1> ``) = `` [10,20,30] ``
+
+## What to check
+
+- `` Array `` [`` output-result ``] (`` array<i32> ``) = `` [11,22,33] ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.add.native_owned_arrays_i32 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.add ``

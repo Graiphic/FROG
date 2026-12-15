@@ -1,19 +1,36 @@
 # Named rows keep selected field order
 
-The selected row order is second, text, first, deliberately different from the Cluster declaration. Replacing only second must preserve first and text; every output is verified before and after replacement.
+[Open the diagram](main.frog)
 
-The selected row order is second, text, first, deliberately different from the Cluster declaration. Replacing only second must preserve first and text; every output is verified before and after replacement.
+The selected row order is second, text, first, deliberately different from the Cluster declaration. Replacing only second must preserve first and text. Every output is verified before and after replacement.
 
-The selected row order is second, text, first, deliberately different from the Cluster declaration. Replacing only second must preserve first and text; every output is verified before and after replacement.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-before-second (i32) = 22
-before-text (string) = "kept"
-before-first (i32) = 11
-after-second (i32) = 99
-after-text (string) = "kept"
-after-first (i32) = 11
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` replacement `` (`` i32 ``) = `` 99 ``
+
+## What to check
+
+- `` before-second `` (`` i32 ``) = `` 22 ``  
+  Exact match
+- `` before-text `` (`` string ``) = `` "kept" ``  
+  Exact match
+- `` before-first `` (`` i32 ``) = `` 11 ``  
+  Exact match
+- `` after-second `` (`` i32 ``) = `` 99 ``  
+  Exact match
+- `` after-text `` (`` string ``) = `` "kept" ``  
+  Exact match
+- `` after-first `` (`` i32 ``) = `` 11 ``  
+  Exact match
+
+## Reference
+
+- Example `` cluster.by-name.ni-layout-order ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` cluster.unbundle_by_name ``, `` cluster.bundle_by_name ``

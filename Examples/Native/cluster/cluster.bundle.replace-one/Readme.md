@@ -1,16 +1,33 @@
 # Replace one ordered Cluster field
 
-The incoming Cluster fixes its field order and types. Only the wired first field is replaced; the String and Boolean values remain unchanged.
+[Open the diagram](main.frog)
 
-The incoming Cluster fixes its field order and types. Only the wired first field is replaced; the String and Boolean values remain unchanged.
+The incoming Cluster fixes its field order and types. Only the wired first field is replaced. The String and Boolean values remain unchanged.
 
-The incoming Cluster fixes its field order and types. Only the wired first field is replaced; the String and Boolean values remain unchanged.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-number (i64) = -7
-text (string) = "FROG"
-flag (bool) = true
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-element1 `` (`` i64 ``) = `` 9007199254740993 ``
+- `` input-element2 `` (`` string ``) = `` "FROG" ``
+- `` input-element3 `` (`` bool ``) = `` true ``
+- `` updated `` (`` i64 ``) = `` -7 ``
+
+## What to check
+
+- `` number `` (`` i64 ``) = `` -7 ``  
+  Exact match
+- `` text `` (`` string ``) = `` "FROG" ``  
+  Exact match
+- `` flag `` (`` bool ``) = `` true ``  
+  Exact match
+
+## Reference
+
+- Example `` cluster.bundle.replace-one ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` cluster.bundle ``, `` cluster.unbundle ``

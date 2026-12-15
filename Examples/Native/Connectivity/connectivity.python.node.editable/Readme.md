@@ -1,7 +1,29 @@
-# Édition uniquement — Appeler une fonction Python
+# Edit only — Call a Python function
 
-Relier la session Python du premier appel au nœud, puis au dernier appel. Le paramètre vaut 21. Le module d’exercice attendu définit double_value(x) avec return 2*x.
+[Open the diagram](node.frog)
 
-Déplacer un élément ou modifier une constante, puis sauvegarder et rouvrir le montage. La validation porte sur le document et ses connexions. Le fournisseur d’exécution de cette rubrique reste indisponible dans Studio.
+Trace the session through the call with input 21 and the closing node.
 
-[Open the actual FROG document](node.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## Saved controls and constants
+
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` node-module_path `` (`` path ``) = `` "exercice.py" ``
+- `` node-function_name `` (`` string ``) = `` "double_value" ``
+- `` node-parameter_1 `` (`` i32 ``) = `` 21 ``
+- `` node-return_type `` (`` i32 ``) = `` 0 ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` connectivity.python.node.editable ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` connectivity.python.node ``, `` connectivity.python.open_session ``, `` connectivity.python.close_session ``

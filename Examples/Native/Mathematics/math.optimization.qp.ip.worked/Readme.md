@@ -1,15 +1,29 @@
-# Minimiser un coût quadratique par points intérieurs
+# Minimize a quadratic by interior points
 
-Examiner les bornes et le point de départ. Le terme quadratique et le terme linéaire décrivent x² − 4x.
+[Open the diagram](minimiser-un-cout-quadratique-par-points-interieurs.frog)
 
-Examiner les bornes et le point de départ. Le terme quadratique et le terme linéaire décrivent x² − 4x.
+Complete the square in x² − 4x and compare the minimum with the solver output.
 
-Examiner les bornes et le point de départ. Le terme quadratique et le terme linéaire décrivent x² − 4x.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-minimum (array<f64>) = [2]
-error_out (cluster<"status":bool,"code":i32,"source":string>) = {"code":0,"source":"","status":false}
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](minimiser-un-cout-quadratique-par-points-interieurs.frog).
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` input-start `` (`` f64 ``) = `` {"shape":[1],"values":["1.0"]} ``
+
+## What to check
+
+- `` Minimum `` [`` minimum ``] (`` array<f64> ``) = `` [2] ``  
+  Absolute tolerance 1e-06, relative tolerance 1e-06
+- `` error out `` [`` error_out ``] (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"code":0,"source":"","status":false} ``  
+  Exact match
+
+## Reference
+
+- Example `` math.optimization.qp.ip.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.optimization.qp.ip ``

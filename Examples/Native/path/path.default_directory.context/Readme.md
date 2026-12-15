@@ -1,14 +1,22 @@
 # Default Directory uses the Studio installation
 
-Studio provides its actual executable context. The default directory is that executable's containing directory, independently from the process working directory or the source document's directory.
+[Open the diagram](main.frog)
 
-Studio provides its actual executable context. The default directory is that executable's containing directory, independently from the process working directory or the source document's directory.
+Compare the directory with the Studio installation on this computer.
 
-Studio provides its actual executable context. The default directory is that executable's containing directory, independently from the process working directory or the source document's directory.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.context-path@1.
-Expected:
-result (path) = <Studio installation directory>
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](main.frog).
+- `` result `` (`` path ``) = `` Studio directory ``  
+  Resolved at run time
+
+## Reference
+
+- Example `` path.default_directory.context ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` path.default_directory ``

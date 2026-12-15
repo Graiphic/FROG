@@ -1,14 +1,26 @@
 # Not A Number/Path/Refnum?
 
-With x = -3, Run displays result = false.
+[Open the diagram](not_a_number_path_refnum.frog)
 
 With x = -3, Run displays result = false.
 
-With x = -3, Run displays result = false.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (bool) = false
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](not_a_number_path_refnum.frog).
+- `` input-x `` (`` f64 ``) = `` -3 ``
+
+## What to check
+
+- `` result `` (`` bool ``) = `` false ``  
+  Exact match
+
+## Reference
+
+- Example `` comparison.not_a_number_path_refnum.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` comparison.not_a_number_path_refnum ``

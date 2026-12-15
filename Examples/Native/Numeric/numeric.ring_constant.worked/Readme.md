@@ -1,14 +1,26 @@
-# Choisir un calibre
+# Choose a measurement range
 
-Suivre la valeur sélectionnée jusqu’à l’indicateur.
+[Open the diagram](choisir-un-calibre.frog)
 
-Suivre la valeur sélectionnée jusqu’à l’indicateur.
+Inspect the value associated with the selected range.
 
-Suivre la valeur sélectionnée jusqu’à l’indicateur.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-value (u8) = 1
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](choisir-un-calibre.frog).
+- `` operation `` (`` u8 ``) = `` 1 ``
+
+## What to check
+
+- `` Value `` [`` value ``] (`` u8 ``) = `` 1 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.ring_constant.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.ring_constant ``

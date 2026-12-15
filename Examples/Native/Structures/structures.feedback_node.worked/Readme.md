@@ -1,14 +1,27 @@
-# Mémoriser la dernière mesure
+# Remember the previous measurement
 
-Au premier passage, distinguer la valeur initiale 3 et la nouvelle mesure 12.
+[Open the diagram](memoriser-la-derniere-mesure.frog)
 
-Au premier passage, distinguer la valeur initiale 3 et la nouvelle mesure 12.
+Compare the initial value 3 with the new sample 12 on the first iteration.
 
-Au premier passage, distinguer la valeur initiale 3 et la nouvelle mesure 12.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (f64) = 3
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](memoriser-la-derniere-mesure.frog).
+- `` input-initial_value `` (`` f64 ``) = `` 3 ``
+- `` input-value `` (`` f64 ``) = `` 12 ``
+
+## What to check
+
+- `` Result `` [`` result ``] (`` f64 ``) = `` 3 ``  
+  Exact match
+
+## Reference
+
+- Example `` structures.feedback_node.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` structures.feedback_node ``

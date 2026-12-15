@@ -1,19 +1,39 @@
-# Rendezvous : trois préparations indépendantes
+# Prepare three independent participants
 
-Rendezvous : trois préparations indépendantes
+[Open the diagram](main.frog)
 
-Run this document. Three independent exact-i32 Increment chains perform one, two and three increments from -2, -3 and -4; each computes timeout -1. All three Waits receive Create directly. passed_0/1/2 are False only after their successful barrier passage. Destroy consumes a typed Record join of all three outcomes; it cannot run directly after Create. These chains use the verified composed Increment profile without claiming other numeric corridors.
+Each branch increments its initial value until it reaches −1.
 
-Rendezvous : trois préparations indépendantes
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-prepared_0 (i32) = -1
-passed_0 (bool) = false
-prepared_1 (i32) = -1
-passed_1 (bool) = false
-prepared_2 (i32) = -1
-passed_2 (bool) = false
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` create-size `` (`` i32 ``) = `` 3 ``
+- `` prepare-0-value `` (`` i32 ``) = `` -2 ``
+- `` prepare-1-value `` (`` i32 ``) = `` -3 ``
+- `` prepare-2-value `` (`` i32 ``) = `` -4 ``
+
+## What to check
+
+- `` prepared_0 `` (`` i32 ``) = `` -1 ``  
+  Exact match
+- `` passed_0 `` (`` bool ``) = `` false ``  
+  Exact match
+- `` prepared_1 `` (`` i32 ``) = `` -1 ``  
+  Exact match
+- `` passed_1 `` (`` bool ``) = `` false ``  
+  Exact match
+- `` prepared_2 `` (`` i32 ``) = `` -1 ``  
+  Exact match
+- `` passed_2 `` (`` bool ``) = `` false ``  
+  Exact match
+
+## Reference
+
+- Example `` sync.rendezvous.three_participants ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` synchronization.rendezvous.wait ``, `` synchronization.rendezvous.create ``, `` synchronization.rendezvous.destroy ``

@@ -1,16 +1,27 @@
 # Bessel y — reference 3
 
-Spherical Bessel function of the second kind, signed integer order n; y_0(r)=-cos(r)/r.
+[Open the diagram](main.frog)
 
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : x (f64) = 3.0; n (i32) = -1.
-Résultats attendus : value (f64) = 0.04704000268662241.
+Spherical Bessel function of the second kind, signed integer order n. Y_0(r)=-cos(r)/r.
 
-Spherical Bessel function of the second kind, signed integer order n; y_0(r)=-cos(r)/r.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-value (f64) = 0.04704000268662241
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-x `` (`` f64 ``) = `` 3 ``
+- `` input-n `` (`` i32 ``) = `` -1 ``
+
+## What to check
+
+- `` output-value `` (`` f64 ``) = `` 0.04704000268662241 ``  
+  Absolute tolerance 5e-11, relative tolerance 5e-11
+
+## Reference
+
+- Example `` math.special.bessel_sph_y.reference_3 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.special.bessel_sph_y ``

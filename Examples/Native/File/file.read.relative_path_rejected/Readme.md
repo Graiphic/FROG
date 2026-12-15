@@ -1,16 +1,30 @@
-# Read Text : refuser un chemin relatif sans base explicite
+# Reject a relative path without a base
 
-Read Text : refuser un chemin relatif sans base explicite
+[Open the diagram](main.frog)
 
-Le chemin relatif est câblé explicitement. FileIoRuntime le refuse par une erreur de données au lieu de lire arbitrairement dans le répertoire courant du processus. Aucun sélecteur n'est ouvert, aucun fichier n'est modifié.
+Read Text reports a path error before reading any file.
 
-Read Text : refuser un chemin relatif sans base explicite
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows/highlight-fileio.
-Expected:
-cancelled (bool) = false
-error_status (bool) = true
-error_code (i32) = 1
+Run the example with the simulation runner.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` path `` (`` path ``) = `` "frog-example-relative.txt" ``
+
+## What to check
+
+- `` cancelled `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_status `` (`` bool ``) = `` true ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 1 ``  
+  Exact match
+
+## Reference
+
+- Example `` file.read.relative_path_rejected ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` simulation ``
+- Palette `` file.text_read ``, `` path.constant ``

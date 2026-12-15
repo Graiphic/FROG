@@ -1,16 +1,27 @@
-# Add — mixed i32 f64
+# Add — mixed i32 f64 — mixed i32 f64
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+[Open the diagram](main.frog)
 
-Le résolveur promeut I32 et DBL vers DBL. Cette variante est explicitement exécutée en Simulation privée tant que le lowering natif des opérandes mixtes n'est pas admis; aucune troncature ni repli silencieux.
-Entrées : a (i32) = 2; b (f64) = 0.5.
-Résultats attendus : result (f64) = 2.5.
+After conversion to the result type, add the inputs in their wired order.
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: explicit private Simulation; not a compiled-native claim.
-Expected:
-output-result (f64) = 2.5
+Run the example with the simulation runner.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-a `` (`` i32 ``) = `` 2 ``
+- `` input-b `` (`` f64 ``) = `` 0.5 ``
+
+## What to check
+
+- `` output-result `` (`` f64 ``) = `` 2.5 ``  
+  Matching ieee bits
+
+## Reference
+
+- Example `` numeric.add.mixed_i32_f64 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` simulation ``
+- Palette `` numeric.add ``

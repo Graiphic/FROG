@@ -1,16 +1,30 @@
-# rendezvous : référence nulle correctement typée
+# Invalid rendezvous reference
 
-rendezvous : référence nulle correctement typée
+[Open the diagram](main.frog)
 
-La constante porte la classe nominale exacte ; elle ne contient aucun handle vivant. Une référence invalide ne doit jamais créer une attente infinie. timed_out=True. Semaphore et Rendezvous renvoient également leur erreur locale ; Occurrence n'a pas de terminaux d'erreur.
+Check the type of the empty handle before attempting a wait.
 
-rendezvous : référence nulle correctement typée
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-timed_out (bool) = true
-error_status (bool) = true
-error_code (i32) = 4
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` wait-timeout `` (`` i32 ``) = `` 0 ``
+
+## What to check
+
+- `` timed_out `` (`` bool ``) = `` true ``  
+  Exact match
+- `` error_status `` (`` bool ``) = `` true ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 4 ``  
+  Exact match
+
+## Reference
+
+- Example `` sync.rendezvous.typed_null ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` synchronization.rendezvous.wait ``, `` application_control.reference ``

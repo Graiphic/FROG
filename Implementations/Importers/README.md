@@ -104,6 +104,26 @@ python Import-QmhWin32Panel.py --source calculator.c --clang clang-cl.exe --fron
   `.frog` named in `root_document` in `import-analysis.json`. The mapping
   and captured input accompany it. The selected FROG target and its providers
   determine whether the converted document can execute.
+- ONNX has two separate inclusive 10 GiB limits (10,737,418,240 bytes). One
+  applies to the model file, the other to each fixed-width tensor, including
+  intermediate results. Packed sizes round up to a whole byte. A single
+  protobuf must fit in 2,147,483,647 bytes. Use external initializers beyond
+  that size. The host checks live storage and workspace separately.
+  Small supported graphs retain the inline editor. For large tensors the
+  4,096-cell editing threshold selects compact resources. The Studio CPU
+  profile supports flat numeric graphs of opsets 13–18 with known ranks up
+  to 16, up to 2,048 operations and 128 input and output ports combined.
+  See `onnx_tensors.py` for kernels and geometry restrictions. The graph
+  uses the installed Python session with editable blocks of up to 48
+  instructions. Each line contains a node index, operator and input indices
+  from the mapping. The session verifies the model and the captured external
+  weights before computing. No ONNX Runtime installation is required.
+  Keep the generated FROG, `original.onnx`, `weight-*.bin` and any input
+  files together when moving the program. Keep the mapping for inspection.
+  For each compact input enter a relative, C-order NPY file of matching type
+  and shape. A blank input uses its initializer or zeros for a fixed shape.
+  A successful Run publishes `onnx-run-*/outputs.json` and numbered NPY
+  arrays next to the FROG. The front panel shows short previews and paths.
 - The bounded QMH profile admits the exact `checked` and `fail` AST, including
   the sibling header. Open `checked-editable.frog` for Studio editing.
   The directory also contains the established Source and its Frontend receipts.

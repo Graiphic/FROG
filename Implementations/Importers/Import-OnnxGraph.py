@@ -4,6 +4,7 @@ import argparse
 import copy
 from dataclasses import dataclass
 import hashlib
+import importlib.util
 import json
 import math
 import mmap
@@ -22,6 +23,16 @@ from onnx import TensorProto, checker, helper, numpy_helper, shape_inference
 
 MAX_MODEL_GIB = 10
 MAX_MODEL_BYTES = MAX_MODEL_GIB * 1024**3
+
+
+def _installed_module(name):
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name+'.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+compact = _installed_module('onnx_tensors')
 MAX_NODES = 128
 MAX_STRUCTURE_DEPTH = 24
 MAX_DECLARATIONS = 512
@@ -3717,7 +3728,7 @@ def bounds(x, y, width, height):
     return {"x": x, "y": y, "width": width, "height": height}
 
 
-def shape(value, location, limit=4096):
+def shape(value, location, limit=compact.PREVIEW):
     typ = value.type
     require(typ.HasField("tensor_type"), "type_unavailable", location, "Expected a tensor declaration.")
     tensor = typ.tensor_type
@@ -3731,7 +3742,7 @@ def shape(value, location, limit=4096):
         cells = f" ({math.prod(sizes)} cells)" if len(dimensions) <= 16 and "?" not in sizes else ""
         raise ImportRefusal("shape_unavailable", location,
                             f"Tensor {value.name!r} has shape {sizes}{'...' if len(dimensions) > 16 else ''}{cells}. "
-                            f"An editable tensor requires fixed rank up to 16 and at most {limit} cells.")
+                            f"The inline editor needs fixed rank up to 16 and at most {limit} preview cells.")
     return tuple(d.dim_value for d in dimensions)
 
 
@@ -3771,7 +3782,7 @@ def describe(model):
                                   "loop_without_trip_count": "frog.studio.structures.while_loop",
                                   "ai.onnx.ml": {"opsets": [1, 5], "operators": [*ML_TENSOR_OPS, *MAP_OPERATIONS]}, "types": ["BOOL", *(TensorProto.DataType.Name(t) for t in NUMERIC_TYPES)],
                                   "shape_profiles": {"BOOL": "fixed tensors on typed reductions and views; legacy logical gates accept scalar or rank-1 length 1..64",
-                                                     "numeric_binary": "matching numeric types, fixed rank 0..16, up to 4096 cells"}}}
+                                  "numeric_binary": "matching numeric types, rank 0..16, 10 GiB per tensor, 4096 inline preview cells"}}}
 
 
 def model_shapes(model, conditional_values=frozenset(), reduction_shapes=None):
@@ -7064,6 +7075,11 @@ def _check_with_retired_ml(model, *, full_check=False):
 
 
 def decode_model(data):
+    require(len(data) <= compact.PROTO_LIMIT, "protobuf_limit", "/",
+            f"Model protobuf has {len(data)} bytes, limit {compact.PROTO_LIMIT}. Use external weights.")
+    available = compact.memory_limit()
+    require(4*len(data) <= available, "memory", "/",
+            f"Model preparation needs up to {4*len(data)} bytes, memory budget {available}.")
     try:
         if isinstance(data, mmap.mmap):
             # The ONNX string helper accepts only bytes. Use its protobuf
@@ -7075,8 +7091,35 @@ def decode_model(data):
         raise ImportRefusal("decode", "/", str(error)) from error
 
 
+@dataclass
+class CompactGraph:
+    model: object
+    identity: str
+
+
+def prepare_model(raw, digest, base, transformations):
+    try:
+        large = compact.inspect_sizes(raw.graph,base)
+        if not large:
+            try:
+                return project_model(raw,base,transformations=transformations)
+            except ImportRefusal as problem:
+                # Shape inference can reveal a large intermediate or dynamic
+                # boundary that had no explicit value_info in the protobuf.
+                if problem.diagnostic["code"] != "onnx_import.shape_unavailable":
+                    raise
+                if not all(n.op_type in compact.OPS and not n.domain for n in raw.graph.node):
+                    raise
+        compact.verify_graph(raw,base)
+        return CompactGraph(raw,compact.graph_identity(raw,digest,base))
+    except compact.Refusal as err:
+        raise ImportRefusal(err.reason,str(err.where),str(err)) from err
+    except (onnx.checker.ValidationError,onnx.shape_inference.InferenceError,ValueError,OverflowError) as err:
+        raise ImportRefusal("checker","/graph",str(err)) from err
+
+
 def load_model(data, resource_base=None, *, transformations=None):
-    return project_model(decode_model(data), resource_base, transformations=transformations)
+    return prepare_model(decode_model(data),hashlib.sha256(data).hexdigest(),resource_base,transformations)
 
 
 def project_model(model, resource_base=None, *, transformations=None):
@@ -8859,6 +8902,8 @@ def sequence_widget(prototypes, role, leaf, ident):
     return array, sequence_carrier(leaf)
 
 def convert(model, digest, language="en"):
+    if isinstance(model,CompactGraph):
+        return _installed_module('import_onnx_tensor_graph').draft(model,compact,digest,language)
     if isinstance(model, ConditionalImport):
         return _convert_flat_model(model.flat, digest, language, model)
     if isinstance(model, GradientImport):
@@ -10431,10 +10476,11 @@ def _restore_structures(document, receipt, projection, producers, shapes, types,
 
 def validate(frontend, stage, document_name):
     document = stage / document_name
+    revision = json.loads(document.read_text(encoding="utf-8"))["draft_revision"]
     result = subprocess.run([str(frontend), "validate", "--source", str(document),
                              "--source-uri", "import:/onnx/" + quote(document_name), "--document-id", "onnx:studio:draft",
                              "--fir-document-id", "onnx:studio:fir", "--source-format", "frog.document.draft",
-                             "--source-version", "2", "--fir-version", "0.1",
+                             "--source-version", str(revision), "--fir-version", "0.1",
                              "--max-source-bytes", str(16 * 1024 * 1024), "--diagnostics-output",
                              str(stage / "frontend-diagnostics.json")],
                             check=False, capture_output=True, timeout=90)
@@ -10450,7 +10496,10 @@ def analyze(data, resource_base=None):
     try:
         raw = decode_model(data)
         report["content"] = describe(raw)
-        model = project_model(raw, resource_base, transformations=report["transformations"])
+        model = prepare_model(raw, report["sha256"], resource_base, report["transformations"])
+        if isinstance(model,CompactGraph):
+            report.update(status="compatible",profile="onnx.tensor.v1",resource_sha256=model.identity)
+            return report
         if isinstance(model, (ConditionalImport, GradientImport)):
             convert(model, report["sha256"])
         report.update(status="compatible", content=describe(model))
@@ -10504,7 +10553,7 @@ def main():
         require(not args.expected_sha256 or digest == args.expected_sha256,
                 "source_changed", "/", "The selected source differs from its analyzed bytes. Analyze the file again.")
         transformations = []
-        model = load_model(data, args.onnx_file.parent, transformations=transformations)
+        model = prepare_model(decode_model(data), digest, args.onnx_file.parent, transformations)
         checked = time.perf_counter()
         draft, receipt = convert(model, digest, args.language)
         if transformations:
@@ -10524,12 +10573,20 @@ def main():
             for filename, value in ((document_name, draft), ("onnx-mapping.json", receipt)):
                 (stage / filename).write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             (stage / "original.onnx").write_bytes(data)
+            if isinstance(model,CompactGraph):
+                require(compact.graph_identity(model.model,digest,args.onnx_file.parent,stage)==model.identity,
+                        "source_changed","/graph","An external tensor changed during conversion.")
             validate(args.frontend.resolve(strict=True), stage, document_name)
             validated = time.perf_counter()
             receipt["timings"].update(analysis_ms=(checked-start)*1000, conversion_ms=(converted-checked)*1000,
                                       frontend_ms=(validated-converted)*1000)
             (stage / "onnx-mapping.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            report = analyze(data, args.onnx_file.parent)
+            if isinstance(model,CompactGraph):
+                report = dict(format="frog.import.analysis.v1",kind="onnx",status="compatible",
+                              profile="onnx.tensor.v1",sha256=digest,resource_sha256=model.identity,
+                              content=describe(model.model),diagnostics=[],transformations=[])
+            else:
+                report = analyze(data, args.onnx_file.parent)
             report.update(frontend_admitted=True, root_document=document_name,
                           objects=len(draft["diagram"]["nodes"]), wires=len(draft["diagram"]["edges"]))
             (stage / "import-analysis.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

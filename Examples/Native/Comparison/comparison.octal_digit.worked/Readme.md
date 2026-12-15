@@ -1,14 +1,26 @@
 # Octal Digit?
 
-With x = "0", Run displays result = true.
+[Open the diagram](octal_digit.frog)
 
 With x = "0", Run displays result = true.
 
-With x = "0", Run displays result = true.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (bool) = true
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](octal_digit.frog).
+- `` input-x `` (`` string ``) = `` "0" ``
+
+## What to check
+
+- `` result `` (`` bool ``) = `` true ``  
+  Exact match
+
+## Reference
+
+- Example `` comparison.octal_digit.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` comparison.octal_digit ``

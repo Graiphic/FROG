@@ -1,19 +1,37 @@
-# Semaphore : acquérir et nettoyer malgré une erreur
+# Release a semaphore after an error
 
-Semaphore : acquérir et nettoyer malgré une erreur
+[Open the diagram](main.frog)
 
-L'erreur 77 est une donnée. Acquire retire une place malgré cette erreur ; Release la restitue ; Release Reference ferme ensuite le handle tout en conservant l'erreur prioritaire. Status inspecte sans erreur amont pour observer le vrai compteur.
+Track error 77 through acquisition, release and reference cleanup.
 
-Semaphore : acquérir et nettoyer malgré une erreur
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-capacity (i32) = 1
-available_held (i32) = 0
-available_restored (i32) = 1
-timed_out (bool) = false
-error_status (bool) = true
-error_code (i32) = 77
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` obtain-size `` (`` i32 ``) = `` 1 ``
+- `` take-timeout `` (`` i32 ``) = `` 0 ``
+
+## What to check
+
+- `` capacity `` (`` i32 ``) = `` 1 ``  
+  Exact match
+- `` available_held `` (`` i32 ``) = `` 0 ``  
+  Exact match
+- `` available_restored `` (`` i32 ``) = `` 1 ``  
+  Exact match
+- `` timed_out `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_status `` (`` bool ``) = `` true ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 77 ``  
+  Exact match
+
+## Reference
+
+- Example `` sync.semaphore.upstream_cleanup ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` synchronization.semaphore.obtain ``, `` synchronization.semaphore.acquire ``, `` synchronization.semaphore.release ``, `` synchronization.semaphore.release_reference ``, `` synchronization.semaphore.status ``

@@ -1,15 +1,31 @@
-# Localiser le creux d’une parabole
+# Locate the minimum of a parabola
 
-Pour vérifier le problème à la main, annuler chaque carré de la formule. Lire la position et le coût sur deux indicateurs distincts.
+[Open the diagram](localiser-le-creux-d-une-parabole.frog)
 
-Pour vérifier le problème à la main, annuler chaque carré de la formule. Lire la position et le coût sur deux indicateurs distincts.
+Set the squared term to zero. Compare the minimizing point with its cost.
 
-Pour vérifier le problème à la main, annuler chaque carré de la formule. Lire la position et le coût sur deux indicateurs distincts.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-minima (array<f64>) = [2]
-costs (array<f64>) = [0]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](localiser-le-creux-d-une-parabole.frog).
+- `` input-accuracy `` (`` f64 ``) = `` 1e-06 ``
+- `` input-formula `` (`` string ``) = `` "(x-2)^2" ``
+- `` input-start `` (`` f64 ``) = `` 0 ``
+- `` input-end `` (`` f64 ``) = `` 4 ``
+
+## What to check
+
+- `` minima `` (`` array<f64> ``) = `` [2] ``  
+  Exact match
+- `` costs `` (`` array<f64> ``) = `` [0] ``  
+  Exact match
+
+## Reference
+
+- Example `` math.optimization.minima_1d.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.optimization.minima_1d ``

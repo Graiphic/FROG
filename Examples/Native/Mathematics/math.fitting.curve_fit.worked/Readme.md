@@ -1,14 +1,27 @@
 # Curve Fit
 
-With x = [0, 1, 2, ...] (6 elements), y = [1, 3, 5, ...] (6 elements), Run displays best_fit = [1, 3, 5, ...] (6 elements).
+[Open the diagram](curve_fit.frog)
 
 With x = [0, 1, 2, ...] (6 elements), y = [1, 3, 5, ...] (6 elements), Run displays best_fit = [1, 3, 5, ...] (6 elements).
 
-With x = [0, 1, 2, ...] (6 elements), y = [1, 3, 5, ...] (6 elements), Run displays best_fit = [1, 3, 5, ...] (6 elements).
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-best_fit (array<f64>) = [1,3,5,7,9,11]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](curve_fit.frog).
+- `` input-x `` (`` f64 ``) = `` {"shape":[6],"values":["0","1","2","3","4","5"]} ``
+- `` input-y `` (`` f64 ``) = `` {"shape":[6],"values":["1","3","5","7","9","11"]} ``
+
+## What to check
+
+- `` best_fit `` (`` array<f64> ``) = `` [1,3,5,7,9,11] ``  
+  Absolute tolerance 2e-10, relative tolerance 2e-10
+
+## Reference
+
+- Example `` math.fitting.curve_fit.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.fitting.curve_fit ``

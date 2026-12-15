@@ -1,14 +1,26 @@
-# First Call? : le premier passage, pas chaque itération
+# Detect the first call in a loop
 
-First Call? : le premier passage, pas chaque itération
+[Open the diagram](main.frog)
 
-Le même nœud First Call? est visité trois fois dans For. Il publie True, False, False pour cette activité d'exécution. Il ne s'agit pas d'une comparaison implicite à i=0 ni d'une barrière d'initialisation. La sortie auto-indexée conserve les trois observations.
+Compare the first iteration with the later iterations of the same call site.
 
-First Call? : le premier passage, pas chaque itération
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-samples (array<bool>) = [true,false,false]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` count `` (`` i64 ``) = `` 3 ``
+
+## What to check
+
+- `` samples `` (`` array<bool> ``) = `` [true,false,false] ``  
+  Exact match
+
+## Reference
+
+- Example `` sync.first_call.iterations ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` synchronization.first_call ``, `` structures.for_loop ``

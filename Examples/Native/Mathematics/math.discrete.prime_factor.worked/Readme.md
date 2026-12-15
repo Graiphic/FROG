@@ -1,14 +1,26 @@
 # Prime Factor
 
-Factor the positive integer 84 into 2, 2, 3 and 7.
+[Open the diagram](prime_factor.frog)
 
 Factor the positive integer 84 into 2, 2, 3 and 7.
 
-Factor the positive integer 84 into 2, 2, 3 and 7.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-factors (array<i64>) = [2,2,3,7]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](prime_factor.frog).
+- `` input-n `` (`` i64 ``) = `` 84 ``
+
+## What to check
+
+- `` factors `` (`` array<i64> ``) = `` [2,2,3,7] ``  
+  Exact match
+
+## Reference
+
+- Example `` math.discrete.prime_factor.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.discrete.prime_factor ``

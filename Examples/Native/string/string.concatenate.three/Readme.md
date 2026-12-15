@@ -1,14 +1,28 @@
 # Concatenate three Strings
 
-The canonical persisted endpoint order a, b, input_3 controls concatenation. Geometry does not reorder bytes.
+[Open the diagram](main.frog)
 
 The canonical persisted endpoint order a, b, input_3 controls concatenation. Geometry does not reorder bytes.
 
-The canonical persisted endpoint order a, b, input_3 controls concatenation. Geometry does not reorder bytes.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.string.raw-bytes@1.
-Expected:
-result (string) = "FROG"
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-a `` (`` string ``) = `` "F" ``
+- `` input-b `` (`` string ``) = `` "RO" ``
+- `` input-input_3 `` (`` string ``) = `` "G" ``
+
+## What to check
+
+- `` result `` (`` string ``) = `` "FROG" ``  
+  Exact match
+
+## Reference
+
+- Example `` string.concatenate.three ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.concatenate ``

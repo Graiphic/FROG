@@ -1,17 +1,29 @@
 # Binomial Coefficient — basic exact
 
-Counts unordered selections of k distinct elements among n.
-
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : n (u32) = 5; k (u32) = 2.
-Résultats attendus : coefficient (f64) = 10; error (i32) = 0.
+[Open the diagram](main.frog)
 
 Counts unordered selections of k distinct elements among n.
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-coefficient (f64) = 10
-output-error (i32) = 0
+## Try it
 
+Run the example with the saved inputs.
 
-[Open the actual FROG document](main.frog).
+## Saved controls and constants
+
+- `` input-n `` (`` u32 ``) = `` 5 ``
+- `` input-k `` (`` u32 ``) = `` 2 ``
+
+## What to check
+
+- `` output-coefficient `` (`` f64 ``) = `` 10 ``  
+  Matching ieee bits
+- `` output-error `` (`` i32 ``) = `` 0 ``  
+  Exact match
+
+## Reference
+
+- Example `` math.discrete.binomial.basic_exact ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.discrete.binomial ``

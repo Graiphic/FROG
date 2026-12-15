@@ -1,16 +1,30 @@
-# Read Text : conserver l'erreur amont sans accès disque
+# Skip a read after an upstream error
 
-Read Text : conserver l'erreur amont sans accès disque
+[Open the diagram](main.frog)
 
-L'erreur 77 arrive avant Read Text. L'opération propage cette même erreur sans ouvrir le chemin, ni afficher un sélecteur. Un défaut de chemin ne doit pas remplacer l'erreur du traitement amont.
+Error 77 propagates through Read Text without opening a file.
 
-Read Text : conserver l'erreur amont sans accès disque
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows/highlight-fileio.
-Expected:
-cancelled (bool) = false
-error_status (bool) = true
-error_code (i32) = 77
+Run the example with the simulation runner.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` path `` (`` path ``) = `` "frog-example-relative.txt" ``
+
+## What to check
+
+- `` cancelled `` (`` bool ``) = `` false ``  
+  Exact match
+- `` error_status `` (`` bool ``) = `` true ``  
+  Exact match
+- `` error_code `` (`` i32 ``) = `` 77 ``  
+  Exact match
+
+## Reference
+
+- Example `` file.read.upstream_error ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` simulation ``
+- Palette `` file.text_read ``, `` path.constant ``

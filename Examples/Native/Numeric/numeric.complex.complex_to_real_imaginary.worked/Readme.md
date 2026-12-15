@@ -1,15 +1,28 @@
 # Complex To Re/Im
 
-With z = "3+4i", Run displays re = 3, im = 4.
+[Open the diagram](complex_to_real_imaginary.frog)
 
 With z = "3+4i", Run displays re = 3, im = 4.
 
-With z = "3+4i", Run displays re = 3, im = 4.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-re (f64) = 3
-im (f64) = 4
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](complex_to_real_imaginary.frog).
+- `` input-z `` (`` c64 ``) = `` 3+4i ``
+
+## What to check
+
+- `` re `` (`` f64 ``) = `` 3 ``  
+  Exact match
+- `` im `` (`` f64 ``) = `` 4 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.complex.complex_to_real_imaginary.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.complex.complex_to_real_imaginary ``

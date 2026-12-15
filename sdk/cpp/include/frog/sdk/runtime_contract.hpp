@@ -80,7 +80,7 @@ enum class ValueCategory {
     Cluster,
     ObjectReference,
     // Local frog.studio.ipe@1 carriers, never a claim of published transport.
-    Variant, Map, Timestamp, Set
+    Variant, Map, Timestamp, Set, Matrix
 };
 
 struct ValueType {
@@ -138,6 +138,7 @@ struct ValueType {
     if (name == "path") return scalar(ValueCategory::Path);
     if (name == "variant") return scalar(ValueCategory::Variant);
     if (name == "timestamp") return scalar(ValueCategory::Timestamp);
+    if (name == "matrix<f64>") return ValueType{std::string(name), ValueCategory::Matrix, 0, 2, "f64"};
     if (name.starts_with("map<") && structural_detail::TypeSyntax(name).collection()) return scalar(ValueCategory::Map);
     if (name.starts_with("set<") && structural_detail::TypeSyntax(name).collection()) {
         auto t=scalar(ValueCategory::Set);t.elementType=std::string(name.substr(4,name.size()-5));return t;
@@ -338,6 +339,39 @@ inline std::optional<RuntimeValue> makeRuntimeFixedPoint(
     return RuntimeValue{std::move(value)};
 }
 
+// Complex fixed-point values keep both integer words and their individual
+// overflow flags. Both components use the same physical format.
+class RuntimeComplexFixedPoint final : public CompoundRuntimeValue {
+public:
+    RuntimeComplexFixedPoint(const RuntimeFixedPoint &real, const RuntimeFixedPoint &imaginary) noexcept
+        : real_(real), imaginary_(imaginary) {}
+    const RuntimeFixedPoint &real() const noexcept { return real_; }
+    const RuntimeFixedPoint &imaginary() const noexcept { return imaginary_; }
+    std::string_view canonicalType() const noexcept override { return "cfx"; }
+    bool isReference() const noexcept override { return false; }
+    bool valid() const noexcept override {
+        return real_.valid() && imaginary_.valid() && real_.format() == imaginary_.format();
+    }
+    bool validForOwner(const RuntimeValueOwner &owner) const noexcept override {
+        return runtimeValueOwnerValid(owner) && valid();
+    }
+    std::span<const RuntimeNamedField> fields() const noexcept override { return {}; }
+private:
+    RuntimeFixedPoint real_, imaginary_;
+};
+
+inline const RuntimeComplexFixedPoint *runtimeComplexFixedPoint(const RuntimeValue &value) noexcept {
+    const auto *carrier = std::get_if<std::shared_ptr<const CompoundRuntimeValue>>(&value);
+    return carrier ? dynamic_cast<const RuntimeComplexFixedPoint *>(carrier->get()) : nullptr;
+}
+
+inline std::optional<RuntimeValue> makeRuntimeComplexFixedPoint(
+    const RuntimeFixedPoint &real, const RuntimeFixedPoint &imaginary) {
+    auto value = std::make_shared<const RuntimeComplexFixedPoint>(real, imaginary);
+    if (!value->valid()) return {};
+    return RuntimeValue{std::move(value)};
+}
+
 // A Path can denote Not A Path. The empty absolute Path still uses an empty
 // string. The immutable marker carries no host path, handles or owner data.
 class RuntimeNotAPath final : public CompoundRuntimeValue {
@@ -381,6 +415,10 @@ public:
         }
         return std::holds_alternative<double>(value);
     case ValueCategory::FixedPoint: {
+        if (type.canonicalName == "cfx") {
+            const auto *pair = runtimeComplexFixedPoint(value);
+            return pair && pair->valid();
+        }
         const auto *fixed = runtimeFixedPoint(value);
         return type.canonicalName == "fxp" && fixed && fixed->valid();
     }
@@ -400,6 +438,7 @@ public:
     case ValueCategory::Map:
     case ValueCategory::Set:
     case ValueCategory::Timestamp:
+    case ValueCategory::Matrix:
     case ValueCategory::ObjectReference: {
         const auto *compound = std::get_if<std::shared_ptr<const CompoundRuntimeValue>>(&value);
         return compound && *compound && (*compound)->valid() &&

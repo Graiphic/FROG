@@ -1,16 +1,31 @@
 # Search/Split String — found
 
-An exact byte substring search returns the prefix and matching suffix. A missing match returns offset -1 and an empty matching suffix.
+[Open the diagram](main.frog)
 
 An exact byte substring search returns the prefix and matching suffix. A missing match returns offset -1 and an empty matching suffix.
 
-An exact byte substring search returns the prefix and matching suffix. A missing match returns offset -1 and an empty matching suffix.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: frog.studio.string.raw-bytes@1.
-Expected:
-before (string) = "ab"
-rest (string) = "cdef"
-offset (i32) = 2
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-value `` (`` string ``) = `` "abcdef" ``
+- `` input-search_string `` (`` string ``) = `` "cd" ``
+
+## What to check
+
+- `` before `` (`` string ``) = `` "ab" ``  
+  Exact match
+- `` rest `` (`` string ``) = `` "cdef" ``  
+  Exact match
+- `` offset `` (`` i32 ``) = `` 2 ``  
+  Exact match
+
+## Reference
+
+- Example `` string.search-split.found ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.search_split ``

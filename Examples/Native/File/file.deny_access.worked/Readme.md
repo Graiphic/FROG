@@ -1,14 +1,31 @@
-# Fixer le partage d’un fichier ouvert
+# Set sharing for an open file
 
-Choisir une copie de travail. Ouvrir en lecture seule, suivre la référence jusqu’à la fermeture et examiner le diagnostic.
+[Open the diagram](fixer-le-partage-d-un-fichier-ouvert.frog)
 
-Choisir une copie de travail. Ouvrir en lecture seule, suivre la référence jusqu’à la fermeture et examiner le diagnostic.
+Trace the read-only handle through the sharing operation and close it.
 
-Choisir une copie de travail. Ouvrir en lecture seule, suivre la référence jusqu’à la fermeture et examiner le diagnostic.
+## Try it
 
-Mode: interactive. Profile: studio-draft. Capability: studio.private-simulation.aggregate-text@1.
-Expected:
-error_out (cluster<"status":bool,"code":i32,"source":string>) = {"code":0,"source":"","status":false}
+Use absolute paths and disposable data in a writable practice folder. Check the file and error output with the simulation runner. Studio cannot run Open File in this diagram.
 
+## Saved controls and constants
 
-[Open the actual FROG document](fixer-le-partage-d-un-fichier-ouvert.frog).
+- `` Working copy `` (`` path ``) = `` "" ``
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` input-mode `` (`` u16 ``) = `` 0 ``
+- `` input-access `` (`` u32 ``) = `` 1 ``
+
+## What to check
+
+- `` error out `` [`` error_out ``] (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"code":0,"source":"","status":false} ``  
+  Exact match
+
+Values depending on the selected file or drive can vary. Use the specified fixture for a repeatable comparison.
+
+## Reference
+
+- Example `` file.deny_access.worked ``
+- Profile `` studio-draft ``
+- Mode `` interactive ``
+- Backends `` simulation ``
+- Palette `` file.deny_access ``, `` file.open ``, `` file.close ``

@@ -1,15 +1,29 @@
 # General Histogram
 
-Count the five values 0 through 4 in two explicit bins, observing their boundary-inclusion rules. The counts are 2 and 3.
+[Open the diagram](general_histogram.frog)
 
 Count the five values 0 through 4 in two explicit bins, observing their boundary-inclusion rules. The counts are 2 and 3.
 
-Count the five values 0 through 4 in two explicit bins, observing their boundary-inclusion rules. The counts are 2 and 3.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-counts (array<i32>) = [2,3]
-centers (array<f64>) = [1,3]
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](general_histogram.frog).
+- `` input-x `` (`` f64 ``) = `` {"shape":[5],"values":["0","1","2","3","4"]} ``
+- `` input-bins `` (`` cluster<"lower":f64,"upper":f64,"inclusion":u16> ``) = `` {"shape":[2],"values":["{\"array_cell_value\":1,\"valueType\":\"cluster<\\\"lower\\\":f64,\\\"upper\\\":f64,\\\"inclusion\\\":u16>\",\"value\":{\"fields\":[{\"field_id\":\"lower\",\"value\":{\"array_cell_value\":1,\"valueType\":\"f64\"}},{\"field_id\":\"upper\",\"value\":{\"array_cell_value\":1,\"valueType\":\"f64\",\"value\":{\n  \"id\": \"input-bins-element.field.1\",\n  \"classId\": \"frog.widgets.numeric_control\",\n  \"role\": \"control\",\n  \"valueType\": \"f64\",\n  \"label\": \"upper\",\n  \"bounds\": {\n    \"x\": 8,\n    \"y\": 53,\n    \"width\": 96,\n    \"height\": 32\n  },\n  \"props\": {\n    \"layout.aura_band_px\": 4,\n    \"data_type.representation\": \"f64\",\n    \"data_type.named_numeric_size\": \"Float64\",\n    \"representation.kind\": \"float64\",\n    \"data_entry.use_type_defaults\": true\n  },\n  \"runtime\": {\n    \"sourceExample\": \"Examples/41_numeric_placement_ide_view/main.frog\",\n    \"wfrog\": \"Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog\",\n    \"realization\": \"Libraries/Realizations/Default/numeric.default.wfrog\",\n    \"asset\": \"asset:numeric_rectangular_svg\",\n    \"defaultSvg\": \"Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg\"\n  },\n  \"state\": {\n    \"value\": 2\n  },\n  \"typography\": {\n    \"inheritanceVersion\": 1\n  }\n}\n,\"initial_value\":\"2\",\"numeric_value_present\":true}},{\"field_id\":\"inclusion\",\"value\":{\"array_cell_value\":1,\"valueType\":\"u16\"}}]}}","{\"array_cell_value\":1,\"valueType\":\"cluster<\\\"lower\\\":f64,\\\"upper\\\":f64,\\\"inclusion\\\":u16>\",\"value\":{\"fields\":[{\"field_id\":\"lower\",\"value\":{\"array_cell_value\":1,\"valueType\":\"f64\",\"value\":{\n  \"id\": \"input-bins-element.field.0\",\n  \"classId\": \"frog.widgets.numeric_control\",\n  \"role\": \"control\",\n  \"valueType\": \"f64\",\n  \"label\": \"lower\",\n  \"bounds\": {\n    \"x\": 8,\n    \"y\": 8,\n    \"width\": 96,\n    \"height\": 32\n  },\n  \"props\": {\n    \"layout.aura_band_px\": 4,\n    \"data_type.representation\": \"f64\",\n    \"data_type.named_numeric_size\": \"Float64\",\n    \"representation.kind\": \"float64\",\n    \"data_entry.use_type_defaults\": true\n  },\n  \"runtime\": {\n    \"sourceExample\": \"Examples/41_numeric_placement_ide_view/main.frog\",\n    \"wfrog\": \"Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog\",\n    \"realization\": \"Libraries/Realizations/Default/numeric.default.wfrog\",\n    \"asset\": \"asset:numeric_rectangular_svg\",\n    \"defaultSvg\": \"Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg\"\n  },\n  \"state\": {\n    \"value\": 2\n  },\n  \"typography\": {\n    \"inheritanceVersion\": 1\n  }\n}\n,\"initial_value\":\"2\",\"numeric_value_present\":true}},{\"field_id\":\"upper\",\"value\":{\"array_cell_value\":1,\"valueType\":\"f64\",\"value\":{\n  \"id\": \"input-bins-element.field.1\",\n  \"classId\": \"frog.widgets.numeric_control\",\n  \"role\": \"control\",\n  \"valueType\": \"f64\",\n  \"label\": \"upper\",\n  \"bounds\": {\n    \"x\": 8,\n    \"y\": 53,\n    \"width\": 96,\n    \"height\": 32\n  },\n  \"props\": {\n    \"layout.aura_band_px\": 4,\n    \"data_type.representation\": \"f64\",\n    \"data_type.named_numeric_size\": \"Float64\",\n    \"representation.kind\": \"float64\",\n    \"data_entry.use_type_defaults\": true\n  },\n  \"runtime\": {\n    \"sourceExample\": \"Examples/41_numeric_placement_ide_view/main.frog\",\n    \"wfrog\": \"Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog\",\n    \"realization\": \"Libraries/Realizations/Default/numeric.default.wfrog\",\n    \"asset\": \"asset:numeric_rectangular_svg\",\n    \"defaultSvg\": \"Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg\"\n  },\n  \"state\": {\n    \"value\": 4\n  },\n  \"typography\": {\n    \"inheritanceVersion\": 1\n  }\n}\n,\"initial_value\":\"4\",\"numeric_value_present\":true}},{\"field_id\":\"inclusion\",\"value\":{\"array_cell_value\":1,\"valueType\":\"u16\",\"value\":{\n  \"id\": \"input-bins-element.field.2\",\n  \"classId\": \"frog.widgets.numeric_control\",\n  \"role\": \"control\",\n  \"valueType\": \"u16\",\n  \"label\": \"inclusion\",\n  \"bounds\": {\n    \"x\": 8,\n    \"y\": 98,\n    \"width\": 96,\n    \"height\": 32\n  },\n  \"props\": {\n    \"layout.aura_band_px\": 4,\n    \"data_type.representation\": \"u16\",\n    \"data_type.named_numeric_size\": \"UInt16\",\n    \"representation.kind\": \"uint16\",\n    \"data_entry.use_type_defaults\": true\n  },\n  \"runtime\": {\n    \"sourceExample\": \"Examples/41_numeric_placement_ide_view/main.frog\",\n    \"wfrog\": \"Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog\",\n    \"realization\": \"Libraries/Realizations/Default/numeric.default.wfrog\",\n    \"asset\": \"asset:numeric_rectangular_svg\",\n    \"defaultSvg\": \"Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg\"\n  },\n  \"state\": {\n    \"value\": 2\n  },\n  \"typography\": {\n    \"inheritanceVersion\": 1\n  }\n}\n,\"initial_value\":\"2\",\"numeric_value_present\":true}}]}}"]} ``
+
+## What to check
+
+- `` counts `` (`` array<i32> ``) = `` [2,3] ``  
+  Exact match
+- `` centers `` (`` array<f64> ``) = `` [1,3] ``  
+  Absolute tolerance 2e-11, relative tolerance 2e-11
+
+## Reference
+
+- Example `` math.statistics.general_histogram.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.statistics.general_histogram ``

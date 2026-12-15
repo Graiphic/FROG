@@ -1,14 +1,26 @@
-# Fichier de mesure en face avant
+# Choose a measurement file
 
-Modifier la commande et suivre son terminal sur le diagramme.
+[Open the diagram](fichier-de-mesure-en-face-avant.frog)
 
-Modifier la commande et suivre son terminal sur le diagramme.
+Follow the path from the front panel control to the diagram.
 
-Modifier la commande et suivre son terminal sur le diagramme.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-value (path) = "mesures.tsv"
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](fichier-de-mesure-en-face-avant.frog).
+- `` Data file `` (`` path ``) = `` "mesures.tsv" ``
+
+## What to check
+
+- `` Value `` [`` value ``] (`` path ``) = `` "mesures.tsv" ``  
+  Exact match
+
+## Reference
+
+- Example `` path.terminal.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` path.terminal ``

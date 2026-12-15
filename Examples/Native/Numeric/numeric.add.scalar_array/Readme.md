@@ -1,16 +1,27 @@
 # Add — scalar array
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+[Open the diagram](main.frog)
 
-Une valeur scalaire s'applique à chaque élément du tableau. Les trois valeurs attendues sont 11,12,13 et la forme reste [3]. Ceci ne constitue pas du broadcasting entre axes.
-Entrées : a (i32) = 10; b (array<i32>) = [1, 2, 3].
-Résultats attendus : result (array<i32>) = [11, 12, 13].
+After conversion to the result type, add the inputs in their wired order.
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: explicit private Simulation; not a compiled-native claim.
-Expected:
-output-result (array<i32>) = [11, 12, 13]
+Run the example with the simulation runner.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-a `` (`` i32 ``) = `` 10 ``
+- `` input-b `` (`` frog.array<i32,rank=1> ``) = `` [1,2,3] ``
+
+## What to check
+
+- `` output-result `` (`` array<i32> ``) = `` [11, 12, 13] ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.add.scalar_array ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` simulation ``
+- Palette `` numeric.add ``

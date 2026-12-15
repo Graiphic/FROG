@@ -1,15 +1,30 @@
 # Scan Value
 
-With value = "N:3;tail", format_string = "%.;N:%d;", default_value = 1, Run displays result = 3, output_string = "tail".
+[Open the diagram](scan_value.frog)
 
 With value = "N:3;tail", format_string = "%.;N:%d;", default_value = 1, Run displays result = 3, output_string = "tail".
 
-With value = "N:3;tail", format_string = "%.;N:%d;", default_value = 1, Run displays result = 3, output_string = "tail".
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-result (i32) = 3
-output_string (string) = "tail"
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](scan_value.frog).
+- `` input-value `` (`` string ``) = `` "N:3;tail" ``
+- `` input-format_string `` (`` string ``) = `` "%.;N:%d;" ``
+- `` input-default_value `` (`` i32 ``) = `` 1 ``
+
+## What to check
+
+- `` result `` (`` i32 ``) = `` 3 ``  
+  Exact match
+- `` output_string `` (`` string ``) = `` "tail" ``  
+  Exact match
+
+## Reference
+
+- Example `` string.conversion.scan_value.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` string.conversion.scan_value ``

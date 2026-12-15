@@ -1,3 +1,4 @@
+#include "frog/semantics/declared_resource_type.hpp"
 #include "frog_native_engine/CalculusNodeBinding.hpp"
 #include "frog_native_engine/CanonicalNumericFixedConstants.hpp"
 #include "frog_native_engine/CanonicalNumericAggregate.hpp"
@@ -334,6 +335,19 @@ const DiagramEdge *TypeResolver::upstreamEventProducer(const DiagramNode &consum
         } else if(wire->from.portId=="user_event_out" &&
             node->type=="frog.studio.dialog.events.generate_user_event") {
             inputPort="user_event";
+        } else if(wire->from.portId=="event_registration_out" &&
+            node->type=="frog.studio.structures.event_structure") {
+            // Any case can replace the incoming registration. Do not assign
+            // an origin to the output if it depends on the selected case.
+            const auto links=incomingEdges(node->id);
+            if(std::any_of(links.begin(),links.end(),[](const DiagramEdge *edge) {
+                return edge->to.portId=="event_registration_update";
+            }))return nullptr;
+            inputPort="event_registration";
+        } else if(wire->from.portId=="registration_out" &&
+            node->type=="frog.studio.dialog.events.flush_event_queue") {
+            // Flushing pending notifications keeps the registration itself.
+            inputPort="registration_in";
         } else {
             return wire;
         }
@@ -694,6 +708,26 @@ void TypeResolver::solveFeedbackTypes() {
             if(current.nodeId==owner.id&&current.portId=="result")return true;
             if(!seen.insert(current.nodeId+'\x1f'+current.portId).second)continue;
             const auto found=nodesById_.find(current.nodeId);if(found==nodesById_.end())continue;
+            // The input face of a loop is available before its body. The previous
+            // value depends on the external seed, never on this iteration's write.
+            const auto &producer=*found->second;
+            if(producer.type=="frog.studio.structures.for_loop" ||
+               producer.type=="frog.studio.structures.while_loop" ||
+               producer.type=="frog.studio.structures.timed_loop") {
+                if(current.portId=="iteration")continue;
+                if(current.portId=="count_value" && producer.type=="frog.studio.structures.for_loop") {
+                    for(const auto *edge:incomingEdges(current.nodeId))
+                        if(edge->to.portId=="count")work.push_back(edge->from);
+                    continue;
+                }
+                if(const auto *boundary=findTunnel(producer,current.portId);
+                   boundary && !boundary->outputFromStructure && current.portId==tunnelOutputId(boundary->id)) {
+                    const auto inputPort=tunnelInputId(boundary->id);
+                    for(const auto *edge:incomingEdges(current.nodeId))
+                        if(edge->to.portId==inputPort)work.push_back(edge->from);
+                    continue;
+                }
+            }
             const bool temporal=found->second->type=="frog.studio.structures.feedback_node"&&current.portId=="result";
             for(const auto *edge:incomingEdges(current.nodeId))if(!temporal||edge->to.portId=="initial_value")work.push_back(edge->from);
         }
@@ -2022,6 +2056,16 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
     }
     if(!frog::native_engine::canonicalNumericIeeeConstantMigrationIdentity(node.type).empty() && port=="value")
         return fromParsed(parseType("f64"));
+    // This palette entry lives under Path but its only output is the
+    // opaque Refnum declared in the catalog. Never model it as Not A Path.
+    if (port == "value" && (node.type=="frog.studio.path.not_a_refnum_constant" ||
+                            node.type=="path.not_a_refnum_constant")) {
+        // Only a nominal resource type from a registered declaration can
+        // specialize this null witness. Do not infer identity from its label.
+        if (frog::semantics::declared_resource::find(node.valueType))
+            return fromParsed(parseType(node.valueType));
+        return fromParsed(parseType("refnum"));
+    }
     // Constants carry a concrete instance type; legacy syntax is normalized here.
     if (port == "value" && !tensorMath(node.type) && (node.type.find("constant") != std::string::npos ||
         node.type == "bool" || node.type == "string" || node.type == "numeric")) {
@@ -2822,7 +2866,14 @@ TypeResolution TypeResolver::connectionInRegion(const DiagramEdgeEndpoint &sourc
                  sourceResult.resolution.type.rank != 2U))
                 return {ResolutionStatus::Incompatible, {}, "binding.matrix_rank", "A matrix has exactly two dimensions."};
             if (!sourceResult.resolution.type.known()) return sourceResult.resolution;
-            if (!functionPortAcceptsValueType(*port, sourceResult.resolution.type.canonical()))
+            // The numeric scalar/array prefilter cannot express an array of XY records.
+            // Let the same polymorphic resolver below check both field types and the rank.
+            const auto &sourceType = sourceResult.resolution.type;
+            const bool pointArray = entry && definition->resolverId == kStudioPolymorphicResolver &&
+                (entry->catalogId == "array.interpolate_1d" || entry->catalogId == "array.threshold_1d") &&
+                target.portId == "array" && sourceType.kind == TypeKind::Array && sourceType.rank == 1 &&
+                sourceType.children.size() == 1 && sourceType.children.front().kind == TypeKind::Cluster;
+            if (!pointArray && !functionPortAcceptsValueType(*port, sourceType.canonical()))
                 return {ResolutionStatus::Incompatible, {}, "binding.port_constraint", "The source does not satisfy the function input contract."};
             if (definition->resolverId == "frog.core.add.type-resolution@1") {
                 const auto targetOrdinal=functionBindingInputPortOrdinal(*definition,target.portId);

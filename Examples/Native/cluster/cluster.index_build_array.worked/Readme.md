@@ -1,7 +1,26 @@
-# Édition uniquement — Extraire les mesures par indice
+# Edit only — Extract measurements by index
 
-Suivre les deux entrées puis la sortie tableau jusqu’au compteur d’enregistrements.
+[Open the diagram](extraire-les-mesures-par-indice.frog)
 
-Suivre les deux entrées puis la sortie tableau jusqu’au compteur d’enregistrements. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.
+Compare the selected indices with the values leaving the array.
 
-[Open the actual FROG document](extraire-les-mesures-par-indice.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## Saved controls and constants
+
+- `` input-element1 `` (`` f64 ``) = `` {"shape":[3],"values":["12","14","18"]} ``
+- `` input-element2 `` (`` f64 ``) = `` {"shape":[3],"values":["2","3","5"]} ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` cluster.index_build_array.worked ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` cluster.index_build_array ``, `` array.size ``

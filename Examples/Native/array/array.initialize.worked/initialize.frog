@@ -1,17 +1,25 @@
 {
   "format": "frog.document.draft",
   "draft_revision": 3,
-  "storage": {"version": 1, "array_mode": "automatic"},
+  "storage": {
+    "version": 1,
+    "array_mode": "automatic"
+  },
   "language": "FROG",
   "title": "Initialize Array",
   "metadata": {
     "name": "Initialize Array",
     "name_source": "document",
-    "description": "With element = 7, size = 3, Run displays result = [7, 7, 7].\n\nWith element = 7, size = 3, Run displays result = [7, 7, 7].\n\nMode: execution. Profile: studio-draft. Capability: studio.native.composed@1.\nExpected:\nresult (array<i32>) = [7,7,7]\n",
+    "description": "With element = 7, size = 3, Run displays result = [7, 7, 7].\nRun the example with the saved inputs.",
     "author": "",
     "automatic_versioning": false,
     "program_version": "0.0.0.0",
-    "tags": ["typed", "deterministic", "array", "example"],
+    "tags": [
+      "typed",
+      "deterministic",
+      "array",
+      "example"
+    ],
     "documentation_uri": ""
   },
   "host": {
@@ -67,10 +75,16 @@
         "props": {
           "layout.aura_band_px": 4,
           "dimensions.rank": 1,
-          "dimensions.shape": [0],
+          "dimensions.shape": [
+            0
+          ],
           "dimensions.allow_resize": true,
-          "viewport.first_indices": [0],
-          "viewport.visible_counts": [1],
+          "viewport.first_indices": [
+            0
+          ],
+          "viewport.visible_counts": [
+            1
+          ],
           "viewport.orientation": "vertical",
           "viewport.scrollbar_gap": 6,
           "index_display.visible": true,
@@ -90,9 +104,8 @@
           "element.class_id": "frog.widgets.numeric_indicator",
           "element.value_type": "i32",
           "element.role": "indicator",
-          "element.icon": false
-,
-          "element.template":           {
+          "element.icon": false,
+          "element.template": {
             "id": "result.element",
             "classId": "frog.widgets.numeric_indicator",
             "role": "indicator",
@@ -126,7 +139,6 @@
               "inheritanceVersion": 1
             }
           }
-
         },
         "runtime": {
           "sourceExample": "Examples/26_array_numeric_selection_roundtrip/main.frog",
@@ -144,8 +156,8 @@
   "diagram": {
     "zoom_percent": 100,
     "viewport_origin": {
-      "x": 60,
-      "y": -40
+      "x": -70,
+      "y": 38
     },
     "nodes": [
       {
@@ -211,10 +223,11 @@
         "group": "",
         "layout": {
           "x": 80,
-          "y": 175,
-          "width": 120,
-          "height": 32
-        }
+          "y": 183.5,
+          "width": 24,
+          "height": 25
+        },
+        "constant_text_bounds_automatic": false
       },
       {
         "id": "input-size",
@@ -287,7 +300,7 @@
         "id": "example-explanation",
         "kind": "comment",
         "comment_auto_size": false,
-        "text": "Initialize Array\nWith element = 7, size = 3, Run displays result = [7, 7, 7].\nEntrées -> opération -> indicateurs. Résultat attendu : result (array<i32>) = [7,7,7]\n",
+        "text": "Initialize Array\nCheck result = [7,7,7]",
         "vertical_arrangement": "none",
         "font": {
           "family": "",
@@ -301,9 +314,9 @@
         "group": "",
         "layout": {
           "x": 80,
-          "y": -20,
-          "width": 780,
-          "height": 140
+          "y": 56,
+          "width": 272,
+          "height": 64
         }
       }
     ],

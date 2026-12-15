@@ -1,14 +1,22 @@
-# Recueillir les trois éléments d’un Set
+# Collect three set elements
 
-Lire le nombre d’éléments après le passage dans la structure.
+[Open the diagram](recueillir-les-trois-elements-d-un-set.frog)
 
-Lire le nombre d’éléments après le passage dans la structure.
+Count the collected values without relying on their order.
 
-Lire le nombre d’éléments après le passage dans la structure.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-size (i32) = 3
+Run the example with the saved inputs.
 
+## What to check
 
-[Open the actual FROG document](recueillir-les-trois-elements-d-un-set.frog).
+- `` Items `` [`` size ``] (`` i32 ``) = `` 3 ``  
+  Exact match
+
+## Reference
+
+- Example `` collection.set.to_array.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` collection.set.to_array ``

@@ -1,17 +1,28 @@
 # Sine and Cosine — zero
 
-sin(x), cos(x).
+[Open the diagram](main.frog)
 
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : x (f64) = 0.
-Résultats attendus : sin (f64) = 0; cos (f64) = 1.
+Evaluate sin(x), cos(x) using radians for angles.
 
-sin(x), cos(x).
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-sin (f64) = 0
-output-cos (f64) = 1
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-x `` (`` f64 ``) = `` 0 ``
+
+## What to check
+
+- `` output-sin `` (`` f64 ``) = `` 0 ``  
+  Matching ieee bits
+- `` output-cos `` (`` f64 ``) = `` 1 ``  
+  Matching ieee bits
+
+## Reference
+
+- Example `` math.trigonometric.sincos.zero ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.trigonometric.sincos ``

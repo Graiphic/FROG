@@ -1,14 +1,26 @@
 # Read Description
 
-With error_in = {"status": true, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays description = "sensor unplugged".
+[Open the diagram](read_description.frog)
 
 With error_in = {"status": true, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays description = "sensor unplugged".
 
-With error_in = {"status": true, "code": 41, "source": "<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"}, Run displays description = "sensor unplugged".
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: studio.native.composed@1.
-Expected:
-description (string) = "sensor unplugged"
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](read_description.frog).
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":true,"code":41,"source":"<3>{\"desc\":\"sensor unplugged\",\"loc\":\"read-sensor\"}"} ``
+
+## What to check
+
+- `` description `` (`` string ``) = `` "sensor unplugged" ``  
+  Exact match
+
+## Reference
+
+- Example `` error.read_description.worked ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` error.read_description ``

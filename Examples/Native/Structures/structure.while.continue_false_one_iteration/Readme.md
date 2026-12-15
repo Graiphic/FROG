@@ -1,14 +1,27 @@
-# While : Continue if True s'arrête sur False
+# Continue a While Loop on true
 
-While : Continue if True s'arrête sur False
+[Open the diagram](main.frog)
 
-Le registre reçoit 10 avant l'entrée dans While. Le corps calcule 11 une fois avant d'examiner la condition terminale. Le mode Stop if True ou Continue if True est sauvegardé sur l'instance ; il n'est pas déduit du libellé.
+The loop terminates when the continuation condition becomes false.
 
-While : Continue if True s'arrête sur False
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64/structured-program.
-Expected:
-result (i64) = 11
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` initial `` (`` i64 ``) = `` 10 ``
+- `` condition `` (`` bool ``) = `` false ``
+
+## What to check
+
+- `` result `` (`` i64 ``) = `` 11 ``  
+  Exact match
+
+## Reference
+
+- Example `` structure.while.continue_false_one_iteration ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` structures.while_loop ``, `` numeric.increment ``

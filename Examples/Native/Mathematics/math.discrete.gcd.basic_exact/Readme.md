@@ -1,16 +1,27 @@
 # GCD — basic exact
 
-Computes the nonnegative greatest common divisor of two I32 integers.
-
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : x (i32) = 48; y (i32) = 18.
-Résultats attendus : gcd (i32) = 6.
+[Open the diagram](main.frog)
 
 Computes the nonnegative greatest common divisor of two I32 integers.
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-gcd (i32) = 6
+## Try it
 
+Run the example with the saved inputs.
 
-[Open the actual FROG document](main.frog).
+## Saved controls and constants
+
+- `` input-x `` (`` i32 ``) = `` 48 ``
+- `` input-y `` (`` i32 ``) = `` 18 ``
+
+## What to check
+
+- `` output-gcd `` (`` i32 ``) = `` 6 ``  
+  Exact match
+
+## Reference
+
+- Example `` math.discrete.gcd.basic_exact ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.discrete.gcd ``

@@ -1,16 +1,27 @@
 # Y-th Root of X — ordered y x
 
-Computes the y-th root of x.
-
-Relier les contrôles aux ports nommés, puis lancer Run. Les types et valeurs sont explicites; sélectionner la fiche n'exécute rien.
-Entrées : y (f64) = 3; x (f64) = 8.
-Résultats attendus : result (f64) = 2.
+[Open the diagram](main.frog)
 
 Computes the y-th root of x.
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-result (f64) = 2
+## Try it
 
+Run the example with the saved inputs.
 
-[Open the actual FROG document](main.frog).
+## Saved controls and constants
+
+- `` input-y `` (`` f64 ``) = `` 3 ``
+- `` input-x `` (`` f64 ``) = `` 8 ``
+
+## What to check
+
+- `` output-result `` (`` f64 ``) = `` 2 ``  
+  Absolute tolerance 2e-14, relative tolerance 2e-14
+
+## Reference
+
+- Example `` math.exponential.y_th_root_of_x.ordered_y_x ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` math.exponential.y_th_root_of_x ``

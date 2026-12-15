@@ -1,7 +1,26 @@
-# Édition uniquement — Initialiser une recherche globale avec deux points
+# Edit only — Start a global search from two points
 
-Examiner les bornes et le point de départ. Relier une référence de fonction compatible pour fournir l’objectif.
+[Open the diagram](initialiser-une-recherche-globale-avec-deux-points.frog)
 
-Examiner les bornes et le point de départ. Relier une référence de fonction compatible pour fournir l’objectif. Montage éditable avec des données d’exercice. La sauvegarde et la réouverture sont vérifiées. Le Run de ce scénario reste non qualifié.
+Compare the starting points with the bounds on the objective.
 
-[Open the actual FROG document](initialiser-une-recherche-globale-avec-deux-points.frog).
+## Try it
+
+Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+
+## Saved controls and constants
+
+- `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
+- `` input-initial_parameters `` (`` f64 ``) = `` {"shape":[2,1],"values":["1","3"]} ``
+
+## What to check
+
+Compare the reopened drawing with the original. Check each connection and the saved data types.
+
+## Reference
+
+- Example `` math.optimization.global.worked ``
+- Profile `` studio-draft ``
+- Mode `` persistence ``
+- Backends editor only
+- Palette `` math.optimization.global ``

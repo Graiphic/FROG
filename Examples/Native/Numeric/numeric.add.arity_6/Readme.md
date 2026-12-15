@@ -1,16 +1,31 @@
-# Add — arity 6
+# Add — arity 6 — arity 6
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+[Open the diagram](main.frog)
 
-Addition de 6 opérandes FROG dans l'ordre canonique a,b puis input_3… si présents. La réduction est à gauche. NI Add reste binaire; cette extensibilité est une loi FROG conservée.
-Entrées : a (i32) = 1; b (i32) = 2; input_3 (i32) = 3; input_4 (i32) = 4; input_5 (i32) = 5; input_6 (i32) = 6.
-Résultats attendus : result (i32) = 21.
+Add the 6 inputs in port order. Each partial sum feeds the next addition.
 
-Adds connected operands in canonical port order with a canonical left fold after coercion to the resolved result leaf type.
+## Try it
 
-Mode: execution. Profile: studio-draft. Capability: windows-x64; LLVM 22.1.7; exact declared scalar signature.
-Expected:
-output-result (i32) = 21
+Run the example with the saved inputs.
 
+## Saved controls and constants
 
-[Open the actual FROG document](main.frog).
+- `` input-a `` (`` i32 ``) = `` 1 ``
+- `` input-b `` (`` i32 ``) = `` 2 ``
+- `` input-input_3 `` (`` i32 ``) = `` 3 ``
+- `` input-input_4 `` (`` i32 ``) = `` 4 ``
+- `` input-input_5 `` (`` i32 ``) = `` 5 ``
+- `` input-input_6 `` (`` i32 ``) = `` 6 ``
+
+## What to check
+
+- `` output-result `` (`` i32 ``) = `` 21 ``  
+  Exact match
+
+## Reference
+
+- Example `` numeric.add.arity_6 ``
+- Profile `` studio-draft ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` numeric.add ``
