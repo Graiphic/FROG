@@ -29,6 +29,18 @@ struct ArrayStorageWriteContext {
 [[nodiscard]] std::string_view arrayStorageModeToken(FrogArrayStorageMode mode) noexcept;
 [[nodiscard]] bool compactNumericArrayType(std::string_view type);
 [[nodiscard]] bool isPackedExecutionArrayEnvelope(const source::JsonValue &,std::string_view type);
+// Only the application can supply a resolver, for the current trusted file location.
+// Source validation checks descriptors without opening files. Execution fails closed.
+struct NumericResourceResolver {
+    using Load = bool(*)(const void *,std::string_view,std::size_t,DiagramArrayValues &,std::string &);
+    const void *context;
+    Load load;
+};
+inline thread_local const NumericResourceResolver *numericResourceResolver=nullptr;
+inline constexpr std::string_view numericResourceProfile="numeric-resource-le-v1";
+[[nodiscard]] bool inspectComposedPackedNumericArray(const source::JsonValue &,const binding::TypeRef &,
+    DiagramArrayValues &,std::vector<std::uint32_t> &,
+    std::vector<std::pair<std::size_t,std::uint64_t>> &,std::size_t &remainingWords,std::string &error);
 [[nodiscard]] bool decodeComposedPackedNumericArray(const source::JsonValue &,const binding::TypeRef &,
     DiagramArrayValues &,std::vector<std::uint32_t> &,
     std::vector<std::pair<std::size_t,std::uint64_t>> &,std::size_t &remainingWords,std::string &error);

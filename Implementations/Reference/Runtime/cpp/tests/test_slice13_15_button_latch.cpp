@@ -10,6 +10,7 @@
 #include "json.hpp"
 #include "runtime.hpp"
 #include "ui.hpp"
+#include "button_render_checks.hpp"
 
 namespace {
 
@@ -45,6 +46,7 @@ std::string read_text(const std::filesystem::path& path) {
 }
 
 void assert_contains(const std::string& haystack, const std::string& needle) {
+    if (haystack.find(needle) == std::string::npos) std::cerr << "Missing: " << needle << std::endl;
     assert(haystack.find(needle) != std::string::npos);
 }
 
@@ -96,6 +98,7 @@ void test_latch_runtime_core_consumes_source_and_default_assets(const LatchSpec&
 
     assert(runtime.widgets.at("trigger_button").class_ref == "frog.widgets.button");
     assert(runtime.widgets.at("latched_indicator").class_ref == "frog.widgets.boolean_indicator");
+    button_checks::indicator_source(runtime.widgets.at("latched_indicator"));
     assert(runtime.widgets.at("trigger_button").asset_id == "button_rectangular_svg");
     assert(runtime.widgets.at("latched_indicator").asset_id == "boolean_circular_svg");
     assert(runtime.widgets.at("trigger_button").properties.at("binding.public_input_id").as_string() == "trigger_value");
@@ -257,6 +260,7 @@ void test_headless_latch_roundtrip(const LatchSpec& spec) {
 void test_latch_browser_ui_surface(const LatchSpec& spec) {
     frog::runtime::ButtonBrowserUiRuntime runtime(contract_path(spec), wfrog_path(spec));
     std::string html = runtime.render_html();
+    button_checks::check(html, "latched_indicator", false, false);
 
     assert_contains(html, spec.title);
     assert_contains(html, "Example " + std::to_string(spec.number) + " - .frog " + spec.action + " Button value");
@@ -305,8 +309,6 @@ void test_latch_browser_ui_surface(const LatchSpec& spec) {
     assert_contains(html, diagram_title_for_action(spec.action));
     assert_contains(html, "fetch(\"/event\"");
     assert_contains(html, ".button-state-overlay{position:absolute;transform:translate(-50%,-50%);font-size:var(--frog-button-state-text-font-size);font-weight:var(--frog-button-state-text-font-weight);line-height:1;color:var(--frog-button-state-text-fill);pointer-events:none;z-index:6;");
-    assert_contains(html, ">OFF</span>");
-    assert_contains(html, ">FALSE</span>");
     assert_not_contains(html, "fallback");
     assert_not_contains(html, "type='checkbox'");
     assert_not_contains(html, "type='submit'");
@@ -316,6 +318,7 @@ void test_latch_browser_ui_surface(const LatchSpec& spec) {
         runtime.core.release_control();
     }
     html = runtime.render_html();
+    button_checks::check(html, "latched_indicator", true, true);
     if (spec.action == "latch_when_released") {
         assert_contains(html, "data-frog-physical-pressed='false'");
         assert_contains(html, "aria-pressed='false'");
@@ -326,17 +329,17 @@ void test_latch_browser_ui_surface(const LatchSpec& spec) {
     assert_contains(html, "--frog-button-face-fill:#cbd5e1;");
     assert_contains(html, "--frog-button-face-hover-fill:#dbeafe;");
     assert_contains(html, "--frog-button-face-pressed-fill:#cbd5e1;");
-    assert_contains(html, ">ON</span>");
-    assert_contains(html, ">TRUE</span>");
 
     if (spec.action == "latch_when_pressed" || spec.action == "latch_until_released") {
         runtime.core.release_control();
     }
     runtime.core.read_program_value();
     html = runtime.render_html();
+    button_checks::check(html, "latched_indicator", false, true);
+    const auto consumed = runtime.core.read_program_value();
+    assert(!summary_bool(consumed, "program_read_value") && !public_output_value(consumed, "latched"));
+    button_checks::check(runtime.render_html(), "latched_indicator", false, false);
     assert_contains(html, "aria-pressed='false'");
-    assert_contains(html, ">OFF</span>");
-    assert_contains(html, ">TRUE</span>");
 }
 
 void test_latch_browser_event_semantics(const LatchSpec& spec) {

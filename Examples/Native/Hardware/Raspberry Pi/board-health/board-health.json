@@ -1,0 +1,10 @@
+{
+  "format": "graiphic.pi.virtual-board/1",
+  "supply_v": 5.0652,
+  "soc_c": 46.1,
+  "pmic_c": 38.4,
+  "fan_rpm": 0,
+  "soc_available": true,
+  "pmic_available": true,
+  "fan_available": true
+}

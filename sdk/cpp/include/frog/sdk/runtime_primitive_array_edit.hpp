@@ -61,7 +61,8 @@ public:
         const auto width=compound_detail::packedNumericWidth(storageKind(type.elementType));
         if(type.category!=ValueCategory::Array||!width)return {};
         const auto overhead=64+3*type.canonicalName.size();
-        const auto genericCells=type.elementType=="bool" ?
+        const auto genericCells=RuntimeArrayReservation::provider.load(std::memory_order_acquire) ? 0 :
+            type.elementType=="bool" ?
             RuntimeIpeValue::booleanGenericCapacity(count) : count;
         if(genericCells>(SIZE_MAX-overhead)/sizeof(RuntimeValue))return {};
         const auto genericBytes=genericCells*sizeof(RuntimeValue);

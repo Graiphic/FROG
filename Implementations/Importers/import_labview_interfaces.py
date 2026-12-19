@@ -33,17 +33,18 @@ F64_WAVEFORM_TYPE = 'cluster<"t0":timestamp,"dt":f64,"Y":array<f64>>'
 
 
 def fixed_point_format(td):
-    """Return the signed scalar format of the verified version-1 NI descriptor."""
+    """Return the width, integer bits, overflow tracking and signedness of the verified version-1 NI descriptor."""
     if not isinstance(td, LVdatatype.TDObjectFixedPoint) or td.fullType() != LVdatatype.TD_FULL_TYPE.FixedPoint:
         return None
-    if (td.dataVersion, td.rangeFormat, td.dataEncoding, td.dataEndianness, td.dataUnit, td.leftovFlags) != (1, 1, 1, 0, 3, 2):
+    if (td.dataEncoding not in (0, 1) or
+            (td.dataVersion, td.rangeFormat, td.dataEndianness, td.dataUnit, td.leftovFlags) != (1, 1, 0, 3, 2)):
         return None
     # The current Studio scalar control stores an exact binary64 display value.
     # Do not project a wider saved word through that cache.
     word_bits, integer_bits = td.field1E, td.field20
     if not (1 <= word_bits <= 53 and 0 <= integer_bits <= 256 and td.allocOv in (0, 1)):
         return None
-    return word_bits, integer_bits, bool(td.allocOv)
+    return word_bits, integer_bits, bool(td.allocOv), bool(td.dataEncoding)
 
 
 def physical_unit(dimensions):
@@ -55,6 +56,166 @@ def physical_unit(dimensions):
         return None
     return " ".join(symbols[base] if exponent == 1 else f"{symbols[base]}^{exponent}"
                     for base, exponent in sorted(dimensions))
+
+
+def specialized_pde_reference(source, expected, encoding, location):
+    """Distinguish t,x from x,y by the *connected* library function and its strict port type."""
+    require(source.family=="Refnum" and source.detail[0]=="pde_callable" and len(source.children)==1,
+            "library_connector","A strict NI PDE callable is required.", location)
+    ports = source.children[0].children
+    for axes in (("t","x"), ("x","y"), ("t","x","y")):
+        if len(ports)!=len(axes)+3:
+            continue
+        fields = [(len(ports)-1-i, "in_"+axis) for i, axis in enumerate(axes)]
+        fields.extend(((2, "in_data"), (1, "out_value"), (0, "out_diagnostic")))
+        payload = tuple(replace(ports[i],label=k.encode("ascii")) for i,k in fields)
+        record = ConnectorType("Cluster", None, (), (), payload, True)
+        ref = replace(source, detail=("strict_differential",*source.detail[1:]),children=(record,),complete=True)
+        if ref.native_type(encoding)==expected:
+            return ref
+    require(False, "library_connector","The PDE callback has the wrong axis count or signature.",location)
+
+
+def _differential_record(function, ports, encoding):
+    if (function.fullType().name != "Function" or len(ports) not in (5, 6) or
+            function.pattern != (72 if len(ports) == 6 else 56) or
+            (function.fflags, function.field6, function.field7, function.hasThrall) != (512, 0, 0, 0) or
+            tuple(c.flags for c in function.clients) != (2304,)*2 + (2048,)*(len(ports)-2)):
+        return None
+    dae = len(ports) == 6
+    ordered = [(3, "in_t", "f64"), (len(ports)-1, "in_X", "array<f64>")]
+    if dae: ordered.append((4, "in_dX", "array<f64>"))
+    ordered.extend([(2, "in_data", "variant"), (1, "out_residual" if dae else "out_dX", "array<f64>"),
+                    (0, "out_diagnostic", 'cluster<"status":bool,"code":i32,"source":string>')])
+    if any(ports[i].native_type(encoding) != t for i, _, t in ordered):
+        return None
+    return ConnectorType("Cluster", None, (), (), tuple(
+        replace(ports[i], label=role.encode("ascii")) for i, role, _ in ordered), True)
+
+
+def _constrained_record(function, ports, encoding):
+    """The NI constrained and DE global callbacks share a selector, not the result rank."""
+    if (function.fullType().name != "Function" or len(ports)!=12 or function.pattern!=120 or
+            (function.fflags, function.field6, function.field7, function.hasThrall)!=(512, 0, 0, 0) or
+            tuple(c.flags for c in function.clients)!=(2304,)*4+(0,)*5+(2048,)*3 or
+            any(p.family!="Void" for p in ports[4:9])):
+        return None
+    value=ports[3].native_type(encoding)
+    if value not in ("f64","array<f64>"):return None
+    roles=((11,"in_parameters","array<f64>"),(10,"in_data","variant"),
+           (9,"in_selector",'cluster<"objective function":bool,"equality constraint":bool,"inequality constraint":bool>'),
+           (3,"out_value",value),(2,"out_equalities","array<f64>"),(1,"out_inequalities","array<f64>"),
+           (0,"out_diagnostic",'cluster<"status":bool,"code":i32,"source":string>'))
+    if any(ports[i].native_type(encoding)!=t for i,_,t in roles):return None
+    select=ports[9]
+    while select.family=="TypeDef" and len(select.children)==1:select=select.children[0]
+    select=replace(select,children=tuple(replace(p,label=p.label.replace(b" ",b"_")) for p in select.children))
+    fields=[]
+    for i,role,_ in roles:
+        item=select if i==9 else ports[i]
+        while item.family=="TypeDef" and len(item.children)==1:item=item.children[0]
+        fields.append(replace(item,label=role.encode("ascii")))
+    return ConnectorType("Cluster",None,(),(),tuple(fields),True)
+
+
+def _optimization_record(function, ports, encoding):
+    """Match the six-terminal NI objective, including the independent gradient request."""
+    if (function.fullType().name != "Function" or len(ports) != 6 or function.pattern != 80 or
+            (function.fflags, function.field6, function.field7, function.hasThrall) != (512, 0, 0, 0) or
+            tuple(c.flags for c in function.clients) != (2304, 2304, 2304, 2048, 2048, 2048)):
+        return None
+    roles = ((5, "in_parameters", "array<f64>"), (4, "in_data", "variant"),
+             (3, "in_selector", 'cluster<"objective function":bool,"gradient":bool>'),
+             (2, "out_value", "f64"), (1, "out_gradient", "array<f64>"),
+             (0, "out_diagnostic", 'cluster<"status":bool,"code":i32,"source":string>'))
+    if any(ports[i].native_type(encoding) != expected for i, _, expected in roles):
+        return None
+    fields = ports[3].children
+    selector = replace(ports[3], children=(replace(fields[0], label=b"objective_function"), fields[1]))
+    payload = tuple(replace(selector if i == 3 else ports[i], label=role.encode("ascii")) for i, role, _ in roles)
+    return ConnectorType("Cluster", None, (), (), payload, True)
+
+
+def _fit_record(function, ports, encoding):
+    """Match the original seven-terminal NI vector model (pattern 88)."""
+    if (function.fullType().name != "Function" or len(ports) != 7 or function.pattern != 88 or
+            (function.fflags, function.field6, function.field7, function.hasThrall) != (512, 0, 0, 0) or
+            tuple(c.flags for c in function.clients) != (2304, 2304, 2304, 2048, 2048, 2048, 2048)):
+        return None
+    if (ports[3].family != "TypeDef" or ports[3].definition != (b"LM_output select.ctl",) or
+            len(ports[3].children) != 1):
+        return None
+    roles = ((6, "in_parameters", "array<f64>"), (5, "in_x", "array<f64>"), (4, "in_data", "variant"),
+             (3, "in_selector", 'cluster<"model function":bool,"gradient":bool>'),
+             (2, "out_value", "array<f64>"), (1, "out_gradient", "array<f64,rank=2>"),
+             (0, "out_diagnostic", 'cluster<"status":bool,"code":i32,"source":string>'))
+    if any(ports[i].native_type(encoding) != expected for i, _, expected in roles):
+        return None
+    # Keep two independent flags. Only the internal identifier changes.
+    fields = ports[3].children[0].children
+    selector = replace(ports[3].children[0], children=(replace(fields[0], label=b"model_function"), fields[1]))
+    payload = tuple(replace(selector if i == 3 else ports[i], label=role.encode("ascii")) for i, role, _ in roles)
+    return ConnectorType("Cluster", None, (), (), payload, True)
+
+
+def _solver_record(function, ports, encoding):
+    """Match the scalar and vector zero solvers by the saved VI pane, not its labels."""
+    if (function.fullType().name != "Function" or len(ports) != 6 or function.pattern != 80 or
+            (function.field6, function.field7, function.hasThrall) != (0, 0, 0)):
+        return None
+    dtype = {1024: "f64", 768: "array<f64>"}.get(function.fflags)
+    flags = tuple(client.flags for client in function.clients)
+    if not dtype or flags != (0, 0, 2304, 0, 2048, 2560):
+        return None
+    if any(ports[i].family != "Void" or ports[i].children for i in (0, 1, 3)):
+        return None
+    roles = ((5, "in_x", dtype), (4, "in_data", "variant"), (2, "out_value", dtype))
+    if any(ports[i].native_type(encoding) != expected for i, _, expected in roles):
+        return None
+    payload = tuple(replace(ports[i], label=role.encode("ascii")) for i, role, _ in roles)
+    return ConnectorType("Cluster", None, (), (), payload, True)
+
+
+def _quadrature_record(function, ports, encoding):
+    """Recognize the complete NI AAL strict callback. Index by pane slot, never label."""
+    if (function.fullType().name != 'Function' or len(ports) != 12 or function.pattern != 120 or
+            (function.fflags, function.field6, function.field7, function.hasThrall) != (512, 0, 0, 0)):
+        return None
+    flags = tuple(client.flags for client in function.clients)
+    dimension = {
+        (2304, 0, 0, 2304, 0, 0, 0, 0, 0, 0, 2048, 2048): 1,
+        (2304, 0, 0, 2304, 0, 0, 0, 0, 0, 2048, 2048, 2048): 2,
+        (2304, 0, 0, 3339, 0, 0, 0, 0, 2048, 2048, 2048, 2560): 3,
+    }.get(flags)
+    if not dimension:
+        return None
+    if any((p.family != "Void" or p.children) for p, flag in zip(ports, flags) if not flag):
+        return None
+    axes = [(11-j, name, "array<f64>") for j, name in enumerate(("in_x", "in_y", "in_z")[:dimension])]
+    roles = axes + [(11-dimension, "in_data", "variant"), (3, "out_value", "array<f64>"),
+                    (0, "out_diagnostic", 'cluster<"status":bool,"code":i32,"source":string>')]
+    if any(ports[slot].native_type(encoding) != expected for slot, _, expected in roles):
+        return None
+    payload = tuple(replace(ports[slot], label=role.encode("ascii")) for slot, role, _ in roles)
+    return ConnectorType("Cluster", None, (), (), payload, True)
+
+
+CREATE_USER_EVENT = (2073, 495)
+
+
+def event_template_issue(data, created):
+    """Check the input and the event payload, never the outer Refnum caption."""
+    if (not data or not data.complete or not created or not created.complete
+            or created.reference_class() != "frog.events.user" or len(created.children) != 1):
+        return "Cannot verify the input type and the created event's payload."
+    payload = created.children[0]
+    if not (data.field_label() or payload.field_label()):
+        return "Name the user event data type at the data type input."
+    if data.field_label() and payload.field_label() and data.field_label() != payload.field_label():
+        return "The input type and the created user event carry conflicting names."
+    if not data.event_payload_has_named_fields() or not payload.event_payload_has_named_fields():
+        return "Give each user event cluster field a distinct, nonempty name."
+    return None
 
 
 @dataclass(frozen=True)
@@ -124,6 +285,49 @@ class ConnectorType:
             return [f"element{index}" for index in range(1, len(self.children) + 1)]
         return self.named_cluster_ids(encoding)
 
+    def unconfigured_registration(self):
+        # A saved, unassigned NI row has a Void TD and two unset event
+        # selectors. Do not equate any typed entry to an unassigned row.
+        return (self.family == "Refnum" and not self.service_class and not self.class_id
+                and self.detail == (23, (), (("field0", 0), ("event_clients", ((1, 65535, 65535),))))
+                and len(self.children) == 1 and self.children[0].complete
+                and self.children[0].representation() == ("Void", None, (), (), ()))
+
+    def event_payload_has_named_fields(self):
+        # The source type tree carries NI field labels. Derived FROG element
+        # ids may be synthesized during import and cannot be used here.
+        if self.family == "Cluster":
+            labels = [child.field_label() for child in self.children]
+            if not all(labels) or len(set(labels)) != len(labels):
+                return False
+        if self.family in ("Cluster", "Array", "TypeDef"):
+            return all(child.event_payload_has_named_fields() for child in self.children)
+        return True
+
+    def _registration_value_source(self):
+        # A stored registration reference describes the row type, not a new
+        # subscription. NI can omit the name of a Boolean payload on the panel.
+        # Preserve its type. Creation still requires the source's actual name.
+        if (self.family != "Refnum" or self.service_class or self.class_id
+                or self.detail != (23, (), (("field0", 0), ("event_clients", ((1, 0, 1000),))))
+                or len(self.children) != 1):
+            return None
+        source = self.children[0]
+        if (source.family != "Refnum" or source.detail != (25, (), ()) or source.service_class
+                or source.class_id or not source.complete or len(source.children) != 1):
+            return None
+        data = source.children[0]
+        if (not data.complete or (event_template_issue(data, source) and
+                data.representation(include_label=True) != ("Boolean", None, (), (), ()))):
+            return None
+        return source
+
+    def direct_user_event_source(self):
+        source = self._registration_value_source()
+        if not source or event_template_issue(source.children[0], source):
+            return None
+        return source
+
     def single_user_event_field(self):
         # LV20 EventReg stores the event signature on each client of the refnum.
         # This form registers a cluster containing exactly one live User Event.
@@ -145,6 +349,8 @@ class ConnectorType:
             return self.service_class
         if self.family != "Refnum":
             return None
+        if self.unconfigured_registration() or self._registration_value_source():
+            return "frog.events.registration"
         if not self.children:
             if self.detail == (2, (), ()):
                 return "file"
@@ -153,14 +359,24 @@ class ConnectorType:
             if self.detail == (23, (), (("field0", 0), ("event_clients", ()))):
                 return "frog.events.registration"
             for class_code, name in ((1, "frog.application"), (2, "frog.program"), (3, "frog.object"),
-                                     (8, "frog.control.boolean"), (36, "frog.gobject")):
+                                     (8, "frog.control.boolean"), (36, "frog.gobject"), (105, "graphics.scene3d")):
                 if self.detail == (8, (), (("ctlflags", class_code), ("hasitem", 0), ("itmident", b"UNKN"))):
                     return name
             return None
         if len(self.children) != 1:
             return None
+        if self.detail[0] in ("strict_quadrature", "strict_solver", "strict_fit", "strict_ucno", "strict_cno", "strict_differential") and self.children[0].family == "Cluster":
+            return "connectivity.document.strict"
         if self.detail[1:] == ((), ()):
             return RESOURCE_CLASSES.get(self.detail[0])
+        # A strict VI Server control stores both its class and its client TD.
+        # Admit only matching pairs. Erasing the client loses the typed Value
+        # row and can invalidate every enclosing state cluster.
+        if len(self.detail) == 3 and self.detail[0:2] == (8, ()):
+            for code, family, name in ((8, "Boolean", "boolean"), (18, "NumInt32", "numeric")):
+                if (self.detail[2] == (("ctlflags", code), ("hasitem", 0), ("itmident", b"UNKN"))
+                        and self.children[0].family == family):
+                    return "frog.control." + name
         # Strict Array control view, with its saved element schema. Other VI
         # Server reference classes can carry a client descriptor as well.
         if self.detail == (8, (), (("ctlflags", 14), ("hasitem", 0), ("itmident", b"UNKN"))) and self.children[0].family == "Array":
@@ -174,9 +390,13 @@ class ConnectorType:
         # refnum stores no client TD. Keep the saved representation for matching.
         if not self.children and self.reference_class() == "frog.control.boolean":
             return (ConnectorType("Boolean", None, (), (), (), True),)
-        if not self.children and self.reference_class() == "frog.events.registration":
+        if (not self.children or self.unconfigured_registration()) and self.reference_class() == "frog.events.registration":
             # The saved generic Event Registration Refnum declares no subscription rows.
             return (ConnectorType("Cluster", None, (), (), (), True),)
+        source = self._registration_value_source()
+        if source:
+            field = replace(source, label=b"source_1:user_event")
+            return (ConnectorType("Cluster", None, (), (), (field,), True),)
         # The GS Cartesian Set element is an ordered pair named first/second.
         # Its NI descriptor stores both members in order without labels.
         if self.family == "Set" and len(self.children) == 1:
@@ -200,6 +420,8 @@ class ConnectorType:
             return "f80"
         if self.family == "FixedPoint":
             return "fxp"
+        if self.family == "NumComplexExt":
+            return "c80"
         if self.family in ("NumComplex64", "NumComplex128"):
             return "c32" if self.family == "NumComplex64" else "c64"
         if self.family in ("LVVariant", "Path"):
@@ -215,7 +437,7 @@ class ConnectorType:
                                                 waveform_attributes=waveform_attributes)
         if self.family == "Cluster" and not self.children:
             return "cluster<>"
-        if not self.children and self.reference_class():
+        if (not self.children or self.unconfigured_registration()) and self.reference_class():
             children = self.value_children()
             parameter = "," + children[0].native_type(encoding) if children else ""
             return f'ref<"{self.reference_class()}"{parameter}>'
@@ -241,7 +463,7 @@ class ConnectorType:
             if enums is not None:
                 enums[dtype] = (domain, scalar, labels)
             return dtype
-        children = self.value_children() if self.family == "Set" else self.children
+        children = self.value_children() if (self.family == "Set" or self._registration_value_source()) else self.children
         elements = [child.native_type(encoding, enums, waveform_attributes=waveform_attributes)
                     for child in children]
         if not elements or None in elements:
@@ -254,9 +476,10 @@ class ConnectorType:
                 return "cluster<" + ",".join(fields) + ">"
         if self.family in ("Set", "Map"):
             return self.family.lower() + "<" + ",".join(elements) + ">"
-        if self.family == "Array" and len(self.detail) in (1, 2) and all(
+        if self.family == "Array" and (len(self.detail) in (1, 2) or
+                (len(self.detail) == 3 and elements[0] in ("f64", "c64", "i32"))) and all(
                 dim == (255, 0xFFFFFF) for dim in self.detail):
-            rank = "" if len(self.detail) == 1 else ",rank=2"
+            rank = "" if len(self.detail) == 1 else f",rank={len(self.detail)}"
             return f"array<{elements[0]}{rank}>"
         if self.reference_class():
             return f'ref<"{self.reference_class()}",{elements[0]}>'
@@ -658,6 +881,26 @@ class InterfaceTypes(Types):
             if detail[0] == 23:
                 clients = tuple((c.cfield0, c.cfield2, c.cfield4) for c in td.clients)
                 detail = (*detail[:2], (*detail[2], ("event_clients", clients)))
+            if (detail == (8, (), (("ctlflags", 2), ("hasitem", 0), ("itmident", b"UNKN"))) and
+                    len(children) == 1 and children[0].family == "Function"):
+                func = self._child(td.clients[0])
+                ports = children[0].children
+                if (len(ports) in (5,6) and func.pattern == (56 if len(ports)==5 else 72)
+                        and (func.fflags,func.field6,func.field7,func.hasThrall)==(512,0,0,0)
+                        and tuple(c.flags for c in func.clients)==(2304,2304)+(2048,)*(len(ports)-2)
+                        and tuple(p.native_type(self.encoding) for p in ports)==
+                            ('cluster<"status":bool,"code":i32,"source":string>', "f64", "variant")+("f64",)*(len(ports)-3)):
+                    # Do not admit a reference outside a verified call. Its axis identities remain unresolved.
+                    return ConnectorType(family,label,definition,("pde_callable",detail,func.pattern),children,False)
+                for tag, match in (("strict_quadrature", _quadrature_record), ("strict_solver", _solver_record),
+                                   ("strict_fit", _fit_record),
+                                   ("strict_ucno", _optimization_record),
+                                   ("strict_cno", _constrained_record),
+                                   ("strict_differential", _differential_record)):
+                    record = match(func, children[0].children, self.encoding)
+                    if record:
+                        flags = tuple(client.flags for client in func.clients)
+                        return ConnectorType(family, label, definition, (tag, detail, func.pattern, flags), (record,), True)
             supported = ConnectorType(family, label, definition, detail, children, False).reference_class() is not None
             if (detail[0] == 30 and not children and len(detail[1]) == 1 and
                     detail[2] == (("field0", 0), ("field2", 0), ("multiItem", 1))):

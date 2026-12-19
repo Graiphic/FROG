@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "frog_native_engine/ClassDefinition.hpp"
+#include "ClassSignature.hpp"
 #include "frog_native_engine/ProjectLibrary.hpp"
 
 #include "CanonicalJsonSupport.hpp"
@@ -1024,11 +1025,10 @@ std::map<std::string, ClassCallTarget, std::less<>> ClassHierarchy::dispatchTarg
     return targets;
 }
 
-CapturedClassHierarchy captureClassHierarchy(std::span<const ClassDependencyRoot> roots,
-    const DraftDependencyResolver &resolver) {
+CapturedClassHierarchy class_detail::declarations(std::span<const ClassDependencyRoot> roots,
+    const DraftDependencyResolver &resolver, ClassDefinitions &definitions) {
     constexpr std::size_t maxClosureBytes = 64U * 1024 * 1024;
     CapturedClassHierarchy result;
-    ClassDefinitions definitions;
     std::map<std::string, std::size_t, std::less<>> locations;
     std::map<std::string, std::string, std::less<>> classUris;
     std::size_t bytes = 0;
@@ -1093,7 +1093,18 @@ CapturedClassHierarchy captureClassHierarchy(std::span<const ClassDependencyRoot
         const auto key = parsed->id;
         definitions.emplace(key, std::move(*parsed));
     }
+    return result;
+}
+
+// Metadata-only consumers (e.g. the project tree) do not open member graphs.
+CapturedClassHierarchy captureClassHierarchy(std::span<const ClassDependencyRoot> roots,
+    const DraftDependencyResolver &resolver) {
+    ClassDefinitions definitions;
+    auto result = class_detail::declarations(roots, resolver, definitions);
     if (!result.issues.empty()) return result;
+    std::map<std::string, std::string, std::less<>> classUris;
+    for (const auto &definition : result.definitions)
+        classUris.emplace(definition.identity, definition.canonicalUri);
     result.hierarchy = ClassHierarchy::validate(std::move(definitions), result.issues);
     for (auto &entry : result.issues)
         if (const auto it = classUris.find(entry.classId); it != classUris.end()) entry.sourceUri = it->second;

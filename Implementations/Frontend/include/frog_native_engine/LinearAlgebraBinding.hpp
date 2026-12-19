@@ -5,6 +5,16 @@
 #include <string_view>
 
 namespace frog::native_engine {
+inline bool isLabViewSpectral(std::string_view id) noexcept {
+    if(id.starts_with("frog.studio."))id.remove_prefix(12);
+    return id=="math.linear_algebra.eigenvalues_vectors" ||
+           id=="math.linear_algebra.svd" || id=="math.linear_algebra.generalized_svd" ||
+           id=="math.linear_algebra.schur" ||
+           id=="math.linear_algebra.matrix_exp" || id=="math.linear_algebra.matrix_log" ||
+           id=="math.linear_algebra.generalized_eigenvalues_vectors" ||
+           id=="math.linear_algebra.qz" || id=="math.linear_algebra.qr";
+}
+
 
 // Public semantic description only. Algorithms and their target providers do
 // not belong to this Frontend. Matrix keeps the existing numeric Array rank 2.

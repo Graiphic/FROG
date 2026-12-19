@@ -3,6 +3,7 @@ FROG_FUNCTION_ENTRY(FunctionFamily::File, "file.csv", "CSV", "functions/file/01_
 FROG_FUNCTION_ENTRY(FunctionFamily::File, "file.text", "Text", "functions/file/03_Write Text file.svg", "", "", FunctionCatalogEntryKind::Folder)
 FROG_FUNCTION_ENTRY(FunctionFamily::File, "file.xml", "XML", "functions/file/27_Flatten to XML.svg", "", "", FunctionCatalogEntryKind::Folder)
 FROG_FUNCTION_ENTRY(FunctionFamily::File, "file.operation", "Operation", "palette/file-family.svg", "", "", FunctionCatalogEntryKind::Folder)
+FROG_FUNCTION_ENTRY(FunctionFamily::File, "file.read_image", "Read Image File", "functions/file/read-image-file.svg", "", "")
 FROG_FUNCTION_ENTRY(FunctionFamily::File, "file.spreadsheet_write", "Write Delimited Spreadsheet", "functions/file/01_Write delimited spreadsheet_vi.svg", "", "file.csv")
 FROG_FUNCTION_ENTRY(FunctionFamily::File, "file.spreadsheet_read", "Read Delimited Spreadsheet", "functions/file/02_Read delimited spreadsheet_vi.svg", "", "file.csv")
 FROG_FUNCTION_ENTRY(FunctionFamily::File, "file.labview_spreadsheet_write", "Write Delimited Spreadsheet (DBL)", "functions/file/01_Write delimited spreadsheet_vi.svg", "", "file.csv", FunctionCatalogEntryKind::Operation, FunctionCatalogEntryRole::Node, false)

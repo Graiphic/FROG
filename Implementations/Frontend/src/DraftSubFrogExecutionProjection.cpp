@@ -1,4 +1,5 @@
 #include "FrogDraftJson.hpp"
+#include "frog_native_engine/DraftFrontendPreparation.hpp"
 #include "frog_native_engine/CanonicalExecutionIr.hpp"
 #include "frog_native_engine/DraftSourcePreparation.hpp"
 #include "frog_native_engine/DraftClassProjection.hpp"
@@ -18,6 +19,7 @@
 #include "frog_native_engine/Sha256.hpp"
 #include "frog_native_engine/WidgetBindingType.hpp"
 #include <iterator>
+#include <filesystem>
 #include <deque>
 #include <mutex>
 #include <cmath>
@@ -589,9 +591,22 @@ struct Projection {
                    "Static call expansion exceeds the node, connection, widget or invocation budget.",callsite);
     }
     void rejectLocalOwner(const FrogDraftData &doc,const Frozen &source,const std::string &callsite) {
+        const auto &uri=source.source.source.canonicalUri;
+        const bool savedSource=uri.starts_with("file:/") || std::filesystem::u8path(uri).is_absolute();
         if(doc.properties.executionPolicy!=FrogExecutionPolicy{}||doc.properties.executionPolicy!=input.rootDocument->properties.executionPolicy)
             refuse("subfrog.projection.execution_policy_unavailable",source.source.source.canonicalUri,"/execution_policy",
                 "This callee execution policy needs an explicit invocation contract; it is not replaced by the parent policy.",callsite,true);
+        // A projected This FROG may be used for direct Set Cursor targets:
+        // the cursor host resolves the original producer's document for each
+        // request. Never pass the caller's registry identity to another use.
+        std::set<std::string> cursorNodes, cursorSources, otherUses;
+        for(const auto &candidate:doc.diagramNodes)
+            if(candidate.type=="frog.studio.dialog.cursor.set_cursor") cursorNodes.insert(candidate.id);
+        if(!cursorNodes.empty()) for(const auto &edge:doc.diagramEdges) {
+            if(edge.from.portId=="reference_out" && edge.to.portId=="target" && cursorNodes.contains(edge.to.nodeId))
+                cursorSources.insert(edge.from.nodeId);
+            else otherUses.insert(edge.from.nodeId);
+        }
         for(const auto &node:doc.diagramNodes) {
             const auto &t=node.type;
             if(t=="frog.studio.structures.feedback_node"||t=="frog.studio.synchronization.first_call")
@@ -618,6 +633,7 @@ struct Projection {
                 control->target.kind==ApplicationControlTargetKind::Unbound&&
                 control->target.ownerDocumentId.empty()&&control->target.widgetId.empty();
             const bool throughReference=unbound&&(control->kind==ApplicationControlKind::Property||
+                applicationControlWiredRestart(*control)||
                 control->kind==ApplicationControlKind::ToMoreSpecificClass);
             const bool referenceConstant=unbound&&control->kind==ApplicationControlKind::Reference&&
                 control->methodId.empty()&&control->parameters.empty()&&control->properties.empty();
@@ -631,9 +647,16 @@ struct Projection {
                   std::all_of(control->properties.begin(),control->properties.end(),[](const auto &row){
                       return row.memberId=="kind" && row.mode==ApplicationControlPropertyMode::Read;
                   })));
-            if((control&&!throughReference&&!referenceConstant&&!sameApplication)||t=="frog.studio.structures.event_structure"||
+            const bool cursorOwner=control && control->kind==ApplicationControlKind::Reference &&
+                control->expectedClass=="frog.program" && control->target.kind==ApplicationControlTargetKind::ThisFrog &&
+                control->target.ownerDocumentId.empty() && control->target.widgetId.empty() &&
+                control->methodId.empty() && control->parameters.empty() && control->properties.empty() &&
+                cursorSources.contains(node.id) && !otherUses.contains(node.id);
+            if((control&&!throughReference&&!referenceConstant&&!sameApplication&&!cursorOwner)||t=="frog.studio.structures.event_structure"||
                 t=="frog.studio.error.build_cluster"||t=="frog.studio.error.translate_code"||t=="frog.studio.error.write_current_call_chain"||
-                t=="frog.studio.path.current_frog_path"||t=="frog.studio.path.default_directory"||
+                // Only a frozen, file-backed dependency may supply Current FROG Path.
+                // Its identity follows the projected node into native admission.
+                (t=="frog.studio.path.current_frog_path" && !savedSource) || t=="frog.studio.path.default_directory"||
                 t=="frog.studio.path.temporary_directory"||t=="frog.studio.path.application_directory"||
                 t=="frog.studio.path.get_component_directory"||t=="frog.studio.path.get_system_directory"||t=="frog.studio.path.generate_temporary_file")
                 refuse("subfrog.projection.owner_context_unavailable",source.source.source.canonicalUri,at(source,node),
@@ -706,6 +729,9 @@ struct Projection {
                 continue;
             }
             if(node.labViewResourceErrorCallChain) {
+                // NI grid VIs expose an integer code, not an Error source. Keep
+                // the admitted member identity when expanding an execution copy.
+                if(isImportedGridMember(node.type,*node.labViewResourceErrorCallChain))continue;
                 if(callChain.size()>65535)refuse("labview_import.resource_call_chain",source.source.source.canonicalUri,
                     at(source,node),"The VI call chain exceeds the synchronization Error source limit.");
                 result.document.diagramNodes[index].labViewResourceErrorCallChain=std::move(callChain);
@@ -775,6 +801,7 @@ struct Projection {
         }
         if (!calls.empty() || hasFamilies || classes) result.unchangedLeaf=false;
         for(const auto &callId:calls) {
+            if(input.checkpoint)input.checkpoint();
             const auto where=std::find_if(result.document.diagramNodes.begin(),result.document.diagramNodes.end(),[&](const auto &n){return n.id==callId;});
             if(where==result.document.diagramNodes.end())continue;
             auto call=*where;const auto pointer=at(source,call);auto site=callPath;frame(site,call.id);
@@ -1147,7 +1174,8 @@ DraftSubFrogExecutionProjection projectPreparedSubFrogExecution(const DraftSubFr
         Projection projection{input,out,normalizedRoot};
         const auto rootBytes = input.authoredRoot ? input.authoredRoot :
             std::make_shared<const std::string>(input.sourceUtf8);
-        const auto rootDigest = hashing::sha256Hex(*rootBytes);
+        const auto rootDigest = input.captured && rootBytes==input.captured->bytes ?
+            input.captured->digest : hashing::sha256Hex(*rootBytes);
         if(draftHasClasses(out.document)) {
             // A declared member can be the root of Studio's current Run. The
             // class resolver attests the location and the member capture checks

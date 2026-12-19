@@ -80,6 +80,8 @@ private:
     // Feedback outputs are previous-state type constraints. A detached pass
     // uses candidates only for these temporal reads, then checks the real
     // producers again; no value, editor hint or default f64 seeds a cycle.
+    // A temporal read can be reached from inside one of its own writers.
+    bool probingShiftWriter_ = false;
     bool feedbackProbe_ = false;
     bool feedbackSolved_ = false;
     std::unordered_map<std::string, TypeRef> feedbackCandidates_;

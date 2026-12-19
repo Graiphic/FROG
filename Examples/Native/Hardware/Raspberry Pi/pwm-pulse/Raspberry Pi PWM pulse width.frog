@@ -1,0 +1,684 @@
+{
+  "format": "frog.document.draft",
+  "draft_revision": 3,
+  "language": "FROG",
+  "title": "Raspberry Pi PWM pulse width",
+  "metadata": {
+    "name": "Raspberry Pi PWM pulse width",
+    "name_source": "document",
+    "program_version": "0.0.0.0",
+    "automatic_versioning": false,
+    "description": "Start an RP1 PWM channel, change the pulse width, read it back, then release the channel.",
+    "tags": [
+      "Raspberry Pi",
+      "PWM"
+    ]
+  },
+  "execution_policy": {
+    "version": 2,
+    "automatic_error_handling": false,
+    "debugging_allowed": true,
+    "clear_indicators_when_called": false,
+    "execution_system": "caller",
+    "priority": "normal",
+    "reentrancy": "non_reentrant",
+    "suspend_when_called": false
+  },
+  "storage": {
+    "version": 1,
+    "array_mode": "readable"
+  },
+  "frontPanel": {
+    "widgets": [
+      {
+        "bounds": {
+          "x": 105,
+          "y": 64,
+          "width": 225,
+          "height": 28
+        },
+        "classId": "frog.widgets.numeric_indicator",
+        "id": "period",
+        "label": "Period read (ns)",
+        "props": {
+          "data_entry.use_type_defaults": true,
+          "data_type.named_numeric_size": "UInt64",
+          "data_type.representation": "u64",
+          "label.visible": true,
+          "layout.aura_band_px": 4,
+          "representation.kind": "uint64"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:numeric_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+          "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+          "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+        },
+        "state": {
+          "value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "u64"
+      },
+      {
+        "bounds": {
+          "x": 105,
+          "y": 113,
+          "width": 225,
+          "height": 28
+        },
+        "classId": "frog.widgets.numeric_indicator",
+        "id": "pulse",
+        "label": "Pulse width read (ns)",
+        "props": {
+          "data_entry.use_type_defaults": true,
+          "data_type.named_numeric_size": "UInt64",
+          "data_type.representation": "u64",
+          "label.visible": true,
+          "layout.aura_band_px": 4,
+          "representation.kind": "uint64"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:numeric_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+          "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+          "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+        },
+        "state": {
+          "value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "u64"
+      },
+      {
+        "id": "running",
+        "role": "indicator",
+        "classId": "frog.widgets.boolean_indicator",
+        "label": "PWM was enabled",
+        "valueType": "bool",
+        "bounds": {
+          "x": 105,
+          "y": 162,
+          "width": 225,
+          "height": 28
+        },
+        "props": {
+          "layout.aura_band_px": 4,
+          "state_text.visible": false
+        },
+        "runtime": {
+          "asset": "asset:boolean_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+          "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+          "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+        },
+        "state": {
+          "value": false
+        }
+      },
+      {
+        "id": "has-error",
+        "role": "indicator",
+        "classId": "frog.widgets.boolean_indicator",
+        "label": "PWM error",
+        "valueType": "bool",
+        "bounds": {
+          "x": 105,
+          "y": 211,
+          "width": 225,
+          "height": 28
+        },
+        "props": {
+          "layout.aura_band_px": 4,
+          "state_text.visible": false
+        },
+        "runtime": {
+          "asset": "asset:boolean_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+          "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+          "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+        },
+        "state": {
+          "value": false
+        }
+      }
+    ],
+    "grid": {
+      "pitch": 8
+    }
+  },
+  "diagram": {
+    "nodes": [
+      {
+        "id": "open",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.pwm.open",
+        "palette_catalog_id": "hardware.raspberry_pi.pwm.open",
+        "layout": {
+          "x": 240,
+          "y": 280,
+          "width": 126,
+          "height": 78
+        },
+        "label_visible": false
+      },
+      {
+        "id": "configure",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.pwm.configure",
+        "palette_catalog_id": "hardware.raspberry_pi.pwm.configure",
+        "layout": {
+          "x": 560,
+          "y": 267,
+          "width": 126,
+          "height": 156
+        },
+        "label_visible": false
+      },
+      {
+        "id": "start",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.pwm.start",
+        "palette_catalog_id": "hardware.raspberry_pi.pwm.start",
+        "layout": {
+          "x": 807,
+          "y": 232,
+          "width": 126,
+          "height": 144
+        },
+        "label_visible": false
+      },
+      {
+        "id": "modify",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.pwm.modify",
+        "palette_catalog_id": "hardware.raspberry_pi.pwm.modify",
+        "layout": {
+          "x": 1127,
+          "y": 208,
+          "width": 126,
+          "height": 144
+        },
+        "label_visible": false
+      },
+      {
+        "id": "read_configuration",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.pwm.read_configuration",
+        "palette_catalog_id": "hardware.raspberry_pi.pwm.read_configuration",
+        "layout": {
+          "x": 1374,
+          "y": 172,
+          "width": 126,
+          "height": 144
+        },
+        "label_visible": false
+      },
+      {
+        "id": "stop",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.pwm.stop",
+        "palette_catalog_id": "hardware.raspberry_pi.pwm.stop",
+        "layout": {
+          "x": 1795,
+          "y": 158,
+          "width": 126,
+          "height": 78
+        },
+        "label_visible": false
+      },
+      {
+        "id": "close",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.pwm.close",
+        "palette_catalog_id": "hardware.raspberry_pi.pwm.close",
+        "layout": {
+          "x": 2029,
+          "y": 145,
+          "width": 126,
+          "height": 78
+        },
+        "label_visible": false
+      },
+      {
+        "id": "alias",
+        "kind": "primitive",
+        "type": "frog.studio.string.constant",
+        "palette_catalog_id": "string.constant",
+        "layout": {
+          "x": 50,
+          "y": 288,
+          "width": 118,
+          "height": 24
+        },
+        "label_visible": false,
+        "value_type": "string",
+        "text": "Led",
+        "string_constant": {
+          "limit_to_single_line": true,
+          "size_to_text": false
+        }
+      },
+      {
+        "id": "mode",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 50,
+          "y": 349,
+          "width": 118,
+          "height": 24
+        },
+        "value_type": "u8",
+        "label": "Hardware mode",
+        "label_visible": true,
+        "text": "1"
+      },
+      {
+        "id": "period-setting",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 410,
+          "y": 314,
+          "width": 118,
+          "height": 24
+        },
+        "value_type": "u64",
+        "label": "Period (ns)",
+        "label_visible": true,
+        "text": "2000000"
+      },
+      {
+        "id": "initial-pulse",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 410,
+          "y": 369,
+          "width": 118,
+          "height": 24
+        },
+        "value_type": "u64",
+        "label": "Initial pulse (ns)",
+        "label_visible": true,
+        "text": "500000"
+      },
+      {
+        "id": "modified-pulse",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 950,
+          "y": 292,
+          "width": 118,
+          "height": 24
+        },
+        "value_type": "u64",
+        "label": "New pulse (ns)",
+        "label_visible": true,
+        "text": "1000000"
+      },
+      {
+        "id": "inverted",
+        "kind": "primitive",
+        "type": "frog.studio.boolean.false_constant",
+        "palette_catalog_id": "boolean.false_constant",
+        "layout": {
+          "x": 421,
+          "y": 410,
+          "width": 44,
+          "height": 24
+        },
+        "value_type": "bool",
+        "label": "Inverted polarity",
+        "label_visible": true
+      },
+      {
+        "id": "period-terminal",
+        "kind": "widget_value",
+        "type": "u64",
+        "widget": "period",
+        "layout": {
+          "x": 1568,
+          "y": 177,
+          "width": 80,
+          "height": 28
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "pulse-terminal",
+        "kind": "widget_value",
+        "type": "u64",
+        "widget": "pulse",
+        "layout": {
+          "x": 1568,
+          "y": 222,
+          "width": 80,
+          "height": 28
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "running-terminal",
+        "kind": "widget_value",
+        "type": "bool",
+        "widget": "running",
+        "layout": {
+          "x": 1568,
+          "y": 414,
+          "width": 80,
+          "height": 28
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "is-error",
+        "kind": "primitive",
+        "type": "frog.studio.error.is_error",
+        "palette_catalog_id": "error.is_error",
+        "layout": {
+          "x": 2235,
+          "y": 185,
+          "width": 46,
+          "height": 46
+        },
+        "label_visible": false
+      },
+      {
+        "id": "has-error-terminal",
+        "kind": "widget_value",
+        "type": "bool",
+        "widget": "has-error",
+        "layout": {
+          "x": 2340,
+          "y": 193,
+          "width": 80,
+          "height": 28
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      }
+    ],
+    "edges": [
+      {
+        "id": "open-channel",
+        "from": {
+          "node": "open",
+          "port": "channel_out"
+        },
+        "to": {
+          "node": "configure",
+          "port": "channel"
+        }
+      },
+      {
+        "id": "open-error",
+        "from": {
+          "node": "open",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "configure",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "configure-channel",
+        "from": {
+          "node": "configure",
+          "port": "channel_out"
+        },
+        "to": {
+          "node": "start",
+          "port": "channel"
+        }
+      },
+      {
+        "id": "configure-error",
+        "from": {
+          "node": "configure",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "start",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "start-channel",
+        "from": {
+          "node": "start",
+          "port": "channel_out"
+        },
+        "to": {
+          "node": "modify",
+          "port": "channel"
+        }
+      },
+      {
+        "id": "start-error",
+        "from": {
+          "node": "start",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "modify",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "modify-channel",
+        "from": {
+          "node": "modify",
+          "port": "channel_out"
+        },
+        "to": {
+          "node": "read_configuration",
+          "port": "channel"
+        }
+      },
+      {
+        "id": "modify-error",
+        "from": {
+          "node": "modify",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "read_configuration",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "read_configuration-channel",
+        "from": {
+          "node": "read_configuration",
+          "port": "channel_out"
+        },
+        "to": {
+          "node": "stop",
+          "port": "channel"
+        }
+      },
+      {
+        "id": "read_configuration-error",
+        "from": {
+          "node": "read_configuration",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "stop",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "stop-channel",
+        "from": {
+          "node": "stop",
+          "port": "channel_out"
+        },
+        "to": {
+          "node": "close",
+          "port": "channel"
+        }
+      },
+      {
+        "id": "stop-error",
+        "from": {
+          "node": "stop",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "close",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "alias-input",
+        "from": {
+          "node": "alias",
+          "port": "value"
+        },
+        "to": {
+          "node": "open",
+          "port": "alias"
+        }
+      },
+      {
+        "id": "mode-input",
+        "from": {
+          "node": "mode",
+          "port": "value"
+        },
+        "to": {
+          "node": "open",
+          "port": "mode"
+        }
+      },
+      {
+        "id": "period-setting-input",
+        "from": {
+          "node": "period-setting",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "period_ns"
+        }
+      },
+      {
+        "id": "initial-pulse-input",
+        "from": {
+          "node": "initial-pulse",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "pulse_ns"
+        }
+      },
+      {
+        "id": "modified-pulse-input",
+        "from": {
+          "node": "modified-pulse",
+          "port": "value"
+        },
+        "to": {
+          "node": "modify",
+          "port": "pulse_ns"
+        }
+      },
+      {
+        "id": "polarity-input",
+        "from": {
+          "node": "inverted",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "inverted"
+        }
+      },
+      {
+        "id": "period-out",
+        "from": {
+          "node": "read_configuration",
+          "port": "actual_period_ns"
+        },
+        "to": {
+          "node": "period-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "pulse-out",
+        "from": {
+          "node": "read_configuration",
+          "port": "actual_pulse_ns"
+        },
+        "to": {
+          "node": "pulse-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "running-out",
+        "from": {
+          "node": "read_configuration",
+          "port": "enabled"
+        },
+        "to": {
+          "node": "running-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "close-error-to-status",
+        "from": {
+          "node": "close",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "is-error",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "has-error-out",
+        "from": {
+          "node": "is-error",
+          "port": "result"
+        },
+        "to": {
+          "node": "has-error-terminal",
+          "port": "value"
+        }
+      }
+    ]
+  },
+  "icon": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 38 38\">\n  <title>Open PWM Channel</title>\n  <rect x=\"1\" y=\"1\" width=\"36\" height=\"36\" rx=\"3\" fill=\"#34495b\" stroke=\"#718aa0\" stroke-width=\"2\"/>\n  <path fill=\"none\" stroke=\"#f4f7fa\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M6 22h4v-8h8v8h4M28 15v12m-6-6h12\"/>\n</svg>"
+  }
+}

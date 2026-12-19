@@ -97,6 +97,8 @@ const std::array<FunctionLaw,37> &laws() {
     return value;
 }
 std::string_view canonical(std::string_view id) {
+    if(id.ends_with(".owned.v1.labview") && isLabViewSpectral(id.substr(0,id.size()-17)))
+        id.remove_suffix(8);
     if(id.starts_with("frog.studio."))id.remove_prefix(12);
     if(id.ends_with(".owned.v1"))id.remove_suffix(9);
     return id;

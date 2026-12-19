@@ -6,7 +6,7 @@
 #include <utility>
 namespace frog::native_engine {
 namespace {
-constexpr std::array<std::pair<std::string_view,std::string_view>,71> entries{{
+constexpr std::array<std::pair<std::string_view,std::string_view>,72> entries{{
     {"connectivity.source_control.add","frog.studio.connectivity.source_control.add.windows.v1"},
     {"connectivity.source_control.check_out","frog.studio.connectivity.source_control.check_out.windows.v1"},
     {"connectivity.source_control.check_in","frog.studio.connectivity.source_control.check_in.windows.v1"},
@@ -60,6 +60,7 @@ constexpr std::array<std::pair<std::string_view,std::string_view>,71> entries{{
     {"file.spreadsheet_read","frog.studio.file.spreadsheet_read.windows.v1"},
     {"file.spreadsheet_write","frog.studio.file.spreadsheet_write.windows.v1"},
     {"file.labview_spreadsheet_write","frog.studio.file.labview_spreadsheet_write.windows.v1"},
+    {"file.read_image","frog.studio.file.read_image.windows.v1"},
     {"file.read_xml","frog.studio.file.read_xml.windows.v1"},
     {"file.write_xml","frog.studio.file.write_xml.windows.v1"},
     {"file.recursive_list","frog.studio.file.recursive_list.windows.v1"},
@@ -125,7 +126,7 @@ FileWiringPorts canonicalFileWiringPorts(std::string_view operation) noexcept {
         operation == "file.set_permissions" || operation == "file.get_type_creator" ||
         operation == "file.set_type_creator" || operation == "file.volume_info" ||
         operation == "file.spreadsheet_read" || operation == "file.spreadsheet_write" ||
-        operation == "file.read_xml" || operation == "file.write_xml" || operation == "file.recursive_list" ||
+        operation == "file.read_image" || operation == "file.read_xml" || operation == "file.write_xml" || operation == "file.recursive_list" ||
         operation == "file.labview_spreadsheet_write" || operation == "file.labview_xml_read" ||
         operation == "file.labview_xml_write" || operation == "file.labview_recursive_list" ||
         operation == "file.show_in_file_system" || operation == "file.labview_show_in_file_system") return {"path", {}};

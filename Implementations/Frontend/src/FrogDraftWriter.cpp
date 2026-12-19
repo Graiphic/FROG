@@ -1,7 +1,10 @@
+#include "frog_native_engine/PolynomialBinding.hpp"
+#include "frog_native_engine/LinearAlgebraBinding.hpp"
 #include "frog/semantics/ieee_value_text.hpp"
 #include "frog_native_engine/ProjectLibrary.hpp"
 #include "frog_native_engine/OptimizationBinding.hpp"
 #include "frog_native_engine/FittingNodeBinding.hpp"
+#include "frog_native_engine/CanonicalDifferentialNative.hpp"
 #include "frog_native_engine/CanonicalStringNative.hpp"
 #include "CanonicalJsonSupport.hpp"
 #include "frog_native_engine/ReferenceWidget.hpp"
@@ -259,9 +262,17 @@ bool hasExactWidgetIntegerState(const WidgetInstance &widget) {
     // An explicit numeric mutation supersedes its previous lexical cache.
     return projection && (!widget.numericValue || *projection==*widget.numericValue);
 }
+bool hasUnprojectedFixedToken(const WidgetInstance &widget) {
+    if (widget.numericValue || !widget.initialValue || widget.valueType != "fxp" ||
+        widget.role != "control" || !isNumericWidget(widget)) return false;
+    const auto format = fixedPointConfiguration(widget);
+    const auto &text = *widget.initialValue;
+    return !format.complex && format.wordLength > 53 && format.wordLength <= 64 &&
+           !text.empty() && numeric_value::scanDecimalNumber(text) == text.size();
+}
 bool hasNumericState(const WidgetInstance &widget) {
-    return widget.numericValue.has_value() || hasExactWidgetIntegerState(widget) ||
-        (isNumericWidget(widget) && widget.valueType == "f80" && widget.initialValue.has_value()) ||
+    return widget.numericValue.has_value() || hasExactWidgetIntegerState(widget) || hasUnprojectedFixedToken(widget) ||
+        (isNumericWidget(widget) && (widget.valueType == "f80" || widget.valueType == "c80") && widget.initialValue.has_value()) ||
         (numericCanonicalValueTypeIsComplex(widget.valueType) && widget.initialValue.has_value());
 }
 
@@ -720,7 +731,8 @@ void appendDiagramNode(
         if((numericCatalog==rtdCatalogId||numericCatalog==thermocoupleCatalogId)&&node.labViewCalibrationArithmetic)
             appendJsonField(output,indent+1,"labview_calibration_arithmetic",*node.labViewCalibrationArithmetic);
         if ((primitiveValueConstant || isBooleanArrayToNumber(node.type) ||
-             isQuotientRemainderNodeType(node.type) || node.type=="frog.core.tensor.cast.v1") && !node.valueType.empty()) {
+             isQuotientRemainderNodeType(node.type) || numericCatalog=="numeric.fixed_point.from_number" ||
+             node.type=="frog.core.tensor.cast.v1") && !node.valueType.empty()) {
             appendJsonField(output, indent + 1, "value_type", node.valueType);
         }
         // Labels are editor metadata for functions and structures too, not
@@ -738,6 +750,16 @@ void appendDiagramNode(
         appendJsonField(output, indent + 1, "labview_resource_error_call_chain", *node.labViewResourceErrorCallChain);
     if (node.searchReplaceLabViewBytes && (node.type == "frog.studio.string.search_replace" || node.type == "string.search_replace"))
         appendJsonBooleanField(output, indent + 1, "search_replace_labview_bytes", true);
+    if (node.labViewPde && isLabViewPde(node.type))
+        appendJsonBooleanField(output, indent + 1, "labview_pde", true);
+    if (node.labViewOde && isLabViewOde(node.type))
+        appendJsonBooleanField(output, indent + 1, "labview_ode", true);
+    if (node.labViewOptimization && labViewOptimizationFunction(node.type))
+        appendJsonBooleanField(output, indent + 1, "labview_optimization", true);
+    if (node.labViewSpectral && isLabViewSpectral(node.type))
+        appendJsonBooleanField(output, indent + 1, "labview_spectral", true);
+    if (node.labViewPolynomial && isLabViewPolynomial(node.type))
+        appendJsonBooleanField(output, indent + 1, "labview_polynomial", true);
     if (node.jsonLabViewOrdinalKeys && (node.type == "frog.studio.string.conversion.flatten_to_json" ||
                                        node.type == "string.conversion.flatten_to_json"))
         appendJsonBooleanField(output, indent + 1, "json_labview_ordinal_keys", true);
@@ -843,7 +865,7 @@ void appendDiagramNode(
         appendJsonField(output, indent + 1, "type", node.type);
     }
     if(node.kind=="calculus_function_reference" ||
-        (node.kind=="fitting_model_reference"&&numericalModelKind(node.type))) {
+        (node.kind=="fitting_model_reference"&&numericalReferenceKind(node.type))) {
         appendJsonField(output,indent+1,"value_type",node.valueType);
     }
     if (node.kind == "widget_value" && !node.widgetId.empty()) {
@@ -1135,7 +1157,9 @@ void appendDiagramNode(
     }
     if(node.clusterShowFullNames)
         appendJsonBooleanField(output,indent+1,"cluster_show_full_names",true);
-    if (node.kind != "comment" && !node.text.empty()) {
+    // With no choices, an explicit empty String is distinct from a missing literal.
+    if (node.kind != "comment" && (!node.text.empty() ||
+        (stringDropdown && node.kind == "primitive" && node.enumItems.empty()))) {
         appendJsonField(output, indent + 1, "text", node.text);
     }
     // These function faces use the same authored font record as literals.
@@ -2721,7 +2745,7 @@ void appendWidgetState(std::ostringstream &output, const WidgetInstance &widget,
         appendIndent(output, indent + 1);
         output << "\"value\": " << (widget.booleanValue.value() ? "true" : "false");
     }
-    if (isNumericWidget(widget) && widget.valueType == "f80" && widget.initialValue) {
+    if (isNumericWidget(widget) && (widget.valueType == "f80" || widget.valueType == "c80") && widget.initialValue) {
         appendCommaIfNeeded();
         appendIndent(output, indent + 1);
         output << "\"initial_value\": "; appendJsonString(output, *widget.initialValue);
@@ -2735,17 +2759,20 @@ void appendWidgetState(std::ostringstream &output, const WidgetInstance &widget,
         appendIndent(output, indent + 1);
         output << "\"numeric_value_present\": " << (widget.numericValue ? "true" : "false");
     } else if (isNumericWidget(widget) && widget.valueType == "f64" &&
-        widget.initialValue == "+Infinity" && widget.numericValue &&
-        std::isinf(*widget.numericValue) && *widget.numericValue > 0.0) {
-        // Gamma P's authored optional-limit Control has a semantic +Infinity
-        // default. JSON numbers remain finite; use the existing lexical state
-        // channel without widening the general Numeric literal grammar.
+        widget.numericValue &&
+        ((widget.initialValue=="NaN" && std::isnan(*widget.numericValue)) ||
+         (std::isinf(*widget.numericValue) && widget.initialValue==(*widget.numericValue<0 ? "-Infinity" : "+Infinity")))) {
+        // Preserve the saved lexeme without writing nonfinite JSON numbers.
         appendCommaIfNeeded();
         appendIndent(output, indent + 1);
-        output << "\"initial_value\": "; appendJsonString(output, "+Infinity");
+        output << "\"initial_value\": "; appendJsonString(output, *widget.initialValue);
         appendCommaIfNeeded();
         appendIndent(output, indent + 1);
         output << "\"numeric_value_present\": true";
+    } else if (hasUnprojectedFixedToken(widget)) {
+        appendCommaIfNeeded();
+        appendIndent(output, indent + 1);
+        output << "\"value\": " << *widget.initialValue;
     } else if (hasExactWidgetIntegerState(widget)) {
         appendCommaIfNeeded();
         appendIndent(output, indent + 1);

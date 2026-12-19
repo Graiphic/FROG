@@ -101,6 +101,10 @@ const FunctionCatalogEntry *findFunctionCatalogEntryByDiagramNodeType(
             const auto nodeType = functionDiagramNodeType(entry);
             if (!nodeType.empty()) {
                 lookup.emplace(nodeType, &entry);
+                if (entry.catalogId == "math.linear_algebra.blas.drotm")
+                    lookup.emplace("frog.studio.math.linear_algebra.blas.drotm.labview", &entry);
+                if (entry.catalogId == "numeric.fixed_point.cast_from_i8")
+                    lookup.emplace("frog.studio.numeric.fixed_point.cast_from_i8.low_bits", &entry);
             }
 #define FROG_FUNCTION_ALIAS(alias, canonical) if (entry.catalogId == canonical) lookup.emplace("frog.studio." alias, &entry);
 #include "FunctionCatalogLegacyAliases.inc"

@@ -133,6 +133,7 @@ struct ValueType {
     if (name == "f80") return scalar(ValueCategory::FloatingPoint, 80U);
     if (name == "c32") return scalar(ValueCategory::Complex, 64U);
     if (name == "c64") return scalar(ValueCategory::Complex, 128U);
+    if (name == "c80") return scalar(ValueCategory::Complex, 160U);
     if (name == "fxp" || name == "cfx") return scalar(ValueCategory::FixedPoint);
     if (name == "string") return scalar(ValueCategory::String);
     if (name == "path") return scalar(ValueCategory::Path);

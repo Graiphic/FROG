@@ -42,7 +42,7 @@
 #include "frog_native_engine/EllipticParabolicBinding.hpp"
 #include "frog_native_engine/HypergeometricBinding.hpp"
 #include "frog_native_engine/ExponentialBinding.hpp"
-#include "frog_native_engine/CanonicalNumericAggregate.hpp"
+#include "frog_native_engine/NumericArrayReceiver.hpp"
 #include "frog_native_engine/FunctionBindingCatalog.hpp"
 #include "frog_native_engine/FittingNodeBinding.hpp"
 #include "frog_native_engine/CanonicalEventExecutionIr.hpp"
@@ -474,7 +474,7 @@ std::vector<DocumentDiagnostic> inspectDraftRequiredInputs(FrogDraftDataView doc
 }
 
 CanonicalDraftResolvedTypes resolveCanonicalDraftTypes(FrogDraftDataView document,std::string sourceSha256,
-    bool &hasScalarNumericCoercion) {
+    bool &hasNumericCoercion) {
     binding::TypeResolver resolver(document.diagramNodes,document.diagramEdges,document.canvas);
     CanonicalDraftResolvedTypes result;result.originalSha256=std::move(sourceSha256);
     for(const auto &node:document.diagramNodes) {
@@ -540,7 +540,7 @@ CanonicalDraftResolvedTypes resolveCanonicalDraftTypes(FrogDraftDataView documen
     // Routing evidence comes from the current common resolver, before the
     // complete composed-port pass. A direct numeric control/indicator wire
     // has no scalar operation and therefore cannot be found in scalars.
-    hasScalarNumericCoercion=false;
+    hasNumericCoercion=false;
     std::map<std::string,const DiagramNode*> routingNodes;
     for(const auto &node:document.diagramNodes)routingNodes.emplace(node.id,&node);
     for(const auto &edge:document.diagramEdges) {
@@ -551,7 +551,7 @@ CanonicalDraftResolvedTypes resolveCanonicalDraftTypes(FrogDraftDataView documen
         // Preserve the For count contract and the resolver's existing scalar
         // Shift Register initializer-priority contract. The FIR independently
         // checks the real pair metadata, complete schemas and edge region.
-        // Ordinary tunnels, aggregate state and Feedback are not admitted.
+        // Alternative output writers also need region-local cast support.
         const bool forCount=found->type==diagramStructureNodeType(DiagramStructureFamily::ForLoop)&&
             edge.to.portId=="count";
         const bool studioLoop=found->type==diagramStructureNodeType(DiagramStructureFamily::ForLoop)||
@@ -563,11 +563,15 @@ CanonicalDraftResolvedTypes resolveCanonicalDraftTypes(FrogDraftDataView documen
                 std::any_of(found->caseStructureTunnels.begin(),found->caseStructureTunnels.end(),
                     [&](const auto &peer){return peer.id!=tunnel.id&&peer.shiftRegisterPairId==tunnel.shiftRegisterPairId&&
                         peer.outputFromStructure!=tunnel.outputFromStructure;});});
-        bool implicit=shiftFace;
+        const bool alternative=(binding::isCase(*found)||found->type=="frog.studio.structures.event_structure")&&
+            edge.diagramOwnerStructureId==found->id&&std::any_of(found->caseStructureTunnels.begin(),found->caseStructureTunnels.end(),
+                [&](const auto &face){return face.outputFromStructure&&face.shiftRegisterPairId.empty()&&
+                    edge.to.portId==binding::tunnelInputId(face.id);});
+        bool implicit=shiftFace||alternative;
         if(found->kind=="widget_value"&&edge.to.portId=="value") {
             const auto *widget=document.canvas.objectById(found->widgetId);
             implicit=widget&&widget->widget&&widget->widget->role=="indicator";
-        } else if(!shiftFace&&(found->kind=="primitive"||forCount)&&found->type!="frog.studio.structures.feedback_node") {
+        } else if(!implicit&&(found->kind=="primitive"||forCount)&&found->type!="frog.studio.structures.feedback_node") {
             const auto *entry=findFunctionCatalogEntryByDiagramNodeType(found->type);
             if(!entry)entry=findFunctionCatalogEntryByPrimitiveType(found->type);
             const auto *definition=functionBindingDefinitionForNode(*found);
@@ -591,10 +595,14 @@ CanonicalDraftResolvedTypes resolveCanonicalDraftTypes(FrogDraftDataView documen
             result.requiresExactStudioForCountPorts=true;
             break;
         }
-        if(!canonicalNumericScalarCoercionSupported(source.resolution.type,target.resolution.type))continue;
+        // A direct Array control-to-indicator wire can be the only edge
+        // requiring a composed FIR. Keep ordinary exact wires on their path.
+        if(!canonicalNumericScalarCoercionSupported(source.resolution.type,target.resolution.type) &&
+           !(found->kind=="widget_value" &&
+             numericArrayIndicatorRecipe(source.resolution.type,target.resolution.type)))continue;
         if(!resolver.connection(edge).accepted()||binding::connect(source.resolution.type,target.resolution.type,
                 binding::ConnectionPolicy::NumericImplicit).status!=binding::ResolutionStatus::Coercion)continue;
-        hasScalarNumericCoercion=true;break;
+        hasNumericCoercion=true;break;
     }
     return result;
 }

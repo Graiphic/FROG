@@ -70,6 +70,7 @@ struct DraftSubFrogExecutionIdentity {
     std::string projectedId, sourceUri, sourcePointer, callsiteId, callPath;
     bool generated = false;
 };
+struct ImmutableFrontendInput;
 struct DraftSubFrogExecutionInput {
     std::shared_ptr<const FrogDraftData> rootDocument;
     std::string_view sourceUtf8;
@@ -78,6 +79,8 @@ struct DraftSubFrogExecutionInput {
     ConditionalDisableCompilationContext compilationContext;
     bool rootSourceFieldsValidated = false;
     std::shared_ptr<const std::string> authoredRoot;
+    const ImmutableFrontendInput *captured=nullptr;
+    std::function<void()> checkpoint;
 };
 struct DraftSubFrogExecutionProjection {
     FrogDraftData document;

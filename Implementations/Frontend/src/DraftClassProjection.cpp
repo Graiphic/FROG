@@ -2,6 +2,7 @@
 #include "frog_native_engine/DraftClassProjection.hpp"
 #include "frog_native_engine/ApplicationControlMemberContract.hpp"
 #include "frog_native_engine/ClassAuthoring.hpp"
+#include "ClassSignature.hpp"
 #include "frog_native_engine/ClusterFunctionBinding.hpp"
 #include "frog_native_engine/DiagramBindingResolver.hpp"
 #include "frog_native_engine/DiagramTunnelIdentity.hpp"
@@ -107,9 +108,21 @@ std::optional<std::vector<DiagramCallPort>> classOperationPorts(const ClassSourc
                 return fail("class.parent_call_context", "Call Parent requires a declared override.");
         } else if(method->dispatch!=expected||(expected==ClassDispatch::Dynamic&&method->overrides))
             return fail("class.dispatch_mode","The call must name the original slot and its declared dispatch mode.");
+        const auto *actual = program.findMember(target);
         for(const auto &p:method->ports) {
             auto boundary=port(p.publicPortId,p.kind==ClassPortKind::Object?classType(owner->id):p.dataType.canonical(),p.input);
-            boundary.label=p.slot;ports.push_back(std::move(boundary));
+            boundary.label=p.slot;
+            if (actual && actual->document) {
+                for (const auto &object : actual->document->widgets.objects()) if (object.widget) {
+                    const auto &w = *object.widget;
+                    if ((p.input ? w.publicInputId : w.publicOutputId) != p.publicPortId) continue;
+                    if (w.interfaceMapSlotId) boundary.interfaceMapSlotId = *w.interfaceMapSlotId;
+                    if (w.interfaceConnectionRequirement) boundary.connectionRequirement = *w.interfaceConnectionRequirement;
+                    if (!w.label.empty()) boundary.label = w.label;
+                    break;
+                }
+            }
+            ports.push_back(std::move(boundary));
         }
         break;
     }
@@ -145,8 +158,9 @@ DraftClassProjection projectDraftClassOperations(const FrogDraftData &authored,c
         for(const auto &node:authored.diagramNodes)if(node.classOperation)
             roots.push_back({std::string(uri),path(node.id)+"/call/class_operation/class",node.classOperation->owner});
         if(!roots.empty()) {
-            const auto local=captureClassHierarchy(roots,dependencies);
-            if(!local.hierarchy||!local.issues.empty())throw Invalid{local.issues.empty()?ClassIssue{"class.closure_required",{},"/classes","Missing declared class closure.",std::string(uri)}:local.issues.front()};
+            ClassDefinitions metadata;
+            const auto local=class_detail::declarations(roots,dependencies,metadata);
+            if(!local.issues.empty())throw Invalid{local.issues.empty()?ClassIssue{"class.closure_required",{},"/classes","Missing declared class closure.",std::string(uri)}:local.issues.front()};
             for(const auto &definition:local.definitions) {
                 const auto found=std::find_if(program.classes.definitions.begin(),program.classes.definitions.end(),[&](const auto &d){return d.identity==definition.identity;});
                 if(found==program.classes.definitions.end()||found->canonicalUri!=definition.canonicalUri||found->sha256!=definition.sha256)
@@ -221,12 +235,22 @@ DraftClassProjection projectDraftClassOperations(const FrogDraftData &authored,c
                 refuse("class.operation_owner","A class operation is distinct from a file call or signature-polymorphic family.",at,op.owner.id);
             ClassIssue issue;const auto expected=classOperationPorts(op,program,&issue);
             if(!expected)refuse(issue.code,issue.message,at+"/call/class_operation",op.owner.id);
-            if(expected->size()!=node.callPorts.size())refuse("class.connector_stale","Class operation connector differs from its actual declaration.",at+"/call/ports",op.owner.id);
-            for(const auto &p:*expected) {
-                const auto found=std::find_if(node.callPorts.begin(),node.callPorts.end(),[&](const auto &q){return q.id==p.id;});
-                if(found==node.callPorts.end()||found->sourcePortId!=p.sourcePortId||found->input!=p.input||
-                    found->valueType!=p.valueType||(p.input&&found->connectionRequirement!="required"))
-                    refuse("class.connector_stale","Stable port identity, direction or nominal type has changed.",at+"/call/ports",op.owner.id);
+            const bool methodCall = op.kind == ClassOperationKind::StaticCall ||
+                op.kind == ClassOperationKind::DynamicCall || op.kind == ClassOperationKind::ParentCall;
+            if (!methodCall && expected->size() != node.callPorts.size())
+                refuse("class.connector_stale","The class operation connector is incomplete.",at+"/call/ports",op.owner.id);
+            // A saved call is a projection. Refresh additions and unconnected removals
+            // by stable ID only. Never redirect a wire or accept a substituted source.
+            for (const auto &saved : node.callPorts) {
+                const auto p = std::find_if(expected->begin(), expected->end(),
+                    [&](const auto &q){ return q.id == saved.id; });
+                const bool wired = std::any_of(authored.diagramEdges.begin(), authored.diagramEdges.end(),
+                    [&](const auto &e) { return (e.from.nodeId == node.id && e.from.portId == saved.id) ||
+                        (e.to.nodeId == node.id && e.to.portId == saved.id); });
+                if (saved.sourcePortId != saved.id || ((!methodCall || wired) &&
+                    (p == expected->end() || saved.input != p->input || saved.valueType != p->valueType)))
+                    refuse("class.connector_stale","Missing or incompatible connector port '" + saved.id + "'.",
+                        at+"/call/ports",op.owner.id);
             }
             if(op.kind==ClassOperationKind::ReadField||op.kind==ClassOperationKind::WriteField) {
                 if(!caller||!hierarchy.canAccessField(*caller,op.owner.id,op.memberId))
@@ -606,7 +630,10 @@ DraftClassProjection projectDraftClassOperations(const FrogDraftData &authored,c
                     auto boundary=port(p.publicPortId,std::move(type),p.input);
                     for(const auto &object:actual->document->widgets.objects())if(object.widget) {
                         const auto &widget=*object.widget;const auto &id=p.input?widget.publicInputId:widget.publicOutputId;
-                        if(id&&*id==p.publicPortId&&widget.interfaceMapSlotId)boundary.interfaceMapSlotId=*widget.interfaceMapSlotId;
+                        if(id && *id == p.publicPortId) {
+                            if(widget.interfaceMapSlotId)boundary.interfaceMapSlotId=*widget.interfaceMapSlotId;
+                            if(widget.interfaceConnectionRequirement)boundary.connectionRequirement=*widget.interfaceConnectionRequirement;
+                        }
                     }
                     call.callPorts.push_back(std::move(boundary));
                 }

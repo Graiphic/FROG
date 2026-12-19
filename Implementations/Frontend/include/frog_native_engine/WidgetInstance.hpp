@@ -656,6 +656,9 @@ void materializeArrayScalarElementValue(WidgetInstance &widget, const ArrayEleme
 [[nodiscard]] std::string ringSelectedItemId(const WidgetInstance &widget);
 [[nodiscard]] std::size_t ringSelectedItemIndex(const WidgetInstance &widget) noexcept;
 [[nodiscard]] bool setRingItems(WidgetInstance &widget, std::vector<RingItem> items);
+// Restore explicitly saved labels, including empty strings. The parser supplies
+// a default for missing labels. Interactive edits keep their normal fallback.
+[[nodiscard]] bool restoreRingItems(WidgetInstance &widget, std::vector<RingItem> items);
 [[nodiscard]] bool choiceNumericValueVisible(const WidgetInstance &widget) noexcept;
 [[nodiscard]] bool setChoiceNumericValueVisible(WidgetInstance &widget, bool visible);
 [[nodiscard]] std::string formatChoiceNumericValue(

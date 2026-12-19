@@ -1,0 +1,5 @@
+{
+  "format": "graiphic.pi.ads1115/1",
+  "controller": "Instruments",
+  "address": 73
+}

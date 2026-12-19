@@ -1,4 +1,5 @@
 #include "FrogDocumentJsonValue.hpp"
+#include "frog_native_engine/CanonicalStringNative.hpp"
 #include "frog_native_engine/EventNotificationContract.hpp"
 #include "frog_native_engine/SequenceStructure.hpp"
 #include "frog_native_engine/TimedLoopConfiguration.hpp"
@@ -1164,6 +1165,86 @@ void deserializeStructureProperties(
             "case_structure_false_subframe_opacity_percent").value_or(100)),
         0,
         100);
+}
+
+
+std::optional<StringDropdownLiteral> readStringDropdownLiteral(
+    const JsonValue &node, std::string &invalidField) {
+    using Kind = JsonValue::Type;
+    const auto reject = [&](std::string field) -> std::optional<StringDropdownLiteral> {
+        invalidField = std::move(field);
+        return std::nullopt;
+    };
+    const auto ordinal = [](const JsonValue *v, std::uint32_t &out) {
+        if (!v || v->type != Kind::Number || v->string.empty()) return false;
+        const auto end = v->string.data() + v->string.size();
+        const auto parsed = std::from_chars(v->string.data(), end, out);
+        return parsed.ec == std::errc{} && parsed.ptr == end;
+    };
+    const auto flag = [](const JsonValue &v, std::string_view key, bool &out) {
+        const auto *raw = v.member(key);
+        if (!raw) return true;
+        if (raw->type != Kind::Boolean) return false;
+        out = raw->boolean;
+        return true;
+    };
+    const auto validText = [](const JsonValue *v) {
+        return v && v->type == Kind::String && v->string.size() <= canonicalStringMaximumBytes &&
+            canonicalStringUtf8Valid(v->string);
+    };
+    StringDropdownLiteral result;
+    if (const auto *hint = node.member("value_type"); hint &&
+        (hint->type != Kind::String || hint->string != "string")) return reject("/value_type");
+    if (node.member("enum_constant")) return reject("/enum_constant");
+    const auto *text = node.member("text");
+    if (text && text->type != Kind::String) return reject("/text");
+    if (const auto *ring = node.member("ring_constant")) {
+        const std::string root = "/ring_constant";
+        if (ring->type != Kind::Object) return reject(root);
+        for (const auto &[key, ignored] : ring->object)
+            if (key != "items" && key != "selected_value" && key != "allow_undefined_values" &&
+                key != "text_overflow_visible" && key != "digital_display_visible" && key != "picture_ring")
+                return reject(root);
+        bool picture = false;
+        if (!flag(*ring, "picture_ring", picture) || picture) return reject(root + "/picture_ring");
+        if (!ordinal(ring->member("selected_value"), result.selected)) return reject(root + "/selected_value");
+        if (!flag(*ring, "allow_undefined_values", result.allowUndefined)) return reject(root + "/allow_undefined_values");
+        if (!flag(*ring, "text_overflow_visible", result.overflowVisible)) return reject(root + "/text_overflow_visible");
+        if (!flag(*ring, "digital_display_visible", result.digitalVisible)) return reject(root + "/digital_display_visible");
+        const auto *items = ring->member("items");
+        if (!items || items->type != Kind::Array || items->array.size() > 4096) return reject(root + "/items");
+        result.items.reserve(items->array.size());
+        std::unordered_set<std::string> ids;
+        std::unordered_set<std::uint32_t> keys;
+        for (const auto &raw : items->array) {
+            const auto path = root + "/items/" + std::to_string(result.items.size());
+            if (raw.type != Kind::Object) return reject(path);
+            for (const auto &[key, ignored] : raw.object)
+                if (key != "id" && key != "value" && key != "label" && key != "disabled" && key != "visible")
+                    return reject(path);
+            RingItem item;
+            const auto *id = raw.member("id"), *label = raw.member("label");
+            if (!id || id->type != Kind::String || id->string.empty() || !ids.insert(id->string).second)
+                return reject(path + "/id");
+            if (!ordinal(raw.member("value"), item.value) || !keys.insert(item.value).second)
+                return reject(path + "/value");
+            if (!validText(label)) return reject(path + "/label");
+            item.id = id->string;
+            item.label = label->string;
+            item.disabled = false;
+            item.visible = true;
+            if (!flag(raw, "disabled", item.disabled)) return reject(path + "/disabled");
+            if (!flag(raw, "visible", item.visible)) return reject(path + "/visible");
+            if (item.value == result.selected) result.label = item.label;
+            result.items.push_back(std::move(item));
+        }
+        if (!result.items.empty() && !keys.contains(result.selected)) return reject(root + "/selected_value");
+    }
+    if (result.items.empty()) {
+        if (!validText(text)) return reject("/text");
+        result.label = text->string;
+    }
+    return result;
 }
 
 } // namespace frog::native_engine::document_internal

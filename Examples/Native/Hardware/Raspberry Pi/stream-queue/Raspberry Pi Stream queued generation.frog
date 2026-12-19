@@ -1,0 +1,561 @@
+{
+  "format": "frog.document.draft",
+  "draft_revision": 3,
+  "language": "FROG",
+  "title": "Raspberry Pi Stream queued generation",
+  "metadata": {
+    "name": "Raspberry Pi Stream queued generation",
+    "name_source": "document",
+    "program_version": "0.0.0.0",
+    "automatic_versioning": false,
+    "description": "Configure software-paced U32 generation, queue a block before Start, check acceptance, then release the task.",
+    "tags": [
+      "Raspberry Pi",
+      "Stream"
+    ]
+  },
+  "execution_policy": {
+    "version": 2,
+    "automatic_error_handling": false,
+    "debugging_allowed": true,
+    "clear_indicators_when_called": false,
+    "execution_system": "caller",
+    "priority": "normal",
+    "reentrancy": "non_reentrant",
+    "suspend_when_called": false
+  },
+  "storage": {
+    "version": 1,
+    "array_mode": "readable"
+  },
+  "frontPanel": {
+    "widgets": [
+      {
+        "bounds": {
+          "x": 44,
+          "y": 48,
+          "width": 184,
+          "height": 32
+        },
+        "classId": "frog.widgets.numeric_indicator",
+        "id": "accepted",
+        "label": "Samples accepted",
+        "props": {
+          "data_entry.use_type_defaults": true,
+          "data_type.named_numeric_size": "UInt32",
+          "data_type.representation": "u32",
+          "label.visible": true,
+          "layout.aura_band_px": 4,
+          "representation.kind": "uint32"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:numeric_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+          "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+          "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+        },
+        "state": {
+          "value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "u32"
+      },
+      {
+        "id": "stream-error",
+        "role": "indicator",
+        "classId": "frog.widgets.boolean_indicator",
+        "label": "Stream error",
+        "valueType": "bool",
+        "bounds": {
+          "x": 284,
+          "y": 48,
+          "width": 140,
+          "height": 32
+        },
+        "props": {
+          "layout.aura_band_px": 4,
+          "state_text.visible": false
+        },
+        "runtime": {
+          "asset": "asset:boolean_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+          "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+          "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+        },
+        "state": {
+          "value": false
+        }
+      }
+    ],
+    "grid": {
+      "pitch": 8
+    }
+  },
+  "diagram": {
+    "nodes": [
+      {
+        "id": "direction",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 74,
+          "y": 160,
+          "width": 44,
+          "height": 16
+        },
+        "label_visible": false,
+        "label": "Generation",
+        "value_type": "u32",
+        "text": "2"
+      },
+      {
+        "id": "timing",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 74,
+          "y": 180,
+          "width": 44,
+          "height": 16
+        },
+        "label_visible": false,
+        "label": "Software clock",
+        "value_type": "u32",
+        "text": "1"
+      },
+      {
+        "id": "block_period_ms",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 74,
+          "y": 200,
+          "width": 44,
+          "height": 16
+        },
+        "label_visible": false,
+        "label": "Period, ms",
+        "value_type": "u32",
+        "text": "25"
+      },
+      {
+        "id": "samples_per_block",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 74,
+          "y": 220,
+          "width": 44,
+          "height": 16
+        },
+        "label_visible": false,
+        "label": "Samples per block",
+        "value_type": "u32",
+        "text": "4"
+      },
+      {
+        "id": "capacity_blocks",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 74,
+          "y": 240,
+          "width": 44,
+          "height": 16
+        },
+        "label_visible": false,
+        "label": "Capacity in blocks",
+        "value_type": "u32",
+        "text": "2"
+      },
+      {
+        "id": "policy",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 74,
+          "y": 260,
+          "width": 44,
+          "height": 16
+        },
+        "label_visible": false,
+        "label": "Hold last on underrun",
+        "value_type": "u32",
+        "text": "3"
+      },
+      {
+        "id": "configure",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.stream.configure",
+        "palette_catalog_id": "hardware.raspberry_pi.stream.configure",
+        "layout": {
+          "x": 190,
+          "y": 132,
+          "width": 160,
+          "height": 160
+        },
+        "label_visible": false
+      },
+      {
+        "id": "write",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.stream.write",
+        "palette_catalog_id": "hardware.raspberry_pi.stream.write",
+        "layout": {
+          "x": 600,
+          "y": 145.33333333333334,
+          "width": 133.33333333333334,
+          "height": 133.33333333333334
+        },
+        "label_visible": false
+      },
+      {
+        "id": "status",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.stream.status",
+        "palette_catalog_id": "hardware.raspberry_pi.stream.status",
+        "layout": {
+          "x": 830,
+          "y": 168,
+          "width": 96,
+          "height": 96
+        },
+        "label_visible": false
+      },
+      {
+        "id": "release",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.stream.release",
+        "palette_catalog_id": "hardware.raspberry_pi.stream.release",
+        "layout": {
+          "x": 1032,
+          "y": 176,
+          "width": 84,
+          "height": 84
+        },
+        "label_visible": false
+      },
+      {
+        "id": "block",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_array_constant",
+        "palette_catalog_id": "array.constant",
+        "layout": {
+          "x": 383,
+          "y": 184,
+          "width": 183,
+          "height": 34
+        },
+        "label_visible": false,
+        "value_type": "u32",
+        "array_constant": {
+          "rank": 1,
+          "shape": [
+            4
+          ],
+          "values": [
+            "0",
+            "4294967295",
+            "42",
+            "17"
+          ],
+          "visible_counts": [
+            4
+          ],
+          "first_indices": [
+            0
+          ],
+          "one_dimensional_vertical": false,
+          "element_label_visible": false,
+          "cell_size": {
+            "width": 58,
+            "height": 20,
+            "element_gap": 0
+          }
+        }
+      },
+      {
+        "id": "first-sample",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 515,
+          "y": 216,
+          "width": 46,
+          "height": 18
+        },
+        "label_visible": false,
+        "label": "First sample index",
+        "value_type": "u64",
+        "text": "0"
+      },
+      {
+        "id": "is-error",
+        "kind": "primitive",
+        "type": "frog.studio.error.is_error",
+        "palette_catalog_id": "error.is_error",
+        "layout": {
+          "x": 1175,
+          "y": 194,
+          "width": 48,
+          "height": 48
+        },
+        "label_visible": false
+      },
+      {
+        "id": "accepted-terminal",
+        "kind": "widget_value",
+        "type": "u32",
+        "widget": "accepted",
+        "layout": {
+          "x": 805,
+          "y": 157,
+          "width": 66,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "stream-error-terminal",
+        "kind": "widget_value",
+        "type": "bool",
+        "widget": "stream-error",
+        "layout": {
+          "x": 1282,
+          "y": 203,
+          "width": 66,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "explanation",
+        "kind": "comment",
+        "text": "Queue one block of four U32 samples before Start. Expected: 4 accepted samples and no error. Release discards the queued block without starting a device.",
+        "comment_auto_size": false,
+        "vertical_arrangement": "none",
+        "font": {
+          "family": "",
+          "style": "plain",
+          "point_size": 11,
+          "use_default_size": false,
+          "geometry_initialized": false
+        },
+        "layout": {
+          "x": 74,
+          "y": 48,
+          "width": 1000,
+          "height": 45
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "configure-direction",
+        "from": {
+          "node": "direction",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "direction"
+        }
+      },
+      {
+        "id": "configure-timing",
+        "from": {
+          "node": "timing",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "timing"
+        }
+      },
+      {
+        "id": "configure-block_period_ms",
+        "from": {
+          "node": "block_period_ms",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "block_period_ms"
+        }
+      },
+      {
+        "id": "configure-samples_per_block",
+        "from": {
+          "node": "samples_per_block",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "samples_per_block"
+        }
+      },
+      {
+        "id": "configure-capacity_blocks",
+        "from": {
+          "node": "capacity_blocks",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "capacity_blocks"
+        }
+      },
+      {
+        "id": "configure-policy",
+        "from": {
+          "node": "policy",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "policy"
+        }
+      },
+      {
+        "id": "write-block",
+        "from": {
+          "node": "block",
+          "port": "value"
+        },
+        "to": {
+          "node": "write",
+          "port": "block"
+        }
+      },
+      {
+        "id": "write-index",
+        "from": {
+          "node": "first-sample",
+          "port": "value"
+        },
+        "to": {
+          "node": "write",
+          "port": "first_sample"
+        }
+      },
+      {
+        "id": "configure-task",
+        "from": {
+          "node": "configure",
+          "port": "task_out"
+        },
+        "to": {
+          "node": "write",
+          "port": "task"
+        }
+      },
+      {
+        "id": "configure-error",
+        "from": {
+          "node": "configure",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "write",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "write-task",
+        "from": {
+          "node": "write",
+          "port": "task_out"
+        },
+        "to": {
+          "node": "status",
+          "port": "task"
+        }
+      },
+      {
+        "id": "write-error",
+        "from": {
+          "node": "write",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "status",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "status-task",
+        "from": {
+          "node": "status",
+          "port": "task_out"
+        },
+        "to": {
+          "node": "release",
+          "port": "task"
+        }
+      },
+      {
+        "id": "status-error",
+        "from": {
+          "node": "status",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "release",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "release-error",
+        "from": {
+          "node": "release",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "is-error",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "accepted-count",
+        "from": {
+          "node": "write",
+          "port": "accepted_samples"
+        },
+        "to": {
+          "node": "accepted-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "error-state",
+        "from": {
+          "node": "is-error",
+          "port": "result"
+        },
+        "to": {
+          "node": "stream-error-terminal",
+          "port": "value"
+        }
+      }
+    ]
+  },
+  "icon": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 38 38\">\n  <title>Configure Stream</title>\n  <rect x=\"1\" y=\"1\" width=\"36\" height=\"36\" rx=\"3\" fill=\"#34495b\" stroke=\"#718aa0\" stroke-width=\"2\"/>\n  <g fill=\"none\" stroke=\"#f4f7fa\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M7 10h24M7 19h24M7 28h24\"/><path d=\"M14 7v6m10 3v6m-12 3v6\" stroke-width=\"4\"/>\n  </g>\n</svg>"
+  }
+}

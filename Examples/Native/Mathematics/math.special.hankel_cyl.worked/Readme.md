@@ -6,7 +6,7 @@ Read the real and imaginary parts at argument 2 and order zero.
 
 ## Try it
 
-Use the example runner in simulation. Studio 0.0.11.150 blocks Run for this operation before compilation.
+Run the example in Studio with x = 2, order v = 0 and type = 0. Compare the real and imaginary parts of Value with the values below. Use a floating-point order for this cylindrical function.
 
 ## Saved controls and constants
 

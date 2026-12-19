@@ -1,0 +1,695 @@
+{
+  "format": "frog.document.draft",
+  "draft_revision": 3,
+  "language": "FROG",
+  "title": "Raspberry Pi Power and Cooling",
+  "metadata": {
+    "name": "Raspberry Pi Power and Cooling",
+    "name_source": "manual",
+    "program_version": "0.0.0.0",
+    "automatic_versioning": false,
+    "description": "Read the supply current limit at boot, the raw PMIC reset flags, USB power status and cooling fan speed. The supply limit is a rating. A missing fan sensor turns on Fan error. Only use RPM when Fan error is off. Other readings remain available.",
+    "tags": [
+      "Raspberry Pi",
+      "Power",
+      "USB",
+      "Cooling"
+    ]
+  },
+  "execution_policy": {
+    "version": 2,
+    "automatic_error_handling": false,
+    "debugging_allowed": true,
+    "clear_indicators_when_called": false,
+    "execution_system": "caller",
+    "priority": "normal",
+    "reentrancy": "non_reentrant",
+    "suspend_when_called": false
+  },
+  "storage": {
+    "version": 1,
+    "array_mode": "readable"
+  },
+  "frontPanel": {
+    "widgets": [
+      {
+        "bounds": {
+          "x": 32,
+          "y": 40,
+          "width": 192,
+          "height": 32
+        },
+        "classId": "frog.widgets.numeric_indicator",
+        "id": "power_limit-max_current_ma",
+        "label": "Supply limit (mA)",
+        "props": {
+          "data_entry.use_type_defaults": true,
+          "data_type.named_numeric_size": "UInt32",
+          "data_type.representation": "u32",
+          "label.visible": true,
+          "layout.aura_band_px": 4,
+          "representation.kind": "uint32"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:numeric_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+          "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+          "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+        },
+        "state": {
+          "value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "u32"
+      },
+      {
+        "id": "power_limit-error",
+        "role": "indicator",
+        "classId": "frog.widgets.boolean_indicator",
+        "label": "Supply error",
+        "valueType": "bool",
+        "bounds": {
+          "x": 292,
+          "y": 40,
+          "width": 192,
+          "height": 32
+        },
+        "props": {
+          "layout.aura_band_px": 4,
+          "state_text.visible": false
+        },
+        "runtime": {
+          "asset": "asset:boolean_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+          "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+          "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+        },
+        "state": {
+          "value": false
+        }
+      },
+      {
+        "bounds": {
+          "x": 32,
+          "y": 112,
+          "width": 192,
+          "height": 32
+        },
+        "classId": "frog.widgets.numeric_indicator",
+        "id": "reset-reset_event",
+        "label": "PMIC reset flags",
+        "props": {
+          "data_entry.use_type_defaults": true,
+          "data_type.named_numeric_size": "UInt32",
+          "data_type.representation": "u32",
+          "label.visible": true,
+          "layout.aura_band_px": 4,
+          "representation.kind": "uint32"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:numeric_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+          "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+          "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+        },
+        "state": {
+          "value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "u32"
+      },
+      {
+        "id": "reset-error",
+        "role": "indicator",
+        "classId": "frog.widgets.boolean_indicator",
+        "label": "Reset error",
+        "valueType": "bool",
+        "bounds": {
+          "x": 292,
+          "y": 112,
+          "width": 192,
+          "height": 32
+        },
+        "props": {
+          "layout.aura_band_px": 4,
+          "state_text.visible": false
+        },
+        "runtime": {
+          "asset": "asset:boolean_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+          "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+          "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+        },
+        "state": {
+          "value": false
+        }
+      },
+      {
+        "id": "usb_power-high_limit",
+        "role": "indicator",
+        "classId": "frog.widgets.boolean_indicator",
+        "label": "High USB limit",
+        "valueType": "bool",
+        "bounds": {
+          "x": 32,
+          "y": 184,
+          "width": 192,
+          "height": 32
+        },
+        "props": {
+          "layout.aura_band_px": 4,
+          "state_text.visible": false
+        },
+        "runtime": {
+          "asset": "asset:boolean_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+          "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+          "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+        },
+        "state": {
+          "value": false
+        }
+      },
+      {
+        "id": "usb_power-over_current_at_boot",
+        "role": "indicator",
+        "classId": "frog.widgets.boolean_indicator",
+        "label": "USB overcurrent at boot",
+        "valueType": "bool",
+        "bounds": {
+          "x": 32,
+          "y": 256,
+          "width": 192,
+          "height": 32
+        },
+        "props": {
+          "layout.aura_band_px": 4,
+          "state_text.visible": false
+        },
+        "runtime": {
+          "asset": "asset:boolean_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+          "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+          "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+        },
+        "state": {
+          "value": false
+        }
+      },
+      {
+        "id": "usb_power-error",
+        "role": "indicator",
+        "classId": "frog.widgets.boolean_indicator",
+        "label": "USB error",
+        "valueType": "bool",
+        "bounds": {
+          "x": 292,
+          "y": 184,
+          "width": 192,
+          "height": 32
+        },
+        "props": {
+          "layout.aura_band_px": 4,
+          "state_text.visible": false
+        },
+        "runtime": {
+          "asset": "asset:boolean_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+          "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+          "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+        },
+        "state": {
+          "value": false
+        }
+      },
+      {
+        "bounds": {
+          "x": 32,
+          "y": 328,
+          "width": 192,
+          "height": 32
+        },
+        "classId": "frog.widgets.numeric_indicator",
+        "id": "fan-speed_rpm",
+        "label": "Fan speed (RPM)",
+        "props": {
+          "data_entry.use_type_defaults": true,
+          "data_type.named_numeric_size": "UInt32",
+          "data_type.representation": "u32",
+          "label.visible": true,
+          "layout.aura_band_px": 4,
+          "representation.kind": "uint32"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:numeric_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+          "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+          "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+        },
+        "state": {
+          "value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "u32"
+      },
+      {
+        "id": "fan-error",
+        "role": "indicator",
+        "classId": "frog.widgets.boolean_indicator",
+        "label": "Fan error",
+        "valueType": "bool",
+        "bounds": {
+          "x": 292,
+          "y": 328,
+          "width": 192,
+          "height": 32
+        },
+        "props": {
+          "layout.aura_band_px": 4,
+          "state_text.visible": false
+        },
+        "runtime": {
+          "asset": "asset:boolean_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+          "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+          "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+        },
+        "state": {
+          "value": false
+        }
+      }
+    ],
+    "grid": {
+      "pitch": 8
+    }
+  },
+  "diagram": {
+    "nodes": [
+      {
+        "id": "power_limit",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.board.power_limit",
+        "palette_catalog_id": "hardware.raspberry_pi.board.power_limit",
+        "layout": {
+          "x": 44,
+          "y": 58,
+          "width": 48,
+          "height": 48
+        },
+        "label_visible": false
+      },
+      {
+        "id": "power_limit-max_current_ma-terminal",
+        "kind": "widget_value",
+        "type": "u32",
+        "widget": "power_limit-max_current_ma",
+        "layout": {
+          "x": 280,
+          "y": 61.125,
+          "width": 66.3,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "power_limit-failed",
+        "kind": "primitive",
+        "type": "frog.studio.error.is_error",
+        "palette_catalog_id": "error.is_error",
+        "layout": {
+          "x": 168,
+          "y": 112,
+          "width": 48,
+          "height": 48
+        },
+        "label_visible": false
+      },
+      {
+        "id": "power_limit-error-terminal",
+        "kind": "widget_value",
+        "type": "bool",
+        "widget": "power_limit-error",
+        "layout": {
+          "x": 280,
+          "y": 121.125,
+          "width": 66.3,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "reset",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.board.reset",
+        "palette_catalog_id": "hardware.raspberry_pi.board.reset",
+        "layout": {
+          "x": 44,
+          "y": 202,
+          "width": 48,
+          "height": 48
+        },
+        "label_visible": false
+      },
+      {
+        "id": "reset-reset_event-terminal",
+        "kind": "widget_value",
+        "type": "u32",
+        "widget": "reset-reset_event",
+        "layout": {
+          "x": 280,
+          "y": 205.125,
+          "width": 66.3,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "reset-failed",
+        "kind": "primitive",
+        "type": "frog.studio.error.is_error",
+        "palette_catalog_id": "error.is_error",
+        "layout": {
+          "x": 168,
+          "y": 256,
+          "width": 48,
+          "height": 48
+        },
+        "label_visible": false
+      },
+      {
+        "id": "reset-error-terminal",
+        "kind": "widget_value",
+        "type": "bool",
+        "widget": "reset-error",
+        "layout": {
+          "x": 280,
+          "y": 265.125,
+          "width": 66.3,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "usb_power",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.board.usb_power",
+        "palette_catalog_id": "hardware.raspberry_pi.board.usb_power",
+        "layout": {
+          "x": 44,
+          "y": 346,
+          "width": 48,
+          "height": 48
+        },
+        "label_visible": false
+      },
+      {
+        "id": "usb_power-high_limit-terminal",
+        "kind": "widget_value",
+        "type": "bool",
+        "widget": "usb_power-high_limit",
+        "layout": {
+          "x": 280,
+          "y": 349.125,
+          "width": 66.3,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "usb_power-over_current_at_boot-terminal",
+        "kind": "widget_value",
+        "type": "bool",
+        "widget": "usb_power-over_current_at_boot",
+        "layout": {
+          "x": 280,
+          "y": 409.125,
+          "width": 66.3,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "usb_power-failed",
+        "kind": "primitive",
+        "type": "frog.studio.error.is_error",
+        "palette_catalog_id": "error.is_error",
+        "layout": {
+          "x": 168,
+          "y": 460,
+          "width": 48,
+          "height": 48
+        },
+        "label_visible": false
+      },
+      {
+        "id": "usb_power-error-terminal",
+        "kind": "widget_value",
+        "type": "bool",
+        "widget": "usb_power-error",
+        "layout": {
+          "x": 280,
+          "y": 469.125,
+          "width": 66.3,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "fan",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.board.fan",
+        "palette_catalog_id": "hardware.raspberry_pi.board.fan",
+        "layout": {
+          "x": 44,
+          "y": 550,
+          "width": 48,
+          "height": 48
+        },
+        "label_visible": false
+      },
+      {
+        "id": "fan-speed_rpm-terminal",
+        "kind": "widget_value",
+        "type": "u32",
+        "widget": "fan-speed_rpm",
+        "layout": {
+          "x": 280,
+          "y": 553.125,
+          "width": 66.3,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "fan-failed",
+        "kind": "primitive",
+        "type": "frog.studio.error.is_error",
+        "palette_catalog_id": "error.is_error",
+        "layout": {
+          "x": 168,
+          "y": 604,
+          "width": 48,
+          "height": 48
+        },
+        "label_visible": false
+      },
+      {
+        "id": "fan-error-terminal",
+        "kind": "widget_value",
+        "type": "bool",
+        "widget": "fan-error",
+        "layout": {
+          "x": 280,
+          "y": 613.125,
+          "width": 66.3,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      }
+    ],
+    "edges": [
+      {
+        "id": "power_limit-max_current_ma-to-power_limit-max_current_ma-terminal",
+        "from": {
+          "node": "power_limit",
+          "port": "max_current_ma"
+        },
+        "to": {
+          "node": "power_limit-max_current_ma-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "power_limit-error_out-to-power_limit-failed",
+        "from": {
+          "node": "power_limit",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "power_limit-failed",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "power_limit-failed-result-to-power_limit-error-terminal",
+        "from": {
+          "node": "power_limit-failed",
+          "port": "result"
+        },
+        "to": {
+          "node": "power_limit-error-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "reset-reset_event-to-reset-reset_event-terminal",
+        "from": {
+          "node": "reset",
+          "port": "reset_event"
+        },
+        "to": {
+          "node": "reset-reset_event-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "reset-error_out-to-reset-failed",
+        "from": {
+          "node": "reset",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "reset-failed",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "reset-failed-result-to-reset-error-terminal",
+        "from": {
+          "node": "reset-failed",
+          "port": "result"
+        },
+        "to": {
+          "node": "reset-error-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "usb_power-high_limit-to-usb_power-high_limit-terminal",
+        "from": {
+          "node": "usb_power",
+          "port": "high_limit"
+        },
+        "to": {
+          "node": "usb_power-high_limit-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "usb_power-over_current_at_boot-to-usb_power-over_current_at_boot-terminal",
+        "from": {
+          "node": "usb_power",
+          "port": "over_current_at_boot"
+        },
+        "to": {
+          "node": "usb_power-over_current_at_boot-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "usb_power-error_out-to-usb_power-failed",
+        "from": {
+          "node": "usb_power",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "usb_power-failed",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "usb_power-failed-result-to-usb_power-error-terminal",
+        "from": {
+          "node": "usb_power-failed",
+          "port": "result"
+        },
+        "to": {
+          "node": "usb_power-error-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "fan-speed_rpm-to-fan-speed_rpm-terminal",
+        "from": {
+          "node": "fan",
+          "port": "speed_rpm"
+        },
+        "to": {
+          "node": "fan-speed_rpm-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "fan-error_out-to-fan-failed",
+        "from": {
+          "node": "fan",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "fan-failed",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "fan-failed-result-to-fan-error-terminal",
+        "from": {
+          "node": "fan-failed",
+          "port": "result"
+        },
+        "to": {
+          "node": "fan-error-terminal",
+          "port": "value"
+        }
+      }
+    ]
+  },
+  "icon": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\">\n  <title>Read Supply Current Limit</title>\n  <rect x=\"1\" y=\"1\" width=\"46\" height=\"46\" rx=\"5\" fill=\"#30343b\" stroke=\"#aab4c0\" stroke-width=\"2\"/>\n  <g fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\">\n    <path d=\"M12 8h24a3 3 0 0 1 3 3v26a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3zM16 5v3m8-3v3m8-3v3M16 40v3m8-3v3m8-3v3\" stroke=\"#84c9d9\"/>\n    <path d=\"M16 32l8-16 8 16m-13-6h10\" stroke=\"#f8fafc\" stroke-width=\"2.3\"/>\n  </g>\n</svg>"
+  }
+}

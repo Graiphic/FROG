@@ -297,7 +297,7 @@
   "metadata": {
     "author": "",
     "automatic_versioning": false,
-    "description": "Identify ker and kei in the complex result for argument 2.\nSelect Simulation and run the example.\nCheck Value = {\"imaginary\":-0.2024000677647042,\"real\":-0.041664513991509666}",
+    "description": "Run the example in Studio with x = 2 and integer order n = 0. In Value, read ker as the real part and kei as the imaginary part. Check the minus sign on both components.\nCheck Value = {\"imaginary\":-0.2024000677647042,\"real\":-0.041664513991509666}",
     "documentation_uri": "",
     "name": "Inspect the Kelvin functions ker and kei",
     "name_source": "document",

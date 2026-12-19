@@ -9,6 +9,7 @@
 #include "json.hpp"
 #include "runtime.hpp"
 #include "ui.hpp"
+#include "button_render_checks.hpp"
 
 namespace {
 
@@ -34,6 +35,7 @@ std::string read_text(const std::filesystem::path& path) {
 }
 
 void assert_contains(const std::string& haystack, const std::string& needle) {
+    if (haystack.find(needle) == std::string::npos) std::cerr << "Missing: " << needle << std::endl;
     assert(haystack.find(needle) != std::string::npos);
 }
 
@@ -55,6 +57,7 @@ void test_switch_button_runtime_core_consumes_source_and_default_assets() {
 
     assert(runtime.widgets.at("trigger_button").class_ref == "frog.widgets.button");
     assert(runtime.widgets.at("switched_indicator").class_ref == "frog.widgets.boolean_indicator");
+    button_checks::indicator_source(runtime.widgets.at("switched_indicator"));
     assert(runtime.widgets.at("trigger_button").asset_id == "button_rectangular_svg");
     assert(runtime.widgets.at("switched_indicator").asset_id == "boolean_circular_svg");
     assert(runtime.widgets.at("trigger_button").properties.at("binding.public_input_id").as_string() == "trigger_value");
@@ -73,7 +76,6 @@ void test_switch_button_runtime_core_consumes_source_and_default_assets() {
     assert(!runtime.widgets.at("trigger_button").properties.at("style.pressed.apply_while_active").as_bool());
     assert(!runtime.widgets.at("trigger_button").properties.at("style.hover.apply_when_value_false_only").as_bool());
     assert(runtime.widgets.at("switched_indicator").properties.at("interaction.read_only").as_bool());
-    assert(runtime.widgets.at("switched_indicator").properties.at("state_text.style.font_weight").as_string() == "400");
     assert(std::filesystem::exists(runtime.asset_map.at("button_rectangular_svg")));
     assert(std::filesystem::exists(runtime.asset_map.at("boolean_circular_svg")));
     assert(runtime.asset_map.at("button_rectangular_svg").string().find("Libraries") != std::string::npos);
@@ -141,6 +143,7 @@ void test_headless_switch_when_pressed_roundtrip() {
 void test_switch_button_browser_ui_surface() {
     frog::runtime::ButtonBrowserUiRuntime runtime(contract_path(), wfrog_path());
     std::string html = runtime.render_html();
+    button_checks::check(html, "switched_indicator", false, false);
 
     assert_contains(html, "Button Switch When Pressed");
     assert_contains(html, "Example 11 - .frog switch_when_pressed Button value");
@@ -169,15 +172,12 @@ void test_switch_button_browser_ui_surface() {
     assert_contains(html, "data-frog-host-overlay='input' data-frog-align-to-part='button_face'");
     assert_contains(html, "name='trigger_value' value='true'");
     assert_contains(html, "aria-pressed='false'");
-    assert_contains(html, "data-frog-fill-false='#ef4444'");
-    assert_contains(html, "data-frog-fill-true='#22c55e'");
     assert_contains(html, "--frog-button-face-stroke-width:1px;");
     assert_contains(html, "--frog-button-face-fill:#e2e8f0;");
     assert_contains(html, "--frog-button-face-hover-fill:#f1f5f9;");
     assert_contains(html, "--frog-button-face-pressed-fill:#e2e8f0;");
     assert_contains(html, "--frog-button-pressed-inset:0px;");
     assert_contains(html, "--frog-button-state-text-font-weight:400;");
-    assert_contains(html, "--boolean-text-font-weight:400;");
     assert_contains(html, ".boolean-indicator[data-class-ref='frog.widgets.boolean_indicator']");
     assert_contains(html, "mechanicalAction !== \"switch_when_pressed\"");
     assert_contains(html, "publishEvent(\"press\")");
@@ -187,8 +187,6 @@ void test_switch_button_browser_ui_surface() {
     assert_contains(html, "program-read-action");
     assert_contains(html, "fetch(\"/event\"");
     assert_contains(html, "pointerdown");
-    assert_contains(html, ">OFF</span>");
-    assert_contains(html, ">FALSE</span>");
     assert_not_contains(html, "fallback");
     assert_not_contains(html, "type='checkbox'");
     assert_not_contains(html, "type='submit'");
@@ -198,23 +196,21 @@ void test_switch_button_browser_ui_surface() {
     runtime.core.press_control();
     runtime.core.release_control();
     html = runtime.render_html();
+    button_checks::check(html, "switched_indicator", true, true);
     assert_contains(html, "data-frog-visual-state='true'");
     assert_contains(html, "data-frog-physical-pressed='false'");
     assert_contains(html, "aria-pressed='false'");
     assert_contains(html, "--frog-button-face-fill:#cbd5e1;");
     assert_contains(html, "--frog-button-face-hover-fill:#dbeafe;");
     assert_contains(html, "--frog-button-face-pressed-fill:#cbd5e1;");
-    assert_contains(html, ">ON</span>");
-    assert_contains(html, ">TRUE</span>");
 
     runtime.core.press_control();
     runtime.core.release_control();
     html = runtime.render_html();
+    button_checks::check(html, "switched_indicator", false, false);
     assert_contains(html, "data-frog-visual-state='false'");
     assert_contains(html, "data-frog-physical-pressed='false'");
     assert_contains(html, "aria-pressed='false'");
-    assert_contains(html, ">OFF</span>");
-    assert_contains(html, ">FALSE</span>");
 }
 
 } // namespace

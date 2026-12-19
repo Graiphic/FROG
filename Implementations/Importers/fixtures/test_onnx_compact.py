@@ -118,6 +118,37 @@ def run():
             else:
                 assert result['status']=='compatible',result
         model=graph(73728,True)
+        # Embedded numeric weights must select real connected primitives.
+        # The external-data control below still exercises the explicit Python mode.
+        source.write_bytes(model.SerializeToString())
+        native=base/'native'
+        r=cli(source,'--frontend',root/'frog-frontend.exe','--output',native)
+        assert not r.returncode,(r.stdout,r.stderr)
+        receipt=json.loads((native/'onnx-mapping.json').read_bytes())
+        assert receipt['profile']=='onnx.native.resources.v1'
+        files=list(native.glob('*.frogdata'))
+        assert len(files)==1 and files[0].stem==hashlib.sha256(files[0].read_bytes()).hexdigest()
+        assert files[0].read_bytes()==np.arange(73728,dtype='<f4').tobytes()
+        frog=(native/'test.frog').read_text(encoding='utf-8')
+        assert 'run_block' not in frog and 'numeric-resource-le-v1' in frog
+        diagram=json.loads(frog)['diagram']
+        add=next(i['frog_id'] for i in receipt['objects'] if i.get('op_type')=='Add')
+        assert len([e for e in diagram['edges'] if e['to']['node']==add])==2
+        assert any(e['from']['node']==add for e in diagram['edges'])
+        shape = helper.make_tensor_value_info("shape", T.INT64, [1])
+        y = helper.make_tensor_value_info("Y", T.INT64, [None])
+        one = numpy_helper.from_array(np.array([1], dtype=np.int64))
+        fill = helper.make_node("ConstantOfShape", ["shape"], ["Y"], value=one)
+        shape_model = helper.make_model(helper.make_graph([fill], "fill", [shape], [y]),
+                                        opset_imports=[helper.make_opsetid("", 17)], ir_version=10)
+        shape_file = base/"fill.onnx"
+        onnx.save_model(shape_model, shape_file)
+        result = cli(shape_file, "--frontend", root/"frog-frontend.exe", "--output", base/"fill")
+        assert not result.returncode, (result.stdout, result.stderr)
+        entries = json.loads((base/"fill/onnx-mapping.json").read_bytes())["objects"]
+        item = next(o for o in entries if o.get("op_type")=="ConstantOfShape")
+        assert item["attributes"] == [dict(name="value", type="INT64", shape=[1], value=1)]
+        assert any(o["source"]==item["source"]+"/attribute/value" and o.get("value")==1 for o in entries)
         s=t.Session(model,base,800000)
         refused('memory',s.put,'input',np.zeros(73728,np.float32))
         onnx.save_model(model,source,save_as_external_data=True,all_tensors_to_one_file=True,

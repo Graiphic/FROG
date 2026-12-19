@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "frog_native_engine/ClassAuthoring.hpp"
+#include "ClassSignature.hpp"
 #include "CanonicalJsonSupport.hpp"
 #include "frog_native_engine/CollectionAuthoringState.hpp"
 #include "frog_native_engine/TimestampSourceProjection.hpp"
@@ -259,6 +260,77 @@ std::optional<ClassMethod> makeClassOverride(const ClassHierarchy &hierarchy,con
     for(auto &p:result.ports)p.publicPortId="port."+hashing::sha256Hex(result.id+":"+p.slot);
     return result;
 }
+bool class_detail::projectConnector(ClassMethod &method, const std::string &owner,
+    const FrogDraftData &source, const FrogDraftInterfaceInspection &actual, std::string &error) {
+    if (!actual.contractValid || !actual.inspectable) {
+        error = "An explicit, complete Connector Pane is required.";
+        return false;
+    }
+    // A method has exactly one object input. Old panes omit this attribute:
+    // only those retain the dispatch mode from their v1 class declaration.
+    const auto contract = source::parseJson(source.declaredInterface->declarationUtf8(), &error,
+        source::JsonNumberPolicy::PreserveLexeme);
+    if (!contract) return false;
+    if (const auto *map = contract->member("map")) {
+        if (const auto *mode = map->member("receiver_dispatch")) {
+            if (mode->type != source::JsonValue::Type::String ||
+                (mode->string != "dynamic" && mode->string != "static")) {
+                error = "Invalid dispatch mode on the object input.";
+                return false;
+            }
+            method.dispatch = mode->string == "dynamic" ? ClassDispatch::Dynamic : ClassDispatch::Static;
+        }
+    }
+    // A v1 slot is a cross-implementation identity, never a type declaration.
+    // Preserve its order for old call sites. New ports get a stable local key.
+    std::vector<ClassPort> projected;
+    projected.reserve(actual.ports.size());
+    const auto append = [&](const auto &port, std::string slot) {
+        const auto &type = port.parsedType.type;
+        const bool object = type.kind == TypeKind::Object;
+        if (!port.parsedType.valid() || !type.known() || (object && type.name != owner) ||
+            (object && port.input && port.connection != "required")) {
+            error = "Invalid type or object receiver at port '" + port.id + "'.";
+            return false;
+        }
+        projected.push_back({std::move(slot), port.id, port.input,
+            object ? ClassPortKind::Object : ClassPortKind::Data, object ? TypeRef{} : type});
+        return true;
+    };
+    for (const auto &anchor : method.ports) {
+        const auto port = std::find_if(actual.ports.begin(), actual.ports.end(),
+            [&](const auto &p){ return p.id == anchor.publicPortId; });
+        if (port != actual.ports.end() && !append(*port, anchor.slot)) return false;
+    }
+    for (const auto &port : actual.ports) {
+        if (std::any_of(method.ports.begin(), method.ports.end(),
+            [&](const auto &anchor){ return anchor.publicPortId == port.id; })) continue;
+        const auto &type = port.parsedType.type;
+        std::string slot = "arg." + hashing::sha256Hex(port.id);
+        if (type.kind == TypeKind::Object) slot = port.input ? "receiver" : "updated";
+        else if (binding::isErrorCluster(type)) {
+            const std::string role = port.input ? "error_in" : "error_out";
+            if (std::none_of(projected.begin(), projected.end(), [&](const auto &p){return p.slot == role;}))
+                slot = role;
+        }
+        if (!append(port, std::move(slot))) return false;
+    }
+    const auto bindings = inspectFrogDraftInterfaceBindings(source.declaredInterface, source.widgets,
+        source.diagramNodes, source.properties, {});
+    if (!bindings.empty()) {
+        error = "Incomplete or invalid Connector Pane binding";
+        for (const auto &port : actual.ports) {
+            const auto &objects = source.widgets.objects();
+            if (std::none_of(objects.begin(), objects.end(), [&](const auto &object) {
+                return object.widget && (port.input ? object.widget->publicInputId : object.widget->publicOutputId) == port.id;
+            })) { error += " at port '" + port.id + "'"; break; }
+        }
+        return false;
+    }
+    method.ports = std::move(projected);
+    return true;
+}
+
 std::optional<ClassDefinition> adoptClassMemberConnector(const ClassDefinition &definition,std::string_view methodId,
     const FrogDraftData &source,std::vector<ClassIssue> &issues) {
     issues.clear();
@@ -273,19 +345,9 @@ std::optional<ClassDefinition> adoptClassMemberConnector(const ClassDefinition &
     if(identity.classId!=definition.id||identity.methodId!=methodId||identity.implementationId!=method->implementation.id||identity.revision!=method->implementation.revision)
         return fail("The actual source does not carry this member's stable identity/revision.");
     const auto actual=inspectFrogDraftInterface(*source.declaredInterface);
-    const auto bindings=inspectFrogDraftInterfaceBindings(source.declaredInterface,source.widgets,source.diagramNodes,source.properties,{});
-    if(!actual.contractValid||!actual.inspectable||!bindings.empty())return fail("The actual member connector/bindings are incomplete or invalid.");
-    const auto previous=method->ports;method->ports.clear();
-    for(const auto &port:actual.ports) {
-        if(!port.parsedType.valid()||!port.parsedType.type.known()||(port.input&&port.connection!="required"))
-            return fail("Each member input requires its actual complete type and required caller producer.");
-        const auto &type=port.parsedType.type;
-        if(type.kind==TypeKind::Object&&type.name!=definition.id)return fail("Object member terminals must specialize the declaring class.");
-        const auto old=std::find_if(previous.begin(),previous.end(),[&](const auto &p){return p.publicPortId==port.id;});
-        method->ports.push_back({old==previous.end()?"arg."+hashing::sha256Hex(port.id):old->slot,port.id,port.input,
-            type.kind==TypeKind::Object?ClassPortKind::Object:ClassPortKind::Data,type.kind==TypeKind::Object?TypeRef{}:type});
-    }
-    std::string error;auto checked=readClassDefinition(writeClassDefinition(result),&error);
+    std::string error;
+    if (!class_detail::projectConnector(*method, definition.id, source, actual, error)) return fail(error);
+    auto checked=readClassDefinition(writeClassDefinition(result),&error);
     if(!checked)return fail(error);
     return checked;
 }

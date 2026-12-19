@@ -232,4 +232,17 @@ inline std::string significantDigits(std::string_view lexical, unsigned precisio
     else digits.append(width - digits.size(), '0');
     return sign + digits;
 }
+// Share the finite EXT grammar. A sign following e/E belongs to the exponent.
+struct PairView { std::string_view real, imaginary; };
+inline std::optional<PairView> complexParts(std::string_view lexical) {
+    if (lexical.size() < 4 || lexical.size() > 40001 || lexical.back() != 'i') return {};
+    lexical.remove_suffix(1);
+    for (std::size_t i = 1; i < lexical.size(); ++i) {
+        if ((lexical[i] != '+' && lexical[i] != '-') || lexical[i - 1] == 'e' || lexical[i - 1] == 'E') continue;
+        PairView parts{lexical.substr(0, i), lexical.substr(i)};
+        if (parse(parts.real) && parse(parts.imaginary)) return parts;
+        return {};
+    }
+    return {};
+}
 } // namespace frog::native_engine::float80

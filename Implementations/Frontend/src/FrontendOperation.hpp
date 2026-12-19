@@ -11,9 +11,14 @@ class FrogSourceDocument;
 class CanonicalExecutionIr;
 class CanonicalEventExecutionIr;
 struct DraftFrontendPreparation;
+struct ImmutableFrontendInput;
 }
 namespace frog::frontend {
+struct DraftProjection;
 struct OperationResult {
+    std::shared_ptr<const DraftProjection> projection;
+    bool projectionReused=false;
+    std::size_t firVisited=0,firReused=0;
     frog_frontend_outcome outcome=FROG_FRONTEND_REJECTED;
     std::string firJson,diagnosticsJson,sourceMapsJson,provenanceJson,descriptorJson,resolvedSourceJson;
     // Private C++ integration within one pinned static build, not a public C++
@@ -35,5 +40,7 @@ using PreparedSourceCallback=std::function<std::string(
     std::shared_ptr<const native_engine::DraftFrontendPreparation>,std::string_view)>;
 [[nodiscard]] OperationResult runOperation(frog_frontend_operation,
     const frog_frontend_config &,const frog_frontend_request *,
-    std::shared_ptr<const native_engine::FrogSourceDocument> capturedSource={},PreparedSourceCallback preparedSource={});
+    std::shared_ptr<const native_engine::FrogSourceDocument> capturedSource={},PreparedSourceCallback preparedSource={},
+    const native_engine::ImmutableFrontendInput *capturedBytes=nullptr,
+    const std::shared_ptr<const DraftProjection> &previous={});
 }

@@ -5,7 +5,7 @@
 namespace frog::native_engine {
 namespace native_call_detail {
 using K=NativeCallKind;using N=NativeCallNumericType;
-bool scalarType(N type) noexcept {return type==N::I32||type==N::U32||type==N::I64||type==N::U64||type==N::F64;}
+bool scalarType(N type) noexcept {return type==N::I32||type==N::U32||type==N::I64||type==N::U64||type==N::F32||type==N::F64;}
 CanonicalNumber decodeCanonicalNumber(const source::JsonValue &item,bool unsignedInteger,bool signedInteger) {
     if(item.type!=source::JsonValue::Type::Number)throw Fault(7607,"Numeric default must be a JSON number.");
     const auto &text=item.string;
@@ -25,7 +25,7 @@ void scalarProfileDiagnostics(const NativeCallConfiguration &config,NativeCallVa
         "scalar_callbacks_unavailable","The exact scalar service does not admit lifecycle callback configurations.");
     unavailable(config.returnDefinition.type.kind==K::Void ||
         (config.returnDefinition.type.kind==K::Numeric&&scalarType(config.returnDefinition.type.numericType)),
-        "scalar_return_unavailable","Return must be void or exact i32/u32/i64/u64/f64.","return");
+        "scalar_return_unavailable","Return must be void or exact i32/u32/i64/u64/f32/f64.","return");
     for(const auto &p:config.arguments) {
         const auto numeric=p.type.kind==K::Numeric?std::optional{p.type.numericType}:nativeCallAdaptedNumeric(p.type,64);
         const bool scalar=numeric && scalarType(*numeric);
@@ -75,12 +75,15 @@ std::optional<NativeCallScalarValue> scalarCanonicalDefault(const NativeCallPara
     const auto type=parameter.type.kind==K::Numeric ? parameter.type.numericType :
         nativeCallAdaptedNumeric(parameter.type,64).value_or(N::CBool);
     if(!scalarType(type))throw Fault(7606,"This argument default has no exact scalar representation.");
-    const auto number=native_call_detail::decodeCanonicalNumber(*json,type==N::U32||type==N::U64,type!=N::F64);
+    const auto number=native_call_detail::decodeCanonicalNumber(*json,type==N::U32||type==N::U64,type!=N::F64&&type!=N::F32);
     switch(type) {
     case N::I32:{const auto n=std::get<std::int64_t>(number);if(n<INT32_MIN||n>INT32_MAX)throw Fault(7607,"Integer input is outside native representation.");return static_cast<std::int32_t>(n);}
     case N::U32:{const auto n=std::get<std::uint64_t>(number);if(n>UINT32_MAX)throw Fault(7607,"Integer input is outside native representation.");return static_cast<std::uint32_t>(n);}
     case N::I64:return std::get<std::int64_t>(number);
     case N::U64:return std::get<std::uint64_t>(number);
+    case N::F32:
+        if(!nativeCallNumericDefaultValid(*json,N::F32,64))throw Fault(7607,"Default is outside SGL range.");
+        return static_cast<double>(static_cast<float>(std::get<double>(number)));
     case N::F64:return std::get<double>(number);
     default:throw Fault(7606,"Default has no exact scalar representation.");
     }

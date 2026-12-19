@@ -1,0 +1,496 @@
+{
+  "format": "frog.document.draft",
+  "draft_revision": 3,
+  "language": "FROG",
+  "title": "Raspberry Pi Board Health",
+  "metadata": {
+    "name": "Raspberry Pi Board Health",
+    "name_source": "manual",
+    "program_version": "0.0.0.0",
+    "automatic_versioning": false,
+    "description": "Read the input supply voltage and the temperatures of the processor and power controller on a Raspberry Pi 5. Run takes one snapshot. Ignore a reading when its error light is on. The other sensors still update.",
+    "tags": [
+      "Raspberry Pi",
+      "Power",
+      "Temperature",
+      "Diagnostics"
+    ]
+  },
+  "execution_policy": {
+    "version": 2,
+    "automatic_error_handling": false,
+    "debugging_allowed": true,
+    "clear_indicators_when_called": false,
+    "execution_system": "caller",
+    "priority": "normal",
+    "reentrancy": "non_reentrant",
+    "suspend_when_called": false
+  },
+  "storage": {
+    "version": 1,
+    "array_mode": "readable"
+  },
+  "frontPanel": {
+    "widgets": [
+      {
+        "bounds": {
+          "x": 32,
+          "y": 40,
+          "width": 176,
+          "height": 32
+        },
+        "classId": "frog.widgets.numeric_indicator",
+        "id": "supply-value",
+        "label": "Supply (V)",
+        "props": {
+          "data_entry.use_type_defaults": true,
+          "data_type.named_numeric_size": "Float64",
+          "data_type.representation": "f64",
+          "layout.aura_band_px": 4,
+          "representation.kind": "float64"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:numeric_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+          "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+          "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+        },
+        "state": {
+          "value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "f64"
+      },
+      {
+        "id": "supply-error",
+        "role": "indicator",
+        "classId": "frog.widgets.boolean_indicator",
+        "label": "Supply error",
+        "valueType": "bool",
+        "bounds": {
+          "x": 256,
+          "y": 40,
+          "width": 176,
+          "height": 32
+        },
+        "props": {
+          "layout.aura_band_px": 4,
+          "state_text.visible": false
+        },
+        "runtime": {
+          "asset": "asset:boolean_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+          "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+          "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+        },
+        "state": {
+          "value": false
+        }
+      },
+      {
+        "bounds": {
+          "x": 32,
+          "y": 112,
+          "width": 176,
+          "height": 32
+        },
+        "classId": "frog.widgets.numeric_indicator",
+        "id": "soc-value",
+        "label": "SoC (°C)",
+        "props": {
+          "data_entry.use_type_defaults": true,
+          "data_type.named_numeric_size": "Float64",
+          "data_type.representation": "f64",
+          "layout.aura_band_px": 4,
+          "representation.kind": "float64"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:numeric_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+          "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+          "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+        },
+        "state": {
+          "value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "f64"
+      },
+      {
+        "id": "soc-error",
+        "role": "indicator",
+        "classId": "frog.widgets.boolean_indicator",
+        "label": "SoC error",
+        "valueType": "bool",
+        "bounds": {
+          "x": 256,
+          "y": 112,
+          "width": 176,
+          "height": 32
+        },
+        "props": {
+          "layout.aura_band_px": 4,
+          "state_text.visible": false
+        },
+        "runtime": {
+          "asset": "asset:boolean_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+          "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+          "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+        },
+        "state": {
+          "value": false
+        }
+      },
+      {
+        "bounds": {
+          "x": 32,
+          "y": 184,
+          "width": 176,
+          "height": 32
+        },
+        "classId": "frog.widgets.numeric_indicator",
+        "id": "pmic-value",
+        "label": "PMIC (°C)",
+        "props": {
+          "data_entry.use_type_defaults": true,
+          "data_type.named_numeric_size": "Float64",
+          "data_type.representation": "f64",
+          "layout.aura_band_px": 4,
+          "representation.kind": "float64"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:numeric_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+          "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+          "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+        },
+        "state": {
+          "value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "f64"
+      },
+      {
+        "id": "pmic-error",
+        "role": "indicator",
+        "classId": "frog.widgets.boolean_indicator",
+        "label": "PMIC error",
+        "valueType": "bool",
+        "bounds": {
+          "x": 256,
+          "y": 184,
+          "width": 176,
+          "height": 32
+        },
+        "props": {
+          "layout.aura_band_px": 4,
+          "state_text.visible": false
+        },
+        "runtime": {
+          "asset": "asset:boolean_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+          "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+          "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+        },
+        "state": {
+          "value": false
+        }
+      }
+    ],
+    "grid": {
+      "pitch": 8
+    }
+  },
+  "diagram": {
+    "nodes": [
+      {
+        "id": "supply",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.board.supply",
+        "palette_catalog_id": "hardware.raspberry_pi.board.supply",
+        "layout": {
+          "x": 44,
+          "y": 52,
+          "width": 48,
+          "height": 48
+        },
+        "label_visible": false
+      },
+      {
+        "id": "supply-value-terminal",
+        "kind": "widget_value",
+        "type": "f64",
+        "widget": "supply-value",
+        "layout": {
+          "x": 248,
+          "y": 55.125,
+          "width": 66.3,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "supply-failed",
+        "kind": "primitive",
+        "type": "frog.studio.error.is_error",
+        "palette_catalog_id": "error.is_error",
+        "layout": {
+          "x": 148,
+          "y": 100,
+          "width": 48,
+          "height": 48
+        },
+        "label_visible": false
+      },
+      {
+        "id": "supply-error-terminal",
+        "kind": "widget_value",
+        "type": "bool",
+        "widget": "supply-error",
+        "layout": {
+          "x": 248,
+          "y": 109.125,
+          "width": 66.3,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "soc",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.board.soc",
+        "palette_catalog_id": "hardware.raspberry_pi.board.soc",
+        "layout": {
+          "x": 44,
+          "y": 188,
+          "width": 48,
+          "height": 48
+        },
+        "label_visible": false
+      },
+      {
+        "id": "soc-value-terminal",
+        "kind": "widget_value",
+        "type": "f64",
+        "widget": "soc-value",
+        "layout": {
+          "x": 248,
+          "y": 191.125,
+          "width": 66.3,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "soc-failed",
+        "kind": "primitive",
+        "type": "frog.studio.error.is_error",
+        "palette_catalog_id": "error.is_error",
+        "layout": {
+          "x": 148,
+          "y": 236,
+          "width": 48,
+          "height": 48
+        },
+        "label_visible": false
+      },
+      {
+        "id": "soc-error-terminal",
+        "kind": "widget_value",
+        "type": "bool",
+        "widget": "soc-error",
+        "layout": {
+          "x": 248,
+          "y": 245.125,
+          "width": 66.3,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "pmic",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.board.pmic",
+        "palette_catalog_id": "hardware.raspberry_pi.board.pmic",
+        "layout": {
+          "x": 44,
+          "y": 324,
+          "width": 48,
+          "height": 48
+        },
+        "label_visible": false
+      },
+      {
+        "id": "pmic-value-terminal",
+        "kind": "widget_value",
+        "type": "f64",
+        "widget": "pmic-value",
+        "layout": {
+          "x": 248,
+          "y": 327.125,
+          "width": 66.3,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "pmic-failed",
+        "kind": "primitive",
+        "type": "frog.studio.error.is_error",
+        "palette_catalog_id": "error.is_error",
+        "layout": {
+          "x": 148,
+          "y": 372,
+          "width": 48,
+          "height": 48
+        },
+        "label_visible": false
+      },
+      {
+        "id": "pmic-error-terminal",
+        "kind": "widget_value",
+        "type": "bool",
+        "widget": "pmic-error",
+        "layout": {
+          "x": 248,
+          "y": 381.125,
+          "width": 66.3,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      }
+    ],
+    "edges": [
+      {
+        "id": "supply-input_v-to-supply-value-terminal",
+        "from": {
+          "node": "supply",
+          "port": "input_v"
+        },
+        "to": {
+          "node": "supply-value-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "supply-error_out-to-supply-failed",
+        "from": {
+          "node": "supply",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "supply-failed",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "supply-failed-result-to-supply-error-terminal",
+        "from": {
+          "node": "supply-failed",
+          "port": "result"
+        },
+        "to": {
+          "node": "supply-error-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "soc-temperature_c-to-soc-value-terminal",
+        "from": {
+          "node": "soc",
+          "port": "temperature_c"
+        },
+        "to": {
+          "node": "soc-value-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "soc-error_out-to-soc-failed",
+        "from": {
+          "node": "soc",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "soc-failed",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "soc-failed-result-to-soc-error-terminal",
+        "from": {
+          "node": "soc-failed",
+          "port": "result"
+        },
+        "to": {
+          "node": "soc-error-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "pmic-temperature_c-to-pmic-value-terminal",
+        "from": {
+          "node": "pmic",
+          "port": "temperature_c"
+        },
+        "to": {
+          "node": "pmic-value-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "pmic-error_out-to-pmic-failed",
+        "from": {
+          "node": "pmic",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "pmic-failed",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "pmic-failed-result-to-pmic-error-terminal",
+        "from": {
+          "node": "pmic-failed",
+          "port": "result"
+        },
+        "to": {
+          "node": "pmic-error-terminal",
+          "port": "value"
+        }
+      }
+    ]
+  },
+  "icon": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\">\n  <title>Read Supply Voltage</title>\n  <rect x=\"1\" y=\"1\" width=\"46\" height=\"46\" rx=\"5\" fill=\"#30343b\" stroke=\"#aab4c0\" stroke-width=\"2\"/>\n  <g fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\">\n    <path d=\"M12 8h24a3 3 0 0 1 3 3v26a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3zM16 5v3m8-3v3m8-3v3M16 40v3m8-3v3m8-3v3\" stroke=\"#84c9d9\"/>\n    <path d=\"M17 16l7 16 7-16\" stroke=\"#f8fafc\" stroke-width=\"2.3\"/>\n  </g>\n</svg>"
+  }
+}

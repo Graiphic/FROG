@@ -18,6 +18,23 @@
 
 namespace frog::sdk::runtime {
 
+// Optional native-host admission policy. Independent SDK consumers without a
+// provider retain the conservative compatibility-view allowance. A lease is
+// attached to the allocation itself, including recycled buffers and views.
+struct RuntimeArrayReservation {
+    virtual ~RuntimeArrayReservation() = default;
+    virtual void allocated() noexcept = 0;
+    using Lease = std::unique_ptr<RuntimeArrayReservation>;
+    using Acquire = Lease (*)(std::size_t);
+    static inline std::atomic<Acquire> provider{nullptr};
+    static Lease request(std::size_t count,std::size_t width) {
+        const auto acquire=provider.load(std::memory_order_acquire);
+        if (!acquire || !count) return {};
+        if (!width || count>SIZE_MAX/width) throw std::length_error("Array byte count overflow.");
+        return acquire(count*width);
+    }
+};
+
 // A reference provider is a capability backed by an actual owner registry.
 // The SDK never fabricates one from a class name or persists its live handle.
 class RuntimeReferenceAuthority {
@@ -198,11 +215,14 @@ public:
         if(!hasPackedStorage())return elementView_;
         // The large contiguous Bool carrier never reserves or creates a
         // full variant-cell mirror. Consumers of those values use typed spans.
-        if(packedBoolean() && appendStorage_->capacity() && !booleanGenericCapacity(appendStorage_->capacity()))
+        if(!appendStorage_->allocation && packedBoolean() && appendStorage_->capacity() && !booleanGenericCapacity(appendStorage_->capacity()))
             throw std::length_error("The packed Boolean Array exceeds its generic projection budget.");
         std::lock_guard lock(appendStorage_->mutex);
         if(!appendStorage_->genericReady.load(std::memory_order_relaxed)) {
+            auto projection=RuntimeArrayReservation::request(appendStorage_->capacity(),sizeof(RuntimeValue));
             std::vector<RuntimeValue> slots(appendStorage_->capacity());
+            if (projection) projection->allocated();
+            appendStorage_->projection=std::move(projection);
             appendStorage_->slots=std::move(slots);
             appendStorage_->genericReady.store(true,std::memory_order_release);
             if(validation_metrics::active)++validation_metrics::active->materializations;
@@ -237,11 +257,13 @@ public:
             appendStorage_->slots.capacity():0;
         return appendStorage_->physicalBytes()+genericCapacity*sizeof(RuntimeValue);
     }
-    // Budget the optional generic compatibility view before it can be asked
+    // Without a host ledger, budget the compatibility view before it can be asked
     // for. Its later materialization cannot increase a retained receipt's
     // charge. This remains distinct from currently allocated physical bytes.
     std::size_t arrayStorageBudgetBytes()const noexcept {
         if(!appendStorage_)return values_.capacity()*sizeof(RuntimeValue);
+        // A live host accounts for any optional mirror separately on first use.
+        if(appendStorage_->allocation && hasPackedStorage())return appendStorage_->physicalBytes();
         if(packedBoolean())
             return appendStorage_->physicalBytes()+booleanGenericCapacity(appendStorage_->capacity())*sizeof(RuntimeValue);
         const auto genericCapacity=packedCells()?
@@ -295,15 +317,19 @@ private:
     }
     struct AppendStorage {
         explicit AppendStorage(std::size_t capacity,compound_detail::PackedNumericKind kind)
-            :kind(kind),fixedCapacity(capacity),slots(kind==compound_detail::PackedNumericKind::None?capacity:0) {
+            :kind(kind),fixedCapacity(capacity),
+             allocation(RuntimeArrayReservation::request(capacity,kind==compound_detail::PackedNumericKind::None?
+                 sizeof(RuntimeValue):compound_detail::packedNumericWidth(kind))),slots(kind==compound_detail::PackedNumericKind::None?capacity:0) {
             compound_detail::visitPackedNumericKind(kind,[&]<class T>() {
                 if constexpr(!std::is_void_v<T>)numeric.emplace<std::vector<T>>(capacity);
             });
+            if(allocation)allocation->allocated();
         }
         // Fixed allocation: neither vector size nor data changes after creation.
         // Readers use their immutable prefix and never read the writer's tail.
         const compound_detail::PackedNumericKind kind;
         const std::size_t fixedCapacity;
+        RuntimeArrayReservation::Lease allocation,projection;
         std::vector<RuntimeValue> slots;
         std::variant<std::monostate,std::vector<std::int8_t>,std::vector<std::uint8_t>,
             std::vector<std::int16_t>,std::vector<std::uint16_t>,std::vector<std::int32_t>,
@@ -622,6 +648,12 @@ inline bool validate(const RuntimeValue &value, const ValueType &type, const Run
             if (type.category != ValueCategory::Cluster) return false;
             for (const auto &field : record->fields())
                 if (!validate(field.value, field.type, owner, depth + 1, nodes, bytes)) return false;
+            return true;
+        }
+        if (const auto *pair = runtimeComplex80(value)) {
+            if (type.category != ValueCategory::Complex || !pair->valid() ||
+                (owner && !pair->validForOwner(*owner)) || bytes > 16'000'000 - 20) return false;
+            bytes += 20;
             return true;
         }
         if(const auto *complex=runtimeComplex(value)) {
@@ -1146,6 +1178,13 @@ inline std::string_view runtimeWidgetReferenceSymbol(const RuntimeValue &value) 
             return p.format() == q.format() && p.bits() == q.bits() && p.overflow() == q.overflow();
         };
         return x && y && equal(x->real(), y->real()) && equal(x->imaginary(), y->imaginary());
+    }
+    if (a->canonicalType() == "c80") {
+        const auto *x = runtimeComplex80(left), *y = runtimeComplex80(right);
+        const auto same = [](const RuntimeFloat80 &l, const RuntimeFloat80 &r) {
+            return l.signExponent() == r.signExponent() && l.significand() == r.significand();
+        };
+        return x && y && same(x->real(), y->real()) && same(x->imaginary(), y->imaginary());
     }
     if (a->canonicalType() == "fxp") {
         const auto *x = runtimeFixedPoint(left), *y = runtimeFixedPoint(right);

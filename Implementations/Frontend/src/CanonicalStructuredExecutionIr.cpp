@@ -230,9 +230,35 @@ struct Builder {
         // Host policies affect launch/presentation, never the compiled graph.
         // This module does not reinterpret or drop them; the exact source stays owned.
         if(const auto *host=root.member("host")){
-            obj(host,"/host");fields(*host,{"version","launch","front_panel_window"},"/host");
+            obj(host,"/host");fields(*host,{"version","launch","front_panel_window","run_time_menu","shortcut_menus"},"/host");
             if(!host->member("version")||host->member("version")->type!=Json::Type::Number||host->member("version")->string!="1")fail("IR_SOURCE_POLICY_UNSUPPORTED","Only public host version 1 is admitted.","/host",true);
             if(const auto *launch=host->member("launch")){obj(launch,"/host/launch");fields(*launch,{"trigger"},"/host/launch");const auto trigger=text(launch->member("trigger"),"/host/launch");if(trigger!="manual"&&trigger!="on_open")fail("IR_SOURCE_POLICY","Invalid public launch trigger.","/host/launch");}
+            // The host resolves links relative to the owning document and validates
+            // the menu tree. Only its versioned envelope belongs to FIR admission.
+            auto menuPolicy=[](const Json &menu,const std::string &path,bool widget){
+                obj(&menu,path);
+                if(widget)fields(menu,{"source","mode","file","definition"},path);
+                else fields(menu,{"mode","file","definition"},path);
+                const auto mode=text(menu.member("mode"),path+"/mode");
+                if(mode!="custom" && mode!="default" && mode!=(widget?"disabled":"minimal"))
+                    fail("IR_SOURCE_POLICY","Unsupported menu mode: "+mode,path+"/mode");
+                for(const auto *key:{"file","definition"})
+                    if(const auto *v=menu.member(key);v && v->type!=Json::Type::String)
+                        fail("IR_SOURCE_POLICY","Menu links and definitions must be text.",path+"/"+key);
+                const auto *file=menu.member("file"),*data=menu.member("definition");
+                if(mode=="custom" && (!file||file->string.empty()) && (!data||data->string.empty()))
+                    fail("IR_SOURCE_POLICY","A custom menu needs a definition or a linked file.",path);
+            };
+            if(const auto *menu=host->member("run_time_menu"))menuPolicy(*menu,"/host/run_time_menu",false);
+            if(const auto *list=host->member("shortcut_menus")){
+                std::set<std::string> sources;
+                for(const auto &menu:arr(list,"/host/shortcut_menus")){
+                    const auto path="/host/shortcut_menus/"+std::to_string(sources.size());
+                    menuPolicy(menu,path,true);
+                    if(!sources.insert(text(menu.member("source"),path+"/source")).second)
+                        fail("IR_SOURCE_POLICY","Duplicate shortcut menu source.",path+"/source");
+                }
+            }
             if(const auto *window=host->member("front_panel_window")){
                 obj(window,"/host/front_panel_window");fields(*window,{"style","title_mode","custom_title","initial_position","minimum_width","minimum_height","allow_close","allow_resize","allow_minimize","menu_bar_visible","toolbar_visible","vertical_scrollbar_visible","horizontal_scrollbar_visible","scroll_to_origin"},"/host/front_panel_window");
                 for(const auto &[key,v]:window->object){

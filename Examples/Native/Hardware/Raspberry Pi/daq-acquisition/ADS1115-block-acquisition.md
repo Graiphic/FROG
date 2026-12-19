@@ -1,0 +1,9 @@
+# Read blocks from an ADS1115
+
+Use a Pi with I²C enabled, an ADS1115 breakout suitable for 3.3 V operation and a reference multimeter. In Raspberry Pi Target, select the Pi running a service that offers the ADC and stream profiles required by this example.
+
+1. With the Pi off, connect the breakout's SDA, SCL, power and ground. Check its supply and pull-up voltage against its documentation. Choose the address with the breakout's address strap. The [example configuration](ads1115.example.json) uses decimal address 73 (0x49). Map the actual I²C controller to the `Instruments` alias and specify that alias and the device address in `/etc/graiphic-pi/ads1115.json`.
+2. Connect AIN1 to ground for the first check. Open a working copy in Studio and select Raspberry Pi Target. Run the FROG. It selects single-shot conversions at a nominal 128 conversions per second, collects four samples per block, uses a 50 ms block period and holds up to eight blocks with Drop oldest. After 500 ms it reads one block, then stops and releases the task.
+3. Check that the **Acquisition error** indicator is off and **Samples in block** is four. Record the first voltage, its observation time in nanoseconds, its sample index and the counters. The clock is the Pi's monotonic clock. Older blocks may be evicted if the queue fills before the read. The first voltage is a reading only when the sample count is nonzero.
+4. Repeat with a stable positive voltage within the breakout's input range and compare with the multimeter. For the configured gain, the conversion is 125 µV per signed raw count. Compare within the stated meter and ADC uncertainties.
+5. In Highlight, check Configure, Start, Read, Stop and Release. In a separate Run, press Stop during the wait. Start another Run to confirm that the previous run released the ADC.

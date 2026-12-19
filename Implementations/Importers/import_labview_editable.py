@@ -11,19 +11,22 @@ from pathlib import Path
 import struct
 
 from pylabview import LVmisc
+from import_labview_interfaces import CREATE_USER_EVENT, event_template_issue
 from import_labview_interfaces import ExactRead, InterfaceTypes, physical_unit, read_connector
 from import_labview_panel import project_panel, resource_payload, unbound_reference
 from import_labview_profile import (ATTR_UID, TYPES, ProfileRefusal, bounds, convert_constant, decode_constant_value, diagram_constant_value,
                                     field, heap_root, identity, items, kind, projection_requirement_diagnostics, require,
                                     vi_document_path)
-from import_labview_regions import (NATIVE_TERMINALS, STRUCTURE_KINDS, _terminal_record, event_control_displays,
+from import_labview_regions import (BOOL_USER_EVENT, BOOL_USER_REGISTRATION,
+                                    NATIVE_TERMINALS, STRUCTURE_KINDS, _terminal_record, event_control_displays,
                                    loop_tunnel_modes, panel_close_responses, project_region_owner, unwired_panel_close_data,
-                                   value_change_data)
+                                   user_event_shelves, value_change_data)
+from import_labview_structured import QUOTIENT_REMAINDER, SCALAR_PORTS, indexed_f64_frame
 from import_labview_structured import (OPERATIONS, append_ports, boundary_port, empty_array_constant, matches_operation_types,
                                        operation, result_binding, structure, user_event_priority_conversion)
 from import_labview_source_diagram import decode_source_diagram, is_app_kind_read, is_quit_application, merge_error_ports
-from import_labview_bundle import Bundle, ByteArrayChecksum, IndexedArrayUpdate, RgbToColor, member_presentation, panel_terminal_type, project_calls, resolve_bundle
-from import_labview_bundle import SGL_CALIBRATION_OPERATIONS
+from import_labview_bundle import SavedErrorRing, Bundle, ByteArrayChecksum, IndexedArrayUpdate, RgbToColor, member_presentation, panel_terminal_type, project_calls, resolve_bundle
+from import_labview_bundle import MATH_OPERATIONS, SGL_CALIBRATION_OPERATIONS, special_float_controls
 from import_labview_classes import clocked_value_member, private_field_nodes
 
 
@@ -87,7 +90,7 @@ class BindingTypes:
         schema = self.schema(binding)
         if schema is None:
             return "unknown"
-        field = schema.single_user_event_field()
+        field = schema.direct_user_event_source() or schema.single_user_event_field()
         if field:
             source_type = field.native_type(self.encoding, self.enums)
             if source_type:
@@ -200,12 +203,39 @@ def saved_enum_literal(uid, choices, data, zero_table, encoding, location):
     return enum_literal(uid, domain, scalar, labels, selected)
 
 
+def fixed_point_literal(uid, binding, types, data):
+    fmt = types.schema(binding).detail
+    if not fmt or fmt != binding.fixed_point_display:
+        return None
+    width, integer, status, signed = fmt
+    if status or not signed or not 1 <= width <= 53 or not 0 <= integer <= width or data is None:
+        return None
+    if binding.padded_scalar_zero and data == bytes(9):
+        data = data[:8]
+    if len(data) != 8:
+        return None
+    code = int.from_bytes(data, "big", signed=True)
+    if not -(1 << (width - 1)) <= code < 1 << (width - 1):
+        return None
+    # Finite decimal expansion of an integer times a power of two, without DBL.
+    fraction = width - integer
+    digits = str(abs(code) * 5**fraction).zfill(fraction + 1)
+    if fraction:
+        digits = (digits[:-fraction] + "." + digits[-fraction:]).rstrip("0").rstrip(".")
+    literal = ("-" if code < 0 else "") + digits
+    return {"id": f"lv-constant-{uid}", "kind": "primitive",
+            "type": "frog.studio.numeric.numeric_constant", "value_type": "fxp",
+            "text": f"<+/-,{width},{integer}> {literal}", "label_visible": False}
+
+
 def constant(uid, binding, types):
     dtype = types(binding)
     if binding.empty_array_element and dtype == f"array<{binding.empty_array_element}>":
         return empty_array_constant(f"lv-constant-{uid}", binding.empty_array_element)
     saved = binding.fields.get("ConstValue")
     data = saved.payload if saved else None
+    if dtype == "fxp" and binding.type_kind == "FixedPoint":
+        return fixed_point_literal(uid, binding, types, data)
     if binding.type_kind == "UnitFloatExt" and data is not None and len(data) == 16:
         unit = physical_unit(binding.physical_dimensions)
         word = int.from_bytes(data, "big")
@@ -230,7 +260,7 @@ def constant(uid, binding, types):
     return None
 
 
-def cluster_literal(uid, binding, types, classes):
+def cluster_literal(uid, binding, types, classes, *, queued=False):
     """Decode immutable owned fields only when the entire saved byte stream is accounted for."""
     schema = types.schema(binding)
     while schema and schema.family == "TypeDef":
@@ -243,7 +273,7 @@ def cluster_literal(uid, binding, types, classes):
         # The LV20 clear-error constant can include one extra zero octet. The
         # diagram and display descriptors independently agree on all three fields.
         data = data[:9]
-    elif binding.padded_unnamed_numeric_zero and not any(data):
+    elif binding.padded_numeric_zero and not any(data):
         # The qualified LV20 zero form carries one extra zero byte. NI writes
         # the exact field length after authoring nonzero values in the same literal.
         data = data[:-1]
@@ -266,6 +296,9 @@ def cluster_literal(uid, binding, types, classes):
             selected = decode_constant_value(stream.read(int(scalar[1:]) // 8), scalar, location)
             return enum_literal(key, domain, scalar, labels, selected)
         if field.family == "Array" and dtype and len(field.children) == 1:
+            if queued and field.children[0].family == "Cluster":
+                from import_labview_queued import array_record_literal
+                return array_record_literal(ident, field, stream, types)
             element = field.children[0].native_type(types.encoding)
             if element not in TYPES.values():
                 return None
@@ -343,7 +376,11 @@ def cluster_literal(uid, binding, types, classes):
 
     try:
         root = decode(schema, uid, 0)
-        return (root, children) if root and not stream.read() else None
+        trailing = stream.read()
+        if (queued and root and trailing == bytes(1) and not any(data) and len(data) == 1 + 4*len(schema.children)
+                and all(child.family == "NumInt32" for child in schema.children)):
+            trailing = b""
+        return (root, children) if root and not trailing else None
     except EOFError:
         return None
 
@@ -410,6 +447,40 @@ def formatted_string(node, graph, types, wired):
     return obj, endpoints
 
 
+def _created_event_input(node, graph, types, wired, previous, source, schema):
+    # Some unwired previous registration terminals have the plain input flag
+    # and a placeholder source direction. Only accept that form when we can
+    # trace this row through one signal to the typed Create User Event output.
+    if (previous.uid in wired or previous.direction != "source" or previous.flags != 0x1000
+            or source.uid not in wired or source.direction != "sink"
+            or any(t.owner != node.uid or t.diagram != node.diagram for t in (previous, source))):
+        return False
+    diagram = graph.diagrams[node.diagram]
+    signals = [graph.signals[s] for s in diagram.signals]
+    if any(previous.uid in s.endpoints for s in signals):
+        return False
+    incoming = [s for s in signals if source.uid in s.endpoints]
+    if len(incoming) != 1:
+        return False
+    signal = incoming[0]
+    if (signal.diagram != node.diagram or signal.targets.count(source.uid) != 1
+            or signal.source not in wired or signal.endpoints.count(signal.source) != 1):
+        return False
+    output = graph.terminals.get(signal.source)
+    if not output or output.direction != "source" or output.diagram != node.diagram:
+        return False
+    producer = graph.nodes.get(output.owner)
+    binding = graph.bindings.get(output.binding)
+    actual = types.schema(binding) if binding else None
+    if (not producer or producer.kind != "prim" or producer.diagram != node.diagram
+            or producer.uid not in diagram.nodes or output.uid not in producer.terminals
+            or not actual or not actual.complete or actual.representation() != schema.representation()):
+        return False
+    operation = resource_primitive(producer, graph, types, wired)
+    return bool(operation and operation[0]["type"] == "frog.studio.dialog.events.create_user_event"
+                and operation[1].get(output.uid) == (operation[0]["id"], "user_event"))
+
+
 def register_user_event(node, graph, types, wired):
     if node.kind != "eventRegNode" or len(node.terminals) != 5:
         return None
@@ -421,31 +492,65 @@ def register_user_event(node, graph, types, wired):
     if (not rows or [row.uid for row in rows.children] != [bindings[4].uid] or not fixed
             or [row.uid for row in fixed.children] != [b.uid for b in bindings[:4]]
             or any(b.kind != "hGrowCItem" for b in bindings[:4]) or bindings[4].kind != "eventRegItem"
-            or [b.flags for b in bindings[:4]] != [0x10000, 0x40001, 0x20000, 0x80001]):
+            or [b.flags for b in bindings[1:4]] != [0x40001, 0x20000, 0x80001]):
+        return None
+    optional_input = bindings[0].flags == 0x10004 and terms[0].uid not in wired
+    if bindings[0].flags != 0x10000 and not optional_input:
         return None
     directions = ("sink", "source", "sink", "source", "sink")
+    # Preserve the actual, unconfigured operation for editing. No
+    # subscription or payload type is available in this row.
+    if not optional_input and terms[4].uid not in wired and bindings[4].type_kind == "Void":
+        previous, result = (types.schema(b) for b in bindings[:2])
+        row = types.schema(bindings[4])
+        if (not previous or not result or not previous.complete or not result.complete
+                or not row or not row.complete or not previous.unconfigured_registration()
+                or row.representation() != previous.children[0].representation()
+                or previous.representation() != result.representation()
+                or not result.unconfigured_registration() or bindings[4].flags != 0x30000
+                or any(t.uid in wired and t.direction != direction for t, direction in zip(terms[:4], directions))
+                or any(types(b) != _ERROR for b in bindings[2:4])):
+            return None
+        ident = f"lv-node-{node.uid}"
+        names = ("registration_in", "registration_out", "error_in", "error_out")
+        register = {"id": ident, "kind": "primitive", "type": "frog.studio.dialog.events.register_for_events",
+                    "palette_catalog_id": "dialog.events.register_for_events", "label_visible": False,
+                    "studio_event_registration_rows": [{"id": "source_1", "event_kind": "none"}]}
+        return register, {t.uid: (ident, name) for t, name in zip(terms[:4], names)}, [], []
+
     if (any(t.uid in wired and t.direction != direction for t, direction in zip(terms, directions))
             or terms[4].uid not in wired or any(types(b) != _ERROR for b in bindings[2:4])):
         return None
     previous, result, source = (types.schema(bindings[i]) for i in (0, 1, 4))
     if not previous or not result or not source or previous.representation() != result.representation():
         return None
-    member = result.single_user_event_field()
+    direct = result.direct_user_event_source()
+    member = direct or result.single_user_event_field()
     if (not member or source.representation() != result.children[0].representation()
-            or not member.native_type(types.encoding)):
+            or not member.native_type(types.encoding) or (optional_input and not direct)):
         return None
-    field = member.field_label().decode(types.encoding)
+    if direct and (not previous.direct_user_event_source() or not source.complete
+                   or source.reference_class() != "frog.events.user" or source.class_id or source.service_class
+                   or bindings[4].flags is not None
+                   or (not optional_input and not _created_event_input(
+                       node, graph, types, wired, terms[0], terms[4], source))
+                   or any(b.type_kind != "Refnum" for b in (bindings[0], bindings[1], bindings[4]))):
+        return None
     ident = f"lv-node-{node.uid}"
     register = {"id": ident, "kind": "primitive", "type": "frog.studio.dialog.events.register_for_events",
                 "palette_catalog_id": "dialog.events.register_for_events", "label_visible": False,
                 "studio_event_registration_rows": [{"id": "source_1", "event_kind": "user_event"}]}
+    names = ("registration_in", "registration_out", "error_in", "error_out")
+    ports = {t.uid: (ident, name) for t, name in zip(terms[:4], names)}
+    if direct:
+        ports[terms[4].uid] = (ident, "source:source_1")
+        return register, ports, [], []
+    field = member.field_label().decode(types.encoding)
     box = layout(node.bounds)
     unbundle = {"id": ident + "-source", "kind": "primitive", "type": "frog.studio.cluster.unbundle_by_name",
                 "palette_catalog_id": "cluster.unbundle_by_name", "cluster_function_terminals": 1,
                 "cluster_field_names": [field], "cluster_field_id_paths": [[field]], "label_visible": False,
                 "layout": bounds(box["x"] - 168, box["y"], 144, box["height"])}
-    names = ("registration_in", "registration_out", "error_in", "error_out")
-    ports = {t.uid: (ident, name) for t, name in zip(terms[:4], names)}
     ports[terms[4].uid] = (unbundle["id"], "cluster")
     edge = {"id": ident + "-source-wire", "from": {"node": unbundle["id"], "port": "element1"},
             "to": {"node": ident, "port": "source:source_1"}}
@@ -558,6 +663,59 @@ def to_more_specific_class(node, graph, types, wired):
     return ({"id": node_id, "kind": "primitive", "type": "frog.studio." + catalog, "palette_catalog_id": catalog,
              "label_visible": False, "studio_application_control": configuration,
              "labview_resource_error_call_chain": ""}, ports)
+
+
+def application_restart(node, graph, types, wired):
+    """Recognize the saved wired App.Restart call. Void descriptors carry no argument."""
+    if node.kind != "invokeNode" or len(node.terminals) != 6:
+        return None
+    signature = {"nodeName": b"App", "methName": b"Restart", "methCode": b"\x09\x69",
+                 "oMId": b"\x00\x27", "invokeFlags": b"\x08"}
+    if any(key not in node.fields or node.fields[key].payload != value for key, value in signature.items()):
+        return None
+    roles = {}
+    for uid in node.terminals:
+        term = graph.terminals.get(uid)
+        if term is None or term.owner != node.uid or term.diagram != node.diagram:
+            return None
+        binding = graph.bindings.get(term.binding)
+        if binding is None or binding.flags in roles:
+            return None
+        roles[binding.flags] = (term, binding)
+    fixed = {0x10000: ("reference_in", "sink", 'ref<"frog.application">'),
+             0x40001: ("reference_out", "source", 'ref<"frog.application">'),
+             0x20000: ("error_in", "sink", _ERROR), 0x80001: ("error_out", "source", _ERROR)}
+    empty = {0x30000, 0x30001}
+    if set(roles) != set(fixed) | empty or roles[0x10000][0].uid not in wired:
+        return None
+    for field, expected in (("permDCOList", fixed), ("dcoList", empty), ("privDataList", ()), ("propList", ())):
+        item = node.fields.get(field)
+        if (item is None or len(item.children) != len(expected)
+                or {c.uid for c in item.children} != {roles[k][1].uid for k in expected}):
+            return None
+    for key in empty:
+        term, binding = roles[key]
+        schema = types.schema(binding)
+        if (term.uid in wired or binding.kind != "invokeItem" or schema is None
+                or not schema.complete or schema.family != "Void"):
+            return None
+    identity = f"lv-node-{node.uid}"
+    ports = {}
+    for key, (port, direction, dtype) in fixed.items():
+        term, binding = roles[key]
+        if binding.kind != "hGrowCItem" or term.direction != direction or types(binding) != dtype:
+            return None
+        ports[term.uid] = (identity, port)
+    # A wired null must never become an implicit reference to the running application.
+    return ({"id": identity, "kind": "primitive", "type": "frog.studio.application_control.invoke_node",
+             "labview_resource_error_call_chain": "",
+             "palette_catalog_id": "application_control.invoke_node", "label_visible": False,
+             "studio_application_control": {"profile": "frog.studio.application_control@1", "kind": "invoke",
+                 "expected_class": "frog.application", "method_id": "application.restart",
+                 "properties": [], "parameters": [],
+                 "target": {"kind": "unbound", "owner_document": "", "widget_id": ""},
+                 "value_schema": {"canonical": "unknown", "children": [], "field_names": [],
+                                  "choice_kind": "none", "choices": []}}}, ports)
 
 
 def application_kind(node, graph, types, wired):
@@ -738,7 +896,7 @@ _RESOURCE_PRIMITIVES = {
     (9110, 481): ("synchronization.queue.status", {0: "queue", 1: "return_elements", 3: "error_in",
                   4: "max_size", 5: "elements", 6: "name", 7: "count", 8: "queue_out", 9: "pending_remove",
                   10: "pending_insert", 11: "error_out"}),
-    (2073, 495): ("dialog.events.create_user_event", {0: "data_type", 3: "error_in", 8: "user_event", 11: "error_out"}),
+    CREATE_USER_EVENT: ("dialog.events.create_user_event", {0: "data_type", 3: "error_in", 8: "user_event", 11: "error_out"}),
     (2074, 496): ("dialog.events.generate_user_event", {0: "user_event", 1: "data", 3: "error_in",
                   4: "priority", 8: "user_event_out", 11: "error_out"}),
     (2075, 497): ("dialog.events.destroy_user_event", {0: "user_event", 3: "error_in", 7: "error_out"}),
@@ -1097,11 +1255,29 @@ FIXED_POINT_PRIMITIVES = {
 }
 
 
+# NI 20 uses different primIndex values for the same resources. Only the
+# verified pairs share these contracts. Never infer an index offset.
+FIXED_POINT_PRIMITIVES.update({
+    (5567, 547): FIXED_POINT_PRIMITIVES[5567, 550],
+    (5566, 546): FIXED_POINT_PRIMITIVES[5566, 549],
+    (5564, 544): FIXED_POINT_PRIMITIVES[5564, 547],
+    (5563, 543): FIXED_POINT_PRIMITIVES[5563, 546],
+    (5562, 542): FIXED_POINT_PRIMITIVES[5562, 545],
+})
+
+
 def fixed_point_primitive(node, graph, types, wired, spec):
     count = node.fields.get("shortCount")
     if node.flags or count is None or count.value != 2 or any(uid not in wired for uid in node.terminals):
         return None
     projected = value_primitive(node, graph, types, wired, spec)
+    # The same NI primitive accepts a fixed-point value input in place of
+    # the usual DBL. Keep all slot, flag, direction and wiring checks.
+    fixed_input = False
+    if projected is None and spec[0] == "numeric.fixed_point.from_number":
+        projected = value_primitive(node, graph, types, wired,
+                                    (spec[0], {**spec[1], 0: ("value", "sink", "fxp")}))
+        fixed_input = True
     if projected is None:
         return None
     obj, ports = projected
@@ -1119,13 +1295,23 @@ def fixed_point_primitive(node, graph, types, wired, spec):
             formats[port] = types.schema(binding).detail
     if "model" in formats:
         valid = formats["model"] == formats.get("result")
+        if operation == "numeric.fixed_point.cast_from_i8":
+            width, integer_bits, tracks_overflow, signed = formats["model"]
+            if signed and not tracks_overflow and width <= 8:
+                # NI keeps the low bits. The historical Studio cast saturates.
+                obj["type"] = "frog.studio.numeric.fixed_point.cast_from_i8.low_bits"
+            elif width < 8 or not signed:
+                return None
+        if fixed_input:
+            valid = valid and formats.get("value") == formats["model"] and not formats["model"][2]
+            obj["value_type"] = "fxp"
     elif operation.endswith("cast_to_i8"):
-        valid = formats["value"][0] <= 8
+        valid = formats["value"][3] and formats["value"][0] <= 8
     else:
-        width, integer_bits, tracks_overflow = formats["value"]
+        width, integer_bits, tracks_overflow, signed = formats["value"]
         expected_status = (operation.endswith("include_overflow") or
                            operation.endswith("clear_overflow") and tracks_overflow)
-        valid = formats.get("result") == (width, integer_bits, expected_status)
+        valid = formats.get("result") == (width, integer_bits, expected_status, signed)
     return (obj, ports) if valid else None
 
 
@@ -1265,6 +1451,7 @@ _VALUE_PRIMITIVES = {
         0: ("z", "source", "c64"), 1: ("theta", "sink", "f64"), 2: ("r", "sink", "f64")}),
     (1046, 92): ("numeric.complex.real_imaginary_to_complex", {
         0: ("z", "source", "c64"), 1: ("im", "sink", "f64"), 2: ("re", "sink", "f64")}),
+    (1154, 67): ("numeric.conversion.to_cxt", {0: ("result", "source", "c80"), 1: ("value", "sink", "c64")}),
     (1152, 66): ("numeric.conversion.to_cdb", {0: ("result", "source", "c64"), 1: ("value", "sink", "f64")}),
     (1151, 65): ("numeric.conversion.to_csg", {0: ("result", "source", "c32"), 1: ("value", "sink", "c64")}),
     (1070, 135): ("numeric.random_zero_one", {0: ("result", "source", "f64")}),
@@ -1412,17 +1599,30 @@ def physical_unit_conversion(node, graph, wired):
         return None
     name = f"lv-node-{node.uid}"
     if cast:
+        # Without physical dimensions the type model is still a wired port.
+        # Require a full plain DBL signature, never drop or invent a unit.
+        plain = all(binding.type_kind == "NumFloat64" and binding.physical_dimensions is None
+                    for binding in bindings)
+        if plain and (node.flags != 0x10000 or not node.fields.get("shortCount")
+                      or node.fields["shortCount"].value != 2):
+            return None
         slots = {}
         for term, binding in zip(terminals, bindings, strict=True):
             parameter = binding.fields.get("parmIndex")
             slot = parameter.value if parameter else 0
             unit = physical_unit(binding.physical_dimensions)
-            if (binding.kind != "parm" or binding.type_kind != "UnitFloat64" or not unit
+            if (binding.kind != "parm" or (not plain and (binding.type_kind != "UnitFloat64" or not unit))
                     or slot not in (0, 1, 2) or slot in slots
                     or term.direction != ("source" if slot == 2 else "sink")
+                    or (plain and (binding.flags or 0) != int(slot == 2))
                     or bool((binding.flags or 0) & 1) != (slot == 2)):
                 return None
             slots[slot] = (term.uid, unit)
+        if plain:
+            op = "numeric.conversion.coerce_to_type"
+            obj = operation(name, "frog.studio." + op, op, label="Cast Unit Bases", label_visible=True)
+            return obj, {slots[slot][0]: (name, port)
+                         for slot, port in enumerate(("data_in", "type", "data_out"))}, None
         if slots[1][1] != slots[2][1]:
             return None
         source, target = slots[0][1], slots[1][1]
@@ -1497,7 +1697,9 @@ def append_array(node, graph, types):
     for uid in node.terminals:
         term = graph.terminals[uid]
         binding = graph.bindings.get(term.binding)
-        if not binding or term.direction not in ("source", "sink"):
+        if (not binding or binding.uid != term.binding or term.uid != uid or term.owner != node.uid
+                or term.diagram != node.diagram or term.kind != "term" or "override" in binding.fields
+                or term.direction not in ("source", "sink")):
             return None
         terminals.append((uid, binding.uid, binding.kind, types(binding), binding.flags or 0, term.direction == "source"))
     ports = append_ports(node.flags, [v.uid for v in operands.children], result.uid, terminals)
@@ -1505,11 +1707,230 @@ def append_array(node, graph, types):
         return None
     node_id = f"lv-node-{node.uid}"
     return ({"id": node_id, "kind": "primitive", "type": "frog.studio.array.build", "palette_catalog_id": "array.build",
-             "build_array_inputs": len(operands.children), "build_array_concatenate": False, "label_visible": False},
+             "build_array_inputs": len(operands.children), "build_array_concatenate": node.flags == 0x10000, "label_visible": False},
             {uid: (node_id, port) for uid, port in ports.items()})
 
 
-def resource_primitive(node, graph, types, wired):
+def implicit_index_rows(node, graph, types, wired, *, element="u16", row_view=False):
+    # For rank-one arrays, an unconnected series selects 0,1,... in DCO row order.
+    # Check the ordered DCO list independently from terminal identities.
+    if (node.kind != "aIndx" or not 5 <= len(node.terminals) <= 65
+            or node.flags not in ((None, 0x80000) if element == "f64" else (0x80000,))):
+        return None
+    if not all(name in node.fields for name in ("srcDCO", "dcoAgg", "dcoList")):
+        return None
+    ids = [node.fields["srcDCO"].uid, node.fields["dcoAgg"].uid]
+    ids.extend(row.uid for row in node.fields["dcoList"].children)
+    if None in ids or len(ids) != len(node.terminals) or len(ids) % 2 != 1 or len(set(ids)) != len(ids):
+        return None
+    if any(uid not in graph.terminals for uid in node.terminals):
+        return None
+    terms = [graph.terminals[uid] for uid in node.terminals]
+    lookup = {term.binding: term for term in terms}
+    if set(lookup) != set(ids) or any(t.owner != node.uid for t in terms):
+        return None
+    bindings = [graph.bindings.get(q) for q in ids]
+    if any(not b or b.kind != "aIDCO" for b in bindings):
+        return None
+    source = lookup[ids[0]]
+    if (source.uid not in wired or source.direction != "sink" or bindings[0].flags != 0x20000
+            or (not row_view and types(bindings[0]) != f"array<{element}>")):
+        return None
+    owner = f"lv-node-{node.uid}"
+    ports = {source.uid: (owner, "array")}
+    for row, i in enumerate(range(1, len(ids), 2)):
+        output, index = lookup[ids[i]], lookup[ids[i + 1]]
+        # NI flags implicit (absent) index operands differently from explicit controls.
+        if (index.uid in wired or bindings[i + 1].flags != 0x680000 or types(bindings[i + 1]) != "i32"
+                or bindings[i].flags != (0x40001 if row else 1) or types(bindings[i]) != element
+                or output.direction != "source"):
+            return None
+        ports[output.uid] = (owner, f"element:{row}" if row else "element")
+    return ({"id": owner, "kind": "primitive", "type": "frog.studio.array.index",
+             "palette_catalog_id": "array.index", "label_visible": False,
+             "index_array_outputs": len(ids) // 2, "index_default_if_out_of_bounds": True}, ports)
+
+
+def reshape_real_array(node, graph, types, wired):
+    """Match the source array and ordered dimension inputs to the saved result rank."""
+    if (node.kind != "aReshape" or node.flags is not None or len(node.terminals) not in (3, 4)
+            or not wired.issuperset(node.terminals)
+            or not all(k in node.fields for k in ("srcDCO", "dcoAgg", "dcoList"))):
+        return None
+    ids = [node.fields["srcDCO"].uid, node.fields["dcoAgg"].uid]
+    ids.extend(row.uid for row in node.fields["dcoList"].children)
+    if None in ids or len(ids) != len(node.terminals) or len(set(ids)) != len(ids):
+        return None
+    terminals = [graph.terminals.get(uid) for uid in node.terminals]
+    if any(not t or t.uid != uid or t.owner != node.uid or t.diagram != node.diagram or t.kind != "term"
+           for uid, t in zip(node.terminals, terminals)):
+        return None
+    by_id = {t.binding: t for t in terminals}
+    if set(by_id) != set(ids):
+        return None
+    rank = len(ids) - 2
+    arrays = ("array<f64>", "array<f64,rank=2>")
+    ports = {}
+    owner = f"lv-node-{node.uid}"
+    for i, binding_id in enumerate(ids):
+        terminal = by_id[binding_id]
+        binding = graph.bindings.get(binding_id)
+        if (not binding or binding.uid != binding_id or binding.kind != "aReshapeDCO"
+                or terminal.direction != ("source" if i == 1 else "sink")
+                or (binding.flags or 0) != (0x20000 if i == 0 else 1 if i == 1 else 0)
+                or "override" in binding.fields):
+            return None
+        if i < 2:
+            schema = types.schema(binding)
+            if (not schema or not schema.complete or schema.family != "Array"
+                    or types(binding) not in arrays or (i == 1 and types(binding) != arrays[rank - 1])):
+                return None
+        elif types(binding) != "i32":
+            return None
+        ports[terminal.uid] = (owner, ("array", "result", "dimension_size", "input_3")[i])
+    return ({"id": owner, "kind": "primitive", "type": "frog.studio.array.reshape",
+             "palette_catalog_id": "array.reshape", "label_visible": False,
+             "reshape_array_dimensions": rank}, ports)
+
+
+# Use the same NI slot order as the structured reader. Specialize only
+# complete saved signatures. In particular, AND on integers is bitwise, and
+# selecting a complete error cluster must not discard its code or source.
+_TYPED_PARAMETERS = {
+    # Node flags, types and parameter flags, all in NI parameter order.
+    (1908, 215): (0, ("array<f64>", "array<f64>", "i32", "array<f64>"), (1, 1, 0, 0)),
+    (1105, 112): (0x10000, ("bool", "i32", "i32"), (1, 0, 0)),
+    (1516, 136): (0, (_ERROR, _ERROR, "bool", _ERROR), (1, 0, 0, 0)),
+    (1061, 94): (0x10000, ("i32",) * 3, (1, 0, 0x10000)),
+    (1056, 108): (0x10000, ("i32",) * 4, (1, 1, 0, 0x10000)),
+}
+
+
+def typed_parameters(node, graph, types, wired, key):
+    flags, expected, config = _TYPED_PARAMETERS[key]
+    if (node.flags or 0) != flags or len(node.terminals) != len(expected):
+        return None
+    if key == (1056, 108):
+        # GS stores the IQ socket as "remainder" and R as "quotient".
+        operation_id, outputs, inputs = QUOTIENT_REMAINDER
+    else:
+        operation_id, outputs, inputs = SCALAR_PORTS[key]
+    ports = outputs + inputs
+    signature = {i: (port, "source" if i < len(outputs) else "sink", expected[i])
+                 for i, port in enumerate(ports)}
+    for uid in node.terminals:
+        term = graph.terminals.get(uid)
+        if not term or term.uid != uid or term.kind != "term" or term.owner != node.uid or term.diagram != node.diagram:
+            return None
+        ref = graph.bindings.get(term.binding)
+        if not ref or ref.uid != term.binding or ref.owner not in (None, node.uid) or "override" in ref.fields:
+            return None
+        slot = ref.fields["parmIndex"].value if "parmIndex" in ref.fields else 0
+        if slot not in signature or (ref.flags or 0) != config[slot] or term.direction != signature[slot][1]:
+            return None
+        schema = types.schema(ref)
+        if not schema or not schema.complete:
+            return None
+    found = value_primitive(node, graph, types, wired, (operation_id, signature))
+    if found:
+        if operation_id == "boolean.and":
+            found[0]["type"] = "frog.core.and"
+        if key == (1056, 108):
+            found[0]["value_type"] = expected[0]
+    return found
+
+
+def _nested_arithmetic(node, graph, types, wired):
+    """Keep ordered, non-inverted DBL operands on a single native node."""
+    region = graph.diagrams[node.diagram]
+    if region.owner is None or node.flags not in (0x80000, 0x90000):
+        return None
+    rows, result = node.fields.get("dcoList"), node.fields.get("dcoAgg")
+    if not rows or not result or not 2 <= len(rows.children) <= 16:
+        return None
+    ids = [row.uid for row in rows.children] + [result.uid]
+    if len(set(ids)) != len(ids) or len(node.terminals) != len(ids) or not wired.issuperset(node.terminals):
+        return None
+    by_id = {}
+    for uid in node.terminals:
+        term = graph.terminals.get(uid)
+        if (not term or term.uid != uid or term.owner != node.uid or term.diagram != node.diagram
+                or term.kind != "term" or term.binding in by_id):
+            return None
+        by_id[term.binding] = term
+    if by_id.keys() != set(ids):
+        return None
+    owner = f"lv-node-{node.uid}"
+    ports = {}
+    for i, key in enumerate(ids):
+        term = by_id[key]
+        ref = graph.bindings.get(key)
+        output = key == result.uid
+        if (not ref or ref.uid != key or ref.kind != "cpdArithDCO" or types(ref) != "f64"
+                or ref.type_kind != "NumFloat64" or "override" in ref.fields
+                or term.direction != ("source" if output else "sink")
+                or (ref.flags or 0) not in ((1,) if output else (0, 0x40000))):
+            return None
+        port = "result" if output else ("a", "b")[i] if i < 2 else f"input_{i + 1}"
+        ports[term.uid] = (owner, port)
+    code = (1052, 105) if node.flags == 0x90000 else (1050, 103)
+    return operation(owner, *OPERATIONS[code][:2]), ports
+
+
+def _index_row_view(node, graph, types, modes):
+    """A rank-one SubArray is usable here only as the proven row of a For input."""
+    src = node.fields.get("srcDCO")
+    binding = graph.bindings.get(src.uid) if src else None
+    if not binding or binding.type_kind != "SubArray" or not modes:
+        return False
+    schema = types.schema(binding)
+    if (not schema or schema.family != "SubArray" or schema.detail != ((255, 0xffffff),)
+            or len(schema.children) != 1 or not schema.children[0].complete or schema.children[0].family != "NumFloat64"):
+        return False
+    terms = [u for u in node.terminals if u in graph.terminals and graph.terminals[u].binding == src.uid]
+    if len(terms) != 1:
+        return False
+    uid = terms[0]
+    diagram = graph.diagrams[node.diagram]
+    signals = [graph.signals[s] for s in diagram.signals if uid in graph.signals[s].targets]
+    if len(signals) != 1:
+        return False
+    driver = graph.terminals.get(signals[0].source)
+    tunnel = graph.bindings.get(driver.binding) if driver else None
+    return bool(tunnel and tunnel.kind == "lpTun" and tunnel.owner == diagram.owner
+                and driver.uid in tunnel.terminals and driver.diagram == node.diagram
+                and modes.get(tunnel.uid) == (True, "array<f64,rank=2>"))
+
+
+def resource_primitive(node, graph, types, wired, *, loop_modes=None):
+    if node.kind == "cpdArith":
+        return _nested_arithmetic(node, graph, types, wired)
+    if node.kind == "aReshape":
+        return reshape_real_array(node, graph, types, wired)
+    if node.kind == "aIndx":
+        row_view = _index_row_view(node, graph, types, loop_modes)
+        real = implicit_index_rows(node, graph, types, wired, element="f64", row_view=row_view)
+        if not real:
+            return implicit_index_rows(node, graph, types, wired)
+        obj, ports = real
+        # Every unused index has a real native port. Preserve its identity even
+        # when only the implicit sequence is used in the imported program.
+        terms = {graph.terminals[u].binding: graph.terminals[u] for u in node.terminals}
+        if any(graph.terminals[u].uid != u for u in node.terminals):
+            return None
+        if any(t.diagram != node.diagram or t.kind != "term" or graph.bindings[k].uid != k
+               or "override" in graph.bindings[k].fields
+               for k, t in terms.items()):
+            return None
+        source = graph.bindings[node.fields["srcDCO"].uid]
+        schema = types.schema(source)
+        if not row_view and (not schema or not schema.complete or schema.family != "Array"):
+            return None
+        for row, field in enumerate(node.fields["dcoList"].children[::2]):
+            if terms[field.uid].direction != "source":
+                return None
+            ports[terms[field.uid].uid] = (obj["id"], f"index:{row}:0" if row else "index")
+        return obj, ports
     if node.kind != "prim":
         return None
     if len(node.terminals) == 1:
@@ -1527,16 +1948,28 @@ def resource_primitive(node, graph, types, wired):
                      "palette_catalog_id": "application_control.invoke_node", "label_visible": False,
                      "studio_application_control": cfg}, {terminal.uid: (origin, "parameter:quit:in")})
     key = primitive_identity(node)
+    if key == (1211, 46):
+        if len(node.terminals) != 2 or any(graph.terminals[uid].owner != node.uid for uid in node.terminals):
+            return None
+        found = _field_scalar(node, graph, types, wired, f"lv-node-{node.uid}")
+        return (found[0][0], found[1]) if found else None
     if key == (1168, 161):
         return array_to_cluster(node, graph, types, wired)
-    if key == (1516, 136):
-        return select_strings(node, graph, types, wired)
+    if key in _TYPED_PARAMETERS:
+        if key == (1516, 136) and (strings := select_strings(node, graph, types, wired)):
+            return strings
+        return typed_parameters(node, graph, types, wired, key)
     if key in FIXED_POINT_PRIMITIVES:
         return fixed_point_primitive(node, graph, types, wired, FIXED_POINT_PRIMITIVES[key])
     if key in _VALUE_PRIMITIVES:
         return value_primitive(node, graph, types, wired, _VALUE_PRIMITIVES[key])
-    if key in OPERATIONS:
-        kind_, palette, _, _, params = OPERATIONS[key]
+    if key in OPERATIONS or key == (1200, 72):
+        if key == (1200, 72):
+            palette, _, (name,) = SCALAR_PORTS[key]
+            params = ((1, name),)
+            kind_ = "frog.studio." + palette
+        else:
+            kind_, palette, _, _, params = OPERATIONS[key]
         obj = {"id": f"lv-node-{node.uid}", "kind": "primitive", "type": kind_,
                "palette_catalog_id": palette, "label_visible": False}
         slots = dict(params)
@@ -1556,8 +1989,42 @@ def resource_primitive(node, graph, types, wired):
                 return None
             assigned[slot] = uid
             representations[slot] = types(binding)
-        if assigned.keys() == slots.keys() and matches_operation_types(
-                key, [representations[slot] for slot, _ in params], representations[0]):
+        if assigned.keys() != slots.keys():
+            return None
+        inputs = [representations[slot] for slot, _ in params]
+        output = representations[0]
+        if output == "array<f64>" and key in ((1200, 72), (1201, 73), (23059, 517)):
+            if (inputs != [output] or node.flags not in (0, None, 0x1000)
+                    or not wired.issuperset(node.terminals)
+                    or any(graph.terminals[uid].owner != node.uid for uid in assigned.values())):
+                return None
+            for slot, uid in assigned.items():
+                flags = graph.bindings[graph.terminals[uid].binding].flags
+                if flags != (0x10000 if slot else 1):
+                    return None
+            origin = obj["id"]
+            obj["id"] = origin + "-scalar"
+            obj["layout"] = layout(None)
+            frame = indexed_f64_frame(origin, obj, slots[1])
+            return frame, {assigned[1]: (origin, boundary_port("values", "input")),
+                           assigned[0]: (origin, boundary_port("results", "output"))}
+        elif key == (1200, 72):
+            return None
+        elif output == "array<f64>" and key in ((1050, 103), (1051, 104), (1052, 105)):
+            # BindingTypes uses canonical names. The structured arithmetic checker uses heap names.
+            leaf = lambda t: "array:f64" if t == "array<f64>" else t
+            # Additional saved mode for a DBL vector on the left and a scalar on the right.
+            array_scalar = (key == (1052, 105) and inputs == ["array<f64>", "f64"]
+                            and len(node.terminals) == 3 and node.flags == 0x30000 and
+                            tuple(graph.bindings[graph.terminals[assigned[i]].binding].flags
+                                  for i in range(3)) == (1, 0x10000, None))
+            accepted = ((array_scalar or node.flags == (0x20000 if key == (1052, 105) else 0x10000))
+                        and wired.issuperset(node.terminals)
+                        and all(graph.terminals[uid].owner == node.uid for uid in assigned.values())
+                        and matches_operation_types(key, [leaf(v) for v in inputs], leaf(output)))
+        else:
+            accepted = matches_operation_types(key, inputs, output)
+        if accepted:
             return obj, {uid: (obj["id"], slots[slot]) for slot, uid in assigned.items()}
         return None
     if key == (1809, 139):
@@ -1660,6 +2127,37 @@ def marker(node_id, title, terms, graph, types, reason, rect, connector=()):
     return obj, endpoints
 
 
+def _space_terminal_columns(diagram, nodes):
+    """Keep terminal-to-operation wires moving forward in simple imported diagrams."""
+    if len(nodes) != len(diagram["nodes"]):
+        return
+    operations = [node for node in nodes if node["kind"] != "widget_value"]
+    if len(operations) != 1 or operations[0]["kind"] != "primitive" or operations[0].get("regions"):
+        return
+    operation = operations[0]
+    inputs, outputs = set(), set()
+    for edge in diagram["edges"]:
+        start, end = edge["from"]["node"], edge["to"]["node"]
+        if end == operation["id"]:
+            inputs.add(start)
+        elif start == operation["id"]:
+            outputs.add(end)
+        else:
+            return
+    terminals = {n["id"]: n["layout"] for n in nodes if n is not operation}
+    if inputs & outputs or inputs | outputs != terminals.keys():
+        return
+    box = operation["layout"]
+    if inputs:
+        right = max(terminals[key]["x"] + terminals[key]["width"] for key in inputs)
+        box["x"] = max(box["x"], right + 32)
+    if outputs:
+        shift = box["x"] + box["width"] + 32 - min(terminals[key]["x"] for key in outputs)
+        if shift > 0:
+            for key in outputs:
+                terminals[key]["x"] += shift
+
+
 def fit_regions(diagram):
     """Place each saved coordinate space inside its owner, allowing for native node sizes."""
     nodes = [obj for obj in diagram["nodes"] if not obj.get("constant_owner_node_id")]
@@ -1695,6 +2193,7 @@ def fit_regions(diagram):
                         arranged[next_pos] = max(arranged[next_pos], arranged[pos] + box[extent] + 32)
         for obj in nodes:
             obj["layout"][axis] = arranged[obj["layout"][axis]]
+    _space_terminal_columns(diagram, nodes)
     fields = {}
     for field in diagram["nodes"]:
         if owner := field.get("constant_owner_node_id"):
@@ -1871,15 +2370,125 @@ def adapt_sgl_calibration(node, obj, ports, graph, types, diagram, extra_consume
     return adaptations
 
 
+def separate_imported_formula_controls(panel, root):
+    # NI Error and GS Error have different bounds. Shift only a colliding widget,
+    # leaving its size, ID, field definitions and all terminals unchanged.
+    if not any(n.get("palette_catalog_id", "").startswith("math.formula.") and
+               "labview_resource_error_call_chain" in n for n in root["nodes"]):
+        return
+    occupied = []
+    for widget in sorted(panel.values(), key=lambda w: (w["bounds"]["y"], w["bounds"]["x"])):
+        box = widget["bounds"]
+        x, y = box["x"], box["y"]
+        # Also reserve the space used by the control's caption.
+        width = max(box["width"], 9 * len(widget.get("label", "")))
+        for left, right, top, bottom in sorted(occupied, key=lambda a: a[3]):
+            if x < right + 12 and x + width + 12 > left and y - 28 < bottom and y + box["height"] > top:
+                y = bottom + 28
+        box["y"] = y
+        occupied.append((x, x + width, y - 28, y + box["height"]))
+
+
+def project_error_ring(node, ring, relative):
+    """Keep the saved expansion separate. Its executable peer reads the actual call stack."""
+    from copy import deepcopy
+    from import_labview_panel import _error_prototypes
+    from import_labview_bundle import _fallback_icon, _ports, _static_call_node, panel_interface
+
+    title = f"Error Ring {ring.code}"
+    output = deepcopy(_error_prototypes()["indicator"])
+    output.update(id="error", valueType=_ERROR, label="error out",
+                  binding={"mode": "widget_value", "public_output_id": "error_out",
+                           "interface_map_slot": "zone_2", "connection_requirement": "optional"})
+    output["bounds"].update(x=48, y=56)
+    body = draft_diagram()
+    diagram = draft_diagram()
+
+    def op(owner, name, catalog, x, y, width=48, height=48, **extra):
+        owner["nodes"].append(operation(name, "frog.studio." + catalog, catalog,
+                                        layout=bounds(x, y, width, height), **extra))
+
+    def link(owner, start, port, end, target):
+        owner["edges"].append({"id": f"{end}-{target}-wire", "from": {"node": start, "port": port},
+                               "to": {"node": end, "port": target}})
+
+    # The helper is an implementation detail. The immediate VI and all its callers
+    # must be read anew for each call site, even when the imported VI is renamed.
+    op(diagram, "stack", "structures.call_chain", 32, 206)
+    op(diagram, "origin", "array.index", 286, 138, index_array_outputs=1)
+    op(diagram, "callers", "array.subset", 286, 350)
+    for k, y in (("origin", 193), ("callers", 420)):
+        start = convert_constant("first-" + k, "i32", 1, 150, y)
+        diagram["nodes"].append(start)
+        link(diagram, "stack", "call_chain", k, "array")
+        link(diagram, start["id"], "value", k, "index")
+    loop = structure("indent", "for_loop")
+    loop["layout"] = bounds(410, 258, 294, 184)
+    loop["structure_terminals"] = {
+        key: _terminal_record(dtype, role, outer, inner, read_only)
+        for key, dtype, role, outer, inner, read_only in (NATIVE_TERMINALS["iteration"], NATIVE_TERMINALS["count"])}
+    for name, right in (("name", False), ("lines", True)):
+        loop["boundary"]["outputs" if right else "inputs"].append(
+            {"id": name, "type": "array<string>", "tunnel_mode": "indexing"})
+        loop["structure_tunnels"].append({"id": name, "side": "right" if right else "left",
+            "normalized_position": .58 if right else .62, "value_type": "array<string>",
+            "output_from_structure": right, "tunnel_mode": "indexing"})
+    indent = convert_constant("indent", "string", "\r\n     ", 48, 36)
+    body["nodes"].append(indent)
+    op(body, "line", "string.concatenate", 186, 90, 48, 36)
+    link(body, indent["id"], "value", "line", "a")
+    link(body, "indent", boundary_port("name", "output"), "line", "b")
+    link(body, "line", "result", "indent", boundary_port("lines", "input"))
+    loop["regions"] = [{"id": "body", "diagram": body}]
+    diagram["nodes"].append(loop)
+    link(diagram, "callers", "result", "indent", boundary_port("name", "input"))
+
+    text = "<ERR>\n" + ring.message + "\n\n\n<b>Complete call chain:</b>"
+    comment = convert_constant("description", "string", text, 408, 122)
+    comment["layout"].update(width=314, height=116)
+    diagram["nodes"].append(comment)
+    op(diagram, "report", "string.concatenate", 802, 169, 48, 48, string_function_terminals=3)
+    link(diagram, "origin", "element", "report", "a")
+    link(diagram, comment["id"], "value", "report", "b")
+    link(diagram, "indent", boundary_port("lines", "output"), "report", "input_3")
+    diagram["nodes"].append({"id": "error-model", "kind": "primitive", "type": "frog.studio.error.constant",
+                             "palette_catalog_id": "error.constant", "cluster_constant_collapsed": True,
+                             "label_visible": False, "layout": bounds(788, 68, 62, 28)})
+    for index, (name, dtype, value) in enumerate((
+            ("status", "bool", True), ("code", "i32", ring.code), ("source", "string", ""))):
+        field = convert_constant("model-" + name, dtype, value, 8, 24 + index * 32)
+        field.update(constant_field_id=name, constant_owner_node_id="error-model", constant_field_order=index, label=name)
+        diagram["nodes"].append(field)
+    op(diagram, "fill", "cluster.bundle_by_name", 938, 169, 132, 38, cluster_function_terminals=1,
+       cluster_field_names=["source"], cluster_field_id_paths=[["source"]])
+    link(diagram, "error-model", "value", "fill", "cluster")
+    link(diagram, "report", "result", "fill", "element1")
+    diagram["nodes"].append({"id": "result", "kind": "widget_value", "widget": "error", "label": "error out",
+                             "type": _ERROR, "layout": bounds(1144, 174, 64, 28)})
+    link(diagram, "fill", "result", "result", "value")
+    icon = _fallback_icon(title)
+    module = {"format": "frog.document.draft", "draft_revision": 3, "language": "FROG", "title": title,
+              "metadata": {"name": title, "description": ring.message}, "diagram": diagram,
+              "frontPanel": {"widgets": [output]}, "interface": panel_interface([output]), "icon": {"svg": icon}}
+    obj = _static_call_node(node, relative, title, icon, *_ports([output]))
+    obj["documentation"] = {"summary": f"LabVIEW Error Ring, UID {node.uid}. " + ring.message}
+    return module, obj, {node.terminals[0]: (obj["id"], "error_out")}
+
+
 def project_document(source, vi, panel, panel_notes, calls, graph, output, member_class=None, class_refs=None, types=None):
     diagrams = {uid: draft_diagram() for uid in graph.diagrams}
     if types is None:
         types = BindingTypes(vi)
     control_targets = static_control_targets(vi, graph, types)
+    queued = (vi.getFileVersion()["major"] == 20 and any(n.kind == "eventStruct" for n in graph.nodes.values())
+              and any(n.kind == "prim" and primitive_identity(n) == (9113, 485) for n in graph.nodes.values()))
+    if queued:
+        from import_labview_queued import typed_operation
     loop_modes = loop_tunnel_modes(graph, types) if vi.getFileVersion()["major"] in (20, 26) else {}
     notes = list(panel_notes)
     endpoints, signals, source_nodes, expansions = {}, {}, {}, {}
     translated_xnodes = {uid for uid, (obj, _, _, _) in calls.items() if obj is not None and graph.nodes[uid].kind == "xNode"}
+    ring_members = {}
     source_only_regions = set()
     pending_regions = [region for uid in translated_xnodes for region in graph.nodes[uid].regions]
     while pending_regions:
@@ -1914,6 +2523,9 @@ def project_document(source, vi, panel, panel_notes, calls, graph, output, membe
         for region, widget in controls.items():
             if (shelf := value_change_data(graph, region, widget, types, signal_uses)):
                 data_shelves[region] = shelf
+    for owner in event_displays:
+        for region, shelf in user_event_shelves(graph, graph.nodes[owner], types, signal_uses):
+            data_shelves[region] = shelf
     data_shelf_nodes = {uid: (region, fields, ports) for region, (uid, fields, ports) in data_shelves.items()}
     diagnostics = {entry["uid"]: entry for group in projection_requirement_diagnostics(vi)
                    for entry in group["occurrences"] if entry["source"].startswith("BDHb/")}
@@ -1956,11 +2568,13 @@ def project_document(source, vi, panel, panel_notes, calls, graph, output, membe
         if node.diagram not in source_only_regions:
             notes.extend(call_notes)
         merge = merge_error_ports(graph, node) if node.kind == "mergeErrors" else None
-        translated = (resource_primitive(node, graph, types, wired) or formatted_string(node, graph, types, wired)
+        translated = (resource_primitive(node, graph, types, wired, loop_modes=loop_modes)
+                      or formatted_string(node, graph, types, wired)
                       or append_array(node, graph, types) or initialize_array_1d(node, graph, types)
                       or cluster_array_build(node, graph, types, wired)
                       or named_cluster_operation(node, graph, types) or close_own_front_panel(node, graph, types, wired)
-                      or boolean_control_access(node, graph, types, wired, control_targets.get(node.uid), panel))
+                      or boolean_control_access(node, graph, types, wired, control_targets.get(node.uid), panel)
+                      or (typed_operation(node, graph, types, wired, control_targets, panel) if queued else None))
         private = private_field_nodes(node, graph, types, *member_class, wired) if member_class else None
         if node.regions and node.kind in STRUCTURE_KINDS:
             obj, ports, region_notes = project_region_owner(graph, node, diagrams, types, close_responses=close_filters.get(node.uid),
@@ -1975,6 +2589,10 @@ def project_document(source, vi, panel, panel_notes, calls, graph, output, membe
                         if event["kind"] == "value_change":
                             event["studio_bindings"] = [{"kind": "value_change", "source": event["source"]}]
             notes.extend(region_notes)
+        elif isinstance(call, SavedErrorRing):
+            retained = retain_expansion(node.regions[0])
+            helper = retained.with_name(f"error-ring-{node.uid}.frog")
+            ring_members[helper], obj, ports = project_error_ring(node, call, helper.relative_to(output.parent))
         elif isinstance(call, ByteArrayChecksum):
             obj = call.operation
             left, top = node.bounds[:2]
@@ -2043,10 +2661,17 @@ def project_document(source, vi, panel, panel_notes, calls, graph, output, membe
                         "to": {"node": obj["id"], "port": slot}})
         elif opened := (front_panel_open(node, graph, types, wired) or register_user_event(node, graph, types, wired)):
             obj, ports, helpers, links = opened
+            if node.kind == "eventRegNode" and obj["studio_event_registration_rows"][0]["event_kind"] == "none":
+                notes.append({"node_uid": node.uid, "object": "Register For Events",
+                              "code": "event_registration_unconfigured",
+                              "message": "No event or source is specified in the saved registration row. "
+                                         "Select and connect an event source before running."})
             diagrams[node.diagram]["nodes"].extend(helpers)
             diagrams[node.diagram]["edges"].extend(links)
         elif reference_cast := to_more_specific_class(node, graph, types, wired):
             obj, ports = reference_cast
+        elif restart := application_restart(node, graph, types, wired):
+            obj, ports = restart
         elif app_kind := application_kind(node, graph, types, wired):
             obj, ports, selector, edge = app_kind
             diagrams[node.diagram]["nodes"].append(selector)
@@ -2128,6 +2753,13 @@ def project_document(source, vi, panel, panel_notes, calls, graph, output, membe
             if node.diagram not in source_only_regions:
                 notes.append({"node_uid": node.uid, "code": "untranslated_operation", "object": str(title),
                               "message": reason})
+        if obj.get("palette_catalog_id") == "dialog.events.create_user_event":
+            schemas = {port: types.schema(graph.bindings.get(graph.terminals[uid].binding))
+                       for uid, (_, port) in ports.items() if port in ("data_type", "user_event")}
+            issue = event_template_issue(schemas.get("data_type"), schemas.get("user_event"))
+            if issue and node.diagram not in source_only_regions:
+                notes.append({"node_uid": node.uid, "object": "Create User Event",
+                              "code": "user_event_template", "message": issue})
         obj.setdefault("layout", layout(node.bounds))
         source_nodes[node.uid] = {"node": obj["id"], "class": node.kind, "diagram": node.diagram, "bounds": node.bounds,
                                   "fields": {name: source_field(info) for name, info in node.fields.items()}}
@@ -2164,7 +2796,7 @@ def project_document(source, vi, panel, panel_notes, calls, graph, output, membe
             try:
                 obj = constant(terminal.uid, binding, types)
                 if obj is None:
-                    literal = cluster_literal(terminal.uid, binding, types, class_refs or {})
+                    literal = cluster_literal(terminal.uid, binding, types, class_refs or {}, queued=queued)
                     if literal:
                         obj, fields = literal
                         diagrams[terminal.diagram]["nodes"].extend(fields)
@@ -2214,6 +2846,7 @@ def project_document(source, vi, panel, panel_notes, calls, graph, output, membe
     for uid in [graph.root, *expansions]:
         fit_regions(diagrams[uid])
         offset_regions(diagrams[uid], 96, 64)
+    separate_imported_formula_controls(panel, root)
     for widget in panel.values():
         if (widget.get("valueType") == "variant" and widget["props"].get("variant.payload")
                 and "data.default" not in widget["props"]):
@@ -2228,7 +2861,7 @@ def project_document(source, vi, panel, panel_notes, calls, graph, output, membe
     mapping["detached_regions"] = {uid: path.as_posix() for uid, path in expansions.items()}
     if source_only_regions:
         mapping["native_xnode_expansion_regions"] = sorted(source_only_regions)
-    members = {}
+    members = ring_members
     for uid, path in expansions.items():
         title = f"{source.stem} — LabVIEW diagram {uid}"
         reason = f"Saved internal diagram of LabVIEW node {graph.diagrams[uid].owner}. Its host supplies the boundary."
@@ -2263,7 +2896,9 @@ def project_editable(source, vi, load=None, class_readers=None, *, annotate=None
                         "dependency_output_collision", "A saved comparison class would replace another declaration.", "LIvi")
             bundle.comparison_instances.update({(path, uid): comparison for uid, comparison in comparisons.items()})
             graph = decode_source_diagram(member)
-            widgets, issues = project_panel(member)
+            from import_labview_bundle import pde_panel_bindings
+            widgets, issues = project_panel(member, float_defaults=special_float_controls(member, graph),
+                                            pde=pde_panel_bindings(member, graph))
             panel_lists[path] = list(widgets.values())
             presentation, evidence, binding_issues = member_presentation(
                 member, panel_lists[path], path.stem, class_method=path in bundle.members, read_interface=read_interface)
@@ -2319,9 +2954,22 @@ def project_editable(source, vi, load=None, class_readers=None, *, annotate=None
         # can still exist in the VI's panel, entry point, or region conditions.
         qualified = (regex_xnode_profile(document, mapping, graphs[path]) or physical_constant_profile(document, mapping) or flat_native_operation_profile(document, mapping) or direct_panel_wire_profile(document, mapping)
                      or queue_service_profile(document, mapping) or user_event_service_profile(document, mapping)
-                     or clocked_value_member(document, mapping) or call_dispatch_profile(document, mapping))
+                     or clocked_value_member(document, mapping) or call_dispatch_profile(document, mapping)
+                     or registered_user_event_profile(document, mapping, graphs[path], member)
+                     or scalar_field_profile(document, mapping, graphs[path], member)
+                     or variant_field_profile(document, mapping, graphs[path], member)
+                     or real_vector_expression(document, mapping, graphs[path], member)
+                     or vector_case_profile(document, mapping, graphs[path], member))
+        from import_labview_profile import saved_bad_node
+        if issue := saved_bad_node(member):
+            qualified = None
+            if not mapping["notes"]:
+                mapping["notes"].append({"resource": "LVSR", "object": "LabVIEW",
+                                         "code": "source_bad_node", "message": issue})
         if qualified:
             mapping["execution_profile"] = qualified
+            if qualified == "labview-native-math-library-v1":
+                adapt_math_convention(document, mapping)
             if qualified in {"labview-unflatten-u16-from-string-v1", "labview-unflatten-cluster-v1"}:
                 for widget in document["frontPanel"]["widgets"]:
                     props = widget["props"]
@@ -2330,6 +2978,9 @@ def project_editable(source, vi, load=None, class_readers=None, *, annotate=None
         elif not any(obj.get("type") == "frog.studio.import.labview.untranslated"
                      for obj in walk_nodes(document["diagram"])):
             reason = "The complete execution semantics of this imported VI require review."
+            notes = mapping["notes"]
+            if len(notes) == 1 and notes[0].get("code") in ("event_registration_unconfigured", "user_event_template", "source_bad_node"):
+                reason = notes[0]["object"] + ": " + notes[0]["message"]
             obj, _ = marker("lv-review-required", "LabVIEW execution review", (), graphs[path], None, reason, None)
             obj["layout"].update(x=96, y=0)
             document["diagram"]["nodes"].append(obj)
@@ -2349,6 +3000,1168 @@ def project_editable(source, vi, load=None, class_readers=None, *, annotate=None
             "A generated library member would replace an imported document.", "LIbd")
     documents.update(available.library_documents)
     return documents, root_map
+
+
+def field_panel_notes(vi, mapping, widgets):
+    """Project static FPHb labels as native support text, without a data port."""
+    from import_labview_source_diagram import _definitions, _bounds, _blob
+    defs = _definitions(vi, b"FPHb")
+    result = []
+    top = max(w["bounds"]["y"] + w["bounds"]["height"] for w in widgets) + 56
+    seen = set()
+    for note in mapping["notes"]:
+        location = note.get("resource", "")
+        uid = location.removeprefix("FPHb/uid:")
+        if (note.get("kind") != "label" or note.get("code") or not uid.isdecimal()
+                or location != f"FPHb/uid:{int(uid)}" or int(uid) in seen):
+            return None
+        uid = int(uid)
+        seen.add(uid)
+        obj = defs.get(uid)
+        if obj is None or kind(obj) != "label":
+            return None
+        box = _bounds(obj, "bounds", location)
+        rec = field(obj, "textRec", location, optional=True)
+        if not box or rec is None or kind(rec) != "textHair":
+            return None
+        raw = _blob(field(rec, "text", location, optional=True))
+        if not raw or len(raw) > 1024:
+            return None
+        try:
+            text = raw.decode(vi.textEncoding)
+        except UnicodeError:
+            return None
+        if not text.strip() or "\0" in text:
+            return None
+        width = max(540, min(760, box[2]-box[0]))
+        height = max(80, box[3]-box[1], 32 * (1 + len(text)*12 // width + text.count("\n")))
+        label = {"id": f"lv-panel-note-{uid}", "classId": "frog.widgets.label", "role": "support",
+                 "label": "Annotation", "valueType": "support_text", "bounds": bounds(32, top, width, height),
+                 "props": {"text.value": text}}
+        result.append((label, {"uid": uid, "bounds": box, "source_text": text, "id": label["id"]}))
+        top += height + 32
+    return result
+
+
+def _field_arithmetic(node, graph, types, wired, ident):
+    """Use NI's physical operand list, including any reciprocal bits, in saved order."""
+    operands = node.fields.get("dcoList")
+    aggregate = node.fields.get("dcoAgg")
+    if not operands or not aggregate or node.flags not in (0x80000, 0x90000):
+        return None
+    ids = [v.uid for v in operands.children] + [aggregate.uid]
+    actual = {graph.terminals[t].binding: t for t in node.terminals}
+    if (not 3 <= len(ids) <= 17 or len(ids) != len(actual) or len(actual) != len(node.terminals)
+            or set(ids) != actual.keys() or not wired.issuperset(node.terminals)):
+        return None
+    multiply = node.flags == 0x90000
+    slots = [actual[v] for v in ids]
+    ports = {slots[-1]: (ident, "result")}
+    ops, links = [], []
+    for i, uid in enumerate(slots):
+        term = graph.terminals[uid]
+        ref = graph.bindings[term.binding]
+        out = i == len(ids) - 1
+        flags = ref.flags or 0
+        if (ref.kind != "cpdArithDCO" or types(ref) != "f64" or term.direction != ("source" if out else "sink")
+                or (out and flags != 1) or (not out and flags not in (0, 0x40000, 0x50000))
+                or (flags == 0x50000 and not multiply)):
+            return None
+        if i == 0 and flags == 0x50000:
+            # The first operand has no accumulator to divide yet. Keep its own
+            # input port and round the reciprocal before the next multiplication.
+            key = ident + "-inverse"
+            ops.append(operation(key, *OPERATIONS[(1059, 38)][:2]))
+            ports[uid] = (key, "in")
+        if out or i == 0:
+            continue
+        fold = ident if i == len(ids) - 2 else f"{ident}-fold-{i}"
+        opcode = (1053, 106) if flags == 0x50000 else (1052, 105) if multiply else (1050, 103)
+        impl, catalog = OPERATIONS[opcode][:2]
+        ops.append(operation(fold, impl, catalog))
+        ports[uid] = (fold, "b")
+        if i == 1 and slots[0] not in ports:
+            ports[slots[0]] = (fold, "a")
+        else:
+            links.append({"id": fold + "-carry", "from": {"node": ops[-2]["id"], "port": "result"},
+                          "to": {"node": fold, "port": "a"}})
+    return ops, ports, links
+
+
+def _field_scalar(node, graph, types, wired, ident):
+    code = primitive_identity(node)
+    if code not in ((1127, 118), (1516, 136), (1209, 47), (1211, 46)):
+        return None
+    op, outputs, inputs = SCALAR_PORTS[code]
+    names = outputs + inputs
+    ports = {}
+    seen = set()
+    obj = operation(ident, "frog.studio." + op, op)
+    if code == (1127, 118):
+        # Both endpoints are included in this saved mode. Do not use the GS half-open default.
+        if node.flags != 0x300000:
+            return None
+        obj.update(in_range_include_lower_limit=True, in_range_include_upper_limit=True)
+    elif node.flags:
+        return None
+    for uid in node.terminals:
+        term = graph.terminals[uid]
+        ref = graph.bindings[term.binding]
+        i = ref.fields["parmIndex"].value if "parmIndex" in ref.fields else 0
+        if type(i) is not int or i in seen or not 0 <= i < len(names):
+            return None
+        out = i < len(outputs)
+        if (ref.kind != "parm" or "override" in ref.fields or term.direction != ("source" if out else "sink")
+                or (ref.flags or 0) not in ((1,) if out else (0, 0x10000))
+                or types(ref) != ("bool" if names[i] in ("in_range", "select") else "f64")
+                or (uid not in wired and names[i] != "coerced")):
+            return None
+        seen.add(i)
+        ports[uid] = (ident, names[i])
+    return ([obj], ports, []) if len(seen) == len(names) else None
+
+
+def _field_layout(nodes, edges):
+    """Lay out a DAG by actual data dependencies. Reject feedback rather than breaking an edge."""
+    remaining = {n["id"]: n for n in nodes}
+    if len(remaining) != len(nodes):
+        return False
+    levels = {}
+    parents = {k: [] for k in remaining}
+    for wire in edges:
+        parents[wire["to"]["node"]].append(wire["from"]["node"])
+    while remaining:
+        ready = [n for k, n in remaining.items() if all(p in levels for p in parents[k])]
+        if not ready:
+            return False
+        for n in ready:
+            k = n["id"]
+            levels[k] = 1 + max((levels[p] for p in parents[k]), default=-1)
+            del remaining[k]
+    columns = defaultdict(list)
+    for n in nodes:
+        columns[levels[n["id"]]].append(n)
+    centers = {}
+    x = 112
+    for depth in sorted(columns):
+        right = x + max(v["layout"]["width"] for v in columns[depth])
+        bottom = 16
+        for n in sorted(columns[depth], key=lambda v: (v["layout"]["y"], v["id"])):
+            layout_ = n["layout"]
+            inputs = parents[n["id"]]
+            y = bottom + 42 + layout_["height"]/2
+            ideal = sum(centers[u] for u in inputs) / len(inputs) if inputs else y
+            center = max(y, round(ideal))
+            layout_.update(x=right-layout_["width"], y=center-layout_["height"]/2)
+            centers[n["id"]] = center
+            bottom = center + layout_["height"]/2
+        x = right + 100
+    return True
+
+
+def _field_error_site(vi, out, updated, links, extra):
+    """Preserve the originating NI conversion site only for the conversion failure 91."""
+    origin = Path(vi.src_fname).name
+    if not origin or any(c in origin for c in "\x00\r\n"):
+        return None
+    wire, = (w for w in links if w["from"] == {"node": out, "port": "error_out"})
+    sink = wire["to"]
+    error = wire["from"]
+    def op(name, catalog, y, **params):
+        obj = operation(out + "-" + name, "frog.studio." + catalog, catalog, **params)
+        obj["layout"] = bounds(0, y, 72, 36)
+        updated.append(obj)
+        return obj["id"]
+    def point(node, port):
+        return {"node": node, "port": port}
+    def join(name, source, target):
+        extra.append({"id": out + "-site-" + name, "from": source, "to": target})
+    code = op("code", "error.read_code", -240)
+    check = op("conversion", "comparison.equal", -230)
+    bundle = op("site", "cluster.bundle_by_name", -120, cluster_function_terminals=1,
+                cluster_field_names=["source"], cluster_field_id_paths=[["source"]])
+    select = op("error", "structures.select", -170)
+    text = convert_constant(out + "-location", "string", "Variant To Data in " + origin, 0, -180)
+    limit = convert_constant(out + "-number", "i32", 91, 0, -280)
+    text["layout"].update(width=272, height=28 * (1 + len(text["text"]) // 20))
+    updated.extend((text, limit))
+    wire["to"] = point(code, "error_in")
+    join("read", point(code, "code"), point(check, "x"))
+    join("number", point(limit["id"], "value"), point(check, "y"))
+    join("cause", dict(error), point(bundle, "cluster"))
+    join("text", point(text["id"], "value"), point(bundle, "element1"))
+    join("match", point(check, "result"), point(select, "select"))
+    join("translated", point(bundle, "result"), point(select, "true"))
+    join("original", dict(error), point(select, "false"))
+    join("result", point(select, "result"), sink)
+    return {"source_edge": wire["id"], "output": sink, "code": 91, "vi": origin, "result": extra[-1]["id"]}
+
+
+def _field_string_vector(uid, binding, types):
+    """Preserve the complete saved rank-one string constant, including its label."""
+    schema = types.schema(binding)
+    saved = binding.fields.get("ConstValue")
+    data = saved.payload if saved else None
+    if (not schema or schema.family != "Array" or len(schema.detail) != 1
+            or types(binding) != "array<string>" or not data or len(data) < 4):
+        return None
+    count, pos = int.from_bytes(data[:4], "big"), 4
+    if not 1 <= count <= 4096 or count * 4 > len(data) - pos:
+        return None
+    values = []
+    for _ in range(count):
+        if pos + 4 > len(data):
+            return None
+        size = int.from_bytes(data[pos:pos+4], "big")
+        pos += 4
+        if size > len(data) - pos:
+            return None
+        raw = data[pos:pos+size]
+        pos += size
+        try:
+            value = raw.decode(types.encoding)
+            if value.encode(types.encoding) != raw or "\x00" in value:
+                return None
+        except UnicodeError:
+            return None
+        values.append(value)
+    if pos != len(data):
+        return None
+    node = empty_array_constant(f"lv-constant-{uid}", "string", (count,))
+    width = max(120, min(420, 10 * max(map(len, values)) + 32))
+    node["array_constant"].update(values=values, visible_counts=[min(6, count)],
+                                  cell_size={"width": width, "height": 27})
+    node.update(label=binding.type_label or "", label_visible=bool(binding.type_label))
+    return node
+
+
+def _field_ordinal(node, graph, types, wired, ident):
+    """Unbundle by position. Repeated source field labels do not imply shared terminals."""
+    if node.flags or not all(k in node.fields for k in ("dcoList", "dcoAgg")):
+        return None
+    ids = [node.fields["dcoAgg"].uid] + [e.uid for e in node.fields["dcoList"].children]
+    actual = {graph.terminals[uid].binding: uid for uid in node.terminals}
+    if (set(ids) != actual.keys() or len(ids) != len(actual) or len(ids) != len(node.terminals)
+            or not wired.issuperset(node.terminals)):
+        return None
+    schema = types.schema(graph.bindings[ids[0]])
+    if not schema or schema.family != "Cluster" or len(schema.children) + 1 != len(ids):
+        return None
+    ports = {}
+    for i, b in enumerate(ids):
+        ref = graph.bindings[b]
+        if (ref.kind != "dmxDCO" or (ref.flags or 0) != int(bool(i))
+                or graph.terminals[actual[b]].direction != ("source" if i else "sink")):
+            return None
+        if i:
+            current = types.schema(ref)
+            if (not current or types(ref) != "f64" or current.representation(include_label=True)
+                    != schema.children[i - 1].representation(include_label=True)):
+                return None
+        ports[actual[b]] = (ident, f"element{i}" if i else "cluster")
+    return operation(ident, "frog.studio.cluster.unbundle", "cluster.unbundle",
+                     cluster_function_terminals=len(ids)-1), ports
+
+
+def _saved_field_error(widget, binding):
+    role = "indicator"
+    cells = widget["props"].get("cluster.elements", [])
+    if (widget["binding"].get("connection_requirement") != "optional"
+            or [x["field_id"] for x in cells] != ["status", "code", "source"]):
+        return None
+    if binding.record_fields != (("status", "Boolean"), ("code", "NumInt32"), ("source", "String")):
+        return None
+    values = []
+    for cell, key, initial, scalar in zip(cells, ("value", "value", "text.value"), (False, 0, ""), ("bool", "i32", "string")):
+        sub = cell["widget"]
+        value = sub["props"].get(key)
+        state = sub.get("state", {}).get(key, value)
+        if (type(value) != type(initial) or value != initial or type(state) != type(value)
+                or state != value or sub.get("valueType") != scalar or sub["role"] != role):
+            return None
+        values.append((cell["field_id"], scalar, value))
+    return values
+
+
+def _append_field_error(model, receiver, values):
+    box = receiver["layout"]
+    seed = receiver["id"] + "-saved-default"
+    model["nodes"].append({"id": seed, "kind": "primitive", "type": "frog.studio.error.constant",
+                           "palette_catalog_id": "error.constant", "cluster_constant_collapsed": True,
+                           "label_visible": False, "layout": bounds(box["x"]-166, box["y"]+1, 62, 28)})
+    for order, (key, scalar, value) in enumerate(values):
+        literal = convert_constant(seed + "-" + key, scalar, value, 8, 24 + order * 32)
+        literal.update(constant_owner_node_id=seed, constant_field_id=key, constant_field_order=order, label=key)
+        model["nodes"].append(literal)
+    model["edges"].append({"id": seed + "-wire", "from": {"node": seed, "port": "value"},
+                           "to": {"node": receiver["id"], "port": "value"}})
+    return seed
+
+
+def variant_field_profile(document, mapping, graph, vi):
+    """Recognize closed DBL fields by bindings, operators and signals, never by file or labels."""
+    from import_labview_profile import saved_bad_node
+    if (not 2 <= len(graph.nodes) <= 64 or graph.issues or len(graph.diagrams) != 1
+            or mapping["reader_issues"] or mapping["detached_regions"] or vi.getFileVersion().get("major") != 20):
+        return None
+    root = graph.diagrams[graph.root]
+    roots = [n for n in graph.nodes.values() if n.kind == "sRN"]
+    if len(roots) != 1:
+        return None
+    base = roots[0]
+    operators = [n for n in graph.nodes.values() if n.uid != base.uid]
+    plain = {n.kind for n in operators} == {"prim", "aIndx", "aBuild"} and not any(
+        primitive_identity(n) == (8003, 348) for n in operators if n.kind == "prim")
+    if (any(n.kind not in ("cpdArith", "prim", "nMux", "demux", "aIndx", "aBuild") for n in operators)
+            or sum(n.kind == "prim" and primitive_identity(n) == (8003, 348) for n in operators) != (0 if plain else 1)
+            or not any(n.kind in ("cpdArith", "aIndx") or primitive_identity(n) == (1127, 118) for n in operators)):
+        return None
+    connector = mapping["presentation"]["connector"]
+    widgets = document["frontPanel"]["widgets"]
+    panel = {o["id"]: o for o in widgets}
+    iface = document["interface"]
+    shape = [("output", _ERROR, "Cluster"), ("output", "f64", "NumFloat64"),
+             ("input", "variant", "LVVariant"), ("input", "f64", "NumFloat64"), ("input", "f64", "NumFloat64")]
+    unbundles = [n for n in operators if n.kind in ("nMux", "demux")]
+    indexers = [n for n in operators if n.kind == "aIndx"]
+    builders = [n for n in operators if n.kind == "aBuild"]
+    fixed_slots = None
+    if plain:
+        if len(builders) != 1 or len(indexers) not in (1, 2) or base.flags != 0x4000:
+            return None
+        output = ("output", "array<f64>", "Array")
+        state = ("input", "array<f64>", "Array")
+        if len(indexers) == 2:
+            # F(X, X', t) keeps its unused data/time inputs and optional error output.
+            shape = [shape[0], output, shape[2], shape[3], state, state]
+        else:
+            # The output mask is a physical, unwired typedef input. Preserve its field order.
+            selector = 'cluster<"objective function":bool,"equality constraint":bool,"inequality constraint":bool>'
+            shape = [shape[0], output, output, output, ("input", selector, "TypeDef"), shape[2], state]
+            fixed_slots = (0, 1, 2, 3, 9, 10, 11)
+    elif indexers or builders:
+        if len(indexers) != 1 or len(builders) != 1 or len(unbundles) != 1:
+            return None
+        shape[1] = ("output", "array<f64>", "Array")
+        shape[4] = ("input", "array<f64>", "Array")
+    elif unbundles:
+        if len(unbundles) != 1:
+            return None
+        shape.append(("input", "f64", "NumFloat64"))
+    total_slots = 12 if fixed_slots else len(shape)
+    result_slot = 3 if fixed_slots else 1
+    schema = dict(zip(fixed_slots or range(len(shape)), shape))
+    ports = {p["id"]: (side, p["type"]) for side, entries in (("input", iface["inputs"]), ("output", iface["outputs"]))
+             for p in entries}
+    if (connector.get("status") != "verified" or connector.get("diagnostics") or saved_bad_node(vi)
+            or connector.get("slots") != total_slots or len(connector["bindings"]) != len(shape)
+            or len(panel) != len(shape) or len(widgets) != len(shape) or len(iface["inputs"]) + len(iface["outputs"]) != len(shape)
+            or ports != {f"slot-{i}": (s, t) for i, (s, t, _) in schema.items()}):
+        return None
+    slots = {b["widget_uid"]: b for b in connector["bindings"]}
+    if len(slots) != len(shape) or {s["slot"] for s in slots.values()} != schema.keys():
+        return None
+    plane = set(base.terminals) | {o.uid for o in operators}
+    ts = [t for n in graph.nodes.values() for t in n.terminals]
+    if (set(root.nodes) != graph.nodes.keys() or len(root.nodes) != len(graph.nodes)
+            or set(root.signals) != graph.signals.keys() or len(root.signals) != len(graph.signals)
+            or len(set(root.z_order)) != len(root.z_order) or not plane <= set(root.z_order)
+            or set(ts) != graph.terminals.keys() or len(ts) != len(graph.terminals) or len(ts) != len(graph.bindings)
+            or {t.binding for t in graph.terminals.values()} != graph.bindings.keys()
+            or set(mapping["source_nodes"]) != {o.uid for o in operators}
+            or mapping["endpoints"].keys() != graph.terminals.keys() or mapping["signals"].keys() != graph.signals.keys()):
+        return None
+    model = document["diagram"]
+    nodes = {o["id"]: o for o in model["nodes"]}
+    edges = {e["id"]: e for e in model["edges"]}
+    children = {k: v for k, v in nodes.items() if "constant_owner_node_id" in v}
+    if (len(nodes) != len(model["nodes"]) or len(nodes) - len(children) != len(base.terminals) + len(operators)
+            or len(edges) != len(model["edges"])):
+        return None
+    ends = mapping["endpoints"]
+    for owner in graph.nodes.values():
+        for uid in owner.terminals:
+            t = graph.terminals[uid]
+            b = graph.bindings[t.binding]
+            if (owner.diagram != root.uid or t.diagram != root.uid or t.owner != owner.uid or b.uid != t.binding
+                    or ends[uid]["binding"] != t.binding or ends[uid]["node"] not in nodes):
+                return None
+    types = BindingTypes(vi)
+    sinks, drivers, claims = set(), set(), []
+    for sig in graph.signals.values():
+        if (sig.diagram != root.uid or sig.uid not in mapping["signals"] or sig.state not in (1, 33) or not sig.targets
+                or sig.endpoints != (sig.source, *sig.targets) or sig.source in drivers
+                or not set(sig.endpoints) <= graph.terminals.keys() or len(set(sig.targets)) != len(sig.targets)
+                or sinks.intersection(sig.targets) or graph.terminals[sig.source].direction != "source"):
+            return None
+        drivers.add(sig.source)
+        sinks.update(sig.targets)
+        refs = mapping["signals"][sig.uid]
+        if (refs["source"] != sig.source or tuple(refs["targets"]) != sig.targets or refs["state"] != sig.state
+                or len(refs["edges"]) != len(sig.targets)):
+            return None
+        for u, key in zip(sig.targets, refs["edges"]):
+            s = sig.source
+            if (key != f"lv-wire-{sig.uid}-{u}" or key not in edges or graph.terminals[u].direction != "sink"
+                    or types(graph.bindings[graph.terminals[s].binding]) != types(graph.bindings[graph.terminals[u].binding])):
+                return None
+            if any(edges[key][side] != {"node": ends[v]["node"], "port": ends[v]["port"]}
+                   for side, v in (("from", s), ("to", u))):
+                return None
+            claims.append((key, s, u))
+    if len(claims) != len(edges):
+        return None
+    wired = drivers | sinks
+    bound = {}
+    vectors = {}
+    vector_notes = []
+    model_uid = None
+    dtype_model = "f64"
+    saved = {}
+    for uid in base.terminals:
+        t = graph.terminals[uid]
+        b = graph.bindings[t.binding]
+        obj = nodes[ends[uid]["node"]]
+        if (indexers and b.kind == "bDConstDCO" and t.kind == "term" and types(b) == "array<string>"
+                and uid not in wired and t.direction == "source"):
+            note = [x for x in mapping["notes"] if x.get("code") == "terminal_reference"
+                    and x.get("resource") == f"BDHb/uid:{uid}"]
+            vector = _field_string_vector(uid, b, types)
+            if (not vector or len(note) != 1 or obj["type"] != "frog.studio.import.labview.untranslated"
+                    or ends[uid]["port"] != f"lv-port-{uid}" or obj["id"] != f"lv-terminal-{uid}"):
+                return None
+            array = vector["array_constant"]
+            vector["layout"] = bounds(0, obj["layout"]["y"], array["cell_size"]["width"] + 80,
+                                      32 + array["visible_counts"][0] * 27)
+            vectors[uid] = vector
+            vector_notes.extend(note)
+            continue
+        if ends[uid]["port"] != "value":
+            return None
+        if b.kind == "bDConstDCO":
+            if t.kind != "term" or uid not in drivers:
+                return None
+            if types(b) == "f64":
+                literal = constant(uid, b, types)
+            elif (unbundles and model_uid is None and b.type_kind == "Cluster" and b.record_fields
+                  and all(label and family == "NumFloat64" for label, family in b.record_fields)):
+                decoded = cluster_literal(uid, b, types, {})
+                if not decoded:
+                    return None
+                literal, fields = decoded
+                if len(fields) != len(children) or len({o["id"] for o in fields}) != len(fields):
+                    return None
+                for field in fields:
+                    child = children.get(field["id"])
+                    if not child or any(child.get(k) != v for k, v in field.items() if k != "layout"):
+                        return None
+                    if child.get("constant_owner_node_id") != obj["id"]:
+                        return None
+                dtype_model = types(b)
+                model_uid = uid
+            else:
+                return None
+            if not literal or any(obj.get(k) != v for k, v in literal.items() if k != "layout"):
+                return None
+            continue
+        slot = slots.get(b.uid)
+        widget = panel.get(f"lv-widget-{b.uid}")
+        if (not slot or not widget or t.kind != "fPTerm" or b.kind != "fPDCO"
+                or obj.get("widget") != widget["id"] or obj.get("kind") != "widget_value"):
+            return None
+        number = slot["slot"]
+        side, dtype, native = schema[number]
+        if (types(b) != dtype or b.type_kind != native or slot["source_type"] != native or slot["direction"] != side
+                or widget["valueType"] != dtype or obj["type"] != dtype
+                or widget["role"] != ("control" if side == "input" else "indicator")
+                or widget["binding"].get(f"public_{side}_id") != f"slot-{slot['slot']}"
+                or (side == "input" and t.direction != "source") or (side == "output" and uid not in sinks and not plain)):
+            return None
+        if plain:
+            # Unwired FP terms can lack the sink bit. A wire is never reinterpreted.
+            output = side == "output"
+            flags = 0x900 if output else 0x800
+            if (b.flags != (0x10201 if output else 0x10200)
+                    or slot["call_flags"] != flags
+                    or slot["connector_flags"] != (flags | (0x20000 if not output and native == "Array" else 0))
+                    or (uid in wired) != (number == result_slot or (not output and native == "Array"))
+                    or (output and number == result_slot and uid not in sinks)
+                    or (not output and native == "Array" and uid not in drivers)):
+                return None
+            if output and number != result_slot:
+                if widget["binding"].get("connection_requirement") != "optional" or t.direction != "source":
+                    return None
+                if dtype == _ERROR:
+                    fields = _saved_field_error(widget, b)
+                    if not fields:
+                        return None
+                    saved[number] = (obj, fields)
+                else:
+                    props = widget["props"]
+                    if (props.get("dimensions.rank") != 1 or props.get("dimensions.shape") != [0]
+                            or props.get("element.value_type") != "f64" or props.get("elements")
+                            or props.get("data.default") or widget.get("state")):
+                        return None
+                    saved[number] = (obj, None)
+        if number in bound:
+            return None
+        bound[slot["slot"]] = uid
+    if len(bound) != len(shape) or bool(unbundles) != bool(children) or bool(unbundles) != (model_uid is not None):
+        return None
+    new_ends = {k: dict(v) for k, v in ends.items()}
+    revised = {ends[u]["node"]: [v] for u, v in vectors.items()}
+    for uid, vector in vectors.items():
+        new_ends[uid].update(node=vector["id"], port="value")
+    extra = []
+    adapters = {}
+    variant = {}
+    cluster_port = None
+    for n in operators:
+        k = mapping["source_nodes"][n.uid]["node"]
+        obj = nodes.get(k)
+        if (not obj or k != f"lv-node-{n.uid}" or
+                any(ends[u]["node"] != k or graph.terminals[u].kind != "term" for u in n.terminals)):
+            return None
+        code = primitive_identity(n) if n.kind == "prim" else None
+        if n.kind == "aBuild":
+            checked = append_array(n, graph, types)
+            if (not checked or any(obj.get(q) != v for q, v in checked[0].items())
+                    or checked[1].keys() != set(n.terminals) or not wired.issuperset(n.terminals)
+                    or any(ends[u]["port"] != port or node != k for u, (node, port) in checked[1].items())):
+                return None
+            continue
+        if n.kind in ("aIndx", "demux"):
+            if n.kind == "aIndx":
+                native = resource_primitive(n, graph, types, wired)
+                if (not native or any(obj.get(q) != v for q, v in native[0].items())
+                        or native[1].keys() != set(n.terminals)
+                        or any(ends[u]["port"] != port or node != k for u, (node, port) in native[1].items())):
+                    return None
+                checked = implicit_index_rows(n, graph, types, wired, element="f64")
+                if not checked:
+                    return None
+                # A trailing result may legitimately be unused. Keep all rows and
+                # the index identities in DCO order (not list or screen order).
+                expected = set(checked[1])
+                connected = wired.intersection(n.terminals)
+                if (not connected <= expected or len(connected) < 2 or (not plain and expected != connected)):
+                    return None
+                index_rows = {cell.uid: i for i, cell in enumerate(n.fields["dcoList"].children[::2])}
+                if len(index_rows) != len(n.terminals) - len(expected):
+                    return None
+                for u in set(n.terminals) - expected:
+                    row = index_rows.get(graph.terminals[u].binding)
+                    if row is None:
+                        return None
+                    new_ends[u].update(node=k, port=f"index:{row}:0" if row else "index")
+                if any(u in wired for u in set(n.terminals) - expected):
+                    return None
+                continue
+            else:
+                if obj["type"] != "frog.studio.import.labview.untranslated" or any(
+                        ends[u]["port"] != f"lv-port-{u}" for u in n.terminals):
+                    return None
+                checked = _field_ordinal(n, graph, types, wired, k)
+                if not checked:
+                    return None
+            for u, (node, port) in checked[1].items():
+                if node != k:
+                    return None
+                if port == "cluster":
+                    cluster_port = u
+                new_ends[u].update(node=node, port=port)
+            generated = checked[0]
+            generated["layout"] = dict(obj["layout"])
+            revised[k] = [generated]
+            adapters[n.uid] = [k]
+            continue
+        binary = ((1050, 103), (1051, 104), (1052, 105), (1053, 106), (1110, 113))
+        # Exponential is already translated on scalar DBL inputs. Validate its
+        # operation and endpoints here, like the other native unary functions.
+        unary = ((1211, 46),) + (((1060, 40), (1058, 35)) if plain else ())
+        if n.kind == "nMux" or code in binary + unary + ((1069, 39), (1054, 37), (23059, 517), (8003, 348)):
+            if n.kind == "nMux":
+                checked = named_cluster_operation(n, graph, types)
+                expected_flags = 0x50000
+                if not checked or checked[0].get("palette_catalog_id") != "cluster.unbundle_by_name":
+                    return None
+            else:
+                checked = resource_primitive(n, graph, types, wired)
+                expected_flags = 0x10000 if code in binary else 0
+            if ((n.flags or 0) != expected_flags or not checked or len(checked) != 2
+                    or set(checked[1]) != set(n.terminals) or any(obj.get(key) != v for key, v in checked[0].items())):
+                return None
+            for u, (node, port) in checked[1].items():
+                if node != k or ends[u]["port"] != port:
+                    return None
+                if code == (8003, 348):
+                    variant[port] = u
+                else:
+                    expected_type = "bool" if code == (1110, 113) and port == "result" else "f64"
+                    if n.kind == "nMux" and port == "cluster":
+                        expected_type = dtype_model
+                        cluster_port = u
+                    if u not in wired or types(graph.bindings[graph.terminals[u].binding]) != expected_type:
+                        return None
+            continue
+        if obj["type"] != "frog.studio.import.labview.untranslated" or any(
+                ends[t]["port"] != f"lv-port-{t}" for t in n.terminals):
+            return None
+        result = (_field_arithmetic(n, graph, types, wired, k) if n.kind == "cpdArith"
+                  else _field_scalar(n, graph, types, wired, k))
+        if not result:
+            return None
+        additions, assignments, links = result
+        if assignments.keys() != set(n.terminals):
+            return None
+        for uid, (dest, port) in assignments.items():
+            new_ends[uid].update(node=dest, port=port)
+        for index, operation_ in enumerate(additions):
+            operation_["layout"] = bounds(obj["layout"]["x"], obj["layout"]["y"] + index, 72, 36)
+        revised[k] = additions
+        extra.extend(links)
+        adapters[n.uid] = [o["id"] for o in additions]
+    if plain:
+        consumers = {s.source: s.targets for s in graph.signals.values()}
+        roots = [bound[i] for i, (role, typ, _) in schema.items() if role == "input" and typ == "array<f64>"]
+        if (set(saved) != ({0, 1, 2} if fixed_slots else {0}) or vectors or children or variant
+                or any(len(consumers.get(t, ())) != 1 for t in roots)
+                or {graph.terminals[consumers[t][0]].owner for t in roots} != {n.uid for n in indexers}
+                or not any(consumers.get(t) == (bound[result_slot],) for t in builders[0].terminals)):
+            return None
+    else:
+        if (set(variant) != {"variant", "type", "error_in", "data", "error_out"} or variant["error_in"] in wired
+                or types(graph.bindings[graph.terminals[variant["error_in"]].binding]) != _ERROR
+                or types(graph.bindings[graph.terminals[variant["type"]].binding]) != dtype_model
+                or variant["data"] not in drivers or variant["type"] not in sinks
+                or types(graph.bindings[graph.terminals[variant["data"]].binding]) != dtype_model):
+            return None
+        consumers = {s.source: s.targets for s in graph.signals.values()}
+        models = [s for s, receivers in consumers.items() if variant["type"] in receivers]
+        if (consumers.get(bound[2]) != (variant["variant"],) or consumers.get(variant["error_out"]) != (bound[0],)
+                or len(models) != 1 or graph.bindings[graph.terminals[models[0]].binding].kind != "bDConstDCO"):
+            return None
+        if unbundles and (models != [model_uid] or consumers.get(variant["data"]) != (cluster_port,)):
+            return None
+        if indexers:
+            index_node, build_node = indexers[0], builders[0]
+            if (len(consumers.get(bound[4], ())) != 1 or graph.terminals[consumers[bound[4]][0]].owner != index_node.uid
+                    or not any(consumers.get(t) == (bound[1],) for t in build_node.terminals)):
+                return None
+    notes = [x for x in mapping["notes"] if x.get("code") == "untranslated_operation"]
+    if len(notes) != len(adapters) or {x.get("node_uid") for x in notes} != adapters.keys():
+        return None
+    try:
+        labels = field_panel_notes(vi, {"notes": [x for x in mapping["notes"] if x not in notes and x not in vector_notes]}, widgets)
+        comments = vector_comments(vi, graph, mapping, set(root.z_order)-plane, allow_free=True)
+    except ProfileRefusal:
+        return None
+    if labels is None or comments is None:
+        return None
+    updated = [dict(o, layout=dict(o["layout"])) for k, v in nodes.items() if k not in children for o in revised.get(k, [v])]
+    links = [{"id": key, "from": {"node": new_ends[s]["node"], "port": new_ends[s]["port"]},
+              "to": {"node": new_ends[u]["node"], "port": new_ends[u]["port"]}} for key, s, u in claims] + extra
+    site = []
+    saved_outputs = []
+    error_path = None
+    if plain:
+        seeds = {"nodes": [], "edges": []}
+        for i, (receiver, fields) in sorted(saved.items()):
+            if fields is not None:
+                seed = _append_field_error(seeds, receiver, fields)
+            else:
+                seed = receiver["id"] + "-saved-default"
+                empty = empty_array_constant(seed, "f64")
+                empty["layout"] = bounds(0, receiver["layout"]["y"], 100, 54)
+                seeds["nodes"].append(empty)
+                seeds["edges"].append({"id": seed + "-wire", "from": {"node": seed, "port": "value"},
+                                       "to": {"node": receiver["id"], "port": "value"}})
+            saved_outputs.append({"widget": receiver["widget"], "adapter": seed, "edge": seed + "-wire"})
+        updated.extend(q for q in seeds["nodes"] if "constant_owner_node_id" not in q)
+        site.extend(seeds["edges"])
+    else:
+        error_path = _field_error_site(vi, new_ends[variant["error_out"]]["node"], updated, links, site)
+        if not error_path:
+            return None
+    extra.extend(site)
+    links.extend(site)
+    if not _field_layout(updated, links):
+        return None
+    top = max(x["layout"]["y"] + x["layout"]["height"] for x in updated) + 56
+    for note, proof in sorted(comments, key=lambda x: x[1]["bounds"][1]):
+        width = max(420, min(780, len(note["text"])*12))
+        height = max(64, 32 * (1 + len(note["text"])*12 // width))
+        note["layout"] = bounds(96, top, width, height)
+        top += height+32
+        updated.append(note)
+    # The collapsed constant owns its field layouts. Translate them with
+    # their parent, never send its hidden children through graph layout.
+    if children:
+        owner = new_ends[model_uid]["node"]
+        origin = nodes[owner]["layout"]
+        moved = next(v["layout"] for v in updated if v["id"] == owner)
+        for obj in children.values():
+            layout_ = dict(obj["layout"])
+            for axis in ("x", "y"):
+                layout_[axis] += moved[axis] - origin[axis]
+            updated.append(dict(obj, layout=layout_))
+    if plain:
+        locations = {q["id"]: q["layout"] for q in updated}
+        for q in seeds["nodes"]:
+            if "constant_owner_node_id" in q:
+                origin = locations[q["constant_owner_node_id"]]
+                for axis in ("x", "y"):
+                    q["layout"][axis] += origin[axis]
+                updated.append(q)
+        mapping["saved_outputs"] = saved_outputs
+    model.update(nodes=updated, edges=links)
+    widgets.extend(label for label, _ in labels)
+    mapping.update(notes=[], endpoints=new_ends, field_error_path=error_path, field_operators=adapters, field_links=[w["id"] for w in extra],
+                   source_comments=[p for _, p in comments], source_panel_notes=[p for _, p in labels])
+    return "labview-vector-field-v1" if plain else "labview-variant-field-v1"
+
+
+def scalar_field_profile(document, mapping, graph, vi):
+    """A pure constant scalar callback with an optional, unwired Error indicator."""
+    from import_labview_profile import saved_bad_node
+    connector = mapping["presentation"]["connector"]
+    if (mapping["reader_issues"] or mapping["detached_regions"] or mapping["source_nodes"]
+            or len(graph.diagrams) != 1 or len(graph.nodes) != 1 or len(graph.signals) != 1
+            or connector.get("status") != "verified" or connector.get("diagnostics")
+            or vi.getFileVersion().get("major") != 20 or saved_bad_node(vi)):
+        return None
+    root = graph.diagrams[graph.root]
+    owner, = graph.nodes.values()
+    signal, = graph.signals.values()
+    if (owner.kind != "sRN" or root.nodes != (owner.uid,) or owner.diagram != root.uid
+            or signal.diagram != root.uid or signal.state not in (1, 33) or len(signal.targets) != 1
+            or signal.endpoints != (signal.source, *signal.targets)
+            or set(root.signals) != {signal.uid} or set(owner.terminals) != graph.terminals.keys()
+            or len(owner.terminals) != len(graph.terminals) or len(root.z_order) != len(set(root.z_order))
+            or not graph.terminals.keys() <= set(root.z_order)):
+        return None
+    model = document["diagram"]
+    nodes = {n["id"]: n for n in model["nodes"]}
+    widgets = document["frontPanel"]["widgets"]
+    panel = {o["id"]: o for o in widgets}
+    bindings = {r["widget_uid"]: r for r in connector["bindings"]}
+    interface = document["interface"]
+    ports = {p["id"]: (side, p["type"]) for side, entries in (("input", interface["inputs"]),
+                                                             ("output", interface["outputs"])) for p in entries}
+    count = len(panel)
+    if (count not in (5, 6) or count != len(widgets) or len(ports) != count
+            or count != len(interface["inputs"]) + len(interface["outputs"])
+            or count != len(bindings) or count != len(connector["bindings"])
+            or len(nodes) != len(model["nodes"]) or len(nodes) != count + 1
+            or len(model["edges"]) != 1 or len(graph.terminals) != count + 1
+            or len(graph.bindings) != count + 1 or connector.get("slots") != count or set(graph.signals) != mapping["signals"].keys()
+            or set(graph.terminals) != mapping["endpoints"].keys()):
+        return None
+    # The slot order remains the physical connector's order. Ignore label spelling.
+    schema = [("output", _ERROR), ("output", "f64"), ("input", "variant")] + [("input", "f64")] * (count - 3)
+    if ports != {f"slot-{n}": x for n, x in enumerate(schema)} or {b["slot"] for b in bindings.values()} != set(range(count)):
+        return None
+    actual = model["edges"][0]
+    if (actual["id"] != f"lv-wire-{signal.uid}-{signal.targets[0]}"
+            or mapping["signals"][signal.uid]["edges"] != [actual["id"]]):
+        return None
+    types = BindingTypes(vi)
+    seen = set()
+    saved_error = None
+    for uid, term in graph.terminals.items():
+        end = mapping["endpoints"][uid]
+        obj = nodes.get(end["node"])
+        if (not obj or end["port"] != "value" or end["binding"] != term.binding or term.binding in seen
+                or term.owner != owner.uid or term.diagram != root.uid):
+            return None
+        seen.add(term.binding)
+        binding = graph.bindings.get(term.binding)
+        if binding is None or binding.uid != term.binding:
+            return None
+        if uid == signal.source:
+            if (binding.kind != "bDConstDCO" or binding.type_kind != "NumFloat64"
+                    or term.kind != "term" or term.direction != "source"
+                    or actual["from"] != {"node": obj["id"], "port": "value"}):
+                return None
+            expected = constant(uid, binding, types)
+            if (not expected or obj.get("type") != "frog.studio.numeric.numeric_constant"
+                    or obj.get("value_type") != "f64"
+                    or any(obj.get(k) != v for k, v in expected.items() if k != "layout")):
+                return None
+            continue
+        slot = bindings.get(term.binding)
+        widget = panel.get(f"lv-widget-{term.binding}")
+        if (not slot or not widget or binding.kind != "fPDCO" or term.kind != "fPTerm"
+                or obj.get("kind") != "widget_value" or obj.get("widget") != widget["id"]):
+            return None
+        side, dtype = schema[slot["slot"]]
+        role = "control" if side == "input" else "indicator"
+        original_type = {_ERROR: "Cluster", "f64": "NumFloat64", "variant": "LVVariant"}[dtype]
+        if (slot["direction"] != side or widget["role"] != role or widget["valueType"] != dtype
+                or slot["source_type"] != original_type or binding.type_kind != original_type
+                or obj["type"] != dtype or widget.get("binding", {}).get(f"public_{side}_id") != f"slot-{slot['slot']}"
+                or (slot["slot"] == 1) != (uid in signal.targets)):
+            return None
+        if slot["slot"] == 1:
+            if term.direction != "sink" or actual["to"] != {"node": obj["id"], "port": "value"}:
+                return None
+        elif slot["slot"] == 0:
+            # The unwired terminal has no writer. Preserve the actual saved error cluster.
+            values = _saved_field_error(widget, binding)
+            if not values:
+                return None
+            saved_error = (obj, values)
+            if set(panel) != {f"lv-widget-{k}" for k in bindings}:
+                    return None
+        elif term.direction != "source":
+            return None
+    try:
+        labels = field_panel_notes(vi, mapping, widgets)
+        comments = vector_comments(vi, graph, mapping, set(root.z_order)-graph.terminals.keys(), allow_free=True)
+    except ProfileRefusal:
+        return None
+    if labels is None or comments is None:
+        return None
+    if saved_error is None:
+        return None
+    # Native output snapshots require a producer, even on an optional connector.
+    # This pure graph has no writer for that output. Project only the verified saved cluster.
+    receiver, values = saved_error
+    seed = _append_field_error(model, receiver, values)
+    mapping["saved_outputs"] = [{"widget": receiver["widget"], "adapter": seed, "edge": seed + "-wire"}]
+    # Keep the four independent inputs. Align each visible source with its own indicator.
+    origin = nodes[actual["from"]["node"]]["layout"]
+    target = nodes[actual["to"]["node"]]["layout"]
+    origin.update(x=target["x"]-origin["width"]-104, y=target["y"]+(target["height"]-origin["height"])/2)
+    bottom = max(n["layout"]["y"]+n["layout"]["height"] for n in nodes.values())
+    for note, proof in sorted(comments, key=lambda x: x[1]["bounds"][1]):
+        width = max(420, min(760, 12 * len(note["text"])))
+        height = max(56, 32 * (1 + len(note["text"]) * 12 // width))
+        note["layout"] = bounds(96, bottom+48, width, height)
+        bottom += height+48
+        model["nodes"].append(note)
+    widgets.extend(label for label, _ in labels)
+    mapping["source_comments"] = [p for _, p in comments]
+    mapping["source_panel_notes"] = [p for _, p in labels]
+    mapping["notes"] = []
+    return "labview-scalar-field-v1"
+
+
+def vector_comments(vi, graph, mapping, extra, *, allow_free=False):
+    """Match root notes to their saved attachment. Never consume a functional z-plane object."""
+    from import_labview_source_diagram import _definitions, _bounds, _blob, _number
+    defs = _definitions(vi, b"BDHb")
+    loc = "BDHb/zPlaneList"
+    if any(uid not in defs or kind(defs[uid]) not in {"label", "attachment"} for uid in extra):
+        return None
+    labels = sorted(uid for uid in extra if kind(defs[uid]) == "label")
+    anchors = extra - set(labels)
+    comments = []
+    for uid in labels:
+        obj = defs[uid]
+        box = _bounds(obj, "bounds", loc)
+        record = field(obj, "textRec", loc, optional=True)
+        if not box or record is None or kind(record) != "textHair":
+            return None
+        raw = _blob(field(record, "text", loc, optional=True))
+        if not raw or len(raw) > 1024:
+            return None
+        try:
+            text = raw.decode(vi.textEncoding)
+        except UnicodeError:
+            return None
+        if not text.strip() or "\0" in text:
+            return None
+        note = {"id": f"lv-note-{uid}", "kind": "comment", "text": text,
+                "vertical_arrangement": "none", "comment_auto_size": False,
+                "font": {"family": "", "style": "plain", "point_size": 15, "use_default_size": True,
+                         "geometry_initialized": True, "use_theme_text_color": True}}
+        proof = {"uid": uid, "id": note["id"], "bounds": box, "source_text": text}
+        link = field(obj, "attachment", loc, optional=True)
+        if link is not None:
+            anchor = identity(link, loc)
+            if anchor not in anchors:
+                return None
+            anchors.remove(anchor)
+            mark = defs[anchor]
+            rect = _bounds(mark, "bounds", loc)
+            image = field(mark, "image", loc, optional=True)
+            if (not rect or image is None or kind(image) != "Image" or _number(image, "ImageResID", loc) != -771
+                    or rect[2] - rect[0] != 12 or rect[3] - rect[1] != 12):
+                return None
+            x, y = rect[0] + 6, rect[1] + 6
+            # This NI marker carries a point, not the UID of a target. Preserve
+            # that distinction in the source map and require one unambiguous owner.
+            hits = []
+            for other in set(graph.diagrams[graph.root].z_order) - extra:
+                owner = graph.nodes.get(other) or graph.terminals.get(other)
+                if owner is None:
+                    return None
+                area = owner.bounds
+                if area is None and other in graph.terminals:
+                    area = graph.bindings[owner.binding].bounds
+                if not area:
+                    return None
+                l, t, r, b = area
+                if l <= x < r and t <= y < b:
+                    hits.append((other, (x-l)/(r-l), (y-t)/(b-t)))
+            if allow_free and not hits:
+                proof.update(attachment=anchor, point=[x, y], bounds_attachment=rect, projection="free_point")
+                comments.append((note, proof))
+                continue
+            if len(hits) != 1 or hits[0][0] not in mapping["source_nodes"]:
+                return None
+            target, px, py = hits[0]
+            target_id = mapping["source_nodes"][target]["node"]
+            proof.update(attachment=anchor, point=[x, y], bounds_attachment=rect,
+                         projected_owner=target, projection="unique_root_geometry")
+            note["comment_attachment"] = {"kind": "node", "target_id": target_id,
+                                          "node_x": px, "node_y": py, "wire_position": 0.0}
+        comments.append((note, proof))
+    return None if anchors else comments
+
+
+def place_vector_columns(model, cases, sources):
+    """Expand parallel branches as a stack. Keep authored edges, owners and region offsets."""
+    nodes = {n["id"]: n for n in model["nodes"]}
+    selectors = {sources[n["id"], "selector"][1]: n for n in cases}
+    ordered = [selectors[f"element:{i}" if i else "element"] for i in range(len(cases))]
+    incoming = defaultdict(list)
+    for edge in model["edges"]:
+        incoming[edge["to"]["node"]].append(edge["from"])
+    if any(k not in nodes or any(s["node"] not in nodes for s in v) for k, v in incoming.items()):
+        return False
+    boxes = {k: dict(n["layout"]) for k, n in nodes.items()}
+    located = set()
+    def left_limit(k):
+        return max((boxes[s["node"]]["x"] + boxes[s["node"]]["width"] + 64
+                    for s in incoming[k]), default=96)
+
+    def center(source):
+        obj = nodes[source["node"]]
+        b = boxes[obj["id"]]
+        for t in obj.get("structure_tunnels", ()):
+            if source["port"] == "tunnel:" + t["id"] + ":output":
+                return b["y"] + round(b["height"] * t["normalized_position"])
+        return b["y"] + b["height"] // 2
+
+    def before(k):
+        return {s["node"] for s in incoming[k]}
+
+    def overlap(a, b):
+        return (a["x"] < b["x"] + b["width"] + 28 and b["x"] < a["x"] + a["width"] + 28
+                and a["y"] < b["y"] + b["height"] + 28 and b["y"] < a["y"] + a["height"] + 28)
+
+    def place(k):
+        box = boxes[k]
+        box["x"] = max(box["x"], left_limit(k))
+        if incoming[k]:
+            # Align single-input indicators with their actual producer and keep
+            # binary results near the incoming arm closest to the source row.
+            if nodes[k]["kind"] == "widget_value" and incoming[k][0]["port"] == "error_out":
+                box["y"] = bottom + 32
+            else:
+                levels = [center(s) for s in incoming[k]]
+                box["y"] = max(40, min(levels, key=lambda y: abs(y - box["y"])) - box["height"] // 2)
+        while conflict := [boxes[i] for i in located if overlap(boxes[i], box)]:
+            box["y"] = max(b["y"] + b["height"] for b in conflict) + 32
+        located.add(k)
+
+    bottom = 48
+    first = set().union(*(before(n["id"]) for n in ordered))
+    while not first <= located:
+        pending = set().union(*(before(k) for k in first))
+        if pending - first:
+            first.update(pending)
+            continue
+        ready = [k for k in first - located if before(k) <= located]
+        if not ready:
+            return False
+        for k in sorted(ready, key=lambda i: (boxes[i]["y"], i)):
+            place(k)
+    x = max(boxes[k]["x"] + boxes[k]["width"] for k in located) + 104
+    bottom = 48
+    for n in ordered:
+        box = boxes[n["id"]]
+        box.update(x=x, y=bottom)
+        bottom += box["height"] + 32
+        located.add(n["id"])
+    # Align a private producer and its constants to the Case data entrance.
+    uses = Counter(s["node"] for group in incoming.values() for s in group)
+    for n in ordered:
+        for t in n["structure_tunnels"]:
+            if t["side"] != "left":
+                continue
+            dst = n["id"], "tunnel:" + t["id"] + ":input"
+            if dst not in sources:
+                return False
+            ident = sources[dst][0]
+            if uses[ident] != 1 or ident not in first:
+                continue
+            group = {ident} | {k for k in before(ident) if uses[k] == 1 and not incoming[k]}
+            outer = boxes[n["id"]]
+            center_y = outer["y"] + round(outer["height"] * t["normalized_position"])
+            dy = center_y - boxes[ident]["y"] - boxes[ident]["height"] // 2
+            moved = {k: dict(boxes[k], y=boxes[k]["y"] + dy) for k in group}
+            if all(b["y"] >= 40 and not any(overlap(b, boxes[k]) for k in located - group) for b in moved.values()):
+                boxes.update(moved)
+    while located != nodes.keys():
+        ready = [k for k in nodes.keys() - located if before(k) <= located]
+        if not ready:
+            return False
+        for k in sorted(ready, key=lambda i: (boxes[i]["y"], i)):
+            place(k)
+    for k, obj in nodes.items():
+        new = boxes[k]
+        old = obj["layout"]
+        # Region coordinates have already been projected in document space.
+        for region in obj.get("regions", ()):
+            for child in walk_nodes(region["diagram"]):
+                child["layout"]["x"] += new["x"] - old["x"]
+                child["layout"]["y"] += new["y"] - old["y"]
+        obj["layout"] = new
+    return True
+
+
+def vector_case_profile(document, mapping, graph, vi):
+    """Single-rank DBL expressions with an indexed U16 selector array from a Variant."""
+    if (mapping["notes"] or mapping["reader_issues"] or mapping["detached_regions"]
+            or mapping["presentation"]["connector"].get("status") != "verified"
+            or vi.getFileVersion().get("major") != 20 or not graph.selections):
+        return None
+    from import_labview_profile import saved_bad_node
+    if saved_bad_node(vi):
+        return None
+    widgets = document["frontPanel"]["widgets"]
+    error = 'cluster<"status":bool,"code":i32,"source":string>'
+    if Counter((o["role"], o["valueType"]) for o in widgets) != Counter(
+            [("control", "array<f64>"), ("control", "variant"), ("indicator", "array<f64>"), ("indicator", error)]):
+        return None
+    root = graph.root
+    model = document["diagram"]
+    nodes = {o["id"]: o for o in walk_nodes(model)}
+    actors = {k for k, n in graph.nodes.items() if n.kind != "sRN"}
+    if actors != mapping["source_nodes"].keys() or graph.signals.keys() != mapping["signals"].keys():
+        return None
+    if any(o.get("type") == "frog.studio.import.labview.untranslated" for o in nodes.values()):
+        return None
+    views = {root: model}
+    extra = set()
+    index, variant, cases = [], [], []
+    for uid in actors:
+        n = graph.nodes[uid]
+        obj = nodes.get(mapping["source_nodes"][uid]["node"])
+        if not obj:
+            return None
+        if n.kind == "select":
+            if (n.diagram != root or len(n.regions) != 2 or obj.get("structure_type") != "case"
+                    or len(obj["regions"]) != 2 or sum(bool(r.get("default")) for r in obj["regions"]) != 1
+                    or obj["structure_terminals"]["selector"]["type"] != "u16"
+                    or [r.get("matches") for r in obj["regions"]] != [[{"kind": "integer_exact", "value": v}] for v in ("0", "1")]
+                    or any(len(obj["boundary"][s]) != 1 or obj["boundary"][s][0]["type"] != "array<f64>"
+                           for s in ("inputs", "outputs"))):
+                return None
+            cases.append(obj)
+            for reg, row in zip(n.regions, obj["regions"]):
+                if row["id"] != f"lv-region-{reg}":
+                    return None
+                views[reg] = row["diagram"]
+        elif n.kind == "aIndx" and n.diagram == root and obj.get("palette_catalog_id") == "array.index":
+            index.append(obj)
+        elif n.kind == "prim":
+            key = primitive_identity(n)
+            if key == (8003, 348) and n.diagram == root and obj.get("palette_catalog_id") == "variant.to_data":
+                variant.append(obj)
+            elif key in {(1050, 103), (1051, 104), (1052, 105)}:
+                if n.diagram != root or obj["type"] not in {"frog.core.add", "frog.core.sub", "frog.core.mul"}:
+                    return None
+            elif key in {(1200, 72), (1201, 73), (23059, 517)}:
+                if n.diagram == root or obj.get("structure_type") != "for_loop":
+                    return None
+            else:
+                return None
+        else:
+            return None
+    if (len(index) != 1 or len(variant) != 1 or index[0].get("index_array_outputs") != len(cases)
+            or views.keys() != graph.diagrams.keys() or not 1 <= len(cases) <= 32):
+        return None
+    for uid, diagram in graph.diagrams.items():
+        visible = set()
+        for key in diagram.nodes:
+            n = graph.nodes[key]
+            if n.kind != "sRN":
+                visible.add(key)
+            else:
+                visible.update(t for t in n.terminals if graph.bindings[graph.terminals[t].binding].kind in {"fPDCO", "bDConstDCO"})
+        drawn = set(diagram.z_order)
+        if len(drawn) != len(diagram.z_order) or not visible <= drawn or (uid != root and drawn != visible):
+            return None
+        if uid == root:
+            extra = drawn - visible
+    endpoints = mapping["endpoints"]
+    sources = {}
+    seen = set()
+    for uid, diagram in views.items():
+        local = sources if uid == root else {}
+        expected = {}
+        for sid in graph.diagrams[uid].signals:
+            sig = graph.signals[sid]
+            if (sig.diagram != uid or sig.source not in endpoints or not sig.targets
+                    or sig.state not in (1, 33) or set(sig.endpoints) != {sig.source, *sig.targets}):
+                return None
+            src = endpoints[sig.source]
+            for target in sig.targets:
+                if target not in endpoints or target in seen:
+                    return None
+                end = endpoints[target]
+                a, b = (src["node"], src["port"]), (end["node"], end["port"])
+                if b in local:
+                    return None
+                local[b] = a
+                expected[f"lv-wire-{sid}-{target}"] = (a, b)
+                seen.add(target)
+        wires = {e["id"]: tuple((e[s]["node"], e[s]["port"]) for s in ("from", "to")) for e in diagram["edges"]}
+        if len(wires) != len(diagram["edges"]) or wires != expected:
+            return None
+    entry, array = variant[0]["id"], index[0]["id"]
+    if sources.get((array, "array")) != (entry, "data") or (entry, "error_in") in sources:
+        return None
+    type_id = sources.get((entry, "type"))
+    if not type_id or nodes.get(type_id[0], {}).get("array_constant", {}).get("shape") != [0]:
+        return None
+    if {sources.get((n["id"], "selector")) for n in cases} != {
+            (array, f"element:{i}" if i else "element") for i in range(len(cases))}:
+        return None
+    try:
+        comments = vector_comments(vi, graph, mapping, extra)
+    except ProfileRefusal:
+        return None
+    if comments is None:
+        return None
+    if not place_vector_columns(model, cases, sources):
+        return None
+    bottom = max(n["layout"]["y"] + n["layout"]["height"] for n in model["nodes"])
+    for note, proof in comments:
+        x, y, right, base = proof["bounds"]
+        width = max(350, min(740, max(right - x, 11 * len(note["text"]))))
+        height = max(64, base - y, 32 * (1 + len(note["text"]) * 11 // width))
+        y = bottom + 56
+        target_id = note.get("comment_attachment", {}).get("target_id")
+        if target_id in nodes:
+            target = nodes[target_id]["layout"]
+            if target["x"] >= 96 + width + 56:
+                last = max((b["y"] + b["height"] for b in (n["layout"] for n in model["nodes"])
+                            if b["x"] < target["x"]), default=0)
+                for top in range(max(40, last + 48, target["y"]), y, 16):
+                    if all(b["x"] >= 96 + width + 56 or b["y"] + b["height"] + 48 <= top
+                           or b["y"] >= top + height + 48 for b in (n["layout"] for n in model["nodes"])):
+                        y = top
+                        break
+        note["layout"] = bounds(96, y, width, height)
+        bottom = max(bottom, y + height)
+        model["nodes"].append(note)
+    mapping["source_comments"] = [proof for _, proof in comments]
+    return "labview-array-real-cases-v1"
 
 
 def regex_xnode_profile(document, mapping, graph):
@@ -2458,6 +4271,1285 @@ def direct_panel_wire_profile(document, mapping):
     return "labview-direct-panel-wire-v1" if types[0] == types[1] else None
 
 
+def adapt_distribution(graph, op, mapping):
+    """Keep LabVIEW's parameter and support conventions around the native law."""
+    law = op["statistics_variant"]
+    key = op["palette_catalog_id"]
+    mode = key.rsplit(".", 1)[1].split("_", 1)[1]
+    if law not in ("weibull", "extreme_value", "uniform_discrete", "student_t", "f"):
+        return
+    if law == "student_t" and mode not in ("inverse_cdf", "moments"):
+        return
+    if law == "f" and mode != "moments":
+        return
+    from import_labview_profile import convert_constant
+    ident = op["id"]
+    nodes = {n["id"]: n for n in graph["nodes"]}
+    inputs = {e["to"]["port"]: e for e in graph["edges"] if e["to"]["node"] == ident}
+    outputs = [e for e in graph["edges"] if e["from"]["node"] == ident]
+    original = {port: dict(e["from"]) for port, e in inputs.items()}
+    new = {}
+    endpoints = mapping["endpoints"].values()
+
+    def point(node, port="result"):
+        return {"node": node, "port": port}
+
+    def constant(suffix, value, x, y, dtype="f64"):
+        obj = convert_constant(ident + "-" + suffix, dtype, value, x, y)
+        graph["nodes"].append(obj)
+        return point(obj["id"], "value")
+
+    def add(suffix, catalog, x, y, args, kind=None):
+        uid = ident + "-" + suffix
+        new[uid] = catalog
+        graph["nodes"].append(operation(uid, kind or "frog.studio." + catalog, catalog,
+                                        layout=bounds(x, y, 48, 48)))
+        for port, source in args.items():
+            graph["edges"].append({"id": uid + "-from-" + port, "from": source, "to": point(uid, port)})
+        return point(uid)
+
+    def wrap_input(port, target, inlet, transformed):
+        # The original edge and binding follow the first arithmetic input.
+        edge = inputs[port]
+        old = point(ident, port)
+        entry = point(target["node"], inlet)
+        edge["to"] = entry
+        for endpoint in endpoints:
+            if all(endpoint[k] == old[k] for k in old):
+                endpoint.update(entry)
+        graph["edges"].append({"id": ident + "-normalized-" + port, "from": transformed, "to": old})
+
+    def wrap_output(port, transformed):
+        old = point(ident, port)
+        for edge in outputs:
+            if edge["from"] == old:
+                edge["from"] = transformed
+        for endpoint in endpoints:
+            if all(endpoint[k] == old[k] for k in old):
+                endpoint.update(transformed)
+
+    def complement(suffix, x, y, value=None):
+        args = {"a": constant(suffix + "-one", 1.0, x - 112, y - 58)}
+        if value is not None:
+            args["b"] = value
+        return add(suffix, "numeric.subtract", x, y, args, "frog.core.sub")
+
+    # Retain relative port order, keep error below the numeric results,
+    # and reserve one column per additional operation.
+    cx, cy = 432, 166
+    right = 692
+    if law == "weibull":
+        # NI uses exp(-a*x^b) for the survival function. GS takes a scale
+        # rather than a rate. Compute exp(-ln(a)/b) from live controls.
+        log = add("log-rate", "math.exponential.natural_logarithm", 190, 166, {})
+        neg = add("negative-log", "numeric.negate", 292, 166, {"in": log}, "frog.core.neg")
+        ratio = add("ratio", "numeric.divide", 400, 178, {"a": neg, "b": original["b"]}, "frog.core.div")
+        scale = add("scale", "math.exponential.exponential", 508, 178, {"x": ratio})
+        wrap_input("a", log, "x", scale)
+        cx, cy, right = 648, 178, 852
+    elif law == "extreme_value":
+        # NI models maxima. Native GS models minima of the reflected variable.
+        if mode == "moments":
+            # NI 20 uses 0.57722 for Euler's constant. Preserve GS variance.
+            delta = constant("mean-factor", 0.57722 + 0.5772156649015329, 246, 40)
+            shift = add("mean-offset", "numeric.multiply", 388, 46, {"a": delta, "b": original["b"]}, "frog.core.mul")
+            adj = add("maximum-mean", "numeric.add", 584, 140,
+                      {"a": shift, "b": point(ident, "mean")}, "frog.core.add")
+            wrap_output("mean", adj)
+        else:
+            location = add("negative-location", "numeric.negate", 258, 166, {}, "frog.core.neg")
+            wrap_input("a", location, "in", location)
+            if mode == "inverse_cdf":
+                lower = complement("lower", 258, 90)
+                wrap_input("probability", lower, "b", lower)
+                maximum = add("maximum", "numeric.negate", 568, 156,
+                              {"in": point(ident, "quantile")}, "frog.core.neg")
+                wrap_output("quantile", maximum)
+            else:
+                reflected = add("negative-x", "numeric.negate", 258, 90, {}, "frog.core.neg")
+                wrap_input("x", reflected, "in", reflected)
+                if mode == "cdf":
+                    wrap_output("cdf", complement("upper", 568, 156, point(ident, "cdf")))
+    elif law == "uniform_discrete":
+        # NI supports 1..n. Native GS supports 0..n, both ends included.
+        size = add("upper", "numeric.decrement", 260, 204, {})
+        wrap_input("n", size, "in", size)
+        if mode in ("cdf", "pf"):
+            value = add("origin", "numeric.decrement", 260, 116, {})
+            wrap_input("x", value, "in", value)
+        elif mode == "moments":
+            wrap_output("mean", add("mean", "numeric.increment", 560, 154, {"in": point(ident, "mean")}))
+        elif mode == "inverse_cdf":
+            # The origin for probability 0 is 0 in both conventions.
+            at_zero = add("at-zero", "comparison.equal_zero", 320, 38, {"x": original["probability"]})
+            shifted = add("origin", "numeric.increment", 566, 104, {"in": point(ident, "quantile")})
+            result = add("quantile", "structures.select", 712, 92,
+                         {"true": constant("zero", 0, 564, 22, "i32"), "select": at_zero, "false": shifted})
+            wrap_output("quantile", result)
+            right = 858
+    elif law == "student_t" and mode == "inverse_cdf":
+        # In NI 20 the endpoint conventions are Q(0)=0 and Q(1)=NaN.
+        p = original["probability"]
+        zero = add("at-zero", "comparison.equal_zero", 302, 70, {"x": p})
+        one = add("at-one", "comparison.equal", 488, 34, {"x": p, "y": constant("one", 1.0, 304, 8)})
+        low = add("lower", "structures.select", 608, 148,
+                  {"true": constant("zero", 0.0, 477, 99), "select": zero, "false": point(ident, "quantile")})
+        nan = add("undefined", "numeric.square_root", 740, 38,
+                  {"in": constant("negative", -1.0, 606, 48)}, "frog.math.sqrt")
+        wrap_output("quantile", add("endpoint", "structures.select", 856, 118,
+                                    {"true": nan, "select": one, "false": low}))
+        right = 984
+    elif mode == "moments":
+        # The NI moment VIs use NaN plus a success status for nonexistent
+        # moments. Translate only the two corresponding native warnings.
+        # All other diagnostics propagate unchanged, including invalid degrees.
+        status = point(ident, "error")
+        diverges = add("divergent", "comparison.equal", 594, 302,
+                       {"x": status, "y": constant("divergence", 9812, 464, 360, "i32")})
+        warning = diverges
+        if law == "student_t":
+            undefined = add("undefined", "comparison.equal", 594, 414,
+                            {"x": status, "y": constant("undefined-code", 9811, 464, 472, "i32")})
+            warning = add("moment-status", "boolean.or", 732, 364, {"a": diverges, "b": undefined}, "frog.core.or")
+        nan = add("undefined-moment", "numeric.square_root", 600, 36,
+                  {"in": constant("negative", -1.0, 466, 44)}, "frog.math.sqrt")
+        if law == "f":
+            no_mean = add("mean-domain", "comparison.less_or_equal", 346, 46,
+                          {"x": original["k2"], "y": constant("threshold", 2, 210, 14, "i32")})
+            wrap_output("mean", add("mean", "structures.select", 804, 86,
+                                    {"true": nan, "select": no_mean, "false": point(ident, "mean")}))
+        wrap_output("variance", add("variance", "structures.select", 812, 204,
+                                    {"true": nan, "select": diverges, "false": point(ident, "variance")}))
+        wrap_output("error", add("error", "structures.select", 960, 356,
+                                 {"true": constant("success", 0, 832, 308, "i32"),
+                                  "select": warning, "false": status}))
+        right = 1090
+    op["layout"] = bounds(cx, cy, 48, 48)
+    first = ("x", "probability")
+    for p, src in original.items():
+        y = 99 if p in first else 175 if p in ("a", "k1") else 263
+        nodes[src["node"]]["layout"].update(x=70, y=y)
+    for edge in outputs:
+        src = edge["from"]
+        port = src["port"]
+        y = 273 if port == "error" else 213 if port == "variance" else cy - 3
+        if src["node"] in new:
+            adapter = next(n for n in graph["nodes"] if n["id"] == src["node"])
+            y = adapter["layout"]["y"] + 9
+        nodes[edge["to"]["node"]]["layout"].update(x=right, y=y)
+    mapping["math_adaptation"] = {"source": ident, "operation": key, "distribution": law, "nodes": new}
+
+
+def adapt_matrix_transpose(graph, op, mapping):
+    """Keep the native conjugating transpose and expose vi.lib's empty matrix status."""
+    ident = op["id"]
+    nodes = {n["id"]: n for n in graph["nodes"]}
+    inputs = [e for e in graph["edges"] if e["to"] == {"node": ident, "port": "matrix"}]
+    results = [e for e in graph["edges"] if e["from"] == {"node": ident, "port": "result"}]
+    errors = [e for e in graph["edges"] if e["from"] == {"node": ident, "port": "error"}]
+    require(len(inputs) == 1 and results and errors, "library_wiring",
+            "The library transpose needs the matrix and both outputs.", ident)
+    original = inputs[0]["from"]
+    control = nodes[original["node"]]
+    require(control["type"] in ("array<f64,rank=2>", "array<c64,rank=2>"),
+            "library_connector", "Unverified matrix representation.", ident)
+    left, top = control["layout"]["x"], control["layout"]["y"]
+    op["layout"].update(x=left + 162, y=top)
+    extra = {}
+    def place(suffix, catalog, x, y, args):
+        uid = ident + "-" + suffix
+        extra[uid] = catalog
+        graph["nodes"].append(operation(uid, "frog.studio." + catalog, catalog,
+                                        layout=bounds(left + x, top + y, 48, 48)))
+        for port, source in args.items():
+            graph["edges"].append({"id": uid + "-" + port, "from": source, "to": {"node": uid, "port": port}})
+        return {"node": uid, "port": "result"}
+    def output(group, new, y):
+        old = group[0]["from"]
+        for endpoint in mapping["endpoints"].values():
+            if endpoint["node"] == old["node"] and endpoint["port"] == old["port"]:
+                endpoint.update(new)
+        for i, edge in enumerate(group):
+            edge["from"] = new
+            nodes[edge["to"]["node"]]["layout"].update(x=left + 572, y=top + y + i * 58)
+    value = {"node": ident, "port": "result"}
+    output(results, value, 0)
+    empty = place("empty", "comparison.empty_array", 160, 144, {"x": original})
+    def code(tag, number, y):
+        obj = convert_constant(ident + "-" + tag, "i32", number, left + 282, top + y)
+        graph["nodes"].append(obj)
+        return {"node": obj["id"], "port": "value"}
+    result = place("status", "structures.select", 446, 144,
+                   {"true": code("empty-status", -20003, 82), "select": empty, "false": code("ok", 0, 218)})
+    output(errors, result, 160)
+    mapping["math_adaptation"] = {"source": ident, "operation": op["palette_catalog_id"], "nodes": extra}
+
+
+def rebind_matrix_input(edge, mapping, node, port):
+    """Keep the original NI terminal and wire together at the adapter input."""
+    original = edge["to"]
+    entry = {"node": node, "port": port}
+    endpoints = [p for p in mapping["endpoints"].values()
+                 if p["node"] == original["node"] and p["port"] == original["port"]]
+    require(len(endpoints) == 1, "library_wiring", "Ambiguous matrix selector binding.", original["node"])
+    endpoints[0].update(entry)
+    edge["to"] = entry
+
+
+def adapt_matrix_test(document, op, mapping):
+    """The NI Ring has sparse IDs. Translate the selected value on every Run."""
+    graph, ident = document["diagram"], op["id"]
+    edges = [e for e in graph["edges"] if e["to"] == {"node": ident, "port": "matrix_type"}]
+    require(len(edges) == 1, "library_wiring", "Missing matrix test selector.", ident)
+    edge = edges[0]
+    nodes = {n["id"]: n for n in graph["nodes"]}
+    source = nodes[edge["from"]["node"]]
+    widgets = {w["id"]: w for w in document["frontPanel"]["widgets"]}
+    selector = widgets.get(source.get("widget"), {})
+    options = selector.get("props", {}).get("items", [])
+    require(selector.get("classId") == "frog.widgets.ring_control"
+            and selector.get("role") == "control" and selector.get("valueType") == "i32"
+            and [o.get("value") for o in options] == [10, 11, 20, 21],
+            "library_connector", "Unverified matrix testing Ring.", ident)
+    # GS 5 and 6 are positive definite and semidefinite. 3 and 4 test
+    # symmetry and Hermitian symmetry. Do not silently select a test in a gap.
+    table = empty_array_constant(ident + "-codes", "i32", (22,))
+    values = {10: 5, 11: 6, 20: 3, 21: 4}
+    table["array_constant"].update(values=[str(values.get(i, -1)) for i in range(22)],
+                                   first_indices=[10], visible_counts=[2])
+    lookup = ident + "-lookup"
+    # Separate the matrix, conversion and tolerance rows before adding the lookup.
+    order = {"a": 0, "matrix_type": 1, "tolerance": 2}
+    inputs = {e["to"]["port"]: nodes[e["from"]["node"]] for e in graph["edges"] if e["to"]["node"] == ident}
+    require(inputs.keys() == order.keys() and len({n["id"] for n in inputs.values()}) == len(order),
+            "library_wiring", "Unexpected matrix test controls.", ident)
+    left = min(n["layout"]["x"] for n in inputs.values())
+    top = min(n["layout"]["y"] for n in inputs.values())
+    for name, row in order.items():
+        inputs[name]["layout"].update(x=left, y=top + (0, 144, 224)[row])
+    table["layout"] = bounds(left + 100, top + 64, 164, 44)
+    graph["nodes"].extend([table, operation(lookup, "frog.studio.array.index", "array.index",
+                           layout=bounds(left + 304, top + 120, 64, 40))])
+    op["layout"].update(x=left + 424, y=top + 132)
+    for wire in graph["edges"]:
+        if wire["from"]["node"] == ident:
+            out = nodes[wire["to"]["node"]]
+            out["layout"].update(x=left + 532, y=top + (110 if wire["from"]["port"] == "result" else 184))
+    tail = lookup + "-result"
+    graph["edges"].extend([
+        {"id": lookup + "-table", "from": {"node": table["id"], "port": "value"},
+         "to": {"node": lookup, "port": "array"}},
+        {"id": tail, "from": {"node": lookup, "port": "element"}, "to": edge["to"]}])
+    rebind_matrix_input(edge, mapping, lookup, "index")
+    mapping["math_adaptation"] = {"source": ident, "operation": op["palette_catalog_id"], "nodes": [table["id"], lookup]}
+
+
+def adapt_matrix_selector(document, op, mapping):
+    """Keep the original named NI choices. GS receives their numeric code."""
+    graph = document["diagram"]
+    ident = op["id"]
+    edges = [e for e in graph["edges"] if e["to"] == {"node": ident, "port": "matrix_type"}]
+    require(len(edges) == 1, "library_wiring", "Missing matrix type selector.", ident)
+    edge = edges[0]
+    nodes = {n["id"]: n for n in graph["nodes"]}
+    source = nodes[edge["from"]["node"]]
+    widgets = {w["id"]: w for w in document["frontPanel"]["widgets"]}
+    selector = widgets.get(source.get("widget"), {})
+    options = selector.get("props", {}).get("items", [])
+    require(source.get("type", "").startswith('enum<') and selector.get("role") == "control"
+            and [(o.get("numeric_value"), o.get("text")) for o in options] == [
+                (0, "General"), (1, "Positive Definite"), (2, "Lower Triangular"), (3, "Upper Triangular")],
+            "library_connector", "Unverified matrix type selector.", ident)
+    box = source["layout"]
+    # Leave the port ordering and unrelated controls intact. Reserve a column for the conversion.
+    right = max(nodes[e["from"]["node"]]["layout"]["x"] + nodes[e["from"]["node"]]["layout"]["width"]
+                for e in graph["edges"] if e["to"]["node"] == ident)
+    dx = max(0, right + 96 - op["layout"]["x"])
+    for node in {ident, *(e["to"]["node"] for e in graph["edges"] if e["from"]["node"] == ident)}:
+        nodes[node]["layout"]["x"] += dx
+    catalog = "numeric.conversion.to_i32"
+    cast = ident + "-matrix-type"
+    graph["nodes"].append(operation(cast, "frog.studio." + catalog, catalog,
+                                    layout=bounds(right + 24, box["y"], 48, 30)))
+    tail = cast + "-result"
+    graph["edges"].append({"id": tail, "from": {"node": cast, "port": "result"}, "to": edge["to"]})
+    rebind_matrix_input(edge, mapping, cast, "value")
+    mapping["math_adaptation"] = {"source": ident, "operation": op["palette_catalog_id"], "nodes": [cast]}
+
+
+def adapt_polynomial(document, op, mapping):
+    """Preserve vi.lib options, coefficient order, and observable diagnostics."""
+    graph, ident = document["diagram"], op["id"]
+    name = op["palette_catalog_id"].removeprefix("math.polynomial.")
+    if name in ("from_pfe", "pfe", "pade", "eigenvalues"):
+        # Keep the original endpoints. The operation also carries the NI
+        # empty-operand, shape, multiplicity and rank-deficiency conventions.
+        op["labview_polynomial"] = True
+        return
+    nodes = {n["id"]: n for n in graph["nodes"]}
+    widgets = {w["id"]: w for w in document["frontPanel"]["widgets"]}
+    incoming = {e["to"]["port"]: e for e in graph["edges"] if e["to"]["node"] == ident}
+    outgoing = [e for e in graph["edges"] if e["from"]["node"] == ident]
+    ports = {p: dict(e["from"]) for p, e in incoming.items()}
+    new = {}
+
+    def point(node, port="result"):
+        return {"node": node, "port": port}
+
+    def retarget(edge, side, new_point):
+        old = edge[side]
+        for endpoint in mapping["endpoints"].values():
+            if endpoint["node"] == old["node"] and endpoint["port"] == old["port"]:
+                endpoint.update(new_point)
+        edge[side] = new_point
+
+    def replace_output(port, new_point):
+        for edge in outgoing:
+            if edge["from"] == point(ident, port):
+                retarget(edge, "from", new_point)
+
+    def wire(tag, source, target):
+        graph["edges"].append({"id": ident + "-" + tag, "from": source, "to": target})
+
+    def add(tag, catalog, x, y, args, port="result"):
+        uid = ident + "-" + tag
+        new[uid] = catalog
+        kind = {"numeric.add": "frog.core.add", "boolean.or": "frog.core.or",
+                "numeric.negate": "frog.core.neg", "boolean.and": "frog.core.and",
+                "numeric.divide": "frog.core.div", "numeric.multiply": "frog.core.mul",
+                "numeric.square": "frog.math.square", "numeric.square_root": "frog.math.sqrt"}.get(catalog, "frog.studio." + catalog)
+        graph["nodes"].append(operation(uid, kind, catalog, layout=bounds(x, y, 48, 48)))
+        for inlet, source in args.items():
+            wire(tag + "-" + inlet, source, point(uid, inlet))
+        return point(uid, port)
+
+    def number(tag, value, x, y, dtype="i32"):
+        literal = convert_constant(ident + "-" + tag, dtype, value, x, y)
+        graph["nodes"].append(literal)
+        return point(literal["id"], "value")
+
+    def options(port):
+        return widgets[nodes[ports[port]["node"]]["widget"]].get("props", {}).get("items", [])
+
+    def select(tag, x, y, condition, yes, no):
+        return add(tag, "structures.select", x, y, {"true": yes, "select": condition, "false": no})
+
+    if name == "roots":
+        modes = [(v["value"], v["label"]) for v in options("refine")]
+        require(modes in ([(0, "General"), (3, "Advanced Refinement")],
+                          [(0, "General"), (1, "Simple Classification"), (2, "Refinement"), (3, "Advanced Refinement")]),
+                "library_connector", "Unverified root refinement selector.", ident)
+        op["labview_polynomial"] = True
+        return
+
+    if name == "bessel":
+        # The NI polynomial is the normalized reverse polynomial. Evaluating the
+        # ordinary Bessel polynomial at 1/x would lose x=0 and overflow at small x.
+        # b0=1, b1=1+x, b(i+1)=b(i)+x^2 b(i-1)/(4 i^2-1) for i>=1.
+        # Keep the 4096-step GS special polynomial budget even for a U32 source.
+        frame = structure(ident, "for_loop")
+        frame.update(layout=bounds(714, 48, 862, 514), label=op["label"], label_visible=True)
+        frame["structure_terminals"] = {
+            "count": {"type": "i64", "outer_visible": True, "exposed_in_body": True, "read_only": True,
+                      "role": "count", "outer_port": "count", "body_port": "count_value"},
+            "index": {"type": "i64", "outer_visible": False, "exposed_in_body": True, "read_only": True,
+                      "role": "index", "body_port": "iteration"},
+        }
+        for key, pos in (("x", 0.30), ("current", 0.62), ("previous", 0.84)):
+            for out in ([False] if key == "x" else [False, True]):
+                port = key + ("-next" if out else "")
+                extra = {} if key == "x" else {"shift_register_pair_id": ident + "-" + key}
+                frame["boundary"]["outputs" if out else "inputs"].append({"id": port, "type": "f64", **extra})
+                frame["structure_tunnels"].append({"id": port, "side": "right" if out else "left",
+                    "normalized_position": pos, "value_type": "f64", "output_from_structure": out, **extra})
+        graph["nodes"][graph["nodes"].index(op)] = frame
+        nodes[ports["n"]["node"]]["layout"].update(x=60, y=62)
+        nodes[ports["x"]["node"]]["layout"].update(x=594, y=187)
+        over = add("over-budget", "comparison.greater", 272, 70, {"y": number("limit", 4096, 116, 144, "u32")})
+        retarget(incoming["n"], "to", point(over["node"], "x"))
+        retarget(incoming["x"], "to", point(ident, boundary_port("x", "input")))
+        size = select("safe-count", 404, 66, over, number("stop", 0, 286, 6, "u32"), ports["n"])
+        count = add("count", "numeric.conversion.to_i64", 548, 66, {"value": size})
+        wire("iterations", count, point(ident, "count"))
+        for key, pos in (("current", 352), ("previous", 464)):
+            wire("init-" + key, number("one-" + key, 1.0, 584, pos, "f64"), point(ident, boundary_port(key, "input")))
+        invalid = add("undefined", "numeric.square_root", 1630, 200,
+                      {"in": number("negative", -1.0, 1624, 102, "f64")})
+        result = select("result", 1768, 320, over, invalid, point(ident, boundary_port("current-next", "output")))
+        replace_output("result", result)
+        for e in outgoing:
+            nodes[e["to"]["node"]]["layout"].update(x=1896, y=330)
+        graph = draft_diagram()
+        frame["regions"] = [{"id": "body", "diagram": graph}]
+        src = {p: point(ident, boundary_port(p, "output")) for p in ("x", "previous", "current")}
+        index = point(ident, "iteration")
+        first = add("first", "comparison.equal_zero", 458, 38, {"x": index})
+        i = add("step", "numeric.conversion.to_dbl", 54, 236, {"value": index})
+        twice = add("twice", "numeric.add", 154, 236, {"a": i, "b": i})
+        square = add("square-index", "numeric.square", 244, 236, {"in": twice})
+        divisor = add("divisor", "numeric.decrement", 334, 236, {"in": square})
+        x2 = add("square-x", "numeric.square", 244, 144, {"in": src["x"]})
+        ratio = add("ratio", "numeric.divide", 444, 154, {"a": x2, "b": divisor})
+        term = add("term", "numeric.multiply", 546, 186, {"a": ratio, "b": src["previous"]})
+        change = select("change", 642, 134, first, src["x"], term)
+        nxt = add("next", "numeric.add", 742, 300, {"a": change, "b": src["current"]})
+        for key, value in (("current", nxt), ("previous", src["current"])):
+            wire("next-" + key, value, point(ident, boundary_port(key + "-next", "input")))
+        mapping["math_adaptation"] = {"source": ident, "operation": op["palette_catalog_id"], "nodes": new,
+                                      "convention": "normalized-reverse-recurrence"}
+        return
+
+    if name in ("from_roots", "chebyshev"):
+        return
+    inputs = {p: nodes[s["node"]] for p, s in ports.items()}
+    left = min(n["layout"]["x"] for n in inputs.values())
+    top = min(n["layout"]["y"] for n in inputs.values())
+    right = max(n["layout"]["x"] + n["layout"]["width"] for n in inputs.values())
+    op["layout"].update(x=right + 144, y=top + 36)
+    x = right + 280
+    results = [e for e in outgoing if e["from"]["port"] != "error"]
+    data_ports = sorted({e["from"]["port"] for e in results},
+                        key=lambda p: min(nodes[e["to"]["node"]]["layout"]["y"] for e in results if e["from"]["port"] == p))
+    y = top + max(3, len(data_ports)) * 100
+    status = point(ident, "error")
+    # Keep the original Enum or Ring and convert its live numeric selection.
+    choices = {"legendre": ("type", "numeric.conversion.to_u16", "value"),
+               "orthogonal": ("type", "numeric.conversion.to_u16", "value"),
+               "sort_complex": ("order", "numeric.conversion.to_u16", "value")}
+    if name in choices:
+        port, catalog, inlet = choices[name]
+        other = {}
+        target = add("selector", catalog, right + 40, inputs[port]["layout"]["y"], other)
+        retarget(incoming[port], "to", point(target["node"], inlet))
+        wire("option", target, point(ident, port))
+
+    if name == "plot":
+        if "x" in ports:
+            ordered = add("ordered", "array.sort_1d", right + 56, inputs["x"]["layout"]["y"], {})
+            retarget(incoming["x"], "to", point(ordered["node"], "array"))
+            wire("samples", ordered, point(ident, "x"))
+        # NI still emits the abscissae for an empty polynomial. Evaluate the
+        # identity map only to construct that domain, retaining the empty Y.
+        op["layout"].update(x=right + 450, y=top + 126)
+        p_empty = add("no-p", "comparison.empty_array", right + 54, top + 50, {"x": ports["p"]})
+        identity = empty_array_constant(ident + "-identity", "f64", (2,))
+        identity["array_constant"].update(values=["0", "1"], visible_counts=[2])
+        identity["layout"] = bounds(right + 138, top - 40, 120, 38)
+        graph["nodes"].append(identity)
+        coeff = add("domain", "structures.select", right + 292, top + 50, {
+            "true": point(identity["id"], "value"), "select": p_empty})
+        retarget(incoming["p"], "to", point(coeff["node"], "false"))
+        wire("coefficients", coeff, point(ident, "p"))
+        ordinate = select("ordinate", right + 578, top + 174, p_empty, ports["p"], point(ident, "y"))
+        plot = add("series", "cluster.bundle_by_name", right + 706, top + 112,
+                   {"cluster": point(ident, "plot"), "element1": ordinate})
+        graph["nodes"][-1].update(cluster_function_terminals=1, cluster_field_names=["Y"], cluster_field_id_paths=[["Y"]])
+        replace_output("plot", plot)
+        if "samples" in ports:
+            invalid = add("invalid-count", "comparison.less", right + 300, y,
+                          {"x": ports["samples"], "y": number("two", 2, right + 162, y + 60)})
+            status = select("sample-error", right + 555, y, invalid,
+                            number("count-error", -20006, right + 420, y - 70), status)
+        x = right + 830
+
+    if name == "legendre":
+        require([v["value"] for v in options("type")] == [0, 1, 2],
+                "library_connector", "Unverified Legendre normalization selector.", ident)
+        op["labview_polynomial"] = True
+
+    # NI applies the threshold separately to the high coefficients of each result.
+    # A negative absolute threshold preserves the natural degree, including high
+    # zero coefficients. A negative relative threshold is zero for a zero polynomial.
+    if "threshold" in ports:
+        require([v["value"] for v in options("threshold_type")] == [0, 1],
+                "library_connector", "Unverified polynomial threshold selector.", ident)
+    # The binary rational operators consume both threshold wires directly.
+    # Final output coefficients alone cannot recover the degrees of the cross products.
+    if "threshold" in ports and name not in ("rational_add", "rational_subtract", "rational_multiply", "rational_divide"):
+        minimum = number("zero-threshold", 0.0, right + 26, top + 208, "f64")
+        cutoff = add("cutoff", "numeric.max_min", x, top + 164, {"y": minimum}, "max")
+        retarget(incoming["threshold"], "to", point(cutoff["node"], "x"))
+        threshold = ports["threshold"]
+        keep_shape = name not in ("compose", "divide")
+        if keep_shape:
+            neg = add("no-trim", "comparison.less_zero", x, top + 252, {"x": threshold})
+            absolute = add("absolute", "comparison.equal_zero", x, top + 336, {"x": ports["threshold_type"]})
+        if name == "remove_zeros":
+            op["layout"].update(x=x + 124, y=top)
+            wire("threshold", cutoff, point(ident, "threshold"))
+        x += 124
+
+        # In a product the original degree is the sum of the two degrees.
+        # In a sum it is the larger one. A failed operation must stay empty.
+        sizes = {}
+        def length(port):
+            if port not in sizes:
+                sizes[port] = add("size-" + port, "array.size", right + 86,
+                                  top + 374 + 78 * len(sizes), {"array": ports[port]}, "size")
+            return sizes[port]
+
+        def extend(port, src, index):
+            if name == "remove_zeros":
+                return ports["p"]
+            if name not in ("add", "subtract", "multiply"):
+                return src
+            a, b = map(length, ("p", "q"))
+            line = top + 414 + index * 138
+            if name in ("add", "subtract"):
+                count = add("extent-" + port, "numeric.max_min", x, line, {"x": a, "y": b}, "max")
+            else:
+                total = add("total-" + port, "numeric.add", x, line, {"a": a, "b": b})
+                count = add("extent-" + port, "numeric.decrement", x + 94, line, {"in": total})
+            empty = add("failed-" + port, "comparison.empty_array", x + 192, line - 40, {"x": src})
+            size = select("length-" + port, x + 300, line, empty,
+                          number("none-" + port, 0, x + 176, line + 40), count)
+            padded = add("restore-" + port, "array.reshape", x + 414, line,
+                         {"array": src, "dimension_size": size})
+            graph["nodes"][-1]["reshape_array_dimensions"] = 1
+            return padded
+
+        for i, port in enumerate(["result"] if name == "remove_zeros" else data_ports):
+            tag = "trim-" + port
+            line = top + i * 120
+            source = point(ident, port)
+            filtered = source
+            if name != "remove_zeros":
+                filtered = add(tag, "math.polynomial.remove_zeros", x, line, {"p": source, "threshold": cutoff})
+                endpoint = point(filtered["node"], "threshold_type")
+                if i == 0:
+                    retarget(incoming["threshold_type"], "to", endpoint)
+                else:
+                    wire(tag + "-mode", ports["threshold_type"], endpoint)
+            if keep_shape:
+                preserved = extend(port, source, i)
+                test = add(tag + "-nonzero", "comparison.not_equal_zero", x + 100, line, {"x": source})
+                any_value = add(tag + "-any", "boolean.or_array_elements", x + 204, line, {"value": test})
+                mode = add(tag + "-mode-test", "boolean.or", x + 302, line, {"a": any_value, "b": absolute})
+                bypass = add(tag + "-bypass", "boolean.and", x + 404, line, {"a": neg, "b": mode})
+                filtered = select(tag + "-choose", x + 540, line, bypass, preserved, filtered)
+                if name == "remove_zeros":
+                    replace_output("removed", select("no-removal", x + 540, line + 134,
+                                   bypass, number("zero-count", 0, x + 402, line + 104), point(ident, "removed")))
+            replace_output(port, filtered)
+        if keep_shape:
+            y = top + max(438 + 78 * len(sizes), 454 + len(data_ports) * 138)
+            x += 540
+        x += 116
+
+    arrays = [p for p, n in inputs.items() if n["type"].startswith("array")]
+    if arrays:
+        # Distinguish an empty operand from an explicit zero polynomial.
+        if name in {"divide", "normalize_high", "normalize_low", "negative_feedback", "positive_feedback",
+                    "remove_residue"} or name.startswith("rational_"):
+            singular = add("singular", "comparison.equal", x, y, {
+                "x": status, "y": number("singular-code", -9602, x - 118, y + 60)})
+            status = select("pole", x + 168, y, singular, number("pole-code", -20060, x + 50, y - 72), status)
+            x += 284
+        base_y = max(y + 136, max(n["layout"]["y"] for n in inputs.values()) + 86)
+        missing = None
+        for i, port in enumerate(sorted(arrays, key=lambda p: inputs[p]["layout"]["y"])):
+            empty = add("empty-" + port, "comparison.empty_array", right + 80, base_y + i * 84, {"x": ports[port]})
+            missing = empty if missing is None else add("absent-" + port, "boolean.or", right + 80 + i * 98,
+                                                         base_y + i * 84 - 32, {"a": missing, "b": empty})
+        x = max(x, right + 140 + len(arrays) * 98)
+        y = base_y + (len(arrays) - 1) * 84
+        status = select("status", x, y, missing, number("empty-code", 20012, x - 114, y - 98), status)
+        if name == "integral" or (name == "evaluate" and "x" not in arrays):
+            value = number("zero", 0.0, x - 114, top - 8, "f64")
+            replace_output("result", select("empty-value", x, top + 56, missing, value, point(ident)))
+        if name == "unique":
+            # NI retains the first occurrence of each distinct number. GS defaults to sorted output.
+            wire("first-seen", number("stable", True, right + 48, top + 64, "bool"), point(ident, "preserve_order"))
+            replace_output("multiplicity", add("counts", "numeric.conversion.to_u32", x, top + 120,
+                                               {"value": point(ident, "multiplicity")}))
+    replace_output("error", status)
+    for i, e in enumerate(sorted(results, key=lambda edge: nodes[edge["to"]["node"]]["layout"]["y"])):
+        nodes[e["to"]["node"]]["layout"].update(x=x + 116, y=top + i * 120 + 8)
+    for edge in outgoing:
+        if edge not in results:
+            nodes[edge["to"]["node"]]["layout"].update(x=x + 116, y=y + 8)
+    mapping["math_adaptation"] = {"source": ident, "operation": op["palette_catalog_id"], "nodes": new}
+
+
+def adapt_interpolation(document, op, mapping):
+    """Match NI record fields without substituting an enum ordinal for its editable control."""
+    graph, ident = document["diagram"], op["id"]
+    name = op["palette_catalog_id"].removeprefix("math.interpolation.")
+    if name != "create_mesh_grid_2d":
+        base = {"interpolate_2d": "grid_axes", "interpolate_2d_scattered": "points2d"}.get(name, "default")
+        op["interpolation_variant"] = "labview_" + op.get("interpolation_variant", base)
+    nodes = {n["id"]: n for n in graph["nodes"]}
+    widgets = {w["id"]: w for w in document["frontPanel"]["widgets"]}
+    incoming = {e["to"]["port"]: e for e in graph["edges"] if e["to"]["node"] == ident}
+    outgoing = [e for e in graph["edges"] if e["from"]["node"] == ident]
+    inputs = {p: nodes[e["from"]["node"]] for p, e in incoming.items()}
+    new = {}
+    def point(node, port="result"):
+        return {"node": node, "port": port}
+    def retarget(edge, side, new_point):
+        old = edge[side]
+        for endpoint in mapping["endpoints"].values():
+            if endpoint["node"] == old["node"] and endpoint["port"] == old["port"]:
+                endpoint.update(new_point)
+        edge[side] = new_point
+    def wire(tag, source, target):
+        graph["edges"].append({"id": ident + "-" + tag, "from": source, "to": target})
+    def add(tag, catalog, x, y, args, port="result", **config):
+        uid = ident + "-" + tag
+        new[uid] = catalog
+        kind = {"boolean.or": "frog.core.or", "boolean.and": "frog.core.and"}.get(catalog, "frog.studio." + catalog)
+        graph["nodes"].append(operation(uid, kind, catalog, layout=bounds(x, y, 48, 48), **config))
+        for inlet, source in args.items():
+            wire(tag + "-" + inlet, source, point(uid, inlet))
+        return point(uid, port)
+
+    # NI field 0 is displayed as "x locations", while the runtime field id is x_locations.
+    if name in ("create_interpolating_polynomial", "evaluate_interpolating_polynomial",
+                "hermite_interpolation_1d", "spline_interpolation_1d"):
+        endpoints = [e["from"] for e in incoming.values() if e["to"]["port"] == "piecewise_polynomial"]
+        endpoints += [e["to"] for e in outgoing if e["from"]["port"] == "piecewise_polynomial"]
+        require(len(endpoints) == 1 and "widget" in nodes[endpoints[0]["node"]], "library_connector",
+                "The polynomial cluster needs one distinct panel object.", ident)
+        record = widgets[nodes[endpoints[0]["node"]]["widget"]]
+        fields = sorted(record["props"]["cluster.elements"], key=lambda f: f["logical_order"])
+        require([(f["field_id"], f["widget"]["valueType"]) for f in fields] ==
+                [("x locations", "array<f64>"), ("coefficients", "array<f64,rank=2>")],
+                "library_connector", "Unverified piecewise polynomial fields.", ident)
+        fields[0]["field_id"] = "x_locations"
+
+    if name == "spline_interpolation_1d":
+        # Extract the selected ordinal from each real Enum and keep its derivative.
+        model = add("schema", "cluster.constant", 422, 234, {}, "value", cluster_constant_collapsed=True)
+        for i, (key, dtype) in enumerate((("boundary", "u16"), ("derivative_value", "f64"))):
+            child = convert_constant(ident + "-" + key, dtype, 0, 0, 0)
+            child.update(constant_owner_node_id=model["node"], constant_field_id=key, constant_field_order=i, label=key)
+            graph["nodes"].append(child)
+        for i, port in enumerate(("initial_boundary", "final_boundary")):
+            obj = inputs[port]
+            fields = sorted(widgets[obj["widget"]]["props"]["cluster.elements"], key=lambda f: f["logical_order"])
+            require([f["field_id"] for f in fields] == ["boundary", "derivative value"]
+                    and [item["numeric_value"] for item in fields[0]["widget"]["props"]["items"]] == [0, 1, 2, 3],
+                    "library_connector", "Unverified spline boundary.", ident)
+            y = 350 + i * 142
+            obj["layout"].update(y=y)
+            read = add(port + "-read", "cluster.unbundle", 252, y, {}, "element1", cluster_function_terminals=2)
+            retarget(incoming[port], "to", point(read["node"], "cluster"))
+            ordinal = add(port + "-type", "numeric.conversion.to_u16", 376, y - 46, {"value": read})
+            result = add(port + "-write", "cluster.bundle", 544, y, {
+                "cluster": model, "element1": ordinal, "element2": point(read["node"], "element2")},
+                cluster_function_terminals=2)
+            wire(port + "-argument", result, point(ident, port))
+        op["layout"].update(x=682, y=182)
+        for e in outgoing:
+            nodes[e["to"]["node"]]["layout"]["x"] = 844
+    if new:
+        mapping["math_adaptation"] = {"source": ident, "operation": op["palette_catalog_id"], "nodes": new}
+
+
+def adapt_discrete(document, op, mapping):
+    """Implement NI integer conventions using editable GS operators of the same width."""
+    graph, ident = document["diagram"], op["id"]
+    key = op["palette_catalog_id"]
+    nodes = {n["id"]: n for n in graph["nodes"]}
+    incoming = {e["to"]["port"]: e for e in graph["edges"] if e["to"]["node"] == ident}
+    outgoing = [e for e in graph["edges"] if e["from"]["node"] == ident]
+    ports = {p: dict(e["from"]) for p, e in incoming.items()}
+    new = {}
+
+    def point(node, port="result"):
+        return {"node": node, "port": port}
+
+    def wire(tag, source, target):
+        graph["edges"].append({"id": ident + "-" + tag, "from": source, "to": target})
+
+    def add(tag, catalog, x, y, args, kind=None):
+        uid = ident + "-" + tag
+        new[uid] = catalog
+        graph["nodes"].append(operation(uid, kind or "frog.studio." + catalog, catalog,
+                                        layout=bounds(x, y, 48, 48)))
+        for inlet, source in args.items():
+            wire(tag + "-" + inlet, source, point(uid, inlet))
+        return point(uid)
+
+    def number(tag, value, x, y, dtype="i32"):
+        literal = convert_constant(ident + "-" + tag, dtype, value, x, y)
+        graph["nodes"].append(literal)
+        return point(literal["id"], "value")
+
+    def retarget(edge, side, target):
+        old = edge[side]
+        for endpoint in mapping["endpoints"].values():
+            if endpoint["node"] == old["node"] and endpoint["port"] == old["port"]:
+                endpoint.update(target)
+        edge[side] = target
+
+    def place(source, x, center):
+        rect = nodes[source["node"]]["layout"]
+        rect.update(x=x, y=center - rect["height"] // 2)
+
+    output = None
+    if key == "math.discrete.check_prime":
+        # NI tests primality of the magnitude. Preserve I64 through the entire chain.
+        place(ports["n"], 76, 96)
+        magnitude = add("magnitude", "numeric.absolute_value", 210, 72, {}, "frog.core.abs")
+        retarget(incoming["n"], "to", point(magnitude["node"], "in"))
+        wire("magnitude-n", magnitude, point(ident, "n"))
+        place(point(ident), 326, 96)
+        right, center = 428, 96
+    elif key == "math.discrete.prime_factor":
+        # NI factors 0 into [] and +/-1 into [1]. Native GS factors 1 into [].
+        # Avoid evaluating the native operator at 0 even on an unselected path.
+        place(ports["n"], 76, 232)
+        zero = add("zero", "comparison.equal_zero", 206, 132, {"x": ports["n"]})
+        one = number("unit", 1, 200, 57, "i64")
+        safe = add("nonzero", "structures.select", 352, 132, {"true": one, "select": zero})
+        retarget(incoming["n"], "to", point(safe["node"], "false"))
+        wire("safe-n", safe, point(ident, "n"))
+        place(point(ident), 676, 156)
+        absolute = add("absolute", "numeric.absolute_value", 352, 290, {"in": ports["n"]}, "frog.core.abs")
+        unit = add("is-unit", "comparison.equal", 490, 290, {
+            "x": absolute, "y": number("one", 1, 346, 376, "i64")})
+        single = empty_array_constant(ident + "-single", "i64", (1,))
+        single["array_constant"]["values"] = ["1"]
+        single["layout"] = bounds(644, 34, 112, 38)
+        graph["nodes"].append(single)
+        output = add("factors-ni", "structures.select", 826, 94, {
+            "true": point(single["id"], "value"), "select": unit, "false": point(ident, "factors")})
+        right, center = 944, 118
+    else:
+        # NI takes abs(x/gcd) while still in I32. The sign survives when x is
+        # INT_MIN and y odd, plus the singular pair (INT_MIN, INT_MIN).
+        place(ports["x"], 92, 130)
+        place(ports["y"], 92, 252)
+        place(point(ident), 262, 76)
+        at_x = add("min-x", "comparison.equal", 326, 166, {
+            "x": ports["x"], "y": number("xmin", -(1 << 31), 170, 192)})
+        at_y = add("min-y", "comparison.equal", 326, 278, {
+            "x": ports["y"], "y": number("ymin", -(1 << 31), 170, 304)})
+        low = add("low", "boolean.and", 326, 388, {
+            "a": ports["y"], "b": number("mask", 1, 200, 414)}, "frog.core.and")
+        odd = add("odd", "comparison.not_equal_zero", 444, 388, {"x": low})
+        special = add("odd-or-min", "boolean.or", 556, 278, {"a": at_y, "b": odd}, "frog.core.or")
+        flip = add("wrapped", "boolean.and", 662, 166, {"a": at_x, "b": special}, "frog.core.and")
+        product = point(ident, "lcm")
+        neg = add("negated", "numeric.negate", 662, 12, {"in": product}, "frog.core.neg")
+        output = add("lcm-ni", "structures.select", 780, 52, {
+            "true": neg, "select": flip, "false": product})
+        right, center = 896, 76
+    for i, edge in enumerate(outgoing):
+        if output:
+            retarget(edge, "from", output)
+        place(edge["to"], right, center + i * 92)
+    mapping["math_adaptation"] = {"source": ident, "operation": key, "nodes": new}
+
+
+def signed_statistics_selector(document, op, mapping):
+    """The GS Ring stores unsigned items. Resolve the saved signed NI code on each Run."""
+    graph, ident = document["diagram"], op["id"]
+    edges = [e for e in graph["edges"] if e["to"] == {"node": ident, "port": "alternative"}]
+    require(len(edges) == 1, "library_wiring", "Missing hypothesis selector.", ident)
+    edge = edges[0]
+    nodes = {n["id"]: n for n in graph["nodes"]}
+    source = nodes[edge["from"]["node"]]
+    widgets = {w["id"]: w for w in document["frontPanel"]["widgets"]}
+    selector = widgets.get(source.get("widget"), {})
+    props = selector.get("props", {})
+    items = props.get("items", [])
+    values = [o.get("value") for o in items]
+    selected = props.get("value.selected_index")
+    require(selector.get("classId") == "frog.widgets.ring_control"
+            and selector.get("role") == "control" and selector.get("valueType") == "i32"
+            and values == [0, 1, -1] and selected in range(3)
+            and selector["state"]["value.selected_value"] == values[selected]
+            and sum(e["from"] == edge["from"] for e in graph["edges"]) == 1,
+            "library_connector", "Unverified signed NI alternative.", ident)
+    for i, item in enumerate(items):
+        item["value"] = i
+    props.update({"items.sequential_values": True, "value.selected_value": selected})
+    selector["state"]["value.selected_value"] = selected
+    table = empty_array_constant(ident + "-codes", "i32", (len(values),))
+    table["array_constant"].update(values=[str(i) for i in values], visible_counts=[3])
+    lookup = ident + "-lookup"
+    right = max(nodes[e["from"]["node"]]["layout"]["x"] + nodes[e["from"]["node"]]["layout"]["width"]
+                for e in graph["edges"] if e["to"]["node"] == ident)
+    others = [nodes[e["from"]["node"]]["layout"] for e in graph["edges"]
+              if e["to"]["node"] == ident and e != edge]
+    y = max(source["layout"]["y"], max(r["y"] + r["height"] for r in others) + 96)
+    source["layout"]["y"] = y
+    table["layout"] = bounds(right + 32, y - 60, 184, 44)
+    graph["nodes"].extend([table, operation(lookup, "frog.studio.array.index", "array.index",
+                           layout=bounds(right + 256, y - 12, 64, 40))])
+    dx = max(0, right + 380 - op["layout"]["x"])
+    for node in {ident, *(e["to"]["node"] for e in graph["edges"] if e["from"]["node"] == ident)}:
+        nodes[node]["layout"]["x"] += dx
+    graph["edges"].extend([
+        {"id": lookup + "-table", "from": {"node": table["id"], "port": "value"},
+         "to": {"node": lookup, "port": "array"}},
+        {"id": lookup + "-result", "from": {"node": lookup, "port": "element"}, "to": edge["to"]}])
+    rebind_matrix_input(edge, mapping, lookup, "index")
+    mapping["math_adaptation"] = {"source": ident, "operation": op["palette_catalog_id"],
+                                  "nodes": [table["id"], lookup]}
+
+
+def adapt_statistics(document, op, mapping):
+    """Keep the original enum control, its labels and its wire, up to a typed conversion."""
+    graph = document["diagram"]
+    ident = op["id"]
+    key = op["palette_catalog_id"]
+    nodes = {node["id"]: node for node in graph["nodes"]}
+    widgets = {w["id"]: w for w in document["frontPanel"]["widgets"]}
+    if key.startswith("math.statistics.hypothesis.") and key.rsplit(".", 1)[-1] in (
+            "sign_test", "t_test", "z_test", "wilcoxon", "correlation_test"):
+        signed_statistics_selector(document, op, mapping)
+        nodes = {node["id"]: node for node in graph["nodes"]}
+    if key in ("math.statistics.hypothesis.t_test", "math.statistics.hypothesis.z_test"):
+        label = "t" if key.endswith(".t_test") else "z"
+        targets = [nodes[e["to"]["node"]].get("widget") for e in graph["edges"]
+                   if e["from"] == {"node": ident, "port": "test_info"}]
+        require(len(targets) == 1 and targets[0] in widgets, "library_wiring",
+                "The saved test info requires a verified indicator.", ident)
+        fields = sorted(widgets[targets[0]]["props"].get("cluster.elements", []),
+                        key=lambda field: field["logical_order"])
+        expected = ["sample mean", "sample std", "sample se mean",
+                    "sample " + label + " value", label + " value"]
+        require([(f["field_id"], f["widget"]["valueType"]) for f in fields]
+                == [(name, "f64") for name in expected], "library_connector",
+                "Unverified field names or order in the NI test result.", ident)
+        for f in fields:
+            f["field_id"] = f["field_id"].replace(" ", "_")
+        return
+    spec = {
+        "math.statistics.hypothesis.correlation_test": ("type", ["Pearson", "Spearman", "Kendall"]),
+        "math.statistics.measures_of_mean": ("type", ["arithmetic", "geometric", "harmonic", "trimmed", "median"]),
+        "math.statistics.skewness_kurtosis": ("weighting", ["Sample", "Population"]),
+        "math.statistics.std_variance": ("weighting", ["Sample", "Population"]),
+    }.get(key)
+    if not spec:
+        return
+    adapt_ordinal(document, op, mapping, *spec)
+
+
+def adapt_ordinal(document, op, mapping, port, choices):
+    """Keep the live NI Enum, casting its ordinal to the numerical GS inlet."""
+    graph, ident = document["diagram"], op["id"]
+    key = op["palette_catalog_id"]
+    nodes = {node["id"]: node for node in graph["nodes"]}
+    widgets = {w["id"]: w for w in document["frontPanel"]["widgets"]}
+    inputs = [e for e in graph["edges"] if e["to"]["node"] == ident]
+    edges = [e for e in inputs if e["to"]["port"] == port]
+    require(len(edges) == 1, "library_wiring", "Missing input selector.", ident)
+    edge = edges[0]
+    source = nodes[edge["from"]["node"]]
+    selector = widgets.get(source.get("widget"), {})
+    options = selector.get("props", {}).get("items", [])
+    require(source.get("type", "").startswith("enum<") and selector.get("role") == "control"
+            and [(o.get("numeric_value"), o.get("text")) for o in options] == list(enumerate(choices)),
+            "library_connector", "Unverified input selector.", ident)
+    right = max(nodes[e["from"]["node"]]["layout"]["x"] + nodes[e["from"]["node"]]["layout"]["width"]
+                for e in inputs)
+    dx = max(0, right + 96 - op["layout"]["x"])
+    for node in {ident, *(e["to"]["node"] for e in graph["edges"] if e["from"]["node"] == ident)}:
+        nodes[node]["layout"]["x"] += dx
+    catalog = "numeric.conversion.to_u16"
+    cast = ident + "-choice"
+    graph["nodes"].append(operation(cast, "frog.studio." + catalog, catalog,
+                                    layout=bounds(right + 24, source["layout"]["y"], 48, 30)))
+    graph["edges"].append({"id": cast + "-result", "from": {"node": cast, "port": "result"}, "to": edge["to"]})
+    rebind_matrix_input(edge, mapping, cast, "value")
+    mapping.setdefault("math_adaptation", {"source": ident, "operation": key, "nodes": []})["nodes"].append(cast)
+
+
+def adapt_givens(document, op, mapping):
+    """Keep the original signed I32 at the BLAS port. GS Ring item IDs are unsigned."""
+    graph, ident = document["diagram"], op["id"]
+    generating = op["palette_catalog_id"].endswith(".drotmg")
+    side, other, role = ("from", "to", "indicator") if generating else ("to", "from", "control")
+    port = {"node": ident, "port": "rotation_matrix_flag"}
+    edges = [e for e in graph["edges"] if e[side] == port]
+    require(len(edges) == 1, "library_wiring", "Missing or ambiguous rotation flag.", ident)
+    edge = edges[0]
+    nodes = {n["id"]: n for n in graph["nodes"]}
+    terminal = nodes[edge[other]["node"]]
+    widgets = {w["id"]: w for w in document["frontPanel"]["widgets"]}
+    ring = widgets.get(terminal.get("widget"), {})
+    props = ring.get("props", {})
+    items = props.get("items", [])
+    codes = [-2, -1, 0, 1]
+    selected = props.get("value.selected_index")
+    require(ring.get("classId") == "frog.widgets.ring_" + role and ring.get("role") == role
+            and ring.get("valueType") == "i32" and selected in range(len(codes))
+            and [(o.get("label"), o.get("value"), o.get("enabled"), o.get("visible")) for o in items]
+            == [(str(code), code, True, True) for code in codes]
+            and props.get("value.selected_id") == items[selected]["id"]
+            and props.get("value.selected_value") == ring["state"]["value.selected_value"] == codes[selected]
+            and sum(e[other] == edge[other] for e in graph["edges"]) == 1,
+            "library_connector", "Unverified signed rotation flag Ring.", ident)
+    for i, item in enumerate(items):
+        item["value"] = i
+    props.update({"items.sequential_values": True, "value.selected_value": selected})
+    ring["state"]["value.selected_value"] = selected
+    # The selector occupies its own row, with the offset below its wire.
+    row = terminal["layout"]
+    column = op["layout"]
+    if generating:
+        row["y"] = min(n["layout"]["y"] for n in nodes.values() if n.get("widget"))
+        for e in graph["edges"]:
+            if e["from"]["node"] == ident and e != edge:
+                nodes[e["to"]["node"]]["layout"]["y"] += 80
+        x = column["x"] + column["width"] + 136
+        row["x"] = x + 96
+        kind, catalog = "frog.core.add", "numeric.add"
+    else:
+        op["type"] += ".labview"
+        left = [nodes[e["from"]["node"]]["layout"] for e in graph["edges"] if e["to"]["node"] == ident]
+        row["y"] = max(r["y"] + r["height"] for r in left) + 32
+        x = max(r["x"] + r["width"] for r in left) + 44
+        dx = max(0, x + 108 - column["x"])
+        for node in {ident, *(e["to"]["node"] for e in graph["edges"] if e["from"]["node"] == ident)}:
+            nodes[node]["layout"]["x"] += dx
+        kind, catalog = "frog.core.sub", "numeric.subtract"
+    y = row["y"] + row["height"] // 2
+    uid = ident + "-flag"
+    literal = convert_constant(uid + "-offset", "i32", 2, x - 96, y + 32)
+    graph["nodes"].extend([literal, operation(uid, kind, catalog, layout=bounds(x, y - 32, 48, 48))])
+    graph["edges"].append({"id": uid + "-offset-wire", "from": {"node": literal["id"], "port": "value"},
+                           "to": {"node": uid, "port": "b"}})
+    if generating:
+        ends = [p for p in mapping["endpoints"].values() if p["node"] == ident and p["port"] == port["port"]]
+        require(len(ends) == 1, "library_wiring", "Ambiguous rotation output.", ident)
+        edge["from"] = {"node": uid, "port": "result"}
+        ends[0].update(edge["from"])
+        graph["edges"].append({"id": uid + "-code", "from": port, "to": {"node": uid, "port": "a"}})
+    else:
+        rebind_matrix_input(edge, mapping, uid, "a")
+        graph["edges"].append({"id": uid + "-code", "from": {"node": uid, "port": "result"}, "to": port})
+    mapping["math_adaptation"] = {"source": ident, "operation": op["palette_catalog_id"],
+                                  "nodes": [uid, literal["id"]], "ring_codes": codes}
+
+
+def separate_fitting_widgets(document):
+    """Keep authored locations unless a GS body or label would cover a previous control."""
+    placed = []
+    def order(w):
+        # The PDE object is a large composite. Keep the editable axes and error fields accessible first.
+        return (w.get("valueType","").startswith('cluster<"schema_') and
+                '"equation_defined":' in w["valueType"], w["bounds"]["y"], w["bounds"]["x"])
+    for w in sorted(document["frontPanel"]["widgets"], key=order):
+        box = w["bounds"]
+        x, y = box["x"], box["y"]
+        width = max(box["width"], 9 * len(w.get("label", "")))
+        for left, top, right, bottom in sorted(placed, key=lambda a: a[3]):
+            if x < right + 10 and x + width + 10 > left and y - 25 < bottom + 8 and y + box["height"] + 8 > top:
+                y = bottom + 33
+        box["y"] = y
+        placed.append((x, y - 25, x + width, y + box["height"]))
+
+
+def adapt_fitting_records(document, op):
+    """Align the verified NI field identities with GS. Retain display names and values."""
+    expected = {
+        "math.fitting.exponential_fit": {'parameter_bounds': ('amp min', 'amp max', 'damping min', 'damping max', 'offset min', 'offset max')},
+        "math.fitting.gaussian_fit_coefficients": {'initial_guess': ('initial amplitude', 'initial center', 'initial standard deviation')},
+        "math.fitting.gaussian_peak_fit": {'initial_guess': ('initial amplitude', 'initial center', 'initial standard deviation', 'offset'), 'parameter_bounds': ('amp min', 'amp max', 'center min', 'center max', 'deviation min', 'deviation max', 'offset min', 'offset max')},
+        "math.fitting.linear_fit": {'parameter_bounds': ('slope min', 'slope max', 'intercept min', 'intercept max')},
+        "math.fitting.logarithm_fit": {'parameter_bounds': ('amp min', 'amp max', 'scale min', 'scale max')},
+        "math.fitting.power_fit": {'parameter_bounds': ('amp min', 'amp max', 'power min', 'power max', 'offset min', 'offset max')},
+    }.get(op["palette_catalog_id"], {})
+    if not expected:
+        return
+    graph, ident = document["diagram"], op["id"]
+    widgets = {w["id"]: w for w in document["frontPanel"]["widgets"]}
+    terminals = {n["id"]: n.get("widget") for n in graph["nodes"]}
+    for role, labels in expected.items():
+        match = [e["from"]["node"] for e in graph["edges"] if e["to"] == {"node": ident, "port": role}]
+        require(len(match) == 1 and terminals.get(match[0]) in widgets,
+                "library_wiring", "Missing fitting input record.", ident)
+        widget = widgets[terminals[match[0]]]
+        fields = sorted(widget["props"].get("cluster.elements", []), key=lambda f: f["logical_order"])
+        require(widget["role"] == "control" and
+                [(f["logical_order"], f["field_id"], f["widget"]["valueType"]) for f in fields]
+                == [(i, label, "f64") for i, label in enumerate(labels)],
+                "library_connector", "Unverified field names, order or types in the fitting record.", ident)
+        for f in fields:
+            f["field_id"] = f["field_id"].removeprefix("initial ").replace(" ", "_")
+
+
+def adapt_math_convention(document, mapping):
+    """Translate NI conventions that differ from the native GS definition."""
+    graph = document["diagram"]
+    op, = (n for n in graph["nodes"] if n["kind"] != "widget_value")
+    if op.get("statistics_variant", "").startswith("labview_"):
+        adapt_statistics(document, op, mapping)
+        return
+    if "statistics_variant" in op:
+        adapt_distribution(graph, op, mapping)
+        return
+    key = op["palette_catalog_id"]
+    if key in ('math.fitting.exponential_fit', 'math.fitting.gaussian_fit_coefficients', 'math.fitting.gaussian_peak_fit', 'math.fitting.general_linear_fit', 'math.fitting.linear_fit', 'math.fitting.logarithm_fit', 'math.fitting.power_fit'):
+        separate_fitting_widgets(document)
+    if key in ("math.fitting.nonlinear_curve_fit", "math.fitting.nonlinear_curve_fit_intervals",
+               "math.fitting.constrained_nonlinear_curve_fit") and op.get("fitting_variant", "").startswith("labview_"):
+        separate_fitting_widgets(document)
+        graph, ident = document["diagram"], op["id"]
+        widgets = {w["id"]: w for w in document["frontPanel"]["widgets"]}
+        terminals = {n["id"]: n.get("widget") for n in graph["nodes"]}
+        records = {}
+        if key != "math.fitting.nonlinear_curve_fit_intervals":
+            records["termination"] = ("max iteration", "tolerance")
+        if op["fitting_variant"] == "labview_formula":
+            records["model_description"] = ("model", "Parameters", "x")
+        if key == "math.fitting.constrained_nonlinear_curve_fit":
+            records["parameter_bounds"] = ("parameter minimum", "parameter maximum")
+        for role, expected in records.items():
+            sources = [e["from"]["node"] for e in graph["edges"] if e["to"] == {"node": ident, "port": role}]
+            require(len(sources) == 1 and terminals.get(sources[0]) in widgets,
+                    "library_wiring", "Missing nonlinear fitting input record.", ident)
+            widget = widgets[terminals[sources[0]]]
+            fields = sorted(widget["props"].get("cluster.elements", []), key=lambda f: f["logical_order"])
+            require(widget["role"] == "control" and [(i, f) for i, f in enumerate(expected)] ==
+                    [(f["logical_order"], f["field_id"]) for f in fields],
+                    "library_connector", "Unverified nonlinear fitting fields.", ident)
+            for field in fields:
+                field["field_id"] = field["field_id"].lower().replace(" ", "_")
+        return
+    if key.startswith("math.optimization.") and op.get("labview_optimization") is True:
+        separate_fitting_widgets(document)
+        return
+    if key.startswith("math.pde.") and op.get("labview_pde") is True:
+        separate_fitting_widgets(document)
+        return
+    if key.startswith(("math.ode.", "math.dae.")) and op.get("labview_ode") is True:
+        separate_fitting_widgets(document)
+        return
+    if key == "math.fitting.general_linear_fit":
+        adapt_ordinal(document, op, mapping, "covariance_selector",
+                      ["do not compute Covariance", " compute Covariance"])
+        return
+    if key.startswith("math.fitting."):
+        adapt_fitting_records(document, op)
+        return
+    if key in ("math.linear_algebra.blas.drotm", "math.linear_algebra.blas.drotmg"):
+        adapt_givens(document, op, mapping)
+        return
+    if key == "math.calculus.quadrature" and op.get("calculus_variant") in (
+            "labview_formula_2d", "labview_formula_3d", "labview_function_2d", "labview_function_3d"):
+        # Field identities are part of the GS contract. Keep the original display names.
+        axes = "xy" if op["calculus_variant"].endswith("_2d") else "xyz"
+        widgets = {w["id"]: w for w in document["frontPanel"]["widgets"]}
+        terminals = {n["id"]: n.get("widget") for n in graph["nodes"]}
+        for side in ("upper", "lower"):
+            inputs = [terminals[e["from"]["node"]] for e in graph["edges"]
+                      if e["to"] == {"node": op["id"], "port": side + "_limits"}]
+            require(len(inputs) == 1 and inputs[0] in widgets, "library_connector",
+                    "The quadrature limits require one verified record per side.", op["id"])
+            fields = sorted(widgets[inputs[0]]["props"].get("cluster.elements", []), key=lambda f: f["logical_order"])
+            expected = [(axis + " " + side + " limit", "f64") for axis in axes]
+            require([(f["field_id"], f["widget"]["valueType"]) for f in fields] == expected, "library_connector",
+                    "Quadrature limits do not match the NI dimension and field order.", op["id"])
+            for f in fields:
+                f["field_id"] = f["field_id"].replace(" ", "_")
+        return
+    if key in ("math.discrete.check_prime", "math.discrete.prime_factor", "math.discrete.lcm"):
+        adapt_discrete(document, op, mapping)
+        return
+    if key.startswith("math.interpolation."):
+        adapt_interpolation(document, op, mapping)
+        return
+    if key.startswith("math.polynomial."):
+        adapt_polynomial(document, op, mapping)
+        return
+    if key == "array.matrix.transpose":
+        adapt_matrix_transpose(graph, op, mapping)
+        return
+    if key == "math.linear_algebra.test_matrix_type":
+        adapt_matrix_test(document, op, mapping)
+        return
+    if key in ("math.linear_algebra.determinant", "math.linear_algebra.inverse_matrix",
+               "math.linear_algebra.solve_linear_equations"):
+        adapt_matrix_selector(document, op, mapping)
+        return
+    stirling = key == "math.gamma.stirling_leading"
+    if not stirling and key != "math.special.exponential_integrals.dilogarithm":
+        return
+    from import_labview_profile import convert_constant
+    ident = op["id"]
+    nodes = {n["id"]: n for n in graph["nodes"]}
+    incoming = [e for e in graph["edges"] if e["to"] == {"node": ident, "port": "x"}]
+    outgoing = [e for e in graph["edges"] if e["from"]["node"] == ident]
+    require(len(incoming) == 1 and outgoing and len(incoming) + len(outgoing) == len(graph["edges"]),
+            "library_wiring", "Expected one real NI input and its result wires.", ident)
+    control = incoming[0]["from"]["node"]
+    original_port = "value" if stirling else "result"
+    require(all(e["from"]["port"] == original_port for e in outgoing), "library_wiring",
+            "The original scalar output must remain unique.", ident)
+    extra = {}
+
+    def add(suffix, catalog, x, y, kind=None):
+        id_ = ident + "-" + suffix
+        extra[id_] = catalog
+        graph["nodes"].append(operation(id_, kind or "frog.studio." + catalog, catalog,
+                                        layout=bounds(x, y, 48, 48)))
+        return id_
+
+    def link(source, target, port, result="result"):
+        graph["edges"].append({"id": target + "-from-" + port,
+                               "from": {"node": source, "port": result}, "to": {"node": target, "port": port}})
+
+    # NI rejects negative x, whereas the GS scalar functions first take abs(x).
+    # On the negative branch sqrt(x) carries that real-domain NaN, including
+    # negative infinity. No invalid literal or host-dependent NaN is serialized.
+    nodes[control]["layout"].update(x=64, y=210)
+    op["layout"] = bounds(236, 201, 48, 48)
+    negative = add("negative", "comparison.less_zero", 236, 84)
+    outside = add("outside", "numeric.square_root", 236, 16, "frog.math.sqrt")
+    link(control, negative, "x", "value")
+    link(control, outside, "in", "value")
+    if stirling:
+        # NI multiplies the leading Stirling approximation by a degree-five
+        # correction in 1/x. GS Evaluate Polynomial takes increasing powers.
+        correction = ("1", "0.0833333333333482257126", "0.00347222221605458667310",
+                      "-0.00268132617805781232825", "-0.000229549961613378126380",
+                      "0.000787311395793093628397")
+        series = empty_array_constant(ident + "-coefficients", "f64", (len(correction),))
+        series["array_constant"].update(values=list(correction), cell_size={"width": 168, "height": 27})
+        series["layout"] = bounds(100, 308, 236, 42)
+        graph["nodes"].append(series)
+        inverse = add("inverse", "numeric.reciprocal", 236, 400, "frog.math.reciprocal")
+        polynomial = add("correction", "math.polynomial.evaluate", 390, 320)
+        calculation = add("corrected", "numeric.multiply", 512, 213, "frog.core.mul")
+        link(control, inverse, "in", "value")
+        link(series["id"], polynomial, "p", "value")
+        link(inverse, polynomial, "x")
+        link(ident, calculation, "a", original_port)
+        link(polynomial, calculation, "b")
+        # The series is singular at zero. NI defines the result there as +Inf.
+        zero = add("zero", "comparison.equal_zero", 236, 142)
+        infinity = convert_constant(ident + "-pole", "f64", "Infinity", 504, 116)
+        graph["nodes"].append(infinity)
+        pole = add("pole", "structures.select", 632, 148)
+        link(control, zero, "x", "value")
+        link(infinity["id"], pole, "true", "value")
+        link(zero, pole, "select")
+        link(calculation, pole, "false")
+        calculation = pole
+    else:
+        # Subtraction retains the sign of NI's +0 at x=1.
+        zero = convert_constant(ident + "-zero", "f64", 0.0, 222, 150)
+        graph["nodes"].append(zero)
+        calculation = add("sign", "numeric.subtract", 368, 189, "frog.core.sub")
+        link(zero["id"], calculation, "a", "value")
+        link(ident, calculation, "b")
+    right = 776 if stirling else 520
+    result = add("domain", "structures.select", right, 84)
+    link(outside, result, "true")
+    link(negative, result, "select")
+    link(calculation, result, "false")
+    for i,edge in enumerate(outgoing):
+        edge["from"] = {"node": result, "port": "result"}
+        nodes[edge["to"]["node"]]["layout"].update(x=right+144, y=93+i*88)
+    for endpoint in mapping["endpoints"].values():
+        if endpoint["node"] == ident and endpoint["port"] == original_port:
+            endpoint.update(node=result, port="result")
+    mapping["math_adaptation"] = {"source": ident, "operation": key, "nodes": extra, "output": result}
+
+
+def real_vector_expression(document, mapping, graph, vi):
+    """Only total, acyclic DBL expressions. Preserve the decoded ports and all fan-outs."""
+    if (len(mapping["diagrams"]) != 1 or mapping["notes"] or mapping["reader_issues"]
+            or mapping["detached_regions"] or set(graph.signals) != set(mapping["signals"])
+            or set(graph.terminals) != set(mapping["endpoints"])):
+        return None
+    ops = [n for n in graph.nodes.values() if n.kind != "sRN"]
+    if (not 3 <= len(ops) < 64 or len(ops) + 1 != len(graph.nodes)
+            or {n.kind for n in ops} != {"prim", "aBuild"}
+            or not any(primitive_identity(n) == (1211, 46) for n in ops if n.kind == "prim")):
+        return None
+    model = document["diagram"]
+    nodes = {n["id"]: n for n in model["nodes"]}
+    links = {e["id"]: e for e in model["edges"]}
+    if len(links) != len(model["edges"]) or len(nodes) != len(model["nodes"]):
+        return None
+    types = BindingTypes(vi)
+    endpoints = mapping["endpoints"]
+    terms = graph.terminals
+    signatures = {}
+    visited = set()
+    for uid, term in terms.items():
+        binding = graph.bindings.get(term.binding)
+        origin = endpoints[uid]
+        if (binding is None or term.owner not in graph.nodes or uid not in graph.nodes[term.owner].terminals
+                or origin.get("binding") != term.binding or origin.get("node") not in nodes):
+            return None
+        signatures[uid] = types(binding)
+        if signatures[uid] not in ("f64", "array<f64>"):
+            return None
+        visited.add(origin["node"])
+    if visited != set(nodes):
+        return None
+    kinds = {(1051, 104): "numeric.subtract", (1052, 105): "numeric.multiply",
+             (1053, 106): "numeric.divide", (23059, 517): "numeric.square",
+             (1054, 37): "numeric.absolute_value", (1211, 46): "math.exponential.exponential"}
+    scaled = False
+    for n in graph.nodes.values():
+        if n.kind == "sRN":
+            for uid in n.terminals:
+                binding = graph.bindings[terms[uid].binding]
+                obj = nodes[endpoints[uid]["node"]]
+                if binding.kind == "fPDCO":
+                    if (obj["kind"] != "widget_value" or terms[uid].kind != "fPTerm"
+                            or signatures[uid] != "f64" and terms[uid].direction != "sink"):
+                        return None
+                elif (binding.kind != "bDConstDCO" or signatures[uid] != "f64"
+                      or obj["type"] != "frog.studio.numeric.numeric_constant"):
+                    return None
+            continue
+        obj = nodes.get(f"lv-node-{n.uid}", {})
+        if any(endpoints[u]["node"] != obj.get("id") for u in n.terminals):
+            return None
+        slots = {endpoints[u]["port"]: signatures[u] for u in n.terminals}
+        if len(slots) != len(n.terminals):
+            return None
+        if n.kind == "aBuild":
+            if (n.flags or obj.get("palette_catalog_id") != "array.build" or obj.get("build_array_inputs") != 2
+                    or obj.get("build_array_concatenate") is not False
+                    or slots != {"result": "array<f64>", "array_a": "f64", "array_b": "f64"}):
+                return None
+            continue
+        key = primitive_identity(n)
+        if key not in kinds or obj.get("palette_catalog_id") != kinds[key]:
+            return None
+        if key == (1052, 105) and n.flags == 0x30000:
+            if slots != {"result": "array<f64>", "a": "array<f64>", "b": "f64"}:
+                return None
+            scaled = True
+        elif (set(slots.values()) != {"f64"}
+              or (n.flags or 0) != (0x10000 if key in ((1051, 104), (1052, 105), (1053, 106)) else 0)):
+            return None
+    if not scaled:
+        return None
+    used = set()
+    connected = set()
+    for uid, sig in graph.signals.items():
+        record = mapping["signals"][uid]
+        if (sig.state not in (1, 33) or not sig.targets or sig.source not in terms
+                or sig.endpoints != (sig.source,) + sig.targets or record.get("source") != sig.source
+                or record.get("targets") != sig.targets or len(record["edges"]) != len(sig.targets)
+                or terms[sig.source].direction != "source" or connected.intersection(sig.endpoints)):
+            return None
+        for target, edge in zip(sig.targets, record["edges"]):
+            if (edge in used or edge not in links or target not in terms or terms[target].direction != "sink"
+                    or signatures[sig.source] != signatures[target]):
+                return None
+            for key, port in (("from", sig.source), ("to", target)):
+                if links[edge][key] != {k: endpoints[port][k] for k in ("node", "port")}:
+                    return None
+            used.add(edge)
+        connected.update(sig.endpoints)
+    if used != set(links) or connected != set(terms) or not _field_layout(model["nodes"], model["edges"]):
+        return None
+    return "labview-real-vector-expression-v1"
+
+
 def flat_native_operation_profile(document, mapping):
     """Qualify a single verified operation only when every saved signal is accounted for."""
     if len(mapping["diagrams"]) != 1 or mapping["notes"] or mapping["reader_issues"] or mapping["detached_regions"]:
@@ -2467,6 +5559,7 @@ def flat_native_operation_profile(document, mapping):
     profiles = {"error.retain_first": "labview-scalar-error-merge-v1",
                 "numeric.conversion.coerce_to_type": "labview-numeric-coerce-to-type-v1",
                 "numeric.conversion.to_ext": "labview-extended-real-v1",
+                "numeric.conversion.to_cxt": "labview-extended-complex-v1",
                  "comparison.empty_array": "labview-empty-array-v1",
                 "array.conversion.array_to_cluster": "labview-array-to-cluster-v1",
                 "application_control.close_reference": "labview-close-program-reference-v1",
@@ -2530,6 +5623,23 @@ def flat_native_operation_profile(document, mapping):
         for name in names:
             profiles[f"synchronization.{group}.{name}"] = "labview-synchronization-library-v1"
     profile = profiles.get(operations[0].get("palette_catalog_id")) if len(operations) == 1 else None
+    if len(operations) == len(mapping["source_nodes"]) == 1:
+        saved, = mapping["source_nodes"].values()
+        op, = operations
+        cfg = op.get("studio_application_control", {})
+        if (saved["class"] == "invokeNode" and saved["node"] == op["id"]
+                and op.get("palette_catalog_id") == "application_control.invoke_node"
+                and cfg.get("expected_class") == "frog.application"
+                and cfg.get("method_id") == "application.restart" and cfg["target"]["kind"] == "unbound"
+                and "labview_resource_error_call_chain" in op
+                and {p["port"] for p in mapping["endpoints"].values() if p["node"] == op["id"]}
+                    == {"reference_in", "reference_out", "error_in", "error_out"}):
+            profile = "labview-application-restart-v1"
+    if (len(operations) == len(mapping["source_nodes"]) == 1
+            and operations[0].get("palette_catalog_id") in MATH_OPERATIONS):
+        source, = mapping["source_nodes"].values()
+        if source["class"] in ("iUse", "polyIUse") and source["node"] == operations[0]["id"]:
+            profile = "labview-native-math-library-v1"
     unit_nodes = [n for n in operations if n.get("physical_unit") and n.get("palette_catalog_id") in {
         "numeric.multiply", "numeric.conversion.coerce_to_type"}]
     if len(mapping["source_nodes"]) == len(unit_nodes) == 1:
@@ -2557,6 +5667,14 @@ def flat_native_operation_profile(document, mapping):
                     if len(extra_targets) != 1:
                         return None
                     profile = "labview-waveform-calibration-v1"
+        if source["class"] == "prim" and len(operations) == 2:
+            models = [n for n in operations if n["type"] == "frog.studio.numeric.numeric_constant"
+                      and n.get("value_type") == "fxp"]
+            if (len(models) == 1 and any(n["id"] == source["node"]
+                    and n.get("palette_catalog_id") == "numeric.fixed_point.cast_from_i8" for n in operations)
+                    and any(e["from"] == {"node": models[0]["id"], "port": "value"}
+                            and e["to"] == {"node": source["node"], "port": "model"} for e in diagram["edges"])):
+                profile = "labview-fixed-point-v1"
         if source["class"] == "cABuild":
             constants = {endpoint["node"] for endpoint in mapping["endpoints"].values()
                          if endpoint["node"].startswith("lv-constant-") and endpoint["port"] == "value"}
@@ -2590,7 +5708,7 @@ def flat_native_operation_profile(document, mapping):
                                        "default_null_elements", "enable_labview_extensions", "strict_validation"}}
     if len(mapping["source_nodes"]) == 1 and len(operations) == 2:
         source, = mapping["source_nodes"].values()
-        if source["class"] == "polyIUse" and any(n["id"] == source["node"] and
+        if source["class"] in ("polyIUse", "iUse") and any(n["id"] == source["node"] and
                 n.get("palette_catalog_id") == "numeric.data_manipulation.byte_array_checksum" for n in operations):
             selector_id = "lv-constant-" + str(next(iter(mapping["source_nodes"]))) + "-algorithm"
             if (any(n["id"] == selector_id and n["type"] == "frog.studio.string.constant" for n in operations) and
@@ -2696,6 +5814,132 @@ def queue_service_profile(document, mapping):
     if len(operations) == 2 and set(operations) == {"cluster.constant", "synchronization.queue.obtain"}:
         return "labview-queue-obtain-v1"
     return None
+
+
+def registered_user_event_profile(document, mapping, graph, vi):
+    """Boolean event factory. Match the actual Case, its writers and the public connector."""
+    if (len(graph.selections) != 1 or len(graph.diagrams) != 3 or mapping["reader_issues"]
+            or mapping["detached_regions"] or vi.getFileVersion().get("major") != 20
+            or mapping["presentation"]["connector"].get("status") != "verified"):
+        return None
+    owner = next(iter(graph.selections))
+    source = graph.nodes[owner]
+    if source.diagram != graph.root or source.kind != "select" or len(source.regions) != 2:
+        return None
+    model = document["diagram"]
+    cases = [n for n in model["nodes"] if n.get("structure_type") == "case"]
+    if len(cases) != 1 or len(model["nodes"]) != 5:
+        return None
+    case = cases[0]
+    cid = case["id"]
+    if (case["structure_terminals"].get("selector", {}).get("type") != _ERROR
+            or case["boundary"]["inputs"] or len(case["regions"]) != 2):
+        return None
+    views = {graph.root: model}
+    arms = {}
+    for region, saved in zip(case["regions"], source.regions):
+        if region["id"] != f"lv-region-{saved}" or region.get("default"):
+            return None
+        for match in ("false", "true"):
+            if region.get("matches") == [{"kind": "error_status", "value": match}]:
+                arms[match] = views[saved] = region["diagram"]
+    if len(arms) != 2 or arms["true"]["nodes"]:
+        return None
+    clean = arms["false"]
+    ops = {n["type"]: n for n in clean["nodes"]}
+    create = ops.get("frog.studio.dialog.events.create_user_event")
+    register = ops.get("frog.studio.dialog.events.register_for_events")
+    literal = ops.get("frog.studio.boolean.false_constant")
+    if (len(clean["nodes"]) != 3 or not create or not register or not literal
+            or literal.get("value_type") != "bool" or literal.get("text") != "false"
+            or register.get("studio_event_registration_rows") != [{"id": "source_1", "event_kind": "user_event"}]):
+        return None
+    if {n["node"] for n in mapping["source_nodes"].values()} != {cid, create["id"], register["id"]}:
+        return None
+
+    # A defaulted reference is the typed null. The error tunnel has a real
+    # writer in both arms. Never infer defaulting from an absent wire alone.
+    expected = {_ERROR, BOOL_USER_EVENT, BOOL_USER_REGISTRATION}
+    outputs = case["boundary"]["outputs"]
+    placements = {t["id"]: t for t in case["structure_tunnels"]}
+    if (len(outputs) != 3 or {p["type"] for p in outputs} != expected
+            or len(placements) != 3 or len(case["structure_tunnels"]) != 3):
+        return None
+    notes = []
+    tunnels = {}
+    for out in outputs:
+        kind, key = out["type"], out["id"]
+        default = kind != _ERROR
+        place = placements.get(key)
+        if (not place or not place["output_from_structure"] or place["value_type"] != kind
+                or out.get("use_default_if_unwired", False) is not default
+                or place.get("use_default_if_unwired", False) is not default):
+            return None
+        saved = [b for b in graph.bindings.values() if b.owner == owner and b.kind == "selTun"
+                 and key == f"lv-tunnel-{b.uid}"]
+        if len(saved) != 1 or saved[0].flags != (0x300801 if default else 0x801):
+            return None
+        if default:
+            notes.append(("unwired_boundary_role", owner, saved[0].uid))
+        tunnels[kind] = "tunnel:" + key
+    if Counter(notes) != Counter((n.get("code"), n.get("node_uid"), n.get("binding_uid")) for n in mapping["notes"]):
+        return None
+
+    widgets = document["frontPanel"]["widgets"]
+    terminals = {n["widget"]: n for n in model["nodes"] if n["kind"] == "widget_value"}
+    interface = document["interface"]
+    if len(widgets) != 4 or len(terminals) != 4 or len(interface["inputs"]) != 1 or len(interface["outputs"]) != 3:
+        return None
+    public = {(role, p["type"]): p["id"] for role, ports in (("indicator", "outputs"), ("control", "inputs"))
+              for p in interface[ports]}
+    if set(public) != {("control", _ERROR)} | {("indicator", x) for x in expected}:
+        return None
+    external = set()
+    for widget in widgets:
+        term = terminals.get(widget["id"])
+        role, dtype = widget["role"], widget["valueType"]
+        side = "public_input_id" if role == "control" else "public_output_id"
+        if (not term or term["type"] != dtype or (role, dtype) not in public
+                or widget["binding"].get(side) != public[role, dtype]):
+            return None
+        if role == "control":
+            external.add((term["id"], "value", cid, "selector"))
+        else:
+            if dtype != _ERROR and widget.get("studio_application_control", {}).get("target", {}).get("kind") != "unbound":
+                return None
+            external.add((cid, tunnels[dtype] + ":output", term["id"], "value"))
+    def connects(diagram, links):
+        return len(diagram["edges"]) == len(links) and {
+            (e["from"]["node"], e["from"]["port"], e["to"]["node"], e["to"]["port"])
+            for e in diagram["edges"]} == links
+    cr, reg = create["id"], register["id"]
+    error = tunnels[_ERROR] + ":input"
+    if (len(external) != 4 or not connects(model, external)
+            or not connects(arms["true"], {(cid, "selected_case", cid, error)})
+            or not connects(clean, {
+                (cid, "selected_case", cr, "error_in"), (literal["id"], "value", cr, "data_type"),
+                (cr, "error_out", reg, "error_in"), (cr, "user_event", reg, "source:source_1"),
+                (cr, "user_event", cid, tunnels[BOOL_USER_EVENT] + ":input"),
+                (reg, "registration_out", cid, tunnels[BOOL_USER_REGISTRATION] + ":input"),
+                (reg, "error_out", cid, error)})):
+        return None
+    # Preserve the source and each sink of the fan-out, including region identity.
+    pins = mapping["endpoints"]
+    for uid, view in views.items():
+        edges = {e["id"]: e for e in view["edges"]}
+        for signal in graph.signals.values():
+            if signal.diagram != uid:
+                continue
+            for sink in signal.targets:
+                edge = edges.pop(f"lv-wire-{signal.uid}-{sink}", None)
+                if not edge:
+                    return None
+                for port, face in ((signal.source, "from"), (sink, "to")):
+                    if port not in pins or any(pins[port][k] != edge[face][k] for k in ("node", "port")):
+                        return None
+        if edges:
+            return None
+    return "labview-boolean-event-factory-v1"
 
 
 def user_event_service_profile(document, mapping):

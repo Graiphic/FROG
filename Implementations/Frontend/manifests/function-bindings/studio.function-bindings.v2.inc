@@ -3230,6 +3230,30 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedNumericBindingsChunk3(st
     }
     {
         FunctionBindingDefinition definition;
+        definition.catalogId = "numeric.conversion.to_cxt";
+        definition.definitionId = "frog.studio.numeric.conversion.to_cxt";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.numeric.conversion.to_cxt";
+        definition.providerRequirement = "frog.studio.numeric.aggregate-left-fold@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "value", "value", FunctionPortDirection::Input, "c64", "c64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "c80", "c80", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
         definition.catalogId = "numeric.fixed_point.from_number";
         definition.definitionId = "frog.studio.numeric.fixed_point.from_number";
         definition.schemaVersion = 1U;
@@ -15661,7 +15685,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedTimestampBindings(std::v
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "time_format_string", "time format string (%c)", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
+            FunctionPortBinding{ "time_format_string", "time format string", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "time_stamp", "time stamp", FunctionPortDirection::Input, "T:any", "timestamp", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "utc_format", "UTC format?", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
             FunctionPortBinding{ "date_time_string", "date/time string", FunctionPortDirection::Output, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::AnyExplicit },
@@ -27178,6 +27202,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsBindingsChunk
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
             FunctionPortBinding{ "numbers", "numbers", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericArrayImplicit },
+            FunctionPortBinding{ "preserve_order", "preserve order", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "multiplicity", "multiplicity", FunctionPortDirection::Output, "array<i32>", "array<i32>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
@@ -27592,6 +27617,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsBindingsChunk
             FunctionPortBinding{ "denominator", "denominator", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericArrayImplicit },
             FunctionPortBinding{ "numerator2", "numerator2", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericArrayImplicit },
             FunctionPortBinding{ "denominator2", "denominator2", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericArrayImplicit },
+            FunctionPortBinding{ "threshold", "threshold", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericImplicit },
+            FunctionPortBinding{ "threshold_type", "threshold type", FunctionPortDirection::Input, "u16", "u16", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericImplicit },
             FunctionPortBinding{ "numerator_out", "numerator out", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "denominator_out", "denominator out", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
@@ -27621,6 +27648,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsBindingsChunk
             FunctionPortBinding{ "denominator", "denominator", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericArrayImplicit },
             FunctionPortBinding{ "numerator2", "numerator2", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericArrayImplicit },
             FunctionPortBinding{ "denominator2", "denominator2", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericArrayImplicit },
+            FunctionPortBinding{ "threshold", "threshold", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericImplicit },
+            FunctionPortBinding{ "threshold_type", "threshold type", FunctionPortDirection::Input, "u16", "u16", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericImplicit },
             FunctionPortBinding{ "numerator_out", "numerator out", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "denominator_out", "denominator out", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
@@ -27650,6 +27679,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsBindingsChunk
             FunctionPortBinding{ "denominator", "denominator", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericArrayImplicit },
             FunctionPortBinding{ "numerator2", "numerator2", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericArrayImplicit },
             FunctionPortBinding{ "denominator2", "denominator2", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericArrayImplicit },
+            FunctionPortBinding{ "threshold", "threshold", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericImplicit },
+            FunctionPortBinding{ "threshold_type", "threshold type", FunctionPortDirection::Input, "u16", "u16", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericImplicit },
             FunctionPortBinding{ "numerator_out", "numerator out", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "denominator_out", "denominator out", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
@@ -27679,6 +27710,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsBindingsChunk
             FunctionPortBinding{ "denominator", "denominator", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericArrayImplicit },
             FunctionPortBinding{ "numerator2", "numerator2", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericArrayImplicit },
             FunctionPortBinding{ "denominator2", "denominator2", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericArrayImplicit },
+            FunctionPortBinding{ "threshold", "threshold", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericImplicit },
+            FunctionPortBinding{ "threshold_type", "threshold type", FunctionPortDirection::Input, "u16", "u16", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::NumericImplicit },
             FunctionPortBinding{ "numerator_out", "numerator out", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "denominator_out", "denominator out", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
@@ -28484,6 +28517,936 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsBindingsChunk
         };
         definitions.push_back(std::move(definition));
     }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.curve_length";
+        definition.definitionId = "frog.studio.math.formula.curve_length";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.curve_length";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "formula", "formula", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "start", "start", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "end", "end", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "x_values", "X Values", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "length", "Curve Length", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ticks", "ticks", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.differentiation";
+        definition.definitionId = "frog.studio.math.formula.differentiation";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.differentiation";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "formula", "formula", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "points", "number of points", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "start", "start", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "end", "end", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "x_values", "X Values", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "y_values", "Y Values", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "derivative", "Derivative of Y", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ticks", "ticks", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsBindingsChunk13(std::vector<FunctionBindingDefinition> &definitions) {
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.integration";
+        definition.definitionId = "frog.studio.math.formula.integration";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.integration";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "formula", "formula", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "start", "start", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "end", "end", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "x_values", "X Values", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "y_values", "Y Values", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "integral", "Integral of Y", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ticks", "ticks", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.limit";
+        definition.definitionId = "frog.studio.math.formula.limit";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.limit";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "formula", "formula", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "point", "point", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "delta", "delta", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "left_limit", "left limit", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "right_limit", "right limit", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ticks", "ticks", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.substitute_variables";
+        definition.definitionId = "frog.studio.math.formula.substitute_variables";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.substitute_variables";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "formula", "original formula", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "rules", "Substitution Rules", FunctionPortDirection::Input, "array<cluster<\"parameter name\":string,\"parameter content\":string>>", "array<cluster<\"parameter name\":string,\"parameter content\":string>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in (no error)", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "substituted", "formula after substitution", FunctionPortDirection::Output, "string", "string", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.parse_table";
+        definition.definitionId = "frog.studio.math.formula.parse_table";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.parse_table";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "formula", "formula", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in (no error)", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "parsed_formula", "Parsed Formula", FunctionPortDirection::Output, "cluster<\"Table\":array<i32,rank=2>,\"Y Values\":array<f64>>", "cluster<\"Table\":array<i32,rank=2>,\"Y Values\":array<f64>>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.eval_table";
+        definition.definitionId = "frog.studio.math.formula.eval_table";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.eval_table";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "parsed_formula", "Parsed Formula", FunctionPortDirection::Input, "cluster<\"Table\":array<i32,rank=2>,\"Y Values\":array<f64>>", "cluster<\"Table\":array<i32,rank=2>,\"Y Values\":array<f64>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "variables", "Variables", FunctionPortDirection::Input, "array<string>", "array<string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "x_values", "X Values", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in (no error)", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "y value", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.parse_node_table";
+        definition.definitionId = "frog.studio.math.formula.parse_node_table";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.parse_node_table";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "formula", "formula", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "variables_input", "Variables Input", FunctionPortDirection::Input, "array<string>", "array<string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "variables_output", "Variables Output", FunctionPortDirection::Input, "array<string>", "array<string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in (no error)", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "parsed_formula", "Parsed Formula Node", FunctionPortDirection::Output, "cluster<\"Y Values\":array<f64,rank=2>,\"Tables\":array<i32,rank=3>,\"Variables input decode\":array<i32>,\"Variables output decode\":array<i32>>", "cluster<\"Y Values\":array<f64,rank=2>,\"Tables\":array<i32,rank=3>,\"Variables input decode\":array<i32>,\"Variables output decode\":array<i32>>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.eval_node_table";
+        definition.definitionId = "frog.studio.math.formula.eval_node_table";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.eval_node_table";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "parsed_formula", "Parsed Formula Node", FunctionPortDirection::Input, "cluster<\"Y Values\":array<f64,rank=2>,\"Tables\":array<i32,rank=3>,\"Variables input decode\":array<i32>,\"Variables output decode\":array<i32>>", "cluster<\"Y Values\":array<f64,rank=2>,\"Tables\":array<i32,rank=3>,\"Variables input decode\":array<i32>,\"Variables output decode\":array<i32>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "input_values", "Input Values", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in (no error)", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "Output Values", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.partial_derivatives";
+        definition.definitionId = "frog.studio.math.formula.partial_derivatives";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.partial_derivatives";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "formula", "formula", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "variables", "Variables", FunctionPortDirection::Input, "array<string>", "array<string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "start", "Start", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "end", "End", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "points", "number of points", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "axis", "derivative", FunctionPortDirection::Input, "u16", "u16", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "x1_values", "X1 Values", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "x2_values", "X2 Values", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "derivative", "Partial derivative of f(x1,x2)", FunctionPortDirection::Output, "array<f64,rank=2>", "array<f64,rank=2>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ticks", "ticks", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.newton_raphson";
+        definition.definitionId = "frog.studio.math.formula.newton_raphson";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.newton_raphson";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "formula", "formula", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "start", "start", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "end", "end", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "accuracy", "accuracy", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "h", "h", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "zero", "zero", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "value", "f(zero)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ticks", "ticks", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.ridders";
+        definition.definitionId = "frog.studio.math.formula.ridders";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.ridders";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "formula", "formula", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "start", "start", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "end", "end", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "accuracy", "accuracy", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "zero", "zero", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "value", "f(zero)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ticks", "ticks", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.all_zeros";
+        definition.definitionId = "frog.studio.math.formula.all_zeros";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.all_zeros";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "formula", "formula", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "start", "start", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "end", "end", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "accuracy", "accuracy", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "algorithm", "algorithm", FunctionPortDirection::Input, "u16", "u16", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "step_type", "step type", FunctionPortDirection::Input, "u16", "u16", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "zeros", "Zeros", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "values", "f(Zeros)", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ticks", "ticks", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.zeros_extrema";
+        definition.definitionId = "frog.studio.math.formula.zeros_extrema";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.zeros_extrema";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "formula", "formula", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "start", "start", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "end", "end", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "accuracy", "accuracy", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "algorithm", "algorithm", FunctionPortDirection::Input, "u16", "u16", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "step_type", "step type", FunctionPortDirection::Input, "u16", "u16", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "minima", "Minima", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "min_values", "f(Minima)", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "zeros", "Zeros", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "values", "f(Zeros)", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "maxima", "Maxima", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "max_values", "f(Maxima)", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ticks", "ticks", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.system_root";
+        definition.definitionId = "frog.studio.math.formula.system_root";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.system_root";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "formulas", "F(X)", FunctionPortDirection::Input, "array<string>", "array<string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "variables", "X", FunctionPortDirection::Input, "array<string>", "array<string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "start", "Start", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "h", "h", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "accuracy", "accuracy", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "zeros", "Zeroes", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "values", "f(Zeroes)", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ticks", "ticks", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.system_roots";
+        definition.definitionId = "frog.studio.math.formula.system_roots";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.system_roots";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "formulas", "F(X)", FunctionPortDirection::Input, "array<string>", "array<string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "variables", "X", FunctionPortDirection::Input, "array<string>", "array<string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "start", "Start", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "end", "End", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "trials", "number of trials", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "h", "h", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "accuracy", "accuracy", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "zeros", "Zeroes", FunctionPortDirection::Output, "array<f64,rank=2>", "array<f64,rank=2>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "values", "f(Zeroes)", FunctionPortDirection::Output, "array<f64,rank=2>", "array<f64,rank=2>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ticks", "ticks", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.extrema_xy";
+        definition.definitionId = "frog.studio.math.formula.extrema_xy";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.extrema_xy";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "formula", "formula", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "variables", "Variables", FunctionPortDirection::Input, "array<string>", "array<string>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "start", "Start", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "end", "End", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "trials", "number of trials", FunctionPortDirection::Input, "i32", "i32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "minima", "Minima", FunctionPortDirection::Output, "array<f64,rank=2>", "array<f64,rank=2>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "maxima", "Maxima", FunctionPortDirection::Output, "array<f64,rank=2>", "array<f64,rank=2>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ticks", "ticks", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.newton_vi";
+        definition.definitionId = "frog.studio.math.formula.newton_vi";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.newton_vi";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "function", "f(x)", FunctionPortDirection::Input, "ref<\"connectivity.document.strict\",cluster<\"in_x\":f64,\"in_data\":variant,\"out_value\":f64>>", "ref<\"connectivity.document.strict\",cluster<\"in_x\":f64,\"in_data\":variant,\"out_value\":f64>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "variant", "variant", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "start", "start", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "end", "end", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "h", "h", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "accuracy", "accuracy", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "zero", "zero", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "value", "f(zero)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ticks", "ticks", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.ridders_vi";
+        definition.definitionId = "frog.studio.math.formula.ridders_vi";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.ridders_vi";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "function", "f(x)", FunctionPortDirection::Input, "ref<\"connectivity.document.strict\",cluster<\"in_x\":f64,\"in_data\":variant,\"out_value\":f64>>", "ref<\"connectivity.document.strict\",cluster<\"in_x\":f64,\"in_data\":variant,\"out_value\":f64>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "variant", "variant", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "start", "start", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "end", "end", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "accuracy", "accuracy", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "zero", "zero", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "value", "f(zero)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ticks", "ticks", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.roots_vi";
+        definition.definitionId = "frog.studio.math.formula.roots_vi";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.roots_vi";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "function", "f(x)", FunctionPortDirection::Input, "ref<\"connectivity.document.strict\",cluster<\"in_x\":f64,\"in_data\":variant,\"out_value\":f64>>", "ref<\"connectivity.document.strict\",cluster<\"in_x\":f64,\"in_data\":variant,\"out_value\":f64>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "variant", "variant", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "start", "start", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "end", "end", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "accuracy", "accuracy", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "algorithm", "algorithm", FunctionPortDirection::Input, "u16", "u16", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "step_type", "step type", FunctionPortDirection::Input, "u16", "u16", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "zeros", "Zeros", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "values", "f(Zeros)", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ticks", "ticks", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.system_root_vi";
+        definition.definitionId = "frog.studio.math.formula.system_root_vi";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.system_root_vi";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "function", "F(X)", FunctionPortDirection::Input, "ref<\"connectivity.document.strict\",cluster<\"in_x\":array<f64>,\"in_data\":variant,\"out_value\":array<f64>>>", "ref<\"connectivity.document.strict\",cluster<\"in_x\":array<f64>,\"in_data\":variant,\"out_value\":array<f64>>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "variant", "variant", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "start", "Start", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "h", "h", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "accuracy", "accuracy", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "zeros", "Zeroes", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "values", "f(Zeroes)", FunctionPortDirection::Output, "array<f64>", "array<f64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ticks", "ticks", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.formula.system_roots_vi";
+        definition.definitionId = "frog.studio.math.formula.system_roots_vi";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.formula.system_roots_vi";
+        definition.providerRequirement = "frog.studio.formula.evaluation@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "function", "F(X)", FunctionPortDirection::Input, "ref<\"connectivity.document.strict\",cluster<\"in_x\":array<f64>,\"in_data\":variant,\"out_value\":array<f64>>>", "ref<\"connectivity.document.strict\",cluster<\"in_x\":array<f64>,\"in_data\":variant,\"out_value\":array<f64>>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "variant", "variant", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "start", "Start", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "end", "End", FunctionPortDirection::Input, "array<f64>", "array<f64>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "h", "h", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "accuracy", "accuracy", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "trials", "number of trials", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "zeros", "Zeroes", FunctionPortDirection::Output, "array<f64,rank=2>", "array<f64,rank=2>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "values", "f(Zeroes)", FunctionPortDirection::Output, "array<f64,rank=2>", "array<f64,rank=2>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ticks", "ticks", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.labview.airy_ai_bi";
+        definition.definitionId = "frog.studio.math.labview.airy_ai_bi";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.labview.airy_ai_bi";
+        definition.providerRequirement = "frog.studio.math.labview.airy_ai_bi@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "x", "x", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ai", "Ai(x)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "bi", "Bi(x)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.labview.binomial";
+        definition.definitionId = "frog.studio.math.labview.binomial";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.labview.binomial";
+        definition.providerRequirement = "frog.studio.math.labview.binomial@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "n", "n", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "k", "k", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "coefficient", "coefficient", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.labview.continued_fraction";
+        definition.definitionId = "frog.studio.math.labview.continued_fraction";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.labview.continued_fraction";
+        definition.providerRequirement = "frog.studio.math.labview.continued_fraction@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "A", "A", FunctionPortDirection::Input, "array<f64,rank=1>", "array<f64,rank=1>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "B", "B", FunctionPortDirection::Input, "array<f64,rank=1>", "array<f64,rank=1>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "result", "result", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error", "error", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.labview.fresnel";
+        definition.definitionId = "frog.studio.math.labview.fresnel";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.labview.fresnel";
+        definition.providerRequirement = "frog.studio.math.labview.fresnel@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "x", "x", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "cosine_integral", "C(x)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "sine_integral", "S(x)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.labview.jacobi_elliptic";
+        definition.definitionId = "frog.studio.math.labview.jacobi_elliptic";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.labview.jacobi_elliptic";
+        definition.providerRequirement = "frog.studio.math.labview.jacobi_elliptic@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "argument", "x", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "parameter", "k", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "cn", "cn", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "dn", "dn", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "sn", "sn", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "amplitude", "phi", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.special.riemann_zeta";
+        definition.definitionId = "frog.studio.math.special.riemann_zeta";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.special.riemann_zeta";
+        definition.providerRequirement = "frog.studio.math.special.riemann_zeta@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "x", "x", FunctionPortDirection::Input, "c64", "c64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "value", "value", FunctionPortDirection::Output, "c64", "c64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.labview.hankel_cyl";
+        definition.definitionId = "frog.studio.math.labview.hankel_cyl";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.labview.hankel_cyl";
+        definition.providerRequirement = "frog.studio.math.labview.hankel_cyl@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "x", "x", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "v", "v", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "type", "type", FunctionPortDirection::Input, "i32", "i32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "value", "Hv(x)", FunctionPortDirection::Output, "c64", "c64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.labview.hankel_sph";
+        definition.definitionId = "frog.studio.math.labview.hankel_sph";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.labview.hankel_sph";
+        definition.providerRequirement = "frog.studio.math.labview.hankel_sph@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "x", "x", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "n", "n", FunctionPortDirection::Input, "i32", "i32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "type", "type", FunctionPortDirection::Input, "i32", "i32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "value", "hn(x)", FunctionPortDirection::Output, "c64", "c64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.labview.kelvin_be";
+        definition.definitionId = "frog.studio.math.labview.kelvin_be";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.labview.kelvin_be";
+        definition.providerRequirement = "frog.studio.math.labview.kelvin_be@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "x", "x", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "n", "n", FunctionPortDirection::Input, "i32", "i32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "value", "ber + i bei", FunctionPortDirection::Output, "c64", "c64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.labview.kelvin_ke";
+        definition.definitionId = "frog.studio.math.labview.kelvin_ke";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.labview.kelvin_ke";
+        definition.providerRequirement = "frog.studio.math.labview.kelvin_ke@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "x", "x", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "n", "n", FunctionPortDirection::Input, "i32", "i32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "value", "ker + i kei", FunctionPortDirection::Output, "c64", "c64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
 }
 void appendGeneratedMathematicsBindings(std::vector<FunctionBindingDefinition> &definitions) {
     appendGeneratedMathematicsBindingsChunk0(definitions);
@@ -28499,6 +29462,7 @@ void appendGeneratedMathematicsBindings(std::vector<FunctionBindingDefinition> &
     appendGeneratedMathematicsBindingsChunk10(definitions);
     appendGeneratedMathematicsBindingsChunk11(definitions);
     appendGeneratedMathematicsBindingsChunk12(definitions);
+    appendGeneratedMathematicsBindingsChunk13(definitions);
 }
 FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedFileBindingsChunk0(std::vector<FunctionBindingDefinition> &definitions) {
     {
@@ -28768,6 +29732,32 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedFileBindingsChunk0(std::
             FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "path_out", "new file path", FunctionPortDirection::Output, "path", "path", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "xml_out", "XML document", FunctionPortDirection::Output, "string", "string", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "file.read_image";
+        definition.definitionId = "frog.studio.file.read_image";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "frog.studio.file.type-resolution@1";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "https://www.w3.org/TR/png/";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::ReferenceVerified;
+        definition.typeResolution = FunctionTypeResolutionPolicy::CustomResolver;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "path", "image path", FunctionPortDirection::Input, "path", "path", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "pixels", "pixels", FunctionPortDirection::Output, "array<u32,rank=2>", "array<u32,rank=2>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
         };
         definitions.push_back(std::move(definition));
@@ -29390,6 +30380,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedFileBindingsChunk0(std::
         };
         definitions.push_back(std::move(definition));
     }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedFileBindingsChunk1(std::vector<FunctionBindingDefinition> &definitions) {
     {
         FunctionBindingDefinition definition;
         definition.catalogId = "file.list_folder";
@@ -29420,8 +30412,6 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedFileBindingsChunk0(std::
         };
         definitions.push_back(std::move(definition));
     }
-}
-FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedFileBindingsChunk1(std::vector<FunctionBindingDefinition> &definitions) {
     {
         FunctionBindingDefinition definition;
         definition.catalogId = "file.exists";
@@ -31660,7 +32650,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedCollectionBindings(std::
         definitions.push_back(std::move(definition));
     }
 }
-FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareBindings(std::vector<FunctionBindingDefinition> &definitions) {
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareBindingsChunk0(std::vector<FunctionBindingDefinition> &definitions) {
     {
         FunctionBindingDefinition definition;
         definition.catalogId = "hardware.raspberry_pi.gpio.open";
@@ -32372,10 +33362,3598 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareBindings(std::ve
         };
         definitions.push_back(std::move(definition));
     }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.serial.open";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.serial.open";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.serial.open.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "alias", "target alias", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "baud", "baud rate", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data_bits", "data bits", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "parity", "parity", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "stop_bits", "stop bits", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "flow_control", "flow control", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "port_out", "UART port out", FunctionPortDirection::Output, "ref<\"frog.pi.serial.port\">", "ref<\"frog.pi.serial.port\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "UART status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.serial.configure";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.serial.configure";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.serial.configure.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "port", "UART port", FunctionPortDirection::Input, "ref<\"frog.pi.serial.port\">", "ref<\"frog.pi.serial.port\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "baud", "baud rate", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data_bits", "data bits", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "parity", "parity", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "stop_bits", "stop bits", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "flow_control", "flow control", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "port_out", "UART port out", FunctionPortDirection::Output, "ref<\"frog.pi.serial.port\">", "ref<\"frog.pi.serial.port\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "UART status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.serial.read";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.serial.read";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.serial.read.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "port", "UART port", FunctionPortDirection::Input, "ref<\"frog.pi.serial.port\">", "ref<\"frog.pi.serial.port\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "limit", "maximum bytes", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "delimiter", "delimiter", FunctionPortDirection::Input, "array<u8>", "array<u8>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "timeout_ms", "timeout (ms)", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "bytes read", FunctionPortDirection::Output, "array<u8>", "array<u8>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "port_out", "UART port out", FunctionPortDirection::Output, "ref<\"frog.pi.serial.port\">", "ref<\"frog.pi.serial.port\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "UART status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.serial.write";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.serial.write";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.serial.write.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "port", "UART port", FunctionPortDirection::Input, "ref<\"frog.pi.serial.port\">", "ref<\"frog.pi.serial.port\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "bytes to write", FunctionPortDirection::Input, "array<u8>", "array<u8>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "timeout_ms", "timeout (ms)", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "accepted_bytes", "accepted bytes", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "port_out", "UART port out", FunctionPortDirection::Output, "ref<\"frog.pi.serial.port\">", "ref<\"frog.pi.serial.port\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "UART status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.serial.available";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.serial.available";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.serial.available.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "port", "UART port", FunctionPortDirection::Input, "ref<\"frog.pi.serial.port\">", "ref<\"frog.pi.serial.port\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "bytes_available", "bytes available", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "port_out", "UART port out", FunctionPortDirection::Output, "ref<\"frog.pi.serial.port\">", "ref<\"frog.pi.serial.port\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "UART status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.serial.close";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.serial.close";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.serial.close.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "port", "UART port", FunctionPortDirection::Input, "ref<\"frog.pi.serial.port\">", "ref<\"frog.pi.serial.port\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "UART status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareBindingsChunk1(std::vector<FunctionBindingDefinition> &definitions) {
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.i2c.open";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.i2c.open";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.i2c.open.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "alias", "bus alias", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "address", "device address", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ten_bit", "10-bit addressing?", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "device_out", "I2C device out", FunctionPortDirection::Output, "ref<\"frog.pi.i2c.device\">", "ref<\"frog.pi.i2c.device\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "I2C status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.i2c.transfer";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.i2c.transfer";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.i2c.transfer.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "device", "I2C device", FunctionPortDirection::Input, "ref<\"frog.pi.i2c.device\">", "ref<\"frog.pi.i2c.device\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "messages", "messages", FunctionPortDirection::Input, "array<cluster<\"read\":bool,\"length\":u32>>", "array<cluster<\"read\":bool,\"length\":u32>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data_in", "bytes to write", FunctionPortDirection::Input, "array<u8>", "array<u8>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data_out", "bytes read", FunctionPortDirection::Output, "array<u8>", "array<u8>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "device_out", "I2C device out", FunctionPortDirection::Output, "ref<\"frog.pi.i2c.device\">", "ref<\"frog.pi.i2c.device\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "I2C status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "completed_messages", "messages completed", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "completed_known", "completion known?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "effects_possible", "effects possible?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.i2c.close";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.i2c.close";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.i2c.close.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "device", "I2C device", FunctionPortDirection::Input, "ref<\"frog.pi.i2c.device\">", "ref<\"frog.pi.i2c.device\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "I2C status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.spi.open";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.spi.open";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.spi.open.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "alias", "device alias", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "device_out", "SPI device out", FunctionPortDirection::Output, "ref<\"frog.pi.spi.device\">", "ref<\"frog.pi.spi.device\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "SPI status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.spi.configure";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.spi.configure";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.spi.configure.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "device", "SPI device", FunctionPortDirection::Input, "ref<\"frog.pi.spi.device\">", "ref<\"frog.pi.spi.device\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "speed_hz", "maximum speed (Hz)", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "mode", "mode", FunctionPortDirection::Input, "u8", "u8", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "bits_per_word", "bits per word", FunctionPortDirection::Input, "u8", "u8", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "lsb_first", "least significant bit first?", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "device_out", "SPI device out", FunctionPortDirection::Output, "ref<\"frog.pi.spi.device\">", "ref<\"frog.pi.spi.device\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "configured_speed_hz", "configured speed (Hz)", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "configured_mode", "configured mode", FunctionPortDirection::Output, "u8", "u8", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "configured_bits_per_word", "configured bits per word", FunctionPortDirection::Output, "u8", "u8", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "configured_lsb_first", "configured least significant bit first?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "SPI status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.spi.transfer";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.spi.transfer";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.spi.transfer.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "device", "SPI device", FunctionPortDirection::Input, "ref<\"frog.pi.spi.device\">", "ref<\"frog.pi.spi.device\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "segments", "segments", FunctionPortDirection::Input, "array<cluster<\"length\":u32,\"transmit\":bool,\"receive\":bool,\"speed_hz\":u32,\"delay_us\":u16,\"cs_change\":bool>>", "array<cluster<\"length\":u32,\"transmit\":bool,\"receive\":bool,\"speed_hz\":u32,\"delay_us\":u16,\"cs_change\":bool>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data_in", "bytes to write", FunctionPortDirection::Input, "array<u8>", "array<u8>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data_out", "bytes read", FunctionPortDirection::Output, "array<u8>", "array<u8>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "device_out", "SPI device out", FunctionPortDirection::Output, "ref<\"frog.pi.spi.device\">", "ref<\"frog.pi.spi.device\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "SPI status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "completed_bytes", "bytes completed", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "completed_known", "completion known?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "effects_possible", "effects possible?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.spi.close";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.spi.close";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.spi.close.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "device", "SPI device", FunctionPortDirection::Input, "ref<\"frog.pi.spi.device\">", "ref<\"frog.pi.spi.device\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "SPI status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.pwm.open";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.pwm.open";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.pwm.open.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "alias", "channel alias", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "mode", "mode", FunctionPortDirection::Input, "u8", "u8", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "channel_out", "PWM channel out", FunctionPortDirection::Output, "ref<\"frog.pi.pwm.channel\">", "ref<\"frog.pi.pwm.channel\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "PWM status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "effects_possible", "effects possible?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.pwm.configure";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.pwm.configure";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.pwm.configure.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "channel", "PWM channel", FunctionPortDirection::Input, "ref<\"frog.pi.pwm.channel\">", "ref<\"frog.pi.pwm.channel\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "period_ns", "period (ns)", FunctionPortDirection::Input, "u64", "u64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "pulse_ns", "pulse width (ns)", FunctionPortDirection::Input, "u64", "u64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "inverted", "inverted?", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "channel_out", "PWM channel out", FunctionPortDirection::Output, "ref<\"frog.pi.pwm.channel\">", "ref<\"frog.pi.pwm.channel\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "actual_period_ns", "actual period (ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "actual_pulse_ns", "actual pulse width (ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "actual_mode", "actual mode", FunctionPortDirection::Output, "u8", "u8", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "actual_inverted", "actual inverted?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "enabled", "enabled?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "configured", "configured?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "PWM status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "effects_possible", "effects possible?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.pwm.start";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.pwm.start";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.pwm.start.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "channel", "PWM channel", FunctionPortDirection::Input, "ref<\"frog.pi.pwm.channel\">", "ref<\"frog.pi.pwm.channel\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "channel_out", "PWM channel out", FunctionPortDirection::Output, "ref<\"frog.pi.pwm.channel\">", "ref<\"frog.pi.pwm.channel\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "actual_period_ns", "actual period (ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "actual_pulse_ns", "actual pulse width (ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "actual_mode", "actual mode", FunctionPortDirection::Output, "u8", "u8", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "actual_inverted", "actual inverted?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "enabled", "enabled?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "configured", "configured?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "PWM status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "effects_possible", "effects possible?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.pwm.modify";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.pwm.modify";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.pwm.modify.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "channel", "PWM channel", FunctionPortDirection::Input, "ref<\"frog.pi.pwm.channel\">", "ref<\"frog.pi.pwm.channel\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "pulse_ns", "pulse width (ns)", FunctionPortDirection::Input, "u64", "u64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "channel_out", "PWM channel out", FunctionPortDirection::Output, "ref<\"frog.pi.pwm.channel\">", "ref<\"frog.pi.pwm.channel\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "actual_period_ns", "actual period (ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "actual_pulse_ns", "actual pulse width (ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "actual_mode", "actual mode", FunctionPortDirection::Output, "u8", "u8", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "actual_inverted", "actual inverted?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "enabled", "enabled?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "configured", "configured?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "PWM status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "effects_possible", "effects possible?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.pwm.read_configuration";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.pwm.read_configuration";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.pwm.read_configuration.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "channel", "PWM channel", FunctionPortDirection::Input, "ref<\"frog.pi.pwm.channel\">", "ref<\"frog.pi.pwm.channel\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "channel_out", "PWM channel out", FunctionPortDirection::Output, "ref<\"frog.pi.pwm.channel\">", "ref<\"frog.pi.pwm.channel\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "actual_period_ns", "actual period (ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "actual_pulse_ns", "actual pulse width (ns)", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "actual_mode", "actual mode", FunctionPortDirection::Output, "u8", "u8", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "actual_inverted", "actual inverted?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "enabled", "enabled?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "configured", "configured?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "PWM status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "effects_possible", "effects possible?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.pwm.stop";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.pwm.stop";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.pwm.stop.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "channel", "PWM channel", FunctionPortDirection::Input, "ref<\"frog.pi.pwm.channel\">", "ref<\"frog.pi.pwm.channel\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "channel_out", "PWM channel out", FunctionPortDirection::Output, "ref<\"frog.pi.pwm.channel\">", "ref<\"frog.pi.pwm.channel\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "PWM status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "effects_possible", "effects possible?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.pwm.close";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.pwm.close";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.pwm.close.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "channel", "PWM channel", FunctionPortDirection::Input, "ref<\"frog.pi.pwm.channel\">", "ref<\"frog.pi.pwm.channel\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "PWM status", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "native_errno", "native error number", FunctionPortDirection::Output, "i32", "i32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "effects_possible", "effects possible?", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.adc.configure";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.adc.configure";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.adc.configure.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "channel", "ADC channel", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data_rate", "converter rate (samples/s)", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "block_period_ms", "block period (ms)", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "samples_per_block", "samples per block", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "capacity_blocks", "queue capacity (blocks)", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "policy", "overflow policy", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "task out", FunctionPortDirection::Output, "ref<\"frog.pi.stream.task\">", "ref<\"frog.pi.stream.task\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "stream status", FunctionPortDirection::Output, "cluster<\"state\":u32,\"queuedBlocks\":u32,\"queuedBytes\":u32,\"lastValue\":u32,\"nextSample\":u64,\"produced\":u64,\"read\":u64,\"accepted\":u64,\"consumed\":u64,\"overrun\":u64,\"underrun\":u64,\"rejectedWrites\":u64,\"missedPeriods\":u64,\"discarded\":u64,\"lastConsumeNs\":u64,\"lastConsumedFirstSample\":u64>", "cluster<\"state\":u32,\"queuedBlocks\":u32,\"queuedBytes\":u32,\"lastValue\":u32,\"nextSample\":u64,\"produced\":u64,\"read\":u64,\"accepted\":u64,\"consumed\":u64,\"overrun\":u64,\"underrun\":u64,\"rejectedWrites\":u64,\"missedPeriods\":u64,\"discarded\":u64,\"lastConsumeNs\":u64,\"lastConsumedFirstSample\":u64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.adc.read";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.adc.read";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.adc.read.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task", "task", FunctionPortDirection::Input, "ref<\"frog.pi.stream.task\">", "ref<\"frog.pi.stream.task\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "raw_codes", "signed ADC codes", FunctionPortDirection::Output, "array<i16>", "array<i16>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "observation_times_ns", "observation times (ns)", FunctionPortDirection::Output, "array<u64>", "array<u64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "first_sample", "first sample index", FunctionPortDirection::Output, "u64", "u64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "task out", FunctionPortDirection::Output, "ref<\"frog.pi.stream.task\">", "ref<\"frog.pi.stream.task\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "stream status", FunctionPortDirection::Output, "cluster<\"state\":u32,\"queuedBlocks\":u32,\"queuedBytes\":u32,\"lastValue\":u32,\"nextSample\":u64,\"produced\":u64,\"read\":u64,\"accepted\":u64,\"consumed\":u64,\"overrun\":u64,\"underrun\":u64,\"rejectedWrites\":u64,\"missedPeriods\":u64,\"discarded\":u64,\"lastConsumeNs\":u64,\"lastConsumedFirstSample\":u64>", "cluster<\"state\":u32,\"queuedBlocks\":u32,\"queuedBytes\":u32,\"lastValue\":u32,\"nextSample\":u64,\"produced\":u64,\"read\":u64,\"accepted\":u64,\"consumed\":u64,\"overrun\":u64,\"underrun\":u64,\"rejectedWrites\":u64,\"missedPeriods\":u64,\"discarded\":u64,\"lastConsumeNs\":u64,\"lastConsumedFirstSample\":u64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "counters", "ADC counters", FunctionPortDirection::Output, "cluster<\"acquiredSamples\":u64,\"unpublishedSamples\":u64,\"evictedBlocks\":u64>", "cluster<\"acquiredSamples\":u64,\"unpublishedSamples\":u64,\"evictedBlocks\":u64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.raspberry_pi.adc.status";
+        definition.definitionId = "frog.studio.hardware.raspberry_pi.adc.status";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.pi.adc.status.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task", "task", FunctionPortDirection::Input, "ref<\"frog.pi.stream.task\">", "ref<\"frog.pi.stream.task\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "task out", FunctionPortDirection::Output, "ref<\"frog.pi.stream.task\">", "ref<\"frog.pi.stream.task\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "stream status", FunctionPortDirection::Output, "cluster<\"state\":u32,\"queuedBlocks\":u32,\"queuedBytes\":u32,\"lastValue\":u32,\"nextSample\":u64,\"produced\":u64,\"read\":u64,\"accepted\":u64,\"consumed\":u64,\"overrun\":u64,\"underrun\":u64,\"rejectedWrites\":u64,\"missedPeriods\":u64,\"discarded\":u64,\"lastConsumeNs\":u64,\"lastConsumedFirstSample\":u64>", "cluster<\"state\":u32,\"queuedBlocks\":u32,\"queuedBytes\":u32,\"lastValue\":u32,\"nextSample\":u64,\"produced\":u64,\"read\":u64,\"accepted\":u64,\"consumed\":u64,\"overrun\":u64,\"underrun\":u64,\"rejectedWrites\":u64,\"missedPeriods\":u64,\"discarded\":u64,\"lastConsumeNs\":u64,\"lastConsumedFirstSample\":u64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "counters", "ADC counters", FunctionPortDirection::Output, "cluster<\"acquiredSamples\":u64,\"unpublishedSamples\":u64,\"evictedBlocks\":u64>", "cluster<\"acquiredSamples\":u64,\"unpublishedSamples\":u64,\"evictedBlocks\":u64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.target.identify";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.target.identify";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "profile", "profile", FunctionPortDirection::Output, "cluster<\"name\":string,\"model\":string,\"mode\":string,\"instance\":string,\"time_ms\":u32,\"physical\":bool>", "cluster<\"name\":string,\"model\":string,\"mode\":string,\"instance\":string,\"time_ms\":u32,\"physical\":bool>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.target.enumerate";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.target.enumerate";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "resources", "resources", FunctionPortDirection::Output, "array<cluster<\"alias\":string,\"provider\":string,\"simulated\":bool,\"reserved\":bool,\"owner\":string>,rank=1>", "array<cluster<\"alias\":string,\"provider\":string,\"simulated\":bool,\"reserved\":bool,\"owner\":string>,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.target.capabilities";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.target.capabilities";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "alias", "alias", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "supported", "supported", FunctionPortDirection::Output, "array<string,rank=1>", "array<string,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.target.clock";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.target.clock";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "time_ms", "time ms", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.gpio.open";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.gpio.open";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "alias", "alias", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "direction", "direction", FunctionPortDirection::Input, "enum<jetson.orin.gpio.direction,u16>", "enum<jetson.orin.gpio.direction,u16>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.gpio\">", "ref<\"frog.jetson_orin.gpio\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.gpio.write";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.gpio.write";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.gpio\">", "ref<\"frog.jetson_orin.gpio\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "value", "value", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.gpio.read";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.gpio.read";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.gpio\">", "ref<\"frog.jetson_orin.gpio\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "value", "value", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.gpio.edge";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.gpio.edge";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.gpio\">", "ref<\"frog.jetson_orin.gpio\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "edge", "edge", FunctionPortDirection::Output, "cluster<\"present\":bool,\"rising\":bool,\"time_ms\":u32,\"lost\":u64>", "cluster<\"present\":bool,\"rising\":bool,\"time_ms\":u32,\"lost\":u64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.gpio.close";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.gpio.close";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.gpio\">", "ref<\"frog.jetson_orin.gpio\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.i2c.open";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.i2c.open";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "alias", "alias", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "address", "address", FunctionPortDirection::Input, "u8", "u8", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.i2c\">", "ref<\"frog.jetson_orin.i2c\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.i2c.transfer";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.i2c.transfer";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.i2c\">", "ref<\"frog.jetson_orin.i2c\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "tx", "tx", FunctionPortDirection::Input, "array<u8,rank=1>", "array<u8,rank=1>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "count", "count", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "rx", "rx", FunctionPortDirection::Output, "array<u8,rank=1>", "array<u8,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.i2c.close";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.i2c.close";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.i2c\">", "ref<\"frog.jetson_orin.i2c\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.spi.open";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.spi.open";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "alias", "alias", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "mode", "mode", FunctionPortDirection::Input, "u8", "u8", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "clock_hz", "clock hz", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.spi\">", "ref<\"frog.jetson_orin.spi\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.spi.transfer";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.spi.transfer";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.spi\">", "ref<\"frog.jetson_orin.spi\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "tx", "tx", FunctionPortDirection::Input, "array<u8,rank=1>", "array<u8,rank=1>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "rx", "rx", FunctionPortDirection::Output, "array<u8,rank=1>", "array<u8,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.spi.close";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.spi.close";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.spi\">", "ref<\"frog.jetson_orin.spi\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareBindingsChunk2(std::vector<FunctionBindingDefinition> &definitions) {
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.uart.open";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.uart.open";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "alias", "alias", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "baud", "baud", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.uart\">", "ref<\"frog.jetson_orin.uart\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.uart.write";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.uart.write";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.uart\">", "ref<\"frog.jetson_orin.uart\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "array<u8,rank=1>", "array<u8,rank=1>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "accepted", "accepted", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.uart.available";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.uart.available";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.uart\">", "ref<\"frog.jetson_orin.uart\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "count", "count", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.uart.read";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.uart.read";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.uart\">", "ref<\"frog.jetson_orin.uart\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "count", "count", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Output, "array<u8,rank=1>", "array<u8,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "complete", "complete", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.uart.read_until";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.uart.read_until";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.uart\">", "ref<\"frog.jetson_orin.uart\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "delimiter", "delimiter", FunctionPortDirection::Input, "u8", "u8", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Output, "array<u8,rank=1>", "array<u8,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "complete", "complete", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.uart.close";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.uart.close";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.uart\">", "ref<\"frog.jetson_orin.uart\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.pwm.open";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.pwm.open";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "alias", "alias", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.pwm\">", "ref<\"frog.jetson_orin.pwm\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.pwm.set";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.pwm.set";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.pwm\">", "ref<\"frog.jetson_orin.pwm\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "frequency_hz", "frequency hz", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "duty", "duty", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.pwm.read";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.pwm.read";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.pwm\">", "ref<\"frog.jetson_orin.pwm\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "frequency_hz", "frequency hz", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "duty", "duty", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.pwm.close";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.pwm.close";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.pwm\">", "ref<\"frog.jetson_orin.pwm\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.can.open";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.can.open";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "alias", "alias", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.can\">", "ref<\"frog.jetson_orin.can\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.can.send";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.can.send";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.can\">", "ref<\"frog.jetson_orin.can\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "identifier", "identifier", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "array<u8,rank=1>", "array<u8,rank=1>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.can.receive";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.can.receive";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.can\">", "ref<\"frog.jetson_orin.can\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "frame", "frame", FunctionPortDirection::Output, "cluster<\"present\":bool,\"identifier\":u32,\"data\":array<u8,rank=1>,\"time_ms\":u32>", "cluster<\"present\":bool,\"identifier\":u32,\"data\":array<u8,rank=1>,\"time_ms\":u32>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.can.close";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.can.close";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.can\">", "ref<\"frog.jetson_orin.can\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.analog.open";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.analog.open";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "alias", "alias", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.analog\">", "ref<\"frog.jetson_orin.analog\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.analog.write";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.analog.write";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.analog\">", "ref<\"frog.jetson_orin.analog\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "volts", "volts", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.analog.read";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.analog.read";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.analog\">", "ref<\"frog.jetson_orin.analog\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "raw", "raw", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "volts", "volts", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.analog.close";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.analog.close";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.analog\">", "ref<\"frog.jetson_orin.analog\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.audio.open";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.audio.open";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "alias", "alias", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "sample_rate", "sample rate", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.audio\">", "ref<\"frog.jetson_orin.audio\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.audio.write";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.audio.write";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.audio\">", "ref<\"frog.jetson_orin.audio\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "samples", "samples", FunctionPortDirection::Input, "array<i16,rank=1>", "array<i16,rank=1>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "accepted", "accepted", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.audio.read";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.audio.read";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.audio\">", "ref<\"frog.jetson_orin.audio\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "count", "count", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "samples", "samples", FunctionPortDirection::Output, "array<i16,rank=1>", "array<i16,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.audio.close";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.audio.close";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.audio\">", "ref<\"frog.jetson_orin.audio\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.stream.open";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.stream.open";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "alias", "alias", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "direction", "direction", FunctionPortDirection::Input, "enum<jetson.orin.stream.direction,u16>", "enum<jetson.orin.stream.direction,u16>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "capacity", "capacity", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.stream\">", "ref<\"frog.jetson_orin.stream\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.stream.start";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.stream.start";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.stream\">", "ref<\"frog.jetson_orin.stream\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.stream.write";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.stream.write";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.stream\">", "ref<\"frog.jetson_orin.stream\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "samples", "samples", FunctionPortDirection::Input, "array<u32,rank=1>", "array<u32,rank=1>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "accepted", "accepted", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.stream.read";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.stream.read";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.stream\">", "ref<\"frog.jetson_orin.stream\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "count", "count", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "samples", "samples", FunctionPortDirection::Output, "array<u32,rank=1>", "array<u32,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.stream.status";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.stream.status";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.stream\">", "ref<\"frog.jetson_orin.stream\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "status", FunctionPortDirection::Output, "cluster<\"active\":bool,\"capacity\":u32,\"queued\":u32,\"accepted\":u64,\"rejected\":u64>", "cluster<\"active\":bool,\"capacity\":u32,\"queued\":u32,\"accepted\":u64,\"rejected\":u64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.stream.stop";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.stream.stop";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.stream\">", "ref<\"frog.jetson_orin.stream\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.stream.close";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.stream.close";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.stream\">", "ref<\"frog.jetson_orin.stream\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.camera.open";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.camera.open";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "alias", "alias", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "width", "width", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "height", "height", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.camera\">", "ref<\"frog.jetson_orin.camera\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.camera.capture";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.camera.capture";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.camera\">", "ref<\"frog.jetson_orin.camera\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "frame", "frame", FunctionPortDirection::Output, "cluster<\"format\":string,\"width\":u32,\"height\":u32,\"stride\":u32,\"data\":array<u8,rank=1>,\"sequence\":u32,\"time_ms\":u32>", "cluster<\"format\":string,\"width\":u32,\"height\":u32,\"stride\":u32,\"data\":array<u8,rank=1>,\"sequence\":u32,\"time_ms\":u32>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.camera.close";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.camera.close";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.camera\">", "ref<\"frog.jetson_orin.camera\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareBindingsChunk3(std::vector<FunctionBindingDefinition> &definitions) {
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.vision.threshold";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.vision.threshold";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "frame", "frame", FunctionPortDirection::Input, "cluster<\"format\":string,\"width\":u32,\"height\":u32,\"stride\":u32,\"data\":array<u8,rank=1>,\"sequence\":u32,\"time_ms\":u32>", "cluster<\"format\":string,\"width\":u32,\"height\":u32,\"stride\":u32,\"data\":array<u8,rank=1>,\"sequence\":u32,\"time_ms\":u32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "level", "level", FunctionPortDirection::Input, "u8", "u8", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "frame_out", "frame", FunctionPortDirection::Output, "cluster<\"format\":string,\"width\":u32,\"height\":u32,\"stride\":u32,\"data\":array<u8,rank=1>,\"sequence\":u32,\"time_ms\":u32>", "cluster<\"format\":string,\"width\":u32,\"height\":u32,\"stride\":u32,\"data\":array<u8,rank=1>,\"sequence\":u32,\"time_ms\":u32>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.vision.to_tensor";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.vision.to_tensor";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "frame", "frame", FunctionPortDirection::Input, "cluster<\"format\":string,\"width\":u32,\"height\":u32,\"stride\":u32,\"data\":array<u8,rank=1>,\"sequence\":u32,\"time_ms\":u32>", "cluster<\"format\":string,\"width\":u32,\"height\":u32,\"stride\":u32,\"data\":array<u8,rank=1>,\"sequence\":u32,\"time_ms\":u32>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "tensor", "tensor", FunctionPortDirection::Output, "cluster<\"dtype\":string,\"shape\":array<u32,rank=1>,\"data\":array<f64,rank=1>>", "cluster<\"dtype\":string,\"shape\":array<u32,rank=1>,\"data\":array<f64,rank=1>>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.vision.accelerators";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.vision.accelerators";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "backends", "backends", FunctionPortDirection::Output, "array<string,rank=1>", "array<string,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.compute.open";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.compute.open";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "alias", "alias", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "length", "length", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "backend", "backend", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.compute\">", "ref<\"frog.jetson_orin.compute\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.compute.upload";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.compute.upload";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.compute\">", "ref<\"frog.jetson_orin.compute\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "values", "values", FunctionPortDirection::Input, "array<f64,rank=1>", "array<f64,rank=1>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.compute.submit";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.compute.submit";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.compute\">", "ref<\"frog.jetson_orin.compute\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "factor", "factor", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ticket", "ticket", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.compute.wait";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.compute.wait";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.compute\">", "ref<\"frog.jetson_orin.compute\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ticket", "ticket", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.compute.download";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.compute.download";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.compute\">", "ref<\"frog.jetson_orin.compute\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "values", "values", FunctionPortDirection::Output, "array<f64,rank=1>", "array<f64,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.compute.close";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.compute.close";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.compute\">", "ref<\"frog.jetson_orin.compute\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.inference.open";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.inference.open";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "alias", "alias", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "model", "model", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "backend", "backend", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.inference\">", "ref<\"frog.jetson_orin.inference\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.inference.run";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.inference.run";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.inference\">", "ref<\"frog.jetson_orin.inference\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "tensor", "tensor", FunctionPortDirection::Input, "cluster<\"dtype\":string,\"shape\":array<u32,rank=1>,\"data\":array<f64,rank=1>>", "cluster<\"dtype\":string,\"shape\":array<u32,rank=1>,\"data\":array<f64,rank=1>>", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "scores", "scores", FunctionPortDirection::Output, "array<f64,rank=1>", "array<f64,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.inference.close";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.inference.close";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.inference\">", "ref<\"frog.jetson_orin.inference\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.monitor.open";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.monitor.open";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "time_ms", "time ms", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.monitor.refresh";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.monitor.refresh";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "time_ms", "time ms", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.monitor.identity";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.monitor.identity";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "model", "model", FunctionPortDirection::Output, "string", "string", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "simulated", "simulated", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.monitor.uptime";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.monitor.uptime";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "seconds", "seconds", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.monitor.capabilities";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.monitor.capabilities";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "sensors", "sensors", FunctionPortDirection::Output, "array<string,rank=1>", "array<string,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.monitor.close";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.monitor.close";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.power.rails";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.power.rails";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "rails", "rails", FunctionPortDirection::Output, "array<string,rank=1>", "array<string,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.power.read";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.power.read";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "rail", "rail", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "volts", "volts", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "amps", "amps", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "watts", "watts", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.power.energy";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.power.energy";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "rail", "rail", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "joules", "joules", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.power.mode";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.power.mode";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "profile", "profile", FunctionPortDirection::Output, "string", "string", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "budget_w", "budget w", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.power.events";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.power.events";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "low_voltage", "low voltage", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "overcurrent", "overcurrent", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "occurrences", "occurrences", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.thermal.zones";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.thermal.zones";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "zones", "zones", FunctionPortDirection::Output, "array<string,rank=1>", "array<string,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.thermal.read";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.thermal.read";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "zone", "zone", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "celsius", "celsius", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.thermal.fan";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.thermal.fan";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "rpm", "rpm", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "duty_percent", "duty percent", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "stalled", "stalled", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.thermal.limits";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.thermal.limits";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "thermal", "thermal", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "electrical", "electrical", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.performance.cores";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.performance.cores";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "count", "count", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "online", "online", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.performance.cpu";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.performance.cpu";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "core", "core", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "online", "online", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "load_percent", "load percent", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "clock_mhz", "clock mhz", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.performance.gpu";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.performance.gpu";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "load_percent", "load percent", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "clocks_mhz", "clocks mhz", FunctionPortDirection::Output, "array<f64,rank=1>", "array<f64,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.performance.emc";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.performance.emc";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "load_percent", "load percent", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "clock_mhz", "clock mhz", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.performance.engines";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.performance.engines";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "engines", "engines", FunctionPortDirection::Output, "array<string,rank=1>", "array<string,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareBindingsChunk4(std::vector<FunctionBindingDefinition> &definitions) {
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.performance.engine";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.performance.engine";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "engine", "engine", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "active", "active", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "clock_mhz", "clock mhz", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.system.memory";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.system.memory";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "total_mib", "total mib", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "used_mib", "used mib", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "available_mib", "available mib", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.system.swap";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.system.swap";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "total_mib", "total mib", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "used_mib", "used mib", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.system.storage";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.system.storage";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "total_mib", "total mib", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "available_mib", "available mib", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "read_only", "read only", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.system.network";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.system.network";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "link_up", "link up", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "speed_mbps", "speed mbps", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.pwm.start";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.pwm.start";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.pwm\">", "ref<\"frog.jetson_orin.pwm\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.pwm\">", "ref<\"frog.jetson_orin.pwm\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.pwm.stop";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.pwm.stop";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.pwm\">", "ref<\"frog.jetson_orin.pwm\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.pwm\">", "ref<\"frog.jetson_orin.pwm\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.pwm.configure";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.pwm.configure";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.pwm\">", "ref<\"frog.jetson_orin.pwm\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "period_ns", "period ns", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "pulse_ns", "pulse ns", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "inverted", "inverted", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.pwm\">", "ref<\"frog.jetson_orin.pwm\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.pwm.width";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.pwm.width";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.pwm\">", "ref<\"frog.jetson_orin.pwm\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "pulse_ns", "pulse ns", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.pwm\">", "ref<\"frog.jetson_orin.pwm\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.pwm.status";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.pwm.status";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.pwm\">", "ref<\"frog.jetson_orin.pwm\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.pwm\">", "ref<\"frog.jetson_orin.pwm\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "period_ns", "period ns", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "pulse_ns", "pulse ns", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "inverted", "inverted", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "running", "running", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "level", "level", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.adc.configure";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.adc.configure";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.stream\">", "ref<\"frog.jetson_orin.stream\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "alias", "alias", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "rate_hz", "rate hz", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.stream\">", "ref<\"frog.jetson_orin.stream\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.adc.read";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.adc.read";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.stream\">", "ref<\"frog.jetson_orin.stream\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "count", "count", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.stream\">", "ref<\"frog.jetson_orin.stream\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "samples", "samples", FunctionPortDirection::Output, "array<u32,rank=1>", "array<u32,rank=1>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "block", "block", FunctionPortDirection::Output, "cluster<\"stream_id\":string,\"generation\":u64,\"sequence\":u64,\"first_index\":u64,\"count\":u32,\"clock_id\":string,\"timestamp_valid\":bool,\"timestamp_ns\":u64,\"data_type\":string,\"losses\":u64>", "cluster<\"stream_id\":string,\"generation\":u64,\"sequence\":u64,\"first_index\":u64,\"count\":u32,\"clock_id\":string,\"timestamp_valid\":bool,\"timestamp_ns\":u64,\"data_type\":string,\"losses\":u64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.adc.status";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.adc.status";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.stream\">", "ref<\"frog.jetson_orin.stream\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.stream\">", "ref<\"frog.jetson_orin.stream\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "status", "status", FunctionPortDirection::Output, "cluster<\"active\":bool,\"capacity\":u32,\"queued\":u32,\"accepted\":u64,\"rejected\":u64,\"rate_hz\":u32,\"source\":string,\"produced\":u64,\"sequence\":u64,\"discarded\":u64>", "cluster<\"active\":bool,\"capacity\":u32,\"queued\":u32,\"accepted\":u64,\"rejected\":u64,\"rate_hz\":u32,\"source\":string,\"produced\":u64,\"sequence\":u64,\"discarded\":u64>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.power.current_limit";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.power.current_limit";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "limit_amps", "limit amps", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.power.usb";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.power.usb";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "enabled", "enabled", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "overcurrent", "overcurrent", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.power.reset";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.power.reset";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "cause", "cause", FunctionPortDirection::Output, "string", "string", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.thermal.pmic";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.thermal.pmic";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "celsius", "celsius", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.rtc.battery";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.rtc.battery";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "volts", "volts", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.rtc.read";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.rtc.read";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "utc", "utc", FunctionPortDirection::Output, "string", "string", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.setup.gpio";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.setup.gpio";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.gpio\">", "ref<\"frog.jetson_orin.gpio\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "pull", "pull", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "active_low", "active low", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "debounce_ms", "debounce ms", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.gpio\">", "ref<\"frog.jetson_orin.gpio\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.setup.spi";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.setup.spi";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.spi\">", "ref<\"frog.jetson_orin.spi\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "mode", "mode", FunctionPortDirection::Input, "u8", "u8", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "clock_hz", "clock hz", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "chip_select", "chip select", FunctionPortDirection::Input, "u8", "u8", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "lsb_first", "lsb first", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.spi\">", "ref<\"frog.jetson_orin.spi\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.setup.uart";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.setup.uart";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.uart\">", "ref<\"frog.jetson_orin.uart\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "baud", "baud", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data_bits", "data bits", FunctionPortDirection::Input, "u8", "u8", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "stop_bits", "stop bits", FunctionPortDirection::Input, "u8", "u8", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "parity", "parity", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "flow", "flow", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.uart\">", "ref<\"frog.jetson_orin.uart\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.setup.stream";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.setup.stream";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.stream\">", "ref<\"frog.jetson_orin.stream\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "clock_id", "clock id", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "overflow", "overflow", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.stream\">", "ref<\"frog.jetson_orin.stream\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.board.information";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.board.information";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "module", "module", FunctionPortDirection::Output, "string", "string", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "carrier", "carrier", FunctionPortDirection::Output, "string", "string", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "profile_id", "profile id", FunctionPortDirection::Output, "string", "string", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "simulated", "simulated", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.board.alerts";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.board.alerts";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "time_ms", "time ms", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "low_voltage", "low voltage", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "overcurrent", "overcurrent", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "occurrences", "occurrences", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "thermal", "thermal", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "electrical", "electrical", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.jetson_orin.board.system";
+        definition.definitionId = "frog.studio.hardware.jetson_orin.board.system";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::None;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "ref", "ref", FunctionPortDirection::Input, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "ref_out", "ref", FunctionPortDirection::Output, "ref<\"frog.jetson_orin.monitor\">", "ref<\"frog.jetson_orin.monitor\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "time_ms", "time ms", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "total_mib", "total mib", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "used_mib", "used mib", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "available_mib", "available mib", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "swap_total_mib", "swap total mib", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "swap_used_mib", "swap used mib", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "storage_total_mib", "storage total mib", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "storage_available_mib", "storage available mib", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "read_only", "read only", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "link_up", "link up", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "speed_mbps", "speed mbps", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+}
+void appendGeneratedHardwareBindings(std::vector<FunctionBindingDefinition> &definitions) {
+    appendGeneratedHardwareBindingsChunk0(definitions);
+    appendGeneratedHardwareBindingsChunk1(definitions);
+    appendGeneratedHardwareBindingsChunk2(definitions);
+    appendGeneratedHardwareBindingsChunk3(definitions);
+    appendGeneratedHardwareBindingsChunk4(definitions);
 }
 std::vector<FunctionBindingDefinition> generatedFunctionBindingDefinitions() {
     std::vector<FunctionBindingDefinition> definitions;
-    definitions.reserve(1201U);
+    definitions.reserve(1363U);
     appendGeneratedStructuresBindings(definitions);
     appendGeneratedNumericBindings(definitions);
     appendGeneratedBooleanBindings(definitions);
@@ -36840,6 +41418,38 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedNumericContractsChunk3(s
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.studio.numeric.aggregate-left-fold@1";
         contract.runtimeAvailability.notes = "The imported scalar Double to Extended Real form retains its exact connector types.";
+        contract.presentation = FunctionContractPresentation{ "capsule-conversion", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "value", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "numeric.conversion.to_cxt";
+        contract.profileId = "frog.studio.numeric.conversion.to_cxt.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Widen both finite binary64 components of a complex scalar to exact extended precision.";
+        contract.blockers = std::vector<std::string>{ "This scalar import profile covers only CDB to CXT." };
+        contract.authorityRefs = std::vector<std::string>{  };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "c64" };
+        contract.overload.result = "c80";
+        contract.overload.implicitCoercion = false;
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.numeric.conversion.to_cxt";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.numeric.aggregate-left-fold@1";
+        contract.runtimeAvailability.notes = "The imported scalar CDB to CXT form retains its exact connector types.";
         contract.presentation = FunctionContractPresentation{ "capsule-conversion", "none" };
         contract.portAliases = {
             FunctionPortAliases{ "value", std::vector<std::string>{  } },
@@ -71365,23 +75975,23 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsContractsChun
         contract.profileId = "frog.studio.polymorphic.math.polynomial.unique.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Unique Numbers and Multiplicity. Exact equality groups, deterministically ordered by real then imaginary part; multiplicities sum to the input length. No implicit approximate grouping. Coefficients are ascending powers. DBL/CDB promotion is explicit; input arrays are immutable. Empty coefficient vectors are errors unless explicitly documented.";
+        contract.behaviorSummary = "Unique Numbers and Multiplicity. Group equal values exactly. By default sort by real part then imaginary part. Enable preserve order to keep first occurrences. Each count corresponds to the value at the same index. The input array is unchanged.";
         contract.blockers = std::vector<std::string>{  };
         contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/menus/categories/mathematics/anpolynomial-mnu.html", "include/frog_native_engine/PolynomialBinding.hpp", "src/PolynomialBinding.cpp" };
         contract.overload.policy = "custom_resolver";
-        contract.overload.acceptedOperands = std::vector<std::string>{ "array<c64>", "array<f64>" };
+        contract.overload.acceptedOperands = std::vector<std::string>{ "array<c64>", "array<f64>", "bool" };
         contract.overload.result = "resolve:frog.studio.polynomial.type-resolution@1";
         contract.overload.implicitCoercion = true;
-        contract.overload.description = "Unique Numbers and Multiplicity. Exact equality groups, deterministically ordered by real then imaginary part; multiplicities sum to the input length. No implicit approximate grouping. Coefficients are ascending powers. DBL/CDB promotion is explicit; input arrays are immutable. Empty coefficient vectors are errors unless explicitly documented.";
+        contract.overload.description = "Unique Numbers and Multiplicity. Group equal values exactly. By default sort by real part then imaginary part. Enable preserve order to keep first occurrences. Each count corresponds to the value at the same index. The input array is unchanged.";
         contract.variadicity.enabled = false;
-        contract.variadicity.portOrder = std::vector<std::string>{ "numbers" };
+        contract.variadicity.portOrder = std::vector<std::string>{ "numbers", "preserve_order" };
         contract.arrayPolicy.shapeRule = "polynomial_declared_rank_and_point_shape";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Unique Numbers and Multiplicity. Exact equality groups, deterministically ordered by real then imaginary part; multiplicities sum to the input length. No implicit approximate grouping. Coefficients are ascending powers. DBL/CDB promotion is explicit; input arrays are immutable. Empty coefficient vectors are errors unless explicitly documented.";
+        contract.arrayPolicy.description = "Unique Numbers and Multiplicity. Group equal values exactly. By default sort by real part then imaginary part. Enable preserve order to keep first occurrences. Each count corresponds to the value at the same index. The input array is unchanged.";
         contract.variadicity.inputCount.declared = true;
-        contract.variadicity.inputCount.value = 1U;
+        contract.variadicity.inputCount.value = 2U;
         contract.arrayPolicy.accepted.declared = true;
         contract.arrayPolicy.accepted.value = true;
         contract.runtimeAvailability.available = true;
@@ -71393,6 +76003,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsContractsChun
         contract.presentation = FunctionContractPresentation{ "square", "none" };
         contract.portAliases = {
             FunctionPortAliases{ "numbers", std::vector<std::string>{  } },
+            FunctionPortAliases{ "preserve_order", std::vector<std::string>{  } },
             FunctionPortAliases{ "result", std::vector<std::string>{  } },
             FunctionPortAliases{ "multiplicity", std::vector<std::string>{  } },
             FunctionPortAliases{ "error", std::vector<std::string>{  } },
@@ -71986,23 +76597,23 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsContractsChun
         contract.profileId = "frog.studio.polymorphic.math.polynomial.rational_add.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Add Rational Polynomials. G1+G2. Products are polynomial convolutions. All denominators must be nonzero; division also requires nonzero second numerator. No implicit common-factor cancellation. Coefficients are ascending powers. DBL/CDB promotion is explicit; input arrays are immutable. Empty coefficient vectors are errors unless explicitly documented.";
+        contract.behaviorSummary = "Add Rational Polynomials. G1+G2. Coefficients are in ascending powers. Without threshold inputs, denominators and the divisor must be nonzero. With a threshold input, trim trailing coefficients of each output separately. Mode 0 uses an absolute cutoff. Mode 1 scales it by the largest coefficient magnitude. A negative cutoff retains high zeros. A denominator reduced to one zero is singular. Trim exact trailing zeros in cross products before combining them. No common factors are cancelled. DBL and CDB inputs are immutable. Empty arrays are errors.";
         contract.blockers = std::vector<std::string>{  };
         contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/menus/categories/mathematics/anpolynomial-mnu.html", "include/frog_native_engine/PolynomialBinding.hpp", "src/PolynomialBinding.cpp" };
         contract.overload.policy = "custom_resolver";
-        contract.overload.acceptedOperands = std::vector<std::string>{ "array<c64>", "array<f64>" };
+        contract.overload.acceptedOperands = std::vector<std::string>{ "array<c64>", "array<f64>", "f64", "u16" };
         contract.overload.result = "resolve:frog.studio.polynomial.type-resolution@1";
         contract.overload.implicitCoercion = true;
-        contract.overload.description = "Add Rational Polynomials. G1+G2. Products are polynomial convolutions. All denominators must be nonzero; division also requires nonzero second numerator. No implicit common-factor cancellation. Coefficients are ascending powers. DBL/CDB promotion is explicit; input arrays are immutable. Empty coefficient vectors are errors unless explicitly documented.";
+        contract.overload.description = "Add Rational Polynomials. G1+G2. Coefficients are in ascending powers. Without threshold inputs, denominators and the divisor must be nonzero. With a threshold input, trim trailing coefficients of each output separately. Mode 0 uses an absolute cutoff. Mode 1 scales it by the largest coefficient magnitude. A negative cutoff retains high zeros. A denominator reduced to one zero is singular. Trim exact trailing zeros in cross products before combining them. No common factors are cancelled. DBL and CDB inputs are immutable. Empty arrays are errors.";
         contract.variadicity.enabled = false;
-        contract.variadicity.portOrder = std::vector<std::string>{ "numerator", "denominator", "numerator2", "denominator2" };
+        contract.variadicity.portOrder = std::vector<std::string>{ "numerator", "denominator", "numerator2", "denominator2", "threshold", "threshold_type" };
         contract.arrayPolicy.shapeRule = "polynomial_declared_rank_and_point_shape";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Add Rational Polynomials. G1+G2. Products are polynomial convolutions. All denominators must be nonzero; division also requires nonzero second numerator. No implicit common-factor cancellation. Coefficients are ascending powers. DBL/CDB promotion is explicit; input arrays are immutable. Empty coefficient vectors are errors unless explicitly documented.";
+        contract.arrayPolicy.description = "Add Rational Polynomials. G1+G2. Coefficients are in ascending powers. Without threshold inputs, denominators and the divisor must be nonzero. With a threshold input, trim trailing coefficients of each output separately. Mode 0 uses an absolute cutoff. Mode 1 scales it by the largest coefficient magnitude. A negative cutoff retains high zeros. A denominator reduced to one zero is singular. Trim exact trailing zeros in cross products before combining them. No common factors are cancelled. DBL and CDB inputs are immutable. Empty arrays are errors.";
         contract.variadicity.inputCount.declared = true;
-        contract.variadicity.inputCount.value = 4U;
+        contract.variadicity.inputCount.value = 6U;
         contract.arrayPolicy.accepted.declared = true;
         contract.arrayPolicy.accepted.value = true;
         contract.runtimeAvailability.available = true;
@@ -72017,6 +76628,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsContractsChun
             FunctionPortAliases{ "denominator", std::vector<std::string>{  } },
             FunctionPortAliases{ "numerator2", std::vector<std::string>{  } },
             FunctionPortAliases{ "denominator2", std::vector<std::string>{  } },
+            FunctionPortAliases{ "threshold", std::vector<std::string>{  } },
+            FunctionPortAliases{ "threshold_type", std::vector<std::string>{  } },
             FunctionPortAliases{ "numerator_out", std::vector<std::string>{  } },
             FunctionPortAliases{ "denominator_out", std::vector<std::string>{  } },
             FunctionPortAliases{ "error", std::vector<std::string>{  } },
@@ -72029,23 +76642,23 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsContractsChun
         contract.profileId = "frog.studio.polymorphic.math.polynomial.rational_subtract.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Subtract Rational Polynomials. G1-G2. Products are polynomial convolutions. All denominators must be nonzero; division also requires nonzero second numerator. No implicit common-factor cancellation. Coefficients are ascending powers. DBL/CDB promotion is explicit; input arrays are immutable. Empty coefficient vectors are errors unless explicitly documented.";
+        contract.behaviorSummary = "Subtract Rational Polynomials. G1-G2. Coefficients are in ascending powers. Without threshold inputs, denominators and the divisor must be nonzero. With a threshold input, trim trailing coefficients of each output separately. Mode 0 uses an absolute cutoff. Mode 1 scales it by the largest coefficient magnitude. A negative cutoff retains high zeros. A denominator reduced to one zero is singular. Trim exact trailing zeros in cross products before combining them. No common factors are cancelled. DBL and CDB inputs are immutable. Empty arrays are errors.";
         contract.blockers = std::vector<std::string>{  };
         contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/menus/categories/mathematics/anpolynomial-mnu.html", "include/frog_native_engine/PolynomialBinding.hpp", "src/PolynomialBinding.cpp" };
         contract.overload.policy = "custom_resolver";
-        contract.overload.acceptedOperands = std::vector<std::string>{ "array<c64>", "array<f64>" };
+        contract.overload.acceptedOperands = std::vector<std::string>{ "array<c64>", "array<f64>", "f64", "u16" };
         contract.overload.result = "resolve:frog.studio.polynomial.type-resolution@1";
         contract.overload.implicitCoercion = true;
-        contract.overload.description = "Subtract Rational Polynomials. G1-G2. Products are polynomial convolutions. All denominators must be nonzero; division also requires nonzero second numerator. No implicit common-factor cancellation. Coefficients are ascending powers. DBL/CDB promotion is explicit; input arrays are immutable. Empty coefficient vectors are errors unless explicitly documented.";
+        contract.overload.description = "Subtract Rational Polynomials. G1-G2. Coefficients are in ascending powers. Without threshold inputs, denominators and the divisor must be nonzero. With a threshold input, trim trailing coefficients of each output separately. Mode 0 uses an absolute cutoff. Mode 1 scales it by the largest coefficient magnitude. A negative cutoff retains high zeros. A denominator reduced to one zero is singular. Trim exact trailing zeros in cross products before combining them. No common factors are cancelled. DBL and CDB inputs are immutable. Empty arrays are errors.";
         contract.variadicity.enabled = false;
-        contract.variadicity.portOrder = std::vector<std::string>{ "numerator", "denominator", "numerator2", "denominator2" };
+        contract.variadicity.portOrder = std::vector<std::string>{ "numerator", "denominator", "numerator2", "denominator2", "threshold", "threshold_type" };
         contract.arrayPolicy.shapeRule = "polynomial_declared_rank_and_point_shape";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Subtract Rational Polynomials. G1-G2. Products are polynomial convolutions. All denominators must be nonzero; division also requires nonzero second numerator. No implicit common-factor cancellation. Coefficients are ascending powers. DBL/CDB promotion is explicit; input arrays are immutable. Empty coefficient vectors are errors unless explicitly documented.";
+        contract.arrayPolicy.description = "Subtract Rational Polynomials. G1-G2. Coefficients are in ascending powers. Without threshold inputs, denominators and the divisor must be nonzero. With a threshold input, trim trailing coefficients of each output separately. Mode 0 uses an absolute cutoff. Mode 1 scales it by the largest coefficient magnitude. A negative cutoff retains high zeros. A denominator reduced to one zero is singular. Trim exact trailing zeros in cross products before combining them. No common factors are cancelled. DBL and CDB inputs are immutable. Empty arrays are errors.";
         contract.variadicity.inputCount.declared = true;
-        contract.variadicity.inputCount.value = 4U;
+        contract.variadicity.inputCount.value = 6U;
         contract.arrayPolicy.accepted.declared = true;
         contract.arrayPolicy.accepted.value = true;
         contract.runtimeAvailability.available = true;
@@ -72060,6 +76673,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsContractsChun
             FunctionPortAliases{ "denominator", std::vector<std::string>{  } },
             FunctionPortAliases{ "numerator2", std::vector<std::string>{  } },
             FunctionPortAliases{ "denominator2", std::vector<std::string>{  } },
+            FunctionPortAliases{ "threshold", std::vector<std::string>{  } },
+            FunctionPortAliases{ "threshold_type", std::vector<std::string>{  } },
             FunctionPortAliases{ "numerator_out", std::vector<std::string>{  } },
             FunctionPortAliases{ "denominator_out", std::vector<std::string>{  } },
             FunctionPortAliases{ "error", std::vector<std::string>{  } },
@@ -72072,23 +76687,23 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsContractsChun
         contract.profileId = "frog.studio.polymorphic.math.polynomial.rational_multiply.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Multiply Rational Polynomials. G1*G2. Products are polynomial convolutions. All denominators must be nonzero; division also requires nonzero second numerator. No implicit common-factor cancellation. Coefficients are ascending powers. DBL/CDB promotion is explicit; input arrays are immutable. Empty coefficient vectors are errors unless explicitly documented.";
+        contract.behaviorSummary = "Multiply Rational Polynomials. G1*G2. Coefficients are in ascending powers. Without threshold inputs, denominators and the divisor must be nonzero. With a threshold input, trim trailing coefficients of each output separately. Mode 0 uses an absolute cutoff. Mode 1 scales it by the largest coefficient magnitude. A negative cutoff retains high zeros. A denominator reduced to one zero is singular. No common factors are cancelled. DBL and CDB inputs are immutable. Empty arrays are errors.";
         contract.blockers = std::vector<std::string>{  };
         contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/menus/categories/mathematics/anpolynomial-mnu.html", "include/frog_native_engine/PolynomialBinding.hpp", "src/PolynomialBinding.cpp" };
         contract.overload.policy = "custom_resolver";
-        contract.overload.acceptedOperands = std::vector<std::string>{ "array<c64>", "array<f64>" };
+        contract.overload.acceptedOperands = std::vector<std::string>{ "array<c64>", "array<f64>", "f64", "u16" };
         contract.overload.result = "resolve:frog.studio.polynomial.type-resolution@1";
         contract.overload.implicitCoercion = true;
-        contract.overload.description = "Multiply Rational Polynomials. G1*G2. Products are polynomial convolutions. All denominators must be nonzero; division also requires nonzero second numerator. No implicit common-factor cancellation. Coefficients are ascending powers. DBL/CDB promotion is explicit; input arrays are immutable. Empty coefficient vectors are errors unless explicitly documented.";
+        contract.overload.description = "Multiply Rational Polynomials. G1*G2. Coefficients are in ascending powers. Without threshold inputs, denominators and the divisor must be nonzero. With a threshold input, trim trailing coefficients of each output separately. Mode 0 uses an absolute cutoff. Mode 1 scales it by the largest coefficient magnitude. A negative cutoff retains high zeros. A denominator reduced to one zero is singular. No common factors are cancelled. DBL and CDB inputs are immutable. Empty arrays are errors.";
         contract.variadicity.enabled = false;
-        contract.variadicity.portOrder = std::vector<std::string>{ "numerator", "denominator", "numerator2", "denominator2" };
+        contract.variadicity.portOrder = std::vector<std::string>{ "numerator", "denominator", "numerator2", "denominator2", "threshold", "threshold_type" };
         contract.arrayPolicy.shapeRule = "polynomial_declared_rank_and_point_shape";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Multiply Rational Polynomials. G1*G2. Products are polynomial convolutions. All denominators must be nonzero; division also requires nonzero second numerator. No implicit common-factor cancellation. Coefficients are ascending powers. DBL/CDB promotion is explicit; input arrays are immutable. Empty coefficient vectors are errors unless explicitly documented.";
+        contract.arrayPolicy.description = "Multiply Rational Polynomials. G1*G2. Coefficients are in ascending powers. Without threshold inputs, denominators and the divisor must be nonzero. With a threshold input, trim trailing coefficients of each output separately. Mode 0 uses an absolute cutoff. Mode 1 scales it by the largest coefficient magnitude. A negative cutoff retains high zeros. A denominator reduced to one zero is singular. No common factors are cancelled. DBL and CDB inputs are immutable. Empty arrays are errors.";
         contract.variadicity.inputCount.declared = true;
-        contract.variadicity.inputCount.value = 4U;
+        contract.variadicity.inputCount.value = 6U;
         contract.arrayPolicy.accepted.declared = true;
         contract.arrayPolicy.accepted.value = true;
         contract.runtimeAvailability.available = true;
@@ -72103,6 +76718,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsContractsChun
             FunctionPortAliases{ "denominator", std::vector<std::string>{  } },
             FunctionPortAliases{ "numerator2", std::vector<std::string>{  } },
             FunctionPortAliases{ "denominator2", std::vector<std::string>{  } },
+            FunctionPortAliases{ "threshold", std::vector<std::string>{  } },
+            FunctionPortAliases{ "threshold_type", std::vector<std::string>{  } },
             FunctionPortAliases{ "numerator_out", std::vector<std::string>{  } },
             FunctionPortAliases{ "denominator_out", std::vector<std::string>{  } },
             FunctionPortAliases{ "error", std::vector<std::string>{  } },
@@ -72115,23 +76732,23 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsContractsChun
         contract.profileId = "frog.studio.polymorphic.math.polynomial.rational_divide.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Divide Rational Polynomials. G1/G2. Products are polynomial convolutions. All denominators must be nonzero; division also requires nonzero second numerator. No implicit common-factor cancellation. Coefficients are ascending powers. DBL/CDB promotion is explicit; input arrays are immutable. Empty coefficient vectors are errors unless explicitly documented.";
+        contract.behaviorSummary = "Divide Rational Polynomials. G1/G2. Coefficients are in ascending powers. Without threshold inputs, denominators and the divisor must be nonzero. With a threshold input, trim trailing coefficients of each output separately. Mode 0 uses an absolute cutoff. Mode 1 scales it by the largest coefficient magnitude. A negative cutoff retains high zeros. A denominator reduced to one zero is singular. The second input denominator must always be nonzero. No common factors are cancelled. DBL and CDB inputs are immutable. Empty arrays are errors.";
         contract.blockers = std::vector<std::string>{  };
         contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/menus/categories/mathematics/anpolynomial-mnu.html", "include/frog_native_engine/PolynomialBinding.hpp", "src/PolynomialBinding.cpp" };
         contract.overload.policy = "custom_resolver";
-        contract.overload.acceptedOperands = std::vector<std::string>{ "array<c64>", "array<f64>" };
+        contract.overload.acceptedOperands = std::vector<std::string>{ "array<c64>", "array<f64>", "f64", "u16" };
         contract.overload.result = "resolve:frog.studio.polynomial.type-resolution@1";
         contract.overload.implicitCoercion = true;
-        contract.overload.description = "Divide Rational Polynomials. G1/G2. Products are polynomial convolutions. All denominators must be nonzero; division also requires nonzero second numerator. No implicit common-factor cancellation. Coefficients are ascending powers. DBL/CDB promotion is explicit; input arrays are immutable. Empty coefficient vectors are errors unless explicitly documented.";
+        contract.overload.description = "Divide Rational Polynomials. G1/G2. Coefficients are in ascending powers. Without threshold inputs, denominators and the divisor must be nonzero. With a threshold input, trim trailing coefficients of each output separately. Mode 0 uses an absolute cutoff. Mode 1 scales it by the largest coefficient magnitude. A negative cutoff retains high zeros. A denominator reduced to one zero is singular. The second input denominator must always be nonzero. No common factors are cancelled. DBL and CDB inputs are immutable. Empty arrays are errors.";
         contract.variadicity.enabled = false;
-        contract.variadicity.portOrder = std::vector<std::string>{ "numerator", "denominator", "numerator2", "denominator2" };
+        contract.variadicity.portOrder = std::vector<std::string>{ "numerator", "denominator", "numerator2", "denominator2", "threshold", "threshold_type" };
         contract.arrayPolicy.shapeRule = "polynomial_declared_rank_and_point_shape";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Divide Rational Polynomials. G1/G2. Products are polynomial convolutions. All denominators must be nonzero; division also requires nonzero second numerator. No implicit common-factor cancellation. Coefficients are ascending powers. DBL/CDB promotion is explicit; input arrays are immutable. Empty coefficient vectors are errors unless explicitly documented.";
+        contract.arrayPolicy.description = "Divide Rational Polynomials. G1/G2. Coefficients are in ascending powers. Without threshold inputs, denominators and the divisor must be nonzero. With a threshold input, trim trailing coefficients of each output separately. Mode 0 uses an absolute cutoff. Mode 1 scales it by the largest coefficient magnitude. A negative cutoff retains high zeros. A denominator reduced to one zero is singular. The second input denominator must always be nonzero. No common factors are cancelled. DBL and CDB inputs are immutable. Empty arrays are errors.";
         contract.variadicity.inputCount.declared = true;
-        contract.variadicity.inputCount.value = 4U;
+        contract.variadicity.inputCount.value = 6U;
         contract.arrayPolicy.accepted.declared = true;
         contract.arrayPolicy.accepted.value = true;
         contract.runtimeAvailability.available = true;
@@ -72146,6 +76763,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsContractsChun
             FunctionPortAliases{ "denominator", std::vector<std::string>{  } },
             FunctionPortAliases{ "numerator2", std::vector<std::string>{  } },
             FunctionPortAliases{ "denominator2", std::vector<std::string>{  } },
+            FunctionPortAliases{ "threshold", std::vector<std::string>{  } },
+            FunctionPortAliases{ "threshold_type", std::vector<std::string>{  } },
             FunctionPortAliases{ "numerator_out", std::vector<std::string>{  } },
             FunctionPortAliases{ "denominator_out", std::vector<std::string>{  } },
             FunctionPortAliases{ "error", std::vector<std::string>{  } },
@@ -73315,6 +77934,1324 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsContractsChun
         };
         contracts.push_back(std::move(contract));
     }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.curve_length";
+        contract.profileId = "frog.studio.import.math.formula.curve_length.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Cumulative signed arc length along a formula curve on the imported 200-interval grid.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:1dexplo.llb/Curve Length.vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "f64", "f64" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "formula", "start", "end" };
+        contract.arrayPolicy.shapeRule = "rank_one";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Cumulative signed arc length along a formula curve on the imported 200-interval grid.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.curve_length";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI formula profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "formula", std::vector<std::string>{  } },
+            FunctionPortAliases{ "start", std::vector<std::string>{  } },
+            FunctionPortAliases{ "end", std::vector<std::string>{  } },
+            FunctionPortAliases{ "x_values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "length", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ticks", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.differentiation";
+        contract.profileId = "frog.studio.import.math.formula.differentiation.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Forward numerical derivative, samples and abscissae for the requested number of points.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:1dexplo.llb/Differentiation.vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "u32", "f64", "f64" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "formula", "points", "start", "end" };
+        contract.arrayPolicy.shapeRule = "rank_one";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Forward numerical derivative, samples and abscissae for the requested number of points.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.differentiation";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI formula profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "formula", std::vector<std::string>{  } },
+            FunctionPortAliases{ "points", std::vector<std::string>{  } },
+            FunctionPortAliases{ "start", std::vector<std::string>{  } },
+            FunctionPortAliases{ "end", std::vector<std::string>{  } },
+            FunctionPortAliases{ "x_values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "y_values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "derivative", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ticks", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsContractsChunk13(std::vector<FunctionBindingContract> &contracts) {
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.integration";
+        contract.profileId = "frog.studio.import.math.formula.integration.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Cumulative signed Simpson integral and independently sampled Y values on 201 points.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:1dexplo.llb/Integration.vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "f64", "f64" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "formula", "start", "end" };
+        contract.arrayPolicy.shapeRule = "rank_one";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Cumulative signed Simpson integral and independently sampled Y values on 201 points.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.integration";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI formula profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "formula", std::vector<std::string>{  } },
+            FunctionPortAliases{ "start", std::vector<std::string>{  } },
+            FunctionPortAliases{ "end", std::vector<std::string>{  } },
+            FunctionPortAliases{ "x_values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "y_values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "integral", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ticks", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.limit";
+        contract.profileId = "frog.studio.import.math.formula.limit.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Left and right samples of a formula at the selected point minus and plus delta.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:1dexplo.llb/Limit.vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "f64", "f64" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "formula", "point", "delta" };
+        contract.arrayPolicy.shapeRule = "scalar";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Left and right samples of a formula at the selected point minus and plus delta.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.limit";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI formula profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "formula", std::vector<std::string>{  } },
+            FunctionPortAliases{ "point", std::vector<std::string>{  } },
+            FunctionPortAliases{ "delta", std::vector<std::string>{  } },
+            FunctionPortAliases{ "left_limit", std::vector<std::string>{  } },
+            FunctionPortAliases{ "right_limit", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ticks", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.substitute_variables";
+        contract.profileId = "frog.studio.import.math.formula.substitute_variables.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Substitute complete variable names, in one pass. Keep the input error cluster unchanged.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:parser.llb/Substitute Variables.vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "array<cluster<\"parameter name\":string,\"parameter content\":string>>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "formula", "rules", "error_in" };
+        contract.arrayPolicy.shapeRule = "rank_one";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Substitute complete variable names, in one pass. Keep the input error cluster unchanged.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.substitute_variables";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI formula profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "formula", std::vector<std::string>{  } },
+            FunctionPortAliases{ "rules", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "substituted", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.parse_table";
+        contract.profileId = "frog.studio.import.math.formula.parse_table.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Parse a LabVIEW expression into its numeric table and operand values.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:parser.llb/Parse Formula String.vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "formula", "error_in" };
+        contract.arrayPolicy.shapeRule = "rank_two";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Parse a LabVIEW expression into its numeric table and operand values.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.parse_table";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI formula profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "formula", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "parsed_formula", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.eval_table";
+        contract.profileId = "frog.studio.import.math.formula.eval_table.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Evaluate an imported expression table with ordered variable names and values.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:parser.llb/Eval Parsed Formula String.vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"Table\":array<i32,rank=2>,\"Y Values\":array<f64>>", "array<string>", "array<f64>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "parsed_formula", "variables", "x_values", "error_in" };
+        contract.arrayPolicy.shapeRule = "rank_two";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Evaluate an imported expression table with ordered variable names and values.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.eval_table";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI formula profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "parsed_formula", std::vector<std::string>{  } },
+            FunctionPortAliases{ "variables", std::vector<std::string>{  } },
+            FunctionPortAliases{ "x_values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.parse_node_table";
+        contract.profileId = "frog.studio.import.math.formula.parse_node_table.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Parse LabVIEW formula statements into rectangular tables, operands and ordered variable identifiers.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:parser.llb/Parse Formula Node.vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "array<string>", "array<string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "formula", "variables_input", "variables_output", "error_in" };
+        contract.arrayPolicy.shapeRule = "preserve_rank_dimensions_typed_empty_arrays_and_ordered_cluster_fields";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Parse LabVIEW formula statements into rectangular tables, operands and ordered variable identifiers.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.parse_node_table";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI formula profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "formula", std::vector<std::string>{  } },
+            FunctionPortAliases{ "variables_input", std::vector<std::string>{  } },
+            FunctionPortAliases{ "variables_output", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "parsed_formula", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.eval_node_table";
+        contract.profileId = "frog.studio.import.math.formula.eval_node_table.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Evaluate the imported LabVIEW tables in assignment order and return the final values.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:parser.llb/Eval Parsed Formula Node.vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"Y Values\":array<f64,rank=2>,\"Tables\":array<i32,rank=3>,\"Variables input decode\":array<i32>,\"Variables output decode\":array<i32>>", "array<f64>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "parsed_formula", "input_values", "error_in" };
+        contract.arrayPolicy.shapeRule = "preserve_rank_dimensions_typed_empty_arrays_and_ordered_cluster_fields";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Evaluate the imported LabVIEW tables in assignment order and return the final values.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.eval_node_table";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI formula profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "parsed_formula", std::vector<std::string>{  } },
+            FunctionPortAliases{ "input_values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.partial_derivatives";
+        contract.profileId = "frog.studio.import.math.formula.partial_derivatives.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Estimate the selected partial derivative on an ordered two-dimensional grid and return both coordinate arrays.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:2dexplo.llb/Partial Derivatives of f(x1,x2).vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "array<string>", "array<f64>", "array<f64>", "u32", "u16" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "formula", "variables", "start", "end", "points", "axis" };
+        contract.arrayPolicy.shapeRule = "return_two_axes_and_row_major_matrix_with_matching_extents";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Estimate the selected partial derivative on an ordered two-dimensional grid and return both coordinate arrays.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 6U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.partial_derivatives";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI formula profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "formula", std::vector<std::string>{  } },
+            FunctionPortAliases{ "variables", std::vector<std::string>{  } },
+            FunctionPortAliases{ "start", std::vector<std::string>{  } },
+            FunctionPortAliases{ "end", std::vector<std::string>{  } },
+            FunctionPortAliases{ "points", std::vector<std::string>{  } },
+            FunctionPortAliases{ "axis", std::vector<std::string>{  } },
+            FunctionPortAliases{ "x1_values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "x2_values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "derivative", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ticks", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.newton_raphson";
+        contract.profileId = "frog.studio.import.math.formula.newton_raphson.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Find a bracketed zero using a safeguarded Newton step with the supplied finite difference increment.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:zero.llb/Newton Raphson Zero Finder (Formula).vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "f64", "f64", "f64", "f64" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "formula", "start", "end", "accuracy", "h" };
+        contract.arrayPolicy.shapeRule = "scalar_only";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Find a bracketed zero using a safeguarded Newton step with the supplied finite difference increment.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 5U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.newton_raphson";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI formula profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "formula", std::vector<std::string>{  } },
+            FunctionPortAliases{ "start", std::vector<std::string>{  } },
+            FunctionPortAliases{ "end", std::vector<std::string>{  } },
+            FunctionPortAliases{ "accuracy", std::vector<std::string>{  } },
+            FunctionPortAliases{ "h", std::vector<std::string>{  } },
+            FunctionPortAliases{ "zero", std::vector<std::string>{  } },
+            FunctionPortAliases{ "value", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ticks", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.ridders";
+        contract.profileId = "frog.studio.import.math.formula.ridders.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Find a bracketed zero by Ridders interpolation and evaluate the expression at the returned point.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:zero.llb/Ridders Zero Finder (Formula).vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "f64", "f64", "f64" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "formula", "start", "end", "accuracy" };
+        contract.arrayPolicy.shapeRule = "scalar_only";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Find a bracketed zero by Ridders interpolation and evaluate the expression at the returned point.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.ridders";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI formula profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "formula", std::vector<std::string>{  } },
+            FunctionPortAliases{ "start", std::vector<std::string>{  } },
+            FunctionPortAliases{ "end", std::vector<std::string>{  } },
+            FunctionPortAliases{ "accuracy", std::vector<std::string>{  } },
+            FunctionPortAliases{ "zero", std::vector<std::string>{  } },
+            FunctionPortAliases{ "value", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ticks", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.all_zeros";
+        contract.profileId = "frog.studio.import.math.formula.all_zeros.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Find roots of a scalar formula over the selected interval and return the ordered roots and residuals.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:zero.llb/Find All Zeros of f(x) (Formula).vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "f64", "f64", "f64", "u16", "u16" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "formula", "start", "end", "accuracy", "algorithm", "step_type" };
+        contract.arrayPolicy.shapeRule = "scalar_only";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Find roots of a scalar formula over the selected interval and return the ordered roots and residuals.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 6U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.all_zeros";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI formula profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "formula", std::vector<std::string>{  } },
+            FunctionPortAliases{ "start", std::vector<std::string>{  } },
+            FunctionPortAliases{ "end", std::vector<std::string>{  } },
+            FunctionPortAliases{ "accuracy", std::vector<std::string>{  } },
+            FunctionPortAliases{ "algorithm", std::vector<std::string>{  } },
+            FunctionPortAliases{ "step_type", std::vector<std::string>{  } },
+            FunctionPortAliases{ "zeros", std::vector<std::string>{  } },
+            FunctionPortAliases{ "values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ticks", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.zeros_extrema";
+        contract.profileId = "frog.studio.import.math.formula.zeros_extrema.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Locate real roots, minima and maxima of a formula and return each position and function value in order.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:1dexplo.llb/Zeros and Extrema of f(x).vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "f64", "f64", "f64", "u16", "u16" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "formula", "start", "end", "accuracy", "algorithm", "step_type" };
+        contract.arrayPolicy.shapeRule = "scalar_only";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Locate real roots, minima and maxima of a formula and return each position and function value in order.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 6U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.zeros_extrema";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI formula profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "formula", std::vector<std::string>{  } },
+            FunctionPortAliases{ "start", std::vector<std::string>{  } },
+            FunctionPortAliases{ "end", std::vector<std::string>{  } },
+            FunctionPortAliases{ "accuracy", std::vector<std::string>{  } },
+            FunctionPortAliases{ "algorithm", std::vector<std::string>{  } },
+            FunctionPortAliases{ "step_type", std::vector<std::string>{  } },
+            FunctionPortAliases{ "minima", std::vector<std::string>{  } },
+            FunctionPortAliases{ "min_values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "zeros", std::vector<std::string>{  } },
+            FunctionPortAliases{ "values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "maxima", std::vector<std::string>{  } },
+            FunctionPortAliases{ "max_values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ticks", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.system_root";
+        contract.profileId = "frog.studio.import.math.formula.system_root.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Solve a square system of real formulae from an initial point and return its coordinates and the last evaluated function vector.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:zero.llb/nD Nonlinear System Single Solution (Formula).vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "array<string>", "array<string>", "array<f64>", "f64", "f64" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "formulas", "variables", "start", "h", "accuracy" };
+        contract.arrayPolicy.shapeRule = "matched_formula_variable_and_start_vectors";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Solve a square system of real formulae from an initial point and return its coordinates and the last evaluated function vector.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 5U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.system_root";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI formula profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "formulas", std::vector<std::string>{  } },
+            FunctionPortAliases{ "variables", std::vector<std::string>{  } },
+            FunctionPortAliases{ "start", std::vector<std::string>{  } },
+            FunctionPortAliases{ "h", std::vector<std::string>{  } },
+            FunctionPortAliases{ "accuracy", std::vector<std::string>{  } },
+            FunctionPortAliases{ "zeros", std::vector<std::string>{  } },
+            FunctionPortAliases{ "values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ticks", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.system_roots";
+        contract.profileId = "frog.studio.import.math.formula.system_roots.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Try multiple starting points between the paired bounds and return the distinct solutions and last function vectors, one row per solution.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:zero.llb/nD Nonlinear System Solver (Formula).vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "array<string>", "array<string>", "array<f64>", "array<f64>", "u32", "f64", "f64" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "formulas", "variables", "start", "end", "trials", "h", "accuracy" };
+        contract.arrayPolicy.shapeRule = "matrix_per_solution_matched_variables";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Try multiple starting points between the paired bounds and return the distinct solutions and last function vectors, one row per solution.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 7U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.system_roots";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI formula profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "formulas", std::vector<std::string>{  } },
+            FunctionPortAliases{ "variables", std::vector<std::string>{  } },
+            FunctionPortAliases{ "start", std::vector<std::string>{  } },
+            FunctionPortAliases{ "end", std::vector<std::string>{  } },
+            FunctionPortAliases{ "trials", std::vector<std::string>{  } },
+            FunctionPortAliases{ "h", std::vector<std::string>{  } },
+            FunctionPortAliases{ "accuracy", std::vector<std::string>{  } },
+            FunctionPortAliases{ "zeros", std::vector<std::string>{  } },
+            FunctionPortAliases{ "values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ticks", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.extrema_xy";
+        contract.profileId = "frog.studio.import.math.formula.extrema_xy.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Find local minima and maxima of a two-variable expression from sampled initial coordinates. Each output row follows the requested variable order.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:2dexplo.llb/Extrema of f(x1,x2).vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "array<string>", "array<f64>", "array<f64>", "i32" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "formula", "variables", "start", "end", "trials" };
+        contract.arrayPolicy.shapeRule = "separate_coordinate_matrices";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Find local minima and maxima of a two-variable expression from sampled initial coordinates. Each output row follows the requested variable order.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 5U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.extrema_xy";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI formula profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "formula", std::vector<std::string>{  } },
+            FunctionPortAliases{ "variables", std::vector<std::string>{  } },
+            FunctionPortAliases{ "start", std::vector<std::string>{  } },
+            FunctionPortAliases{ "end", std::vector<std::string>{  } },
+            FunctionPortAliases{ "trials", std::vector<std::string>{  } },
+            FunctionPortAliases{ "minima", std::vector<std::string>{  } },
+            FunctionPortAliases{ "maxima", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ticks", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.newton_vi";
+        contract.profileId = "frog.studio.import.math.formula.newton_vi.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Find a scalar root with Newton iteration and a compiled scalar function reference.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:zero.llb/Newton Raphson Zero Finder (VI).vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"connectivity.document.strict\",cluster<\"in_x\":f64,\"in_data\":variant,\"out_value\":f64>>", "variant", "f64", "f64", "f64", "f64" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "function", "data", "start", "end", "h", "accuracy" };
+        contract.arrayPolicy.shapeRule = "scalar";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Find a scalar root with Newton iteration and a compiled scalar function reference.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 6U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.newton_vi";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI numerical callback profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "function", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "start", std::vector<std::string>{  } },
+            FunctionPortAliases{ "end", std::vector<std::string>{  } },
+            FunctionPortAliases{ "h", std::vector<std::string>{  } },
+            FunctionPortAliases{ "accuracy", std::vector<std::string>{  } },
+            FunctionPortAliases{ "zero", std::vector<std::string>{  } },
+            FunctionPortAliases{ "value", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ticks", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.ridders_vi";
+        contract.profileId = "frog.studio.import.math.formula.ridders_vi.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Find a scalar root with Ridders iteration and a compiled scalar function reference.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:zero.llb/Ridders Zero Finder (VI).vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"connectivity.document.strict\",cluster<\"in_x\":f64,\"in_data\":variant,\"out_value\":f64>>", "variant", "f64", "f64", "f64" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "function", "data", "start", "end", "accuracy" };
+        contract.arrayPolicy.shapeRule = "scalar";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Find a scalar root with Ridders iteration and a compiled scalar function reference.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 5U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.ridders_vi";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI numerical callback profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "function", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "start", std::vector<std::string>{  } },
+            FunctionPortAliases{ "end", std::vector<std::string>{  } },
+            FunctionPortAliases{ "accuracy", std::vector<std::string>{  } },
+            FunctionPortAliases{ "zero", std::vector<std::string>{  } },
+            FunctionPortAliases{ "value", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ticks", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.roots_vi";
+        contract.profileId = "frog.studio.import.math.formula.roots_vi.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Locate scalar roots over the selected interval with a compiled scalar function reference.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:zero.llb/Find All Zeros of f(x) (VI).vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"connectivity.document.strict\",cluster<\"in_x\":f64,\"in_data\":variant,\"out_value\":f64>>", "variant", "f64", "f64", "f64", "u16", "u16" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "function", "data", "start", "end", "accuracy", "algorithm", "step_type" };
+        contract.arrayPolicy.shapeRule = "ordered_result_vectors";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Locate scalar roots over the selected interval with a compiled scalar function reference.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 7U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.roots_vi";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI numerical callback profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "function", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "start", std::vector<std::string>{  } },
+            FunctionPortAliases{ "end", std::vector<std::string>{  } },
+            FunctionPortAliases{ "accuracy", std::vector<std::string>{  } },
+            FunctionPortAliases{ "algorithm", std::vector<std::string>{  } },
+            FunctionPortAliases{ "step_type", std::vector<std::string>{  } },
+            FunctionPortAliases{ "zeros", std::vector<std::string>{  } },
+            FunctionPortAliases{ "values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ticks", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.system_root_vi";
+        contract.profileId = "frog.studio.import.math.formula.system_root_vi.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Solve a nonlinear system from a starting vector using a compiled vector function reference.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:zero.llb/nD Nonlinear System Single Solution (VI).vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"connectivity.document.strict\",cluster<\"in_x\":array<f64>,\"in_data\":variant,\"out_value\":array<f64>>>", "variant", "array<f64>", "f64", "f64" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "function", "data", "start", "h", "accuracy" };
+        contract.arrayPolicy.shapeRule = "ordered_result_vectors";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Solve a nonlinear system from a starting vector using a compiled vector function reference.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 5U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.system_root_vi";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI numerical callback profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "function", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "start", std::vector<std::string>{  } },
+            FunctionPortAliases{ "h", std::vector<std::string>{  } },
+            FunctionPortAliases{ "accuracy", std::vector<std::string>{  } },
+            FunctionPortAliases{ "zeros", std::vector<std::string>{  } },
+            FunctionPortAliases{ "values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ticks", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.formula.system_roots_vi";
+        contract.profileId = "frog.studio.import.math.formula.system_roots_vi.v1";
+        contract.contractStatus = "defined";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Find distinct solutions of a nonlinear system using a compiled vector function reference.";
+        contract.blockers = std::vector<std::string>{  };
+        contract.authorityRefs = std::vector<std::string>{ "NI_Gmath.lvlib:zero.llb/nD Nonlinear System Solver (VI).vi" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"connectivity.document.strict\",cluster<\"in_x\":array<f64>,\"in_data\":variant,\"out_value\":array<f64>>>", "variant", "array<f64>", "array<f64>", "f64", "f64", "u32" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact connector types. No implicit array lifting.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "function", "data", "start", "end", "h", "accuracy", "trials" };
+        contract.arrayPolicy.shapeRule = "solution_rows";
+        contract.arrayPolicy.scalarLift = false;
+        contract.arrayPolicy.broadcasting = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Find distinct solutions of a nonlinear system using a compiled vector function reference.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 7U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.formula.system_roots_vi";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.formula.evaluation@1";
+        contract.runtimeAvailability.notes = "Requires the imported NI numerical callback profile and its exact original member identity.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "function", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "start", std::vector<std::string>{  } },
+            FunctionPortAliases{ "end", std::vector<std::string>{  } },
+            FunctionPortAliases{ "h", std::vector<std::string>{  } },
+            FunctionPortAliases{ "accuracy", std::vector<std::string>{  } },
+            FunctionPortAliases{ "trials", std::vector<std::string>{  } },
+            FunctionPortAliases{ "zeros", std::vector<std::string>{  } },
+            FunctionPortAliases{ "values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ticks", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.labview.airy_ai_bi";
+        contract.profileId = "frog.studio.math.labview.airy_ai_bi.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Airy Ai and Bi at the signed input.";
+        contract.blockers = std::vector<std::string>{ "Only the declared input types and ranks are supported." };
+        contract.authorityRefs = std::vector<std::string>{  };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "f64" };
+        contract.overload.result = "f64,f64";
+        contract.overload.implicitCoercion = false;
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.labview.airy_ai_bi";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.math.labview.airy_ai_bi@1";
+        contract.runtimeAvailability.notes = "LabVIEW GMath compatibility. No implicit scalar promotion.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "x", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ai", std::vector<std::string>{  } },
+            FunctionPortAliases{ "bi", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.labview.binomial";
+        contract.profileId = "frog.studio.math.labview.binomial.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Binomial coefficient. When k exceeds n return NaN and -23045.";
+        contract.blockers = std::vector<std::string>{ "Only the declared input types and ranks are supported." };
+        contract.authorityRefs = std::vector<std::string>{  };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "u32", "u32" };
+        contract.overload.result = "f64,i32";
+        contract.overload.implicitCoercion = false;
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.labview.binomial";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.math.labview.binomial@1";
+        contract.runtimeAvailability.notes = "LabVIEW GMath compatibility. No implicit scalar promotion.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "n", std::vector<std::string>{  } },
+            FunctionPortAliases{ "k", std::vector<std::string>{  } },
+            FunctionPortAliases{ "coefficient", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.labview.continued_fraction";
+        contract.profileId = "frog.studio.math.labview.continued_fraction.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Finite continued fraction in reverse order. Empty or unequal inputs return NaN and -23033.";
+        contract.blockers = std::vector<std::string>{ "Only the declared input types and ranks are supported." };
+        contract.authorityRefs = std::vector<std::string>{  };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "array<f64,rank=1>", "array<f64,rank=1>" };
+        contract.overload.result = "f64,i32";
+        contract.overload.implicitCoercion = false;
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.labview.continued_fraction";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.math.labview.continued_fraction@1";
+        contract.runtimeAvailability.notes = "LabVIEW GMath compatibility. No implicit scalar promotion.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "A", std::vector<std::string>{  } },
+            FunctionPortAliases{ "B", std::vector<std::string>{  } },
+            FunctionPortAliases{ "result", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.labview.fresnel";
+        contract.profileId = "frog.studio.math.labview.fresnel.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Fresnel C and S at the signed input.";
+        contract.blockers = std::vector<std::string>{ "Only the declared input types and ranks are supported." };
+        contract.authorityRefs = std::vector<std::string>{  };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "f64" };
+        contract.overload.result = "f64,f64";
+        contract.overload.implicitCoercion = false;
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.labview.fresnel";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.math.labview.fresnel@1";
+        contract.runtimeAvailability.notes = "LabVIEW GMath compatibility. No implicit scalar promotion.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "x", std::vector<std::string>{  } },
+            FunctionPortAliases{ "cosine_integral", std::vector<std::string>{  } },
+            FunctionPortAliases{ "sine_integral", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.labview.jacobi_elliptic";
+        contract.profileId = "frog.studio.math.labview.jacobi_elliptic.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Signed real argument. At parameter one, LabVIEW 2020 uses sech(x) as its amplitude.";
+        contract.blockers = std::vector<std::string>{ "Only the declared input types and ranks are supported." };
+        contract.authorityRefs = std::vector<std::string>{  };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "f64", "f64" };
+        contract.overload.result = "f64,f64,f64,f64";
+        contract.overload.implicitCoercion = false;
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.labview.jacobi_elliptic";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.math.labview.jacobi_elliptic@1";
+        contract.runtimeAvailability.notes = "LabVIEW GMath compatibility. No implicit scalar promotion.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "argument", std::vector<std::string>{  } },
+            FunctionPortAliases{ "parameter", std::vector<std::string>{  } },
+            FunctionPortAliases{ "cn", std::vector<std::string>{  } },
+            FunctionPortAliases{ "dn", std::vector<std::string>{  } },
+            FunctionPortAliases{ "sn", std::vector<std::string>{  } },
+            FunctionPortAliases{ "amplitude", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.special.riemann_zeta";
+        contract.profileId = "frog.studio.math.special.riemann_zeta.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Evaluate the Riemann zeta function of a scalar CDB input.";
+        contract.blockers = std::vector<std::string>{ "Finite CDB input, real part at least -128 and absolute imaginary part at most 384." };
+        contract.authorityRefs = std::vector<std::string>{  };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "c64" };
+        contract.overload.result = "c64";
+        contract.overload.implicitCoercion = false;
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.special.riemann_zeta";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.math.special.riemann_zeta@1";
+        contract.runtimeAvailability.notes = "LabVIEW GMath compatibility. No implicit scalar promotion.";
+        contract.presentation = FunctionContractPresentation{ "default", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "x", std::vector<std::string>{  } },
+            FunctionPortAliases{ "value", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.labview.hankel_cyl";
+        contract.profileId = "frog.studio.math.labview.hankel_cyl.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Cylindrical Hankel function for signed x. A nonpositive argument retains the real component and returns an undefined imaginary component.";
+        contract.blockers = std::vector<std::string>{ "Only the declared input types and ranks are supported." };
+        contract.authorityRefs = std::vector<std::string>{  };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "f64", "f64", "i32" };
+        contract.overload.result = "c64";
+        contract.overload.implicitCoercion = false;
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.labview.hankel_cyl";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.math.labview.hankel_cyl@1";
+        contract.runtimeAvailability.notes = "LabVIEW GMath compatibility. No implicit scalar promotion.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "x", std::vector<std::string>{  } },
+            FunctionPortAliases{ "v", std::vector<std::string>{  } },
+            FunctionPortAliases{ "type", std::vector<std::string>{  } },
+            FunctionPortAliases{ "value", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.labview.hankel_sph";
+        contract.profileId = "frog.studio.math.labview.hankel_sph.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Spherical Hankel function for signed x and integer order. At zero, the kind determines the sign of the imaginary infinity.";
+        contract.blockers = std::vector<std::string>{ "Only the declared input types and ranks are supported." };
+        contract.authorityRefs = std::vector<std::string>{  };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "f64", "i32", "i32" };
+        contract.overload.result = "c64";
+        contract.overload.implicitCoercion = false;
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.labview.hankel_sph";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.math.labview.hankel_sph@1";
+        contract.runtimeAvailability.notes = "LabVIEW GMath compatibility. No implicit scalar promotion.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "x", std::vector<std::string>{  } },
+            FunctionPortAliases{ "n", std::vector<std::string>{  } },
+            FunctionPortAliases{ "type", std::vector<std::string>{  } },
+            FunctionPortAliases{ "value", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.labview.kelvin_be";
+        contract.profileId = "frog.studio.math.labview.kelvin_be.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Complex Kelvin be function with a signed argument and integer order.";
+        contract.blockers = std::vector<std::string>{ "Only the declared input types and ranks are supported." };
+        contract.authorityRefs = std::vector<std::string>{  };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "f64", "i32" };
+        contract.overload.result = "c64";
+        contract.overload.implicitCoercion = false;
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.labview.kelvin_be";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.math.labview.kelvin_be@1";
+        contract.runtimeAvailability.notes = "LabVIEW GMath compatibility. No implicit scalar promotion.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "x", std::vector<std::string>{  } },
+            FunctionPortAliases{ "n", std::vector<std::string>{  } },
+            FunctionPortAliases{ "value", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.labview.kelvin_ke";
+        contract.profileId = "frog.studio.math.labview.kelvin_ke.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Complex Kelvin ke function with a signed argument and integer order. Nonpositive arguments return an undefined complex value.";
+        contract.blockers = std::vector<std::string>{ "Only the declared input types and ranks are supported." };
+        contract.authorityRefs = std::vector<std::string>{  };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "f64", "i32" };
+        contract.overload.result = "c64";
+        contract.overload.implicitCoercion = false;
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.labview.kelvin_ke";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.math.labview.kelvin_ke@1";
+        contract.runtimeAvailability.notes = "LabVIEW GMath compatibility. No implicit scalar promotion.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "x", std::vector<std::string>{  } },
+            FunctionPortAliases{ "n", std::vector<std::string>{  } },
+            FunctionPortAliases{ "value", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
 }
 void appendGeneratedMathematicsContracts(std::vector<FunctionBindingContract> &contracts) {
     appendGeneratedMathematicsContractsChunk0(contracts);
@@ -73330,6 +79267,7 @@ void appendGeneratedMathematicsContracts(std::vector<FunctionBindingContract> &c
     appendGeneratedMathematicsContractsChunk10(contracts);
     appendGeneratedMathematicsContractsChunk11(contracts);
     appendGeneratedMathematicsContractsChunk12(contracts);
+    appendGeneratedMathematicsContractsChunk13(contracts);
 }
 FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedFileContractsChunk0(std::vector<FunctionBindingContract> &contracts) {
     {
@@ -73695,6 +79633,42 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedFileContractsChunk0(std:
             FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
             FunctionPortAliases{ "path_out", std::vector<std::string>{  } },
             FunctionPortAliases{ "xml_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "file.read_image";
+        contract.profileId = "frog.studio.palette.file.read_image.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Reads PNG, JPEG or BMP by content. Wire pixels directly to Picture Display. Each U32 is 0x00RRGGBB, top row first, with alpha composited over black. Errors return an empty 2D array.";
+        contract.blockers = std::vector<std::string>{ "Requires the Windows File service." };
+        contract.authorityRefs = std::vector<std::string>{ "https://www.w3.org/TR/png/" };
+        contract.overload.policy = "custom_resolver";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "path", "cluster<status:bool,code:i32,source:string>" };
+        contract.overload.result = "resolve:frog.studio.file.type-resolution@1";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Reads PNG, JPEG or BMP by content. Wire pixels directly to Picture Display. Each U32 is 0x00RRGGBB, top row first, with alpha composited over black. Errors return an empty 2D array.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "path", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One Path produces a U32 matrix [height, width].";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native Windows x64 File service for Studio and exported applications.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "path", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "pixels", std::vector<std::string>{  } },
             FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
         };
         contracts.push_back(std::move(contract));
@@ -74557,6 +80531,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedFileContractsChunk0(std:
         };
         contracts.push_back(std::move(contract));
     }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedFileContractsChunk1(std::vector<FunctionBindingContract> &contracts) {
     {
         FunctionBindingContract contract;
         contract.catalogId = "file.list_folder";
@@ -74598,8 +80574,6 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedFileContractsChunk0(std:
         };
         contracts.push_back(std::move(contract));
     }
-}
-FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedFileContractsChunk1(std::vector<FunctionBindingContract> &contracts) {
     {
         FunctionBindingContract contract;
         contract.catalogId = "file.exists";
@@ -77680,7 +83654,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedCollectionContracts(std:
         contracts.push_back(std::move(contract));
     }
 }
-FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareContracts(std::vector<FunctionBindingContract> &contracts) {
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareContractsChunk0(std::vector<FunctionBindingContract> &contracts) {
     {
         FunctionBindingContract contract;
         contract.catalogId = "hardware.raspberry_pi.gpio.open";
@@ -78652,10 +84626,4878 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareContracts(std::v
         };
         contracts.push_back(std::move(contract));
     }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.serial.open";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.serial.open.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Opens a serial port by its target alias and applies the line settings.";
+        contract.blockers = std::vector<std::string>{ "Requires a Raspberry Pi serial capability and qualification on the target." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact serial port reference, byte vectors and line settings.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "alias", "baud", "data_bits", "parity", "stop_bits", "flow_control", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Byte inputs and outputs are one-dimensional U8 arrays.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 7U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.serial.open.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the Raspberry Pi serial service.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "alias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "baud", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data_bits", std::vector<std::string>{  } },
+            FunctionPortAliases{ "parity", std::vector<std::string>{  } },
+            FunctionPortAliases{ "stop_bits", std::vector<std::string>{  } },
+            FunctionPortAliases{ "flow_control", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "port_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.serial.configure";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.serial.configure.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Changes baud rate, data bits, parity, stop bits and flow control.";
+        contract.blockers = std::vector<std::string>{ "Requires a Raspberry Pi serial capability and qualification on the target." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.serial.port\">", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact serial port reference, byte vectors and line settings.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "port", "baud", "data_bits", "parity", "stop_bits", "flow_control", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Byte inputs and outputs are one-dimensional U8 arrays.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 7U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.serial.configure.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the Raspberry Pi serial service.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "port", std::vector<std::string>{  } },
+            FunctionPortAliases{ "baud", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data_bits", std::vector<std::string>{  } },
+            FunctionPortAliases{ "parity", std::vector<std::string>{  } },
+            FunctionPortAliases{ "stop_bits", std::vector<std::string>{  } },
+            FunctionPortAliases{ "flow_control", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "port_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.serial.read";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.serial.read.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Reads up to the byte limit or through a delimiter. Partial bytes remain visible after a timeout.";
+        contract.blockers = std::vector<std::string>{ "Requires a Raspberry Pi serial capability and qualification on the target." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.serial.port\">", "u32", "array<u8>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact serial port reference, byte vectors and line settings.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "port", "limit", "delimiter", "timeout_ms", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Byte inputs and outputs are one-dimensional U8 arrays.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 5U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.serial.read.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the Raspberry Pi serial service.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "port", std::vector<std::string>{  } },
+            FunctionPortAliases{ "limit", std::vector<std::string>{  } },
+            FunctionPortAliases{ "delimiter", std::vector<std::string>{  } },
+            FunctionPortAliases{ "timeout_ms", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "port_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.serial.write";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.serial.write.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Writes a U8 array and reports the number of bytes accepted, including on partial writes.";
+        contract.blockers = std::vector<std::string>{ "Requires a Raspberry Pi serial capability and qualification on the target." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.serial.port\">", "array<u8>", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact serial port reference, byte vectors and line settings.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "port", "data", "timeout_ms", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Byte inputs and outputs are one-dimensional U8 arrays.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.serial.write.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the Raspberry Pi serial service.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "port", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "timeout_ms", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "accepted_bytes", std::vector<std::string>{  } },
+            FunctionPortAliases{ "port_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.serial.available";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.serial.available.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Counts the bytes ready to read.";
+        contract.blockers = std::vector<std::string>{ "Requires a Raspberry Pi serial capability and qualification on the target." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.serial.port\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact serial port reference, byte vectors and line settings.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "port", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Byte inputs and outputs are one-dimensional U8 arrays.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.serial.available.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the Raspberry Pi serial service.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "port", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "bytes_available", std::vector<std::string>{  } },
+            FunctionPortAliases{ "port_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.serial.close";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.serial.close.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Closes the port and invalidates every copy of its reference, even if an incoming error is set.";
+        contract.blockers = std::vector<std::string>{ "Requires a Raspberry Pi serial capability and qualification on the target." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.serial.port\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact serial port reference, byte vectors and line settings.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "port", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Byte inputs and outputs are one-dimensional U8 arrays.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.serial.close.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the Raspberry Pi serial service.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "port", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareContractsChunk1(std::vector<FunctionBindingContract> &contracts) {
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.i2c.open";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.i2c.open.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Opens a device at the given address on an authorized target bus.";
+        contract.blockers = std::vector<std::string>{ "Requires an authorized I2C bus on the target and electrical qualification." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "u32", "bool", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact I2C reference, ordered message records and byte arrays.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "alias", "address", "ten_bit", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "The transfer consumes one message array and exchanges byte arrays.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.i2c.open.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the i2c.v1 service, authorized target aliases and a compatible target profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "alias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "address", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ten_bit", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "device_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.i2c.transfer";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.i2c.transfer.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Executes the ordered read and write messages as one I2C transaction.";
+        contract.blockers = std::vector<std::string>{ "Requires an authorized I2C bus on the target and electrical qualification." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.i2c.device\">", "array<cluster<\"read\":bool,\"length\":u32>>", "array<u8>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact I2C reference, ordered message records and byte arrays.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "device", "messages", "data_in", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "The transfer consumes one message array and exchanges byte arrays.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.i2c.transfer.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the i2c.v1 service, authorized target aliases and a compatible target profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "device", std::vector<std::string>{  } },
+            FunctionPortAliases{ "messages", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "device_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "completed_messages", std::vector<std::string>{  } },
+            FunctionPortAliases{ "completed_known", std::vector<std::string>{  } },
+            FunctionPortAliases{ "effects_possible", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.i2c.close";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.i2c.close.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Closes the device and invalidates every copy of its reference, even if an incoming error is set.";
+        contract.blockers = std::vector<std::string>{ "Requires an authorized I2C bus on the target and electrical qualification." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.i2c.device\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact I2C reference, ordered message records and byte arrays.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "device", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "The transfer consumes one message array and exchanges byte arrays.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.i2c.close.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the i2c.v1 service, authorized target aliases and a compatible target profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "device", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.spi.open";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.spi.open.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Opens the SPI device identified by its alias on the target.";
+        contract.blockers = std::vector<std::string>{ "Requires an authorized SPI device on the target and electrical qualification." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact SPI reference, ordered segment records and byte arrays.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "alias", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "The transfer consumes one segment array and exchanges byte arrays.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.spi.open.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires spi.v1, an authorized device alias and a compatible target profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "alias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "device_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.spi.configure";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.spi.configure.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Applies and reads back the speed, mode, word size and bit order.";
+        contract.blockers = std::vector<std::string>{ "Requires an authorized SPI device on the target and electrical qualification." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.spi.device\">", "u32", "u8", "bool", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact SPI reference, ordered segment records and byte arrays.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "device", "speed_hz", "mode", "bits_per_word", "lsb_first", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "The transfer consumes one segment array and exchanges byte arrays.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 6U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.spi.configure.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires spi.v1, an authorized device alias and a compatible target profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "device", std::vector<std::string>{  } },
+            FunctionPortAliases{ "speed_hz", std::vector<std::string>{  } },
+            FunctionPortAliases{ "mode", std::vector<std::string>{  } },
+            FunctionPortAliases{ "bits_per_word", std::vector<std::string>{  } },
+            FunctionPortAliases{ "lsb_first", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "device_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "configured_speed_hz", std::vector<std::string>{  } },
+            FunctionPortAliases{ "configured_mode", std::vector<std::string>{  } },
+            FunctionPortAliases{ "configured_bits_per_word", std::vector<std::string>{  } },
+            FunctionPortAliases{ "configured_lsb_first", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.spi.transfer";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.spi.transfer.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Executes the ordered write, read and duplex segments as one SPI transaction.";
+        contract.blockers = std::vector<std::string>{ "Requires an authorized SPI device on the target and electrical qualification." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.spi.device\">", "array<cluster<\"length\":u32,\"transmit\":bool,\"receive\":bool,\"speed_hz\":u32,\"delay_us\":u16,\"cs_change\":bool>>", "array<u8>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact SPI reference, ordered segment records and byte arrays.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "device", "segments", "data_in", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "The transfer consumes one segment array and exchanges byte arrays.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.spi.transfer.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires spi.v1, an authorized device alias and a compatible target profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "device", std::vector<std::string>{  } },
+            FunctionPortAliases{ "segments", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "device_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "completed_bytes", std::vector<std::string>{  } },
+            FunctionPortAliases{ "completed_known", std::vector<std::string>{  } },
+            FunctionPortAliases{ "effects_possible", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.spi.close";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.spi.close.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Closes the device and invalidates every copy of its reference, even if an incoming error is set.";
+        contract.blockers = std::vector<std::string>{ "Requires an authorized SPI device on the target and electrical qualification." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.spi.device\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact SPI reference, ordered segment records and byte arrays.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "device", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "The transfer consumes one segment array and exchanges byte arrays.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.spi.close.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires spi.v1, an authorized device alias and a compatible target profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "device", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.pwm.open";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.pwm.open.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Reserves the PWM channel identified by its alias on the target. Mode 1 selects hardware PWM.";
+        contract.blockers = std::vector<std::string>{ "Requires an authorized PWM alias and qualification on the target hardware." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "u8", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact PWM channel reference, mode and nanosecond values.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "alias", "mode", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "PWM operations use scalar ports.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.pwm.open.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires pwm.v1 and an authorized hardware alias. Virtual support depends on the selected profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "alias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "mode", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "channel_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "effects_possible", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.pwm.configure";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.pwm.configure.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Sets and verifies period, pulse width in nanoseconds, and polarity while the channel is stopped.";
+        contract.blockers = std::vector<std::string>{ "Requires an authorized PWM alias and qualification on the target hardware." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.pwm.channel\">", "u64", "bool", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact PWM channel reference, mode and nanosecond values.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "channel", "period_ns", "pulse_ns", "inverted", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "PWM operations use scalar ports.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 5U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.pwm.configure.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires pwm.v1 and an authorized hardware alias. Virtual support depends on the selected profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "channel", std::vector<std::string>{  } },
+            FunctionPortAliases{ "period_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "pulse_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "inverted", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "channel_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "actual_period_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "actual_pulse_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "actual_mode", std::vector<std::string>{  } },
+            FunctionPortAliases{ "actual_inverted", std::vector<std::string>{  } },
+            FunctionPortAliases{ "enabled", std::vector<std::string>{  } },
+            FunctionPortAliases{ "configured", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "effects_possible", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.pwm.start";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.pwm.start.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Enables the configured PWM channel and reads its state.";
+        contract.blockers = std::vector<std::string>{ "Requires an authorized PWM alias and qualification on the target hardware." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.pwm.channel\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact PWM channel reference, mode and nanosecond values.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "channel", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "PWM operations use scalar ports.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.pwm.start.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires pwm.v1 and an authorized hardware alias. Virtual support depends on the selected profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "channel", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "channel_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "actual_period_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "actual_pulse_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "actual_mode", std::vector<std::string>{  } },
+            FunctionPortAliases{ "actual_inverted", std::vector<std::string>{  } },
+            FunctionPortAliases{ "enabled", std::vector<std::string>{  } },
+            FunctionPortAliases{ "configured", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "effects_possible", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.pwm.modify";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.pwm.modify.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Changes only the pulse width in nanoseconds while PWM is running.";
+        contract.blockers = std::vector<std::string>{ "Requires an authorized PWM alias and qualification on the target hardware." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.pwm.channel\">", "u64", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact PWM channel reference, mode and nanosecond values.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "channel", "pulse_ns", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "PWM operations use scalar ports.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.pwm.modify.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires pwm.v1 and an authorized hardware alias. Virtual support depends on the selected profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "channel", std::vector<std::string>{  } },
+            FunctionPortAliases{ "pulse_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "channel_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "actual_period_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "actual_pulse_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "actual_mode", std::vector<std::string>{  } },
+            FunctionPortAliases{ "actual_inverted", std::vector<std::string>{  } },
+            FunctionPortAliases{ "enabled", std::vector<std::string>{  } },
+            FunctionPortAliases{ "configured", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "effects_possible", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.pwm.read_configuration";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.pwm.read_configuration.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Reads back period, pulse width, polarity and whether the channel is configured and enabled.";
+        contract.blockers = std::vector<std::string>{ "Requires an authorized PWM alias and qualification on the target hardware." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.pwm.channel\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact PWM channel reference, mode and nanosecond values.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "channel", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "PWM operations use scalar ports.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.pwm.read_configuration.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires pwm.v1 and an authorized hardware alias. Virtual support depends on the selected profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "channel", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "channel_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "actual_period_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "actual_pulse_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "actual_mode", std::vector<std::string>{  } },
+            FunctionPortAliases{ "actual_inverted", std::vector<std::string>{  } },
+            FunctionPortAliases{ "enabled", std::vector<std::string>{  } },
+            FunctionPortAliases{ "configured", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "effects_possible", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.pwm.stop";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.pwm.stop.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Disables the PWM output and keeps the channel reserved for another start or configuration.";
+        contract.blockers = std::vector<std::string>{ "Requires an authorized PWM alias and qualification on the target hardware." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.pwm.channel\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact PWM channel reference, mode and nanosecond values.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "channel", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "PWM operations use scalar ports.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.pwm.stop.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires pwm.v1 and an authorized hardware alias. Virtual support depends on the selected profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "channel", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "channel_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "effects_possible", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.pwm.close";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.pwm.close.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Disables and releases the PWM channel. The channel reference cannot be used again.";
+        contract.blockers = std::vector<std::string>{ "Requires an authorized PWM alias and qualification on the target hardware." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.pwm.channel\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact PWM channel reference, mode and nanosecond values.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "channel", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "PWM operations use scalar ports.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.pwm.close.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires pwm.v1 and an authorized hardware alias. Virtual support depends on the selected profile.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "channel", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "native_errno", std::vector<std::string>{  } },
+            FunctionPortAliases{ "effects_possible", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.adc.configure";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.adc.configure.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Configure an ADS1115 channel, converter rate, block period and bounded queue. Use Start Stream to begin acquisition.";
+        contract.blockers = std::vector<std::string>{ "Requires an ADS1115 profile and an authorized I2C controller." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact ADC stream task reference and U32 settings.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "channel", "data_rate", "block_period_ms", "samples_per_block", "capacity_blocks", "policy", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Read returns paired I16 and U64 arrays for one complete block.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 7U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.adc.configure.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the ads1115-i16-ns-le provider capability.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "channel", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data_rate", std::vector<std::string>{  } },
+            FunctionPortAliases{ "block_period_ms", std::vector<std::string>{  } },
+            FunctionPortAliases{ "samples_per_block", std::vector<std::string>{  } },
+            FunctionPortAliases{ "capacity_blocks", std::vector<std::string>{  } },
+            FunctionPortAliases{ "policy", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.adc.read";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.adc.read.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read one available block of signed ADC codes with one observation time in nanoseconds per sample. An empty queue returns empty arrays.";
+        contract.blockers = std::vector<std::string>{ "Requires an ADS1115 profile and an authorized I2C controller." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.stream.task\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact ADC stream task reference and U32 settings.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Read returns paired I16 and U64 arrays for one complete block.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.adc.read.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the ads1115-i16-ns-le provider capability.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "raw_codes", std::vector<std::string>{  } },
+            FunctionPortAliases{ "observation_times_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "first_sample", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "counters", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.raspberry_pi.adc.status";
+        contract.profileId = "frog.studio.palette.hardware.raspberry_pi.adc.status.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read the state, queue occupancy and acquisition counters of the ADS1115 task.";
+        contract.blockers = std::vector<std::string>{ "Requires an ADS1115 profile and an authorized I2C controller." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.pi.stream.task\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact ADC stream task reference and U32 settings.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Read returns paired I16 and U64 arrays for one complete block.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.pi.adc.status.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires the ads1115-i16-ns-le provider capability.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "counters", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.target.identify";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.target.identify.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Profil, mode d'acc\303\250s, instance et horloge logique.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "profile", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.target.enumerate";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.target.enumerate.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Alias, fournisseur, caract\303\250re simul\303\251 et propri\303\251taire de chaque ressource.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "resources", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.target.capabilities";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.target.capabilities.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Op\303\251rations offertes par un alias du profil actif.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "alias", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "alias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "supported", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.target.clock";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.target.clock.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Temps logique en millisecondes depuis le d\303\251but de la session.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "time_ms", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.gpio.open";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.gpio.open.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "R\303\251server une ligne en entr\303\251e ou en sortie. La sortie virtuelle est reli\303\251e \303\240 l\342\200\231entr\303\251e.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "enum<jetson.orin.gpio.direction,u16>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "alias", "direction", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "alias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "direction", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.gpio.write";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.gpio.write.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Piloter la sortie et enregistrer tout changement de niveau sur l\342\200\231entr\303\251e.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.gpio\">", "bool", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "value", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "value", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.gpio.read";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.gpio.read.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire le niveau logique de la ligne.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.gpio\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "value", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.gpio.edge";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.gpio.edge.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "D\303\251piler un front horodat\303\251 ou renvoyer pr\303\251sent = faux.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.gpio\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "edge", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.gpio.close";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.gpio.close.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Remettre une sortie au repos avant de la lib\303\251rer.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.gpio\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.i2c.open";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.i2c.open.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Le p\303\251riph\303\251rique t\303\251moin r\303\251pond \303\240 l\342\200\231adresse 7 bits 0x48.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "u8", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "alias", "address", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "alias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "address", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.i2c.transfer";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.i2c.transfer.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Le premier octet s\303\251lectionne le registre. \303\211criture puis lecture avec le m\303\252me pointeur.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.i2c\">", "array<u8,rank=1>", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "tx", "count", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "tx", std::vector<std::string>{  } },
+            FunctionPortAliases{ "count", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "rx", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.i2c.close";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.i2c.close.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lib\303\251rer le bus.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.i2c\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.spi.open";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.spi.open.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "T\303\251moin boucle MOSI/MISO, mode 0, de 1 \303\240 1 000 000 Hz d\303\251clar\303\251s.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "u8", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "alias", "mode", "clock_hz", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "alias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "mode", std::vector<std::string>{  } },
+            FunctionPortAliases{ "clock_hz", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.spi.transfer";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.spi.transfer.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Renvoyer un octet re\303\247u pour chaque octet \303\251mis.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.spi\">", "array<u8,rank=1>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "tx", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "tx", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "rx", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.spi.close";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.spi.close.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lib\303\251rer le bus.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.spi\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareContractsChunk2(std::vector<FunctionBindingContract> &contracts) {
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.uart.open";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.uart.open.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Boucle locale 8N1 \303\240 9600 ou 115200 bauds d\303\251clar\303\251s.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "alias", "baud", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "alias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "baud", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.uart.write";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.uart.write.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "\303\211criture partielle si le tampon de 4096 octets est plein.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.uart\">", "array<u8,rank=1>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "data", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "accepted", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.uart.available";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.uart.available.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Nombre d\342\200\231octets en attente.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.uart\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "count", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.uart.read";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.uart.read.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire les octets disponibles, dans l\342\200\231ordre.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.uart\">", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "count", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "count", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "complete", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.uart.read_until";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.uart.read_until.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Conserver les fragments jusqu\342\200\231au d\303\251limiteur, inclus dans la r\303\251ponse.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.uart\">", "u8", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "delimiter", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "delimiter", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "complete", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.uart.close";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.uart.close.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lib\303\251rer le port et son tampon.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.uart\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.pwm.open";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.pwm.open.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "R\303\251server le g\303\251n\303\251rateur virtuel.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "alias", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "alias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.pwm.set";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.pwm.set.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Fr\303\251quence de 1 \303\240 100 000 Hz dans le mod\303\250le, rapport cyclique entre 0 et 1.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.pwm\">", "u32", "f64", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "frequency_hz", "duty", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "frequency_hz", std::vector<std::string>{  } },
+            FunctionPortAliases{ "duty", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.pwm.read";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.pwm.read.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Relire la configuration appliqu\303\251e au mod\303\250le.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.pwm\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "frequency_hz", std::vector<std::string>{  } },
+            FunctionPortAliases{ "duty", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.pwm.close";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.pwm.close.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lib\303\251rer le canal avec une consigne au repos.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.pwm\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.can.open";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.can.open.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Boucle CAN classique, identifiant standard sur 11 bits.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "alias", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "alias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.can.send";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.can.send.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Accepter jusqu\342\200\231\303\240 8 octets par trame.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.can\">", "u32", "array<u8,rank=1>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "identifier", "data", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "identifier", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.can.receive";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.can.receive.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire la plus ancienne trame ou signaler une file vide.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.can\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "frame", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.can.close";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.can.close.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lib\303\251rer le contr\303\264leur.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.can\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.analog.open";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.analog.open.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Module ADC/DAC externe de d\303\251monstration, reli\303\251 en boucle.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "alias", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "alias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.analog.write";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.analog.write.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "R\303\251gler le mod\303\250le de 0 \303\240 3,3 V.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.analog\">", "f64", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "volts", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "volts", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.analog.read";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.analog.read.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "\303\211chantillonner le signal sur 12 bits et restituer la tension quantifi\303\251e.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.analog\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "raw", std::vector<std::string>{  } },
+            FunctionPortAliases{ "volts", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.analog.close";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.analog.close.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lib\303\251rer le p\303\251riph\303\251rique externe.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.analog\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.audio.open";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.audio.open.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Codec externe virtuel mono PCM I16 \303\240 48 kHz, en boucle.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "alias", "sample_rate", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "alias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "sample_rate", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.audio.write";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.audio.write.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "D\303\251poser un bloc PCM born\303\251.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.audio\">", "array<i16,rank=1>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "samples", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "samples", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "accepted", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.audio.read";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.audio.read.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire dans l\342\200\231ordre les \303\251chantillons disponibles.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.audio\">", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "count", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "count", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "samples", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.audio.close";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.audio.close.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lib\303\251rer le p\303\251riph\303\251rique audio.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.audio\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.stream.open";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.stream.open.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "File U32 de capacit\303\251 explicite. \303\200 saturation, le producteur re\303\247oit le nombre accept\303\251.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "enum<jetson.orin.stream.direction,u16>", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "alias", "direction", "capacity", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "alias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "direction", std::vector<std::string>{  } },
+            FunctionPortAliases{ "capacity", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.stream.start";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.stream.start.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Autoriser les \303\251changes de la t\303\242che.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.stream\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.stream.write";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.stream.write.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "\303\211crire dans le flux de consignes PC vers carte.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.stream\">", "array<u32,rank=1>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "samples", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "samples", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "accepted", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.stream.read";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.stream.read.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire les \303\251chantillons acquis sur la cible.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.stream\">", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "count", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "count", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "samples", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.stream.status";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.stream.status.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Capacit\303\251, occupation, nombre accept\303\251 et refus\303\251, \303\251tat de la t\303\242che.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.stream\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.stream.stop";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.stream.stop.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Stop suspend les \303\251changes et conserve les compteurs.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.stream\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.stream.close";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.stream.close.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lib\303\251rer la file et sa t\303\242che.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.stream\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.camera.open";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.camera.open.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Mire GRAY8 d\303\251terministe, 1 \303\240 64 pixels par dimension.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "u32", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "alias", "width", "height", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "alias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "width", std::vector<std::string>{  } },
+            FunctionPortAliases{ "height", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.camera.capture";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.camera.capture.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Image contigu\303\253, num\303\251ro de s\303\251quence et temps logique.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.camera\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "frame", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.camera.close";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.camera.close.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Fermer le flux de la mire.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.camera\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareContractsChunk3(std::vector<FunctionBindingContract> &contracts) {
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.vision.threshold";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.vision.threshold.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Binarisation CPU \303\240 0 ou 255.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"format\":string,\"width\":u32,\"height\":u32,\"stride\":u32,\"data\":array<u8,rank=1>,\"sequence\":u32,\"time_ms\":u32>", "u8", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "frame", "level", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "frame", std::vector<std::string>{  } },
+            FunctionPortAliases{ "level", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "frame_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.vision.to_tensor";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.vision.to_tensor.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "DBL normalis\303\251 de 0 \303\240 1, forme [hauteur, largeur].";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"format\":string,\"width\":u32,\"height\":u32,\"stride\":u32,\"data\":array<u8,rank=1>,\"sequence\":u32,\"time_ms\":u32>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "frame", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "frame", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "tensor", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.vision.accelerators";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.vision.accelerators.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Annoncer les fournisseurs r\303\251ellement ex\303\251cutables dans ce profil.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "backends", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.compute.open";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.compute.open.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Buffer DBL du fournisseur reference-cpu. CUDA exige un fournisseur qualifi\303\251.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "u32", "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "alias", "length", "backend", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "alias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "length", std::vector<std::string>{  } },
+            FunctionPortAliases{ "backend", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.compute.upload";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.compute.upload.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Transf\303\251rer un vecteur de la longueur r\303\251serv\303\251e.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.compute\">", "array<f64,rank=1>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "values", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.compute.submit";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.compute.submit.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Programmer une op\303\251ration. Le r\303\251sultat devient lisible apr\303\250s sa terminaison.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.compute\">", "f64", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "factor", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "factor", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ticket", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.compute.wait";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.compute.wait.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Terminer la commande du buffer sur l\342\200\231horloge logique du banc.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.compute\">", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "ticket", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ticket", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.compute.download";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.compute.download.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Copier le r\303\251sultat disponible vers le client.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.compute\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "values", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.compute.close";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.compute.close.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Annuler le travail virtuel restant et lib\303\251rer la r\303\251f\303\251rence.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.compute\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.inference.open";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.inference.open.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Seul le mod\303\250le de r\303\251f\303\251rence moyenne-v1 est ex\303\251cutable avec reference-cpu.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "string", "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "alias", "model", "backend", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "alias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "model", std::vector<std::string>{  } },
+            FunctionPortAliases{ "backend", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.inference.run";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.inference.run.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Calculer sur CPU la moyenne du tenseur de r\303\251f\303\251rence.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.inference\">", "cluster<\"dtype\":string,\"shape\":array<u32,rank=1>,\"data\":array<f64,rank=1>>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "tensor", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "tensor", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "scores", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.inference.close";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.inference.close.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lib\303\251rer la session de calcul.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.inference\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.monitor.open";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.monitor.open.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Prendre un instantan\303\251 au d\303\251but du suivi.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 1U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "time_ms", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.monitor.refresh";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.monitor.refresh.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Relire tous les capteurs au m\303\252me instant.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "time_ms", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.monitor.identity";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.monitor.identity.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire le profil sans utiliser de num\303\251ro de s\303\251rie physique.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "model", std::vector<std::string>{  } },
+            FunctionPortAliases{ "simulated", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.monitor.uptime";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.monitor.uptime.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Temps depuis le d\303\251marrage de la carte virtuelle.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "seconds", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.monitor.capabilities";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.monitor.capabilities.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "\303\211num\303\251rer les sources disponibles sur ce profil.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "sensors", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.monitor.close";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.monitor.close.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lib\303\251rer la r\303\251f\303\251rence m\303\252me apr\303\250s une erreur.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.power.rails";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.power.rails.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire les noms des voies mesur\303\251es sur le module.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "rails", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.power.read";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.power.read.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Puissance instantan\303\251e du rail s\303\251lectionn\303\251.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "rail", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "rail", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "volts", std::vector<std::string>{  } },
+            FunctionPortAliases{ "amps", std::vector<std::string>{  } },
+            FunctionPortAliases{ "watts", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.power.energy";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.power.energy.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Int\303\251grale de la puissance du rail depuis le d\303\251marrage virtuel.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "rail", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "rail", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "joules", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.power.mode";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.power.mode.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Budget du sc\303\251nario virtuel, sans modification de la carte.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "profile", std::vector<std::string>{  } },
+            FunctionPortAliases{ "budget_w", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.power.events";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.power.events.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "\303\211tat et nombre de fronts d\342\200\231alerte depuis le d\303\251marrage.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "low_voltage", std::vector<std::string>{  } },
+            FunctionPortAliases{ "overcurrent", std::vector<std::string>{  } },
+            FunctionPortAliases{ "occurrences", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.thermal.zones";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.thermal.zones.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire les noms de zones disponibles.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "zones", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.thermal.read";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.thermal.read.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire la temp\303\251rature de la zone s\303\251lectionn\303\251e.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "zone", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "zone", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "celsius", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.thermal.fan";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.thermal.fan.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Vitesse, consigne PWM et d\303\251faut de rotation.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "rpm", std::vector<std::string>{  } },
+            FunctionPortAliases{ "duty_percent", std::vector<std::string>{  } },
+            FunctionPortAliases{ "stalled", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.thermal.limits";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.thermal.limits.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Distinguer les r\303\251ductions de fr\303\251quence thermiques et \303\251lectriques.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "thermal", std::vector<std::string>{  } },
+            FunctionPortAliases{ "electrical", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.performance.cores";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.performance.cores.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Nombre de c\305\223urs pr\303\251sents et actifs.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "count", std::vector<std::string>{  } },
+            FunctionPortAliases{ "online", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.performance.cpu";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.performance.cpu.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Charge et fr\303\251quence d\342\200\231un c\305\223ur num\303\251rot\303\251 \303\240 partir de z\303\251ro.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "core", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "core", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "online", std::vector<std::string>{  } },
+            FunctionPortAliases{ "load_percent", std::vector<std::string>{  } },
+            FunctionPortAliases{ "clock_mhz", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.performance.gpu";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.performance.gpu.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Activit\303\251 GPU et fr\303\251quence de chaque groupe de calcul.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "load_percent", std::vector<std::string>{  } },
+            FunctionPortAliases{ "clocks_mhz", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.performance.emc";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.performance.emc.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Occupation et fr\303\251quence du contr\303\264leur m\303\251moire.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "load_percent", std::vector<std::string>{  } },
+            FunctionPortAliases{ "clock_mhz", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.performance.engines";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.performance.engines.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lister les moteurs de calcul ou de traitement disponibles.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "engines", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareContractsChunk4(std::vector<FunctionBindingContract> &contracts) {
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.performance.engine";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.performance.engine.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire l\342\200\231\303\251tat du moteur demand\303\251.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "engine", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "engine", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "active", std::vector<std::string>{  } },
+            FunctionPortAliases{ "clock_mhz", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.system.memory";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.system.memory.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "M\303\251moire de la machine virtuelle en Mio.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "total_mib", std::vector<std::string>{  } },
+            FunctionPortAliases{ "used_mib", std::vector<std::string>{  } },
+            FunctionPortAliases{ "available_mib", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.system.swap";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.system.swap.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Occupation de la m\303\251moire d\342\200\231\303\251change en Mio.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "total_mib", std::vector<std::string>{  } },
+            FunctionPortAliases{ "used_mib", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.system.storage";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.system.storage.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "\303\211tat du volume syst\303\250me simul\303\251.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "total_mib", std::vector<std::string>{  } },
+            FunctionPortAliases{ "available_mib", std::vector<std::string>{  } },
+            FunctionPortAliases{ "read_only", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.system.network";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.system.network.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "\303\211tat de la liaison r\303\251seau simul\303\251e et d\303\251bit n\303\251goci\303\251.";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "link_up", std::vector<std::string>{  } },
+            FunctionPortAliases{ "speed_mbps", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.pwm.start";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.pwm.start.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "D\303\251marrer le PWM";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.pwm\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.pwm.stop";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.pwm.stop.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Arr\303\252ter le PWM";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.pwm\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.pwm.configure";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.pwm.configure.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Configurer le canal PWM";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.pwm\">", "u32", "u32", "bool", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "period_ns", "pulse_ns", "inverted", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 5U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "period_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "pulse_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "inverted", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.pwm.width";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.pwm.width.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Modifier la largeur d\342\200\231impulsion PWM";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.pwm\">", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "pulse_ns", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "pulse_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.pwm.status";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.pwm.status.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire la configuration PWM";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.pwm\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "period_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "pulse_ns", std::vector<std::string>{  } },
+            FunctionPortAliases{ "inverted", std::vector<std::string>{  } },
+            FunctionPortAliases{ "running", std::vector<std::string>{  } },
+            FunctionPortAliases{ "level", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.adc.configure";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.adc.configure.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Configurer le flux du convertisseur externe";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.stream\">", "string", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "alias", "rate_hz", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "alias", std::vector<std::string>{  } },
+            FunctionPortAliases{ "rate_hz", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.adc.read";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.adc.read.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire le flux du convertisseur externe";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.stream\">", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "count", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = true;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "count", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "samples", std::vector<std::string>{  } },
+            FunctionPortAliases{ "block", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.adc.status";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.adc.status.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire l\342\200\231\303\251tat du flux du convertisseur externe";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.stream\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "status", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.power.current_limit";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.power.current_limit.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire la limite de courant";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "limit_amps", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.power.usb";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.power.usb.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire l\342\200\231\303\251tat de l\342\200\231alimentation USB";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "enabled", std::vector<std::string>{  } },
+            FunctionPortAliases{ "overcurrent", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.power.reset";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.power.reset.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire la cause du red\303\251marrage";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "cause", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.thermal.pmic";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.thermal.pmic.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire la temp\303\251rature du PMIC";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "celsius", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.rtc.battery";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.rtc.battery.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire la tension de pile";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "volts", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.rtc.read";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.rtc.read.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire l\342\200\231heure UTC de la carte";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "utc", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.setup.gpio";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.setup.gpio.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "R\303\251gler la voie GPIO";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.gpio\">", "string", "bool", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "pull", "active_low", "debounce_ms", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 5U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "pull", std::vector<std::string>{  } },
+            FunctionPortAliases{ "active_low", std::vector<std::string>{  } },
+            FunctionPortAliases{ "debounce_ms", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.setup.spi";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.setup.spi.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "R\303\251gler le p\303\251riph\303\251rique SPI";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.spi\">", "u8", "u32", "u8", "bool", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "mode", "clock_hz", "chip_select", "lsb_first", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 6U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "mode", std::vector<std::string>{  } },
+            FunctionPortAliases{ "clock_hz", std::vector<std::string>{  } },
+            FunctionPortAliases{ "chip_select", std::vector<std::string>{  } },
+            FunctionPortAliases{ "lsb_first", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.setup.uart";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.setup.uart.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "R\303\251gler le port UART";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.uart\">", "u32", "u8", "u8", "string", "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "baud", "data_bits", "stop_bits", "parity", "flow", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 7U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "baud", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data_bits", std::vector<std::string>{  } },
+            FunctionPortAliases{ "stop_bits", std::vector<std::string>{  } },
+            FunctionPortAliases{ "parity", std::vector<std::string>{  } },
+            FunctionPortAliases{ "flow", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.setup.stream";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.setup.stream.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Configurer le flux";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.stream\">", "string", "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "clock_id", "overflow", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "clock_id", std::vector<std::string>{  } },
+            FunctionPortAliases{ "overflow", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.board.information";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.board.information.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire les informations de la carte";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "module", std::vector<std::string>{  } },
+            FunctionPortAliases{ "carrier", std::vector<std::string>{  } },
+            FunctionPortAliases{ "profile_id", std::vector<std::string>{  } },
+            FunctionPortAliases{ "simulated", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.board.alerts";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.board.alerts.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire les alertes de la carte";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "time_ms", std::vector<std::string>{  } },
+            FunctionPortAliases{ "low_voltage", std::vector<std::string>{  } },
+            FunctionPortAliases{ "overcurrent", std::vector<std::string>{  } },
+            FunctionPortAliases{ "occurrences", std::vector<std::string>{  } },
+            FunctionPortAliases{ "thermal", std::vector<std::string>{  } },
+            FunctionPortAliases{ "electrical", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.jetson_orin.board.system";
+        contract.profileId = "frog.studio.palette.hardware.jetson_orin.board.system.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Lire l\342\200\231\303\251tat du syst\303\250me";
+        contract.blockers = std::vector<std::string>{ "Native FIR/runtime lowering of hardware operations is pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"frog.jetson_orin.monitor\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Exact typed Jetson Orin contacts.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "ref", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "Arrays on declared ports are explicit payloads.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "none";
+        contract.runtimeAvailability.implementationId = "";
+        contract.runtimeAvailability.availabilityScope = "authoring_only";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Native admission requires a qualified provider.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "ref", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "ref_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "time_ms", std::vector<std::string>{  } },
+            FunctionPortAliases{ "total_mib", std::vector<std::string>{  } },
+            FunctionPortAliases{ "used_mib", std::vector<std::string>{  } },
+            FunctionPortAliases{ "available_mib", std::vector<std::string>{  } },
+            FunctionPortAliases{ "swap_total_mib", std::vector<std::string>{  } },
+            FunctionPortAliases{ "swap_used_mib", std::vector<std::string>{  } },
+            FunctionPortAliases{ "storage_total_mib", std::vector<std::string>{  } },
+            FunctionPortAliases{ "storage_available_mib", std::vector<std::string>{  } },
+            FunctionPortAliases{ "read_only", std::vector<std::string>{  } },
+            FunctionPortAliases{ "link_up", std::vector<std::string>{  } },
+            FunctionPortAliases{ "speed_mbps", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+}
+void appendGeneratedHardwareContracts(std::vector<FunctionBindingContract> &contracts) {
+    appendGeneratedHardwareContractsChunk0(contracts);
+    appendGeneratedHardwareContractsChunk1(contracts);
+    appendGeneratedHardwareContractsChunk2(contracts);
+    appendGeneratedHardwareContractsChunk3(contracts);
+    appendGeneratedHardwareContractsChunk4(contracts);
 }
 std::vector<FunctionBindingContract> generatedFunctionBindingContracts() {
     std::vector<FunctionBindingContract> contracts;
-    contracts.reserve(1201U);
+    contracts.reserve(1363U);
     appendGeneratedStructuresContracts(contracts);
     appendGeneratedNumericContracts(contracts);
     appendGeneratedBooleanContracts(contracts);

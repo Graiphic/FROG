@@ -1,4 +1,5 @@
 #include "frog_native_engine/FrogDraftData.hpp"
+#include "frog_native_engine/NumericValueLexeme.hpp"
 
 #include "frog_native_engine/WidgetInstance.hpp"
 
@@ -86,6 +87,10 @@ std::string incrementFrogProgramVersion(std::string_view version) {
 
 std::string formatDiagramNumericValue(const DiagramNode &node) {
     std::string rawText = node.text.empty() ? std::string{ "0" } : node.text;
+    if (node.valueType == "fxp") {
+        const auto word = numeric_value::parseFixedPointLiteral(rawText);
+        return word ? std::string(word->decimal) : rawText;
+    }
     WidgetInstance formatting;
     formatting.valueType = node.valueType.empty() ? std::string{ "u8" } : node.valueType;
     formatting.numericDisplayFormat = node.numericDisplayFormat;

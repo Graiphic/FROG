@@ -4,6 +4,8 @@
 #include <span>
 #include <string_view>
 namespace frog::native_engine {
+inline constexpr std::string_view niPolygonTraces =
+    R"FROG(array<cluster<"X":array<f64>,"U(x, y)":array<f64>>>)FROG";
 struct PartialDifferentialTypeEvidence { std::string_view portId; binding::TypeRef valueType; };
 struct PartialDifferentialTypeResult { binding::TypeResolution resolution; bool complete = false; };
 [[nodiscard]] bool isPartialDifferentialFunction(std::string_view id) noexcept;

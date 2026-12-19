@@ -4,9 +4,12 @@
 #include <algorithm>
 #include <set>
 namespace frog::native_engine {
+inline constexpr std::string_view canonicalLabViewFraction = "frog.studio.math.labview.continued_fraction.owned.v1";
 inline constexpr std::string_view canonicalContinuedFractionOwned = "frog.studio.math.discrete.continued_fraction.owned.v1";
 inline constexpr std::string_view canonicalPrimeFactorOwned = "frog.studio.math.discrete.prime_factor.owned.v1";
 inline std::string_view canonicalDiscreteArrayCatalog(std::string_view id) noexcept {
+    if (id == canonicalLabViewFraction || id == "math.labview.continued_fraction" ||
+        id == "frog.studio.math.labview.continued_fraction") return "math.labview.continued_fraction";
     if (id == canonicalContinuedFractionOwned) return "math.discrete.continued_fraction";
     if (id == canonicalPrimeFactorOwned) return "math.discrete.prime_factor";
     if (id.starts_with("frog.studio.")) id.remove_prefix(12);
@@ -14,6 +17,7 @@ inline std::string_view canonicalDiscreteArrayCatalog(std::string_view id) noexc
 }
 inline std::string_view canonicalDiscreteArrayMigrationIdentity(std::string_view id) noexcept {
     const auto catalog = canonicalDiscreteArrayCatalog(id);
+    if (catalog == "math.labview.continued_fraction") return canonicalLabViewFraction;
     return catalog == "math.discrete.continued_fraction" ? canonicalContinuedFractionOwned :
         catalog == "math.discrete.prime_factor" ? canonicalPrimeFactorOwned : std::string_view{};
 }

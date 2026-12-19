@@ -1,5 +1,6 @@
 #include "frog_native_engine/CanonicalNumericAggregate.hpp"
 #include "frog_native_engine/FittingNodeBinding.hpp"
+#include "frog_native_engine/CanonicalDifferentialNative.hpp"
 #include "frog_native_engine/FunctionPortIdentities.hpp"
 #include "frog_native_engine/CalculusNodeBinding.hpp"
 #include "frog_native_engine/StatisticsNodeBinding.hpp"
@@ -98,18 +99,12 @@ const FunctionBindingDefinition *functionBindingDefinitionForNode(const DiagramN
         }();return &definitions[d-1];
     }
 
-    if(node.kind=="fitting_model_reference"&&numericalModelKind(node.type)) {
-        static const auto definitions=[] {std::array<FunctionBindingDefinition,8> out;
-            for(unsigned k=1;k<=8;++k){auto &d=out[k-1];
-                static constexpr std::string_view sources[]{
-                    "frog.studio.math.ode.function_reference.v1","frog.studio.math.dae.function_reference.v1",
-                    "frog.studio.math.pde.function_reference.tx.v1",
-                    "frog.studio.math.pde.function_reference.txy.v1",
-                    "frog.studio.math.pde.function_reference.xy.v1"};
-                d.implementationId=k>=4?sources[k-4]:optimizationReferenceOperation(k);
-                FunctionPortBinding p;p.portId="reference";p.displayName=k>=4?"Differential Function Reference":"Objective Reference";p.direction=FunctionPortDirection::Output;
-                p.typeExpression=nativeNumericalModelSchema(d.implementationId);p.defaultValueType=p.typeExpression;p.connectionPolicy=FunctionPortConnectionPolicy::Exact;d.ports.push_back(std::move(p));}
-            return out;}();return &definitions[numericalModelKind(node.type)-1];
+    if(node.kind=="fitting_model_reference"&&numericalReferenceKind(node.type)) {
+        static const auto definitions=[] {std::array<FunctionBindingDefinition,14> out;
+            for(unsigned k=1;k<=14;++k){auto &d=out[k-1];d.implementationId=numericalReferenceOperation(k);
+                FunctionPortBinding p;p.portId="reference";p.displayName=k>=4 && k<=8?"Differential Function Reference":k>=4?"Function Reference":"Objective Reference";p.direction=FunctionPortDirection::Output;
+                p.typeExpression=numericalReferenceSchema(k);p.defaultValueType=p.typeExpression;p.connectionPolicy=FunctionPortConnectionPolicy::Exact;d.ports.push_back(std::move(p));}
+            return out;}();return &definitions[numericalReferenceKind(node.type)-1];
     }
     if(node.kind=="fitting_model_reference"&&node.type==fittingModelReferenceOperation) {
         static const auto model=[] {
@@ -126,7 +121,65 @@ const FunctionBindingDefinition *functionBindingDefinitionForNode(const DiagramN
     if(isStatisticsFunction(node.type))return statisticsBindingDefinition(node);
     if(isCalculusFunction(node.type))return calculusBindingDefinition(node.type,node.calculusVariant);
     if(isFittingFunction(node.type))return fittingBindingDefinition(node.type,node.fittingVariant);
+    if(node.labViewOde && isLabViewOde(node.type)) {
+        static const auto definitions=[] {
+            std::map<std::string,FunctionBindingDefinition,std::less<>> result;
+            for(std::string_view id:{"math.ode.solve","math.ode.solve.reference","math.dae.radau_iia5","math.dae.radau_iia5.reference"}){
+                if(const auto *base=canonicalDifferentialDefinition(id)){
+                    auto &d=result.emplace(std::string(id),*base).first->second;
+                    for(auto &port:d.ports){
+                        auto t=importedDifferentialFieldType(d.definitionId+".labview",port.portId,port.defaultValueType);
+                        if(t!=port.defaultValueType){port.typeExpression=t;port.defaultValueType=t;}
+                    }
+                }
+            }
+            return result;
+        }();
+        const auto *base=canonicalDifferentialDefinition(node.type);
+        if(!base)return nullptr;
+        const auto found=definitions.find(base->catalogId);
+        return found==definitions.end()?base:&found->second;
+    }
+    if(node.labViewOptimization && labViewOptimizationFunction(node.type)){
+        static const auto definitions=[]{
+            std::map<std::string_view, FunctionBindingDefinition, std::less<>> result;
+            for(std::string_view id:{"math.optimization.brent","math.optimization.cg_nd","math.optimization.chebyshev","math.optimization.constrained","math.optimization.global","math.optimization.golden","math.optimization.lp","math.optimization.minima_1d","math.optimization.minima_nd","math.optimization.qp.as","math.optimization.qp.ip","math.optimization.simplex_nd","math.optimization.unconstrained.conjugate_gradient.formula","math.optimization.unconstrained.conjugate_gradient.reference","math.optimization.unconstrained.quasi_newton.formula","math.optimization.unconstrained.quasi_newton.reference","math.optimization.unconstrained.simplex.formula","math.optimization.unconstrained.simplex.reference"}){
+                if(const auto *base=optimizationDefinition(id)){
+                    auto &d=result.emplace(id,*base).first->second;
+                    if(id=="math.optimization.constrained")
+                        std::erase_if(d.ports,[](const auto &p){return p.portId=="constraint_bounds";});
+                    for(auto &p:d.ports){
+                        auto type=labViewOptimizationType(id,p.portId, p.defaultValueType);
+                        if(type!=p.defaultValueType){
+                            p.typeExpression=type;
+                            p.defaultValueType=type;
+                        }
+                    }
+                }
+            }
+            return result;
+        }();
+        const auto *base=optimizationDefinition(node.type);
+        if(!base)return nullptr;
+        auto found=definitions.find(base->catalogId);
+        return found==definitions.end()?nullptr:&found->second;
+    }
     const auto *entry=findFunctionCatalogEntryByDiagramNodeType(node.type);
+    if (entry && entry->catalogId=="numeric.fixed_point.from_number" && node.valueType=="fxp") {
+        static const auto exact=[]() -> std::optional<FunctionBindingDefinition> {
+            const auto *base=findFunctionBindingDefinition("numeric.fixed_point.from_number");
+            if (!base) return {};
+            auto result=*base;
+            for (auto &port:result.ports)
+                if (port.portId=="value" && port.direction==FunctionPortDirection::Input &&
+                    port.typeExpression=="f64" && port.connectionPolicy==FunctionPortConnectionPolicy::Exact) {
+                    port.typeExpression=port.defaultValueType="fxp";
+                    return result;
+                }
+            return {};
+        }();
+        return exact ? &*exact : nullptr;
+    }
     return entry?findFunctionBindingDefinition(entry->catalogId):nullptr;
 }
 }

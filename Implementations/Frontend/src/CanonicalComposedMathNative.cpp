@@ -23,9 +23,18 @@
 
 namespace frog::native_engine {
 namespace {
-const FunctionBindingDefinition *integerOrGatingDefinition(std::string_view id) noexcept {
+bool isImportedComplex(std::string_view id) noexcept {
+    return id=="math.special.riemann_zeta"||
+        id=="math.labview.hankel_cyl"||id=="math.labview.hankel_sph"||
+        id=="math.labview.kelvin_be"||id=="math.labview.kelvin_ke";
+}
+const FunctionBindingDefinition *fixedMathDefinition(std::string_view id) noexcept {
     constexpr std::string_view prefix="frog.studio.";
     if(id.starts_with(prefix))id.remove_prefix(prefix.size());
+    if(id=="math.labview.airy_ai_bi"||id=="math.labview.fresnel"||
+       id=="math.labview.jacobi_elliptic"||id=="math.labview.binomial")
+        return findFunctionBindingDefinition(id);
+    if(isImportedComplex(id))return findFunctionBindingDefinition(id);
     if(!id.starts_with("math.gating.") && id!="math.discrete.gcd" &&
        id!="math.discrete.lcm" && id!="math.discrete.check_prime" &&
        id!="math.discrete.factorial" && id!="math.discrete.permute" &&
@@ -35,7 +44,7 @@ const FunctionBindingDefinition *integerOrGatingDefinition(std::string_view id) 
     return binding;
 }
 std::string_view catalog(std::string_view id) noexcept {
-    if(const auto *binding=integerOrGatingDefinition(id))return binding->catalogId;
+    if(const auto *binding=fixedMathDefinition(id))return binding->catalogId;
     for(const auto &entry:trigonometricReal64Contracts)
         if(id==entry.catalogId||id==entry.operationId)return entry.catalogId;
     for(const auto &entry:hyperbolicReal64Contracts)
@@ -57,7 +66,7 @@ std::string_view catalog(std::string_view id) noexcept {
 }
 }
 std::string_view canonicalComposedMathMigrationIdentity(std::string_view id) noexcept {
-    if(const auto *binding=integerOrGatingDefinition(id))return binding->definitionId;
+    if(const auto *binding=fixedMathDefinition(id))return binding->definitionId;
     for(const auto &entry:trigonometricReal64Contracts)
         if(id==entry.catalogId||id==entry.operationId)return entry.operationId;
     for(const auto &entry:hyperbolicReal64Contracts)
@@ -88,7 +97,8 @@ bool canonicalComposedMathSignatureValid(std::string_view id,
     if(!definition)return reject("No fixed scalar math contract identifies this operation.");
     if(actual.size()!=definition->ports.size())return reject("Composed math requires all declared fixed connectors.");
     std::set<std::pair<bool,std::string>> seen;
-    const bool discrete=identity.starts_with("math.discrete.");
+    const bool complexScalar=isImportedComplex(identity);
+    const bool discrete=identity.starts_with("math.discrete.")||identity=="math.labview.binomial";
     const bool gating=identity.starts_with("math.gating.");
     const bool trig=isTrigonometricFunction(identity);
     const bool hyperbolic=isHyperbolicFunction(identity);
@@ -124,7 +134,7 @@ bool canonicalComposedMathSignatureValid(std::string_view id,
             return candidate.portId==value.id&&(candidate.direction==FunctionPortDirection::Input)==value.input;
         });
         if(expected==definition->ports.end())return reject("A connector is absent from the existing math contract.",value.id);
-        if(expected->cardinality!=FunctionPortCardinality::Single || (!discrete && !gamma && !integrals && expected->defaultValueType!="f64"))
+        if(expected->cardinality!=FunctionPortCardinality::Single || (!complexScalar && !discrete && !gamma && !integrals && expected->defaultValueType!="f64"))
             return reject("The math connector no longer describes the expected scalar profile.",value.id);
         const auto declared=binding::TypeRef::primitive(expected->defaultValueType);
         if (gating) {

@@ -1,0 +1,12 @@
+{
+  "format": "graiphic.pi.virtual-i2c/1",
+  "buses": {
+    "Bench": [
+      {
+        "address": 80,
+        "ten_bit": false,
+        "registers": {"254": 254, "255": 255}
+      }
+    ]
+  }
+}

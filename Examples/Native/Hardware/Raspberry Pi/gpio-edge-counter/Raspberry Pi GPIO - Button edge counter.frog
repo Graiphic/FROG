@@ -1,0 +1,1182 @@
+{
+  "format": "frog.document.draft",
+  "draft_revision": 3,
+  "language": "FROG",
+  "title": "GPIO — Count button presses",
+  "metadata": {
+    "name": "GPIO — Count button presses",
+    "name_source": "document",
+    "program_version": "0.0.0.0",
+    "automatic_versioning": false,
+    "description": "Count rising edges on Button for about five seconds. LED lights after the first edge. The diagram releases both lines and returns the output to idle at the end of Run or on Stop.",
+    "tags": [
+      "Raspberry Pi",
+      "GPIO"
+    ]
+  },
+  "execution_policy": {
+    "version": 2,
+    "automatic_error_handling": false,
+    "debugging_allowed": true,
+    "clear_indicators_when_called": false,
+    "execution_system": "caller",
+    "priority": "normal",
+    "reentrancy": "non_reentrant",
+    "suspend_when_called": false
+  },
+  "storage": {
+    "version": 1,
+    "array_mode": "readable"
+  },
+  "frontPanel": {
+    "widgets": [
+      {
+        "bounds": {
+          "x": 38,
+          "y": 68,
+          "width": 166,
+          "height": 32
+        },
+        "classId": "frog.widgets.numeric_indicator",
+        "id": "count",
+        "label": "Presses",
+        "props": {
+          "data_entry.use_type_defaults": true,
+          "data_type.named_numeric_size": "UInt32",
+          "data_type.representation": "u32",
+          "layout.aura_band_px": 4,
+          "representation.kind": "uint32"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:numeric_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+          "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+          "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+        },
+        "state": {
+          "value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "u32"
+      },
+      {
+        "id": "error",
+        "role": "indicator",
+        "classId": "frog.widgets.boolean_indicator",
+        "label": "I/O error",
+        "valueType": "bool",
+        "bounds": {
+          "x": 270,
+          "y": 68,
+          "width": 166,
+          "height": 32
+        },
+        "props": {
+          "layout.aura_band_px": 4,
+          "state_text.visible": false
+        },
+        "runtime": {
+          "asset": "asset:boolean_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+          "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+          "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+        },
+        "state": {
+          "value": false
+        }
+      }
+    ],
+    "grid": {
+      "pitch": 8
+    }
+  },
+  "diagram": {
+    "nodes": [
+      {
+        "id": "explanation",
+        "kind": "comment",
+        "text": "Watch for button presses for about 5 s. The LED lights on the first rising edge.\nMap Button to a rising-edge input and LED to an output.",
+        "comment_auto_size": false,
+        "vertical_arrangement": "none",
+        "font": {
+          "family": "",
+          "style": "plain",
+          "point_size": 11,
+          "use_default_size": false,
+          "geometry_initialized": false
+        },
+        "layout": {
+          "x": 55,
+          "y": 33,
+          "width": 995,
+          "height": 56
+        }
+      },
+      {
+        "id": "button-alias",
+        "kind": "primitive",
+        "type": "frog.studio.string.constant",
+        "palette_catalog_id": "string.constant",
+        "layout": {
+          "x": 61,
+          "y": 213,
+          "width": 106,
+          "height": 24
+        },
+        "label_visible": false,
+        "value_type": "string",
+        "text": "Button",
+        "string_constant": {
+          "limit_to_single_line": true,
+          "size_to_text": false
+        }
+      },
+      {
+        "id": "input",
+        "kind": "primitive",
+        "type": "frog.studio.boolean.false_constant",
+        "palette_catalog_id": "boolean.false_constant",
+        "layout": {
+          "x": 72,
+          "y": 254,
+          "width": 35,
+          "height": 20
+        },
+        "label_visible": false,
+        "value_type": "bool",
+        "text": "false"
+      },
+      {
+        "id": "led-alias",
+        "kind": "primitive",
+        "type": "frog.studio.string.constant",
+        "palette_catalog_id": "string.constant",
+        "layout": {
+          "x": 168,
+          "y": 321,
+          "width": 83,
+          "height": 24
+        },
+        "label_visible": false,
+        "value_type": "string",
+        "text": "LED",
+        "string_constant": {
+          "limit_to_single_line": true,
+          "size_to_text": false
+        }
+      },
+      {
+        "id": "output",
+        "kind": "primitive",
+        "type": "frog.studio.boolean.true_constant",
+        "palette_catalog_id": "boolean.true_constant",
+        "layout": {
+          "x": 209,
+          "y": 353,
+          "width": 35,
+          "height": 20
+        },
+        "label_visible": false,
+        "value_type": "bool",
+        "text": "true"
+      },
+      {
+        "id": "open-button",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.gpio.open",
+        "palette_catalog_id": "hardware.raspberry_pi.gpio.open",
+        "layout": {
+          "x": 202,
+          "y": 193,
+          "width": 63,
+          "height": 63
+        },
+        "label_visible": true,
+        "label": "Open button"
+      },
+      {
+        "id": "open-led",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.gpio.open",
+        "palette_catalog_id": "hardware.raspberry_pi.gpio.open",
+        "layout": {
+          "x": 322,
+          "y": 310,
+          "width": 63,
+          "height": 63
+        },
+        "label_visible": true,
+        "label": "Open LED"
+      },
+      {
+        "group": "",
+        "hidden": false,
+        "id": "limit",
+        "kind": "primitive",
+        "label": "Float Constant",
+        "label_auto_size": true,
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_horizontal_anchor": "right",
+        "label_offset": {
+          "x": 0,
+          "y": 0
+        },
+        "label_size": {
+          "height": 39,
+          "width": 130
+        },
+        "label_vertical_arrangement": "none",
+        "label_visible": false,
+        "layout": {
+          "x": 371,
+          "y": 105,
+          "width": 34,
+          "height": 24
+        },
+        "locked": false,
+        "palette_catalog_id": "numeric.numeric_constant",
+        "text": "100",
+        "type": "frog.studio.numeric.numeric_constant",
+        "value_type": "i64"
+      },
+      {
+        "group": "",
+        "hidden": false,
+        "id": "initial",
+        "kind": "primitive",
+        "label": "Float Constant",
+        "label_auto_size": true,
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_horizontal_anchor": "right",
+        "label_offset": {
+          "x": 0,
+          "y": 0
+        },
+        "label_size": {
+          "height": 39,
+          "width": 130
+        },
+        "label_vertical_arrangement": "none",
+        "label_visible": false,
+        "layout": {
+          "x": 371,
+          "y": 306,
+          "width": 34,
+          "height": 24
+        },
+        "locked": false,
+        "palette_catalog_id": "numeric.numeric_constant",
+        "text": "0",
+        "type": "frog.studio.numeric.numeric_constant",
+        "value_type": "u32"
+      },
+      {
+        "boundary": {
+          "inputs": [
+            {
+              "id": "button",
+              "type": "ref<\"frog.pi.gpio\">"
+            },
+            {
+              "id": "led",
+              "type": "ref<\"frog.pi.gpio\">"
+            },
+            {
+              "id": "previous-error",
+              "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
+              "shift_register_pair_id": "error"
+            },
+            {
+              "id": "previous",
+              "type": "u32",
+              "shift_register_pair_id": "accumulator"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "next-error",
+              "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
+              "shift_register_pair_id": "error"
+            },
+            {
+              "id": "next",
+              "type": "u32",
+              "shift_register_pair_id": "accumulator"
+            }
+          ]
+        },
+        "for_loop_condition_normalized_x": 0.92,
+        "for_loop_condition_normalized_y": 0.9,
+        "for_loop_conditional_terminal": false,
+        "for_loop_iteration_normalized_x": 0.02,
+        "for_loop_iteration_normalized_y": 0.98,
+        "for_loop_stop_if_true": true,
+        "for_loop_subdiagram_label_height": 48,
+        "for_loop_subdiagram_label_text": "Watch for button presses for about 5 s",
+        "for_loop_subdiagram_label_visible": true,
+        "group": "",
+        "hidden": false,
+        "id": "loop",
+        "kind": "structure",
+        "label": "For Loop",
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_visible": false,
+        "layout": {
+          "x": 455,
+          "y": 122,
+          "width": 740,
+          "height": 403
+        },
+        "locked": false,
+        "palette_catalog_id": "structures.for_loop",
+        "regions": [
+          {
+            "diagram": {
+              "edges": [
+                {
+                  "id": "agent-wire-poll-button",
+                  "from": {
+                    "node": "loop",
+                    "port": "tunnel:button:output"
+                  },
+                  "to": {
+                    "node": "poll",
+                    "port": "gpio"
+                  }
+                },
+                {
+                  "id": "agent-wire-poll-error",
+                  "from": {
+                    "node": "loop",
+                    "port": "tunnel:previous-error:output"
+                  },
+                  "to": {
+                    "node": "poll",
+                    "port": "error_in"
+                  }
+                },
+                {
+                  "id": "agent-wire-poll-event",
+                  "from": {
+                    "node": "poll",
+                    "port": "event"
+                  },
+                  "to": {
+                    "node": "edge-ready",
+                    "port": "cluster"
+                  }
+                },
+                {
+                  "id": "agent-wire-event-ready",
+                  "from": {
+                    "node": "edge-ready",
+                    "port": "element1"
+                  },
+                  "to": {
+                    "node": "select",
+                    "port": "select"
+                  }
+                },
+                {
+                  "id": "agent-wire-increment",
+                  "from": {
+                    "node": "one",
+                    "port": "value"
+                  },
+                  "to": {
+                    "node": "select",
+                    "port": "true"
+                  }
+                },
+                {
+                  "id": "agent-wire-unchanged",
+                  "from": {
+                    "node": "zero",
+                    "port": "value"
+                  },
+                  "to": {
+                    "node": "select",
+                    "port": "false"
+                  }
+                },
+                {
+                  "id": "agent-wire-delta",
+                  "from": {
+                    "node": "select",
+                    "port": "result"
+                  },
+                  "to": {
+                    "node": "add",
+                    "port": "b"
+                  }
+                },
+                {
+                  "id": "agent-wire-previous",
+                  "from": {
+                    "node": "loop",
+                    "port": "tunnel:previous:output"
+                  },
+                  "to": {
+                    "node": "add",
+                    "port": "a"
+                  }
+                },
+                {
+                  "id": "agent-wire-next",
+                  "from": {
+                    "node": "add",
+                    "port": "result"
+                  },
+                  "to": {
+                    "node": "loop",
+                    "port": "tunnel:next:input"
+                  }
+                },
+                {
+                  "id": "agent-wire-test-count",
+                  "from": {
+                    "node": "add",
+                    "port": "result"
+                  },
+                  "to": {
+                    "node": "any-press",
+                    "port": "x"
+                  }
+                },
+                {
+                  "id": "agent-wire-set-led",
+                  "from": {
+                    "node": "any-press",
+                    "port": "result"
+                  },
+                  "to": {
+                    "node": "indicate",
+                    "port": "value"
+                  }
+                },
+                {
+                  "id": "agent-wire-led-in",
+                  "from": {
+                    "node": "loop",
+                    "port": "tunnel:led:output"
+                  },
+                  "to": {
+                    "node": "indicate",
+                    "port": "gpio"
+                  }
+                },
+                {
+                  "id": "agent-wire-write-error",
+                  "from": {
+                    "node": "poll",
+                    "port": "error_out"
+                  },
+                  "to": {
+                    "node": "indicate",
+                    "port": "error_in"
+                  }
+                },
+                {
+                  "id": "agent-wire-next-error",
+                  "from": {
+                    "node": "indicate",
+                    "port": "error_out"
+                  },
+                  "to": {
+                    "node": "loop",
+                    "port": "tunnel:next-error:input"
+                  }
+                },
+                {
+                  "id": "agent-wire-wait",
+                  "from": {
+                    "node": "milliseconds",
+                    "port": "value"
+                  },
+                  "to": {
+                    "node": "wait",
+                    "port": "milliseconds_to_wait"
+                  }
+                }
+              ],
+              "nodes": [
+                {
+                  "id": "poll",
+                  "kind": "primitive",
+                  "type": "frog.studio.hardware.raspberry_pi.gpio.poll_edge",
+                  "palette_catalog_id": "hardware.raspberry_pi.gpio.poll_edge",
+                  "layout": {
+                    "x": 533,
+                    "y": 240,
+                    "width": 63,
+                    "height": 63
+                  },
+                  "label_visible": true,
+                  "label": "Read edge"
+                },
+                {
+                  "cluster_field_id_paths": [
+                    [
+                      "ready"
+                    ]
+                  ],
+                  "cluster_field_names": [
+                    "ready"
+                  ],
+                  "cluster_function_terminals": 1,
+                  "group": "",
+                  "hidden": false,
+                  "id": "edge-ready",
+                  "kind": "primitive",
+                  "label": "Unbundle By Name",
+                  "label_auto_size": true,
+                  "label_font": {
+                    "family": "",
+                    "point_size": 15,
+                    "style": "plain",
+                    "use_default_size": true
+                  },
+                  "label_horizontal_anchor": "center",
+                  "label_offset": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "label_size": {
+                    "height": 39,
+                    "width": 174
+                  },
+                  "label_vertical_arrangement": "none",
+                  "label_visible": false,
+                  "layout": {
+                    "x": 660,
+                    "y": 236,
+                    "width": 88,
+                    "height": 42
+                  },
+                  "locked": false,
+                  "palette_catalog_id": "cluster.unbundle_by_name",
+                  "type": "frog.studio.cluster.unbundle_by_name"
+                },
+                {
+                  "group": "",
+                  "hidden": false,
+                  "id": "one",
+                  "kind": "primitive",
+                  "label": "Float Constant",
+                  "label_auto_size": true,
+                  "label_font": {
+                    "family": "",
+                    "point_size": 15,
+                    "style": "plain",
+                    "use_default_size": true
+                  },
+                  "label_horizontal_anchor": "right",
+                  "label_offset": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "label_size": {
+                    "height": 39,
+                    "width": 130
+                  },
+                  "label_vertical_arrangement": "none",
+                  "label_visible": false,
+                  "layout": {
+                    "x": 675,
+                    "y": 191,
+                    "width": 34,
+                    "height": 24
+                  },
+                  "locked": false,
+                  "palette_catalog_id": "numeric.numeric_constant",
+                  "text": "1",
+                  "type": "frog.studio.numeric.numeric_constant",
+                  "value_type": "u32"
+                },
+                {
+                  "group": "",
+                  "hidden": false,
+                  "id": "zero",
+                  "kind": "primitive",
+                  "label": "Float Constant",
+                  "label_auto_size": true,
+                  "label_font": {
+                    "family": "",
+                    "point_size": 15,
+                    "style": "plain",
+                    "use_default_size": true
+                  },
+                  "label_horizontal_anchor": "right",
+                  "label_offset": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "label_size": {
+                    "height": 39,
+                    "width": 130
+                  },
+                  "label_vertical_arrangement": "none",
+                  "label_visible": false,
+                  "layout": {
+                    "x": 675,
+                    "y": 289,
+                    "width": 34,
+                    "height": 24
+                  },
+                  "locked": false,
+                  "palette_catalog_id": "numeric.numeric_constant",
+                  "text": "0",
+                  "type": "frog.studio.numeric.numeric_constant",
+                  "value_type": "u32"
+                },
+                {
+                  "group": "",
+                  "hidden": false,
+                  "id": "select",
+                  "kind": "primitive",
+                  "label": "Select",
+                  "label_auto_size": true,
+                  "label_font": {
+                    "family": "",
+                    "point_size": 15,
+                    "style": "plain",
+                    "use_default_size": true
+                  },
+                  "label_horizontal_anchor": "center",
+                  "label_offset": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "label_size": {
+                    "height": 39,
+                    "width": 55
+                  },
+                  "label_vertical_arrangement": "none",
+                  "label_visible": false,
+                  "layout": {
+                    "x": 798,
+                    "y": 229,
+                    "width": 45,
+                    "height": 50
+                  },
+                  "locked": false,
+                  "palette_catalog_id": "structures.select",
+                  "type": "frog.studio.structures.select"
+                },
+                {
+                  "group": "",
+                  "hidden": false,
+                  "id": "add",
+                  "kind": "primitive",
+                  "label": "",
+                  "label_auto_size": true,
+                  "label_font": {
+                    "family": "",
+                    "point_size": 15,
+                    "style": "plain",
+                    "use_default_size": true
+                  },
+                  "label_horizontal_anchor": "center",
+                  "label_offset": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "label_size": {
+                    "height": 39,
+                    "width": 2
+                  },
+                  "label_vertical_arrangement": "none",
+                  "label_visible": true,
+                  "layout": {
+                    "x": 905,
+                    "y": 280,
+                    "width": 44,
+                    "height": 44
+                  },
+                  "locked": false,
+                  "palette_catalog_id": "numeric.add",
+                  "type": "frog.core.add"
+                },
+                {
+                  "group": "",
+                  "hidden": false,
+                  "id": "any-press",
+                  "kind": "primitive",
+                  "label": "",
+                  "label_auto_size": true,
+                  "label_font": {
+                    "family": "",
+                    "point_size": 15,
+                    "style": "plain",
+                    "use_default_size": true
+                  },
+                  "label_horizontal_anchor": "center",
+                  "label_offset": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "label_size": {
+                    "height": 39,
+                    "width": 2
+                  },
+                  "label_vertical_arrangement": "none",
+                  "label_visible": true,
+                  "layout": {
+                    "x": 994,
+                    "y": 335,
+                    "width": 46,
+                    "height": 46
+                  },
+                  "locked": false,
+                  "palette_catalog_id": "comparison.greater_zero",
+                  "type": "frog.studio.comparison.greater_zero"
+                },
+                {
+                  "id": "indicate",
+                  "kind": "primitive",
+                  "type": "frog.studio.hardware.raspberry_pi.gpio.write",
+                  "palette_catalog_id": "hardware.raspberry_pi.gpio.write",
+                  "layout": {
+                    "x": 1082,
+                    "y": 374,
+                    "width": 63,
+                    "height": 63
+                  },
+                  "label_visible": true,
+                  "label": "Set LED"
+                },
+                {
+                  "id": "wait",
+                  "kind": "primitive",
+                  "type": "frog.studio.structures.wait",
+                  "label": "Wait",
+                  "label_visible": true,
+                  "palette_catalog_id": "structures.wait",
+                  "label_auto_size": true,
+                  "label_vertical_arrangement": "none",
+                  "label_offset": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "label_size": {
+                    "width": 24,
+                    "height": 31
+                  },
+                  "label_font": {
+                    "family": "",
+                    "style": "plain",
+                    "use_default_size": true,
+                    "point_size": 15
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "group": "",
+                  "layout": {
+                    "x": 587,
+                    "y": 385,
+                    "width": 44,
+                    "height": 44
+                  }
+                },
+                {
+                  "id": "milliseconds",
+                  "kind": "primitive",
+                  "type": "frog.studio.numeric.numeric_constant",
+                  "value_type": "u32",
+                  "label": "Float Constant",
+                  "label_visible": false,
+                  "palette_catalog_id": "numeric.numeric_constant",
+                  "label_auto_size": true,
+                  "label_vertical_arrangement": "none",
+                  "label_offset": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "label_size": {
+                    "width": 24,
+                    "height": 31
+                  },
+                  "label_font": {
+                    "family": "",
+                    "style": "plain",
+                    "use_default_size": true,
+                    "point_size": 15
+                  },
+                  "text": "50",
+                  "hidden": false,
+                  "locked": false,
+                  "group": "",
+                  "layout": {
+                    "x": 520,
+                    "y": 396,
+                    "width": 35,
+                    "height": 22
+                  }
+                }
+              ],
+              "wire_fragments": [],
+              "zoom_percent": 100
+            },
+            "id": "body"
+          }
+        ],
+        "structure_subdiagram_label_alignment": "center",
+        "structure_terminals": {
+          "count": {
+            "body_port": "count_value",
+            "exposed_in_body": true,
+            "outer_port": "count",
+            "outer_visible": true,
+            "read_only": true,
+            "role": "count",
+            "type": "i64"
+          },
+          "index": {
+            "body_port": "iteration",
+            "exposed_in_body": true,
+            "outer_visible": false,
+            "read_only": true,
+            "role": "index",
+            "type": "i64"
+          }
+        },
+        "structure_tunnels": [
+          {
+            "id": "button",
+            "value_type": "ref<\"frog.pi.gpio\">",
+            "side": "left",
+            "normalized_position": 0.29,
+            "output_from_structure": false
+          },
+          {
+            "id": "led",
+            "value_type": "ref<\"frog.pi.gpio\">",
+            "side": "left",
+            "normalized_position": 0.61,
+            "output_from_structure": false
+          },
+          {
+            "id": "previous-error",
+            "value_type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
+            "side": "left",
+            "normalized_position": 0.85,
+            "output_from_structure": false,
+            "shift_register_pair_id": "error"
+          },
+          {
+            "id": "next-error",
+            "value_type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
+            "side": "right",
+            "normalized_position": 0.85,
+            "output_from_structure": true,
+            "shift_register_pair_id": "error"
+          },
+          {
+            "id": "previous",
+            "value_type": "u32",
+            "side": "left",
+            "normalized_position": 0.5,
+            "output_from_structure": false,
+            "shift_register_pair_id": "accumulator"
+          },
+          {
+            "id": "next",
+            "value_type": "u32",
+            "side": "right",
+            "normalized_position": 0.5,
+            "output_from_structure": true,
+            "shift_register_pair_id": "accumulator"
+          }
+        ],
+        "structure_type": "for_loop",
+        "type": "frog.studio.structures.for_loop"
+      },
+      {
+        "id": "close-button",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.gpio.close",
+        "palette_catalog_id": "hardware.raspberry_pi.gpio.close",
+        "layout": {
+          "x": 1251,
+          "y": 359,
+          "width": 63,
+          "height": 63
+        },
+        "label_visible": true,
+        "label": "Release button"
+      },
+      {
+        "id": "close-led",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.gpio.close",
+        "palette_catalog_id": "hardware.raspberry_pi.gpio.close",
+        "layout": {
+          "x": 1362,
+          "y": 396,
+          "width": 63,
+          "height": 63
+        },
+        "label_visible": true,
+        "label": "Release LED"
+      },
+      {
+        "id": "is-error",
+        "kind": "primitive",
+        "type": "frog.studio.error.is_error",
+        "palette_catalog_id": "error.is_error",
+        "layout": {
+          "x": 1463,
+          "y": 425,
+          "width": 43,
+          "height": 43
+        },
+        "label_visible": true,
+        "label": "I/O error"
+      },
+      {
+        "id": "count-terminal",
+        "kind": "widget_value",
+        "type": "u32",
+        "widget": "count",
+        "layout": {
+          "x": 1312,
+          "y": 305,
+          "width": 66,
+          "height": 30
+        },
+        "label_visible": true,
+        "label_horizontal_anchor": "left",
+        "label_auto_size": true
+      },
+      {
+        "id": "error-terminal",
+        "kind": "widget_value",
+        "type": "bool",
+        "widget": "error",
+        "layout": {
+          "x": 1542,
+          "y": 428,
+          "width": 66,
+          "height": 30
+        },
+        "label_visible": true,
+        "label_horizontal_anchor": "left",
+        "label_auto_size": true
+      }
+    ],
+    "edges": [
+      {
+        "id": "agent-wire-button-alias",
+        "from": {
+          "node": "button-alias",
+          "port": "value"
+        },
+        "to": {
+          "node": "open-button",
+          "port": "alias"
+        }
+      },
+      {
+        "id": "agent-wire-led-alias",
+        "from": {
+          "node": "led-alias",
+          "port": "value"
+        },
+        "to": {
+          "node": "open-led",
+          "port": "alias"
+        }
+      },
+      {
+        "id": "agent-wire-input",
+        "from": {
+          "node": "input",
+          "port": "value"
+        },
+        "to": {
+          "node": "open-button",
+          "port": "output"
+        }
+      },
+      {
+        "id": "agent-wire-output",
+        "from": {
+          "node": "output",
+          "port": "value"
+        },
+        "to": {
+          "node": "open-led",
+          "port": "output"
+        }
+      },
+      {
+        "id": "agent-wire-admission-error",
+        "from": {
+          "node": "open-button",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "open-led",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "agent-wire-limit",
+        "from": {
+          "node": "limit",
+          "port": "value"
+        },
+        "to": {
+          "node": "loop",
+          "port": "count"
+        }
+      },
+      {
+        "id": "agent-wire-initial-count",
+        "from": {
+          "node": "initial",
+          "port": "value"
+        },
+        "to": {
+          "node": "loop",
+          "port": "tunnel:previous:input"
+        }
+      },
+      {
+        "id": "agent-wire-initial-error",
+        "from": {
+          "node": "open-led",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "loop",
+          "port": "tunnel:previous-error:input"
+        }
+      },
+      {
+        "id": "agent-wire-final-count",
+        "from": {
+          "node": "loop",
+          "port": "tunnel:next:output"
+        },
+        "to": {
+          "node": "count-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "agent-wire-finish",
+        "from": {
+          "node": "loop",
+          "port": "tunnel:next-error:output"
+        },
+        "to": {
+          "node": "close-button",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "agent-wire-finish-button",
+        "from": {
+          "node": "close-button",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "close-led",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "agent-wire-check",
+        "from": {
+          "node": "close-led",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "is-error",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "agent-wire-signal",
+        "from": {
+          "node": "is-error",
+          "port": "result"
+        },
+        "to": {
+          "node": "error-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "agent-wire-button-to-loop",
+        "from": {
+          "node": "open-button",
+          "port": "gpio_out"
+        },
+        "to": {
+          "node": "loop",
+          "port": "tunnel:button:input"
+        }
+      },
+      {
+        "id": "agent-wire-button-to-close",
+        "from": {
+          "node": "open-button",
+          "port": "gpio_out"
+        },
+        "to": {
+          "node": "close-button",
+          "port": "gpio"
+        }
+      },
+      {
+        "id": "agent-wire-led-to-loop",
+        "from": {
+          "node": "open-led",
+          "port": "gpio_out"
+        },
+        "to": {
+          "node": "loop",
+          "port": "tunnel:led:input"
+        }
+      },
+      {
+        "id": "agent-wire-led-to-close",
+        "from": {
+          "node": "open-led",
+          "port": "gpio_out"
+        },
+        "to": {
+          "node": "close-led",
+          "port": "gpio"
+        }
+      }
+    ],
+    "zoom_percent": 100,
+    "wire_fragments": []
+  },
+  "icon": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\">\n  <title>Open GPIO</title>\n  <rect x=\"1\" y=\"1\" width=\"46\" height=\"46\" rx=\"5\" fill=\"#30343b\" stroke=\"#aab4c0\" stroke-width=\"2\"/>\n  <path d=\"M9 33V17h17m-5-5 5 5-5 5m9-7h9v18h-9\" fill=\"none\" stroke=\"#f8fafc\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n</svg>"
+  }
+}

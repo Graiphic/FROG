@@ -296,8 +296,22 @@ def convert_constant(uid, dtype, value, x, y):
             "text": token, "label_visible": False, "layout": bounds(x, y, 76, 29.75)}
 
 
+def saved_bad_node(vi):
+    # The saved flag is independent of the current type descriptor. A
+    # positive translation alone cannot establish that the NI node runs.
+    from pylabview.LVinstrument import VI_EXEC_FLAGS
+    version = vi.blocks.get(b"LVSR")
+    if version is not None and len(version.sections) == 1:
+        section = version.sections[version.active_section_num]
+        if not section.parse_failed and section.execFlags & VI_EXEC_FLAGS.BadNode.value:
+            return "LabVIEW saved an invalid node. Check the source VI error list and save a valid VI before importing for execution."
+    return None
+
+
 def project(vi, source, source_sha256, *, companions=None):
     document, mapping = _project_dataflow(vi, source, source_sha256, companions)
+    if issue := saved_bad_node(vi):
+        raise ProfileRefusal("source_bad_node", issue, "LVSR")
     if "presentation" not in mapping:
         from import_labview_bundle import member_presentation
 
@@ -319,18 +333,58 @@ def _project_dataflow(vi, source, source_sha256, companions=None):
         terms = items(field(physical[0], "termList", "BDHb"), "BDHb")
         if terms and all(kind(term) == "fPTerm" for term in terms):
             return _project_unwired_panel(vi, source, source_sha256, plane, terms)
-    from import_labview_heap_graph import EXPANDABLE_NODES
+    if (vi.getFileVersion()["major"] == 20 and sorted(kind(item) or "" for item in physical)
+            == ["mergeErrors", "prim", "prim", "prim", "sRN", "whileLoop", "whileLoop"]):
+        from import_labview_editable import BindingTypes, decode_source_diagram, project_editable
+        from import_labview_queued import qualify
+
+        documents, mapping = project_editable(source, vi)
+        require(len(documents) == 1, "queue_bundle", "Expected one queued VI.", "LIvi")
+        document = documents[vi_document_path(source)]
+        try:
+            qualify(document, mapping, decode_source_diagram(vi), BindingTypes(vi))
+        except ProfileRefusal:
+            raise
+        except (AttributeError, LookupError, TypeError, ValueError) as error:
+            raise ProfileRefusal("queue_event_profile", "Incomplete queued event descriptor.", "BDHb") from error
+        mapping.update(profile=mapping["execution_profile"], source_sha256=source_sha256)
+        return document, mapping
+    from import_labview_heap_graph import EXPANDABLE_NODES, flags
+    # The standalone variants have their own checked connector and constant
+    # profile below. The indexed view and mixed graphs use the heap decoder.
+    expandable = EXPANDABLE_NODES - {"nMux"}
+    operators = [item for item in physical if kind(item) != "sRN"]
+    if (len(operators) == 1 and kind(operators[0]) == "cABuild"
+            and flags(operators[0], "BDHb/nodeList") in (0, 0x10000)):
+        expandable = expandable - {"cABuild"}
+    if ((not operators and len(physical) == 1 and any(kind(o) == "label" for o in plane))
+            or (2 <= len(operators) < 64 and all(kind(o) in ("cpdArith", "prim", "nMux", "demux", "aIndx", "aBuild") for o in operators)
+                and any(kind(o) == "prim" and children(o, "primResID") and children(o, "primIndex")
+                        and primitive_code(o, "BDHb/nodeList") == (8003, 348) for o in operators))
+            or (3 <= len(operators) < 64 and
+                {kind(o) for o in operators} == {"prim", "aIndx", "aBuild"})
+            or (3 <= len(operators) < 64 and {kind(o) for o in operators} == {"prim", "aBuild"}
+                and any(kind(o) == "prim" and primitive_code(o, "BDHb") == (1211, 46) for o in operators))
+            or (len(operators) == 1 and kind(operators[0]) == "select")
+            or {"select", "aIndx"} <= {kind(item) for item in operators} <= {"select", "aIndx", "prim"}):
+        from import_labview_editable import project_editable
+        documents, mapping = project_editable(source, vi)
+        if len(documents) == 1 and mapping.get("execution_profile") in {
+                "labview-boolean-event-factory-v1", "labview-array-real-cases-v1", "labview-scalar-field-v1", "labview-variant-field-v1",
+                "labview-vector-field-v1", "labview-real-vector-expression-v1"}:
+            mapping.update(profile=mapping["execution_profile"], source_sha256=source_sha256)
+            return documents[vi_document_path(source)], mapping
     # Expandable functions carry their saved operand identities in the heap,
     # even when the enclosing diagram has no loop or sequence.
     if any(kind(item) in ("flatSequence", "forLoop") for item in plane) or any(
-            kind(item) == "exprNode" or kind(item) in EXPANDABLE_NODES - {"nMux"} for item in physical) or any(
+            kind(item) in {"exprNode", "fBox"} or kind(item) in expandable for item in physical) or any(
             kind(item) == "prim" and primitive_code(item, "BDHb")
             in {(1053, 106), (1201, 73)} for item in physical):
         from import_labview_heap_graph import decode_graph
         from import_labview_structured import project as project_structured
 
         return project_structured(decode_graph(vi), source, source_sha256)
-    operations = [kind(item) for item in physical if kind(item) != "sRN"]
+    operations = [kind(item) for item in operators]
     if not operations and any(td.nested is not None and getattr(td.nested.fullType(), "name", "") == "UnitFloatExt"
                               for td in one_section(vi, b"VCTP").content):
         from import_labview_editable import project_editable
@@ -338,26 +392,36 @@ def _project_dataflow(vi, source, source_sha256, companions=None):
         if mapping.get("execution_profile") == "labview-physical-constant-v1":
             mapping.update(profile=mapping["execution_profile"], source_sha256=source_sha256)
             return documents[vi_document_path(source)], mapping
-    if operations in (["propNode"], ["cABuild"], ["xNode"]):
+    if operations in (["propNode"], ["invokeNode"], ["cABuild"], ["xNode"]):
         from import_labview_editable import project_editable
         documents, mapping = project_editable(source, vi)
-        if mapping.get("execution_profile") in ("labview-application-kind-v1", "labview-cluster-array-v1",
+        if mapping.get("execution_profile") in ("labview-application-kind-v1", "labview-application-restart-v1", "labview-cluster-array-v1",
                                                 "labview-regex-xnode-v1"):
             mapping.update(profile=mapping["execution_profile"], source_sha256=source_sha256)
             return documents[vi_document_path(source)], mapping
+    if operations in (["polyIUse"], ["iUse"]):
+        from import_labview_bundle import is_calibration_link, is_checksum_link, is_math_link, is_random_range_link
+        from import_labview_interfaces import read_dependencies
+        if any(is_math_link(link) or is_checksum_link(link) or is_calibration_link(link) or is_random_range_link(link)
+               for link in read_dependencies(vi, b"LIbd")):
+            from import_labview_editable import project_editable
+            documents, mapping = project_editable(source, vi)
+            if len(documents) == 1 and mapping.get("execution_profile") in (
+                    "labview-native-math-library-v1", "labview-byte-array-checksum-v1", "labview-random-range-v1",
+                    "labview-sgl-calibration-v1", "labview-waveform-calibration-v1"):
+                mapping.update(profile=mapping["execution_profile"], source_sha256=source_sha256)
+                return documents[vi_document_path(source)], mapping
     if companions is not None and operations == ["polyIUse"]:
-        from import_labview_bundle import (is_calibration_link, is_checksum_link, is_matrix_conversion_link, is_random_range_link,
+        from import_labview_bundle import (is_matrix_conversion_link,
                                            is_spreadsheet_link, is_xml_file_link)
         from import_labview_interfaces import read_dependencies
 
         links = read_dependencies(vi, b"LIbd")
-        if any(is_random_range_link(link) or is_checksum_link(link) or is_spreadsheet_link(link)
-               or is_xml_file_link(link) or is_calibration_link(link) for link in links):
+        if any(is_spreadsheet_link(link)
+               or is_xml_file_link(link) for link in links):
             from import_labview_editable import project_editable
             documents, mapping = project_editable(source, vi)
-            if mapping.get("execution_profile") in ("labview-random-range-v1", "labview-byte-array-checksum-v1",
-                                                    "labview-file-spreadsheet-dbl-v1", "labview-xml-file-v1",
-                                                    "labview-sgl-calibration-v1", "labview-waveform-calibration-v1"):
+            if mapping.get("execution_profile") in ("labview-file-spreadsheet-dbl-v1", "labview-xml-file-v1"):
                 mapping.update(profile=mapping["execution_profile"], source_sha256=source_sha256)
                 return documents[vi_document_path(source)], mapping
         if any(is_matrix_conversion_link(link) for link in links):
@@ -426,13 +490,16 @@ def _project_dataflow(vi, source, source_sha256, companions=None):
         scalar_profile = None
         if primitive_id in FIXED_POINT_PRIMITIVES:
             scalar_profile = "labview-fixed-point-v1"
+        elif primitive_id == (1154, 67):
+            scalar_profile = "labview-extended-complex-v1"
         elif primitive_id == (1149, 64):
             scalar_profile = "labview-extended-real-v1"
         elif primitive_id == (1079, 116):
             scalar_profile = "labview-physical-unit-conversion-v1"
         if scalar_profile:
             documents, mapping = project_editable(source, vi)
-            if mapping.get("execution_profile") == scalar_profile:
+            if (mapping.get("execution_profile") == scalar_profile or
+                    (primitive_id == (1079, 116) and mapping.get("execution_profile") == "labview-numeric-coerce-to-type-v1")):
                 mapping.update(profile=mapping["execution_profile"], source_sha256=source_sha256)
                 return documents[vi_document_path(source)], mapping
     if operations == ["prim"] and any(kind(item) == "prim" and primitive_code(item, "BDHb") in {(1165, 524), (24202, 156), (8401, 154)}

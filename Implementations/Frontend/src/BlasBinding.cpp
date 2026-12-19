@@ -105,8 +105,13 @@ std::string_view canonical(std::string_view id) {
     if(id.ends_with(".owned.v1"))id.remove_suffix(9);
     return id;
 }
+constexpr BlasFunctionDescriptor importedDrotm{
+    "math.linear_algebra.blas.drotm", "frog.studio.math.linear_algebra.blas.drotm.labview.owned.v1", "drotm"};
+bool importedRotation(std::string_view id) {
+    return canonical(id) == "math.linear_algebra.blas.drotm.labview";
+}
 std::size_t ordinal(std::string_view id) {
-    id=canonical(id);
+    id=importedRotation(id)?importedDrotm.catalogId:canonical(id);
     for(std::size_t i=0;i<descriptions.size();++i)if(descriptions[i].catalogId==id)return i;
     return descriptions.size();
 }
@@ -130,6 +135,7 @@ TypeRef portType(std::string_view kind,bool complex) {
 
 std::span<const BlasFunctionDescriptor> blasFunctions() noexcept { return descriptions; }
 const BlasFunctionDescriptor *findBlasFunction(std::string_view id) noexcept {
+    if(importedRotation(id))return &importedDrotm;
     const auto index=ordinal(id);return index==descriptions.size()?nullptr:&descriptions[index];
 }
 bool isBlasFunction(std::string_view id) noexcept { return findBlasFunction(id)!=nullptr; }

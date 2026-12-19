@@ -1,7 +1,10 @@
+#include "frog_native_engine/PolynomialBinding.hpp"
+#include "frog_native_engine/LinearAlgebraBinding.hpp"
 #include "frog_native_engine/CanonicalNumericAggregate.hpp"
 #include "frog_native_engine/ProjectLibrary.hpp"
 #include "frog_native_engine/OptimizationBinding.hpp"
 #include "frog_native_engine/FittingNodeBinding.hpp"
+#include "frog_native_engine/CanonicalDifferentialNative.hpp"
 #include "frog_native_engine/CanonicalStringNative.hpp"
 #include "frog_native_engine/ReferenceWidget.hpp"
 #include "frog_native_engine/ArrayCapacity.hpp"
@@ -441,6 +444,47 @@ SceneObject sceneObjectFromJson(const JsonValue &encodedValue, int fallbackIndex
     return result;
 }
 
+// Numeric state uses the shortest general binary64 spelling from the writer.
+// Also admit the exact decimal expansion. Reject collisions such as 2^53+1
+// becoming 2^53 in the Number cache, without losing the token on Save.
+bool wideFixedTokenMatches(const JsonValue &token, int fractionalBits) {
+    std::array<char, 448> bytes{};
+    const auto end = bytes.data() + bytes.size();
+    const auto shortForm = std::to_chars(bytes.data(), end, token.number, std::chars_format::general);
+    if (shortForm.ec == std::errc{} &&
+        token.string == std::string_view(bytes.data(), shortForm.ptr - bytes.data())) return true;
+    const auto exact = std::to_chars(bytes.data(), end, token.number,
+                                     std::chars_format::fixed, std::max(0, fractionalBits));
+    if (exact.ec != std::errc{}) return false;
+    const auto trim = [](std::string_view s) {
+        if (s.find('.') != s.npos) {
+            while (s.ends_with('0')) s.remove_suffix(1);
+            if (s.ends_with('.')) s.remove_suffix(1);
+        }
+        return s;
+    };
+    return trim(token.string) == trim(std::string_view(bytes.data(), exact.ptr - bytes.data()));
+}
+
+void applyDraftNumber(WidgetInstance &widget, const JsonValue &token) {
+    const bool assigned = setWidgetNumericValue(widget, token.number);
+    if (widget.valueType == "fxp" && widget.role == "control" && isNumericWidget(widget)) {
+        const auto format = fixedPointConfiguration(widget);
+        // The largest legal word can round up to the excluded endpoint
+        // in a binary64 display. Keep the author's token in that case too.
+        const auto upper = std::ldexp(1.0, format.integerWordLength - int(format.signedEncoding));
+        if (!format.complex && format.wordLength > 53 && format.wordLength <= 64 &&
+            (!assigned || widget.numericValue != token.number || token.number >= upper ||
+             !wideFixedTokenMatches(token, format.wordLength - format.integerWordLength))) {
+            widget.initialValue = token.string;
+            widget.numericValue.reset();
+            return;
+        }
+    }
+    if (assigned && document_internal::canonicalWidgetWideIntegerLexeme(token.string, widget.valueType))
+        widget.initialValue = token.string;
+}
+
 SceneObject sceneObjectFromJsonImpl(const JsonValue &value, int fallbackIndex,std::string_view source) {
     const auto id = jsonStringField(value, "id").value_or("widget-load-" + std::to_string(fallbackIndex));
     const auto bounds = jsonObjectBounds(value).value_or(Rect{ 0.0, 0.0, 96.0, 32.0 });
@@ -515,6 +559,8 @@ SceneObject sceneObjectFromJsonImpl(const JsonValue &value, int fallbackIndex,st
     // prototype's Float64 representation on a real CSG/CDB widget.
     if(isNumericWidget(widget)&&numericCanonicalValueTypeIsComplex(widget.valueType))
         widget.numericRepresentationKind=widget.valueType=="c32"?"complex_float32":"complex_float64";
+    if(isNumericWidget(widget)&&widget.valueType=="c80"&&widget.role=="indicator")
+        widget.numericRepresentationKind="complex_float80";
     if (isReferenceWidget(widget) && value.member("studio_application_control")) {
         DiagramNode carrier;carrier.id=id;carrier.kind="primitive";
         if(const auto *reference=findFunctionCatalogEntry("application_control.reference"))
@@ -631,7 +677,10 @@ SceneObject sceneObjectFromJsonImpl(const JsonValue &value, int fallbackIndex,st
                     if (orientation.value() == "vertical" ||
                         orientation.value() == "horizontal" ||
                         orientation.value() == "grid" ||
-                        orientation.value() == "matrix") {
+                        orientation.value() == "matrix" ||
+                        (orientation.value() == "intensity" && array->rank == 2 &&
+                         widget.role == "indicator" && widget.classId == "frog.widgets.array_indicator" &&
+                         (widget.valueType == "array<f64,rank=2>" || widget.valueType == "frog.array<f64,rank=2>"))) {
                         array->orientation = orientation.value();
                     }
                 }
@@ -1355,7 +1404,7 @@ SceneObject sceneObjectFromJsonImpl(const JsonValue &value, int fallbackIndex,st
                     widget.numericValue = selectedItemValueFromText.value_or(
                         jsonUnsignedField(*props, "value.selected_value").value_or(0));
                 } else {
-                    static_cast<void>(setRingItems(widget, std::move(parsedItems)));
+                    static_cast<void>(restoreRingItems(widget, std::move(parsedItems)));
                 }
                 if (!isStringDropdownWidget(widget) && selectedItemValueFromText.has_value()) {
                     static_cast<void>(setRingSelectedValue(widget, selectedItemValueFromText.value()));
@@ -1505,10 +1554,9 @@ SceneObject sceneObjectFromJsonImpl(const JsonValue &value, int fallbackIndex,st
             static_cast<void>(setRingSelectedValue(
                 widget,
                 jsonUnsignedField(*props, "value").value()));
-        } else if (const auto numericValue = jsonNumberField(*props, "value")) {
-            const auto *token=objectField(*props,"value");
-            if(setWidgetNumericValue(widget,numericValue.value()) && token &&
-                document_internal::canonicalWidgetWideIntegerLexeme(token->string,widget.valueType))widget.initialValue=token->string;
+        } else if (const auto *token = objectField(*props, "value");
+                   token && token->type == JsonValue::Type::Number) {
+            applyDraftNumber(widget, *token);
         }
     }
 
@@ -1594,10 +1642,9 @@ SceneObject sceneObjectFromJsonImpl(const JsonValue &value, int fallbackIndex,st
             static_cast<void>(setRingSelectedValue(
                 widget,
                 jsonUnsignedField(*state, "value").value()));
-        } else if (const auto numericValue = jsonNumberField(*state, "value")) {
-            const auto *token=objectField(*state,"value");
-            if(setWidgetNumericValue(widget,numericValue.value()) && token &&
-                document_internal::canonicalWidgetWideIntegerLexeme(token->string,widget.valueType))widget.initialValue=token->string;
+        } else if (const auto *token = objectField(*state, "value");
+                   token && token->type == JsonValue::Type::Number) {
+            applyDraftNumber(widget, *token);
         } else if (const auto booleanValue = jsonBooleanField(*state, "value")) {
             static_cast<void>(setWidgetBooleanValue(widget, booleanValue.value()));
         } else if (const auto stringValue = jsonStringField(*state, "value")) {
@@ -1606,7 +1653,7 @@ SceneObject sceneObjectFromJsonImpl(const JsonValue &value, int fallbackIndex,st
         if (isNumericWidget(widget) && widget.valueType == "fxp")
             widget.numericFixedPointOverflow = jsonBooleanField(*state, "fixed_point.overflow");
         if(isNumericWidget(widget))if(const auto lexical=jsonStringField(*state,"initial_value")) {
-            if (widget.valueType == "f80") {
+            if (widget.valueType == "f80" || widget.valueType == "c80") {
                 // This field is authoritative; the optional double is only a display cache.
                 widget.initialValue = *lexical;
                 widget.numericValue.reset();
@@ -1618,15 +1665,14 @@ SceneObject sceneObjectFromJsonImpl(const JsonValue &value, int fallbackIndex,st
                 } else if (present && present->type == JsonValue::Type::Boolean && !present->boolean) {
                     widget.numericValue.reset();
                 }
-            } else if (widget.valueType == "f64" && *lexical == "+Infinity" &&
-                !objectField(*state, "value")) {
-                // Narrow semantic default written by Gamma P's Create Control.
-                // It does not admit NaN, -Infinity, other spellings or non-f64
-                // state, and does not pass through the finite Numeric editor.
+            } else if (widget.valueType == "f64" && !objectField(*state,"value") &&
+                (*lexical=="+Infinity" || *lexical=="-Infinity" || *lexical=="NaN")) {
+                // Transport only. Admission still requires a contract at the consuming port.
                 const auto *present = objectField(*state, "numeric_value_present");
                 if (present && present->type == JsonValue::Type::Boolean && present->boolean) {
                     widget.initialValue = *lexical;
-                    widget.numericValue = std::numeric_limits<double>::infinity();
+                    widget.numericValue = *lexical=="NaN" ? std::numeric_limits<double>::quiet_NaN() :
+                        (*lexical=="-Infinity" ? -1. : 1.) * std::numeric_limits<double>::infinity();
                 }
             } else {
             const auto projection=document_internal::widgetWideIntegerCacheProjection(*lexical,widget.valueType);
@@ -3008,7 +3054,7 @@ std::optional<FrogDraftData> readFrogDraftData(
                 // identify a recoverable schema; explicit declarations remain
                 // intact and the mapped callable interface is still validated.
                 if(node.kind=="fitting_model_reference"&&node.valueType.empty())
-                    if(numericalModelKind(node.type))node.valueType=nativeNumericalModelSchema(node.type);
+                    if(auto kind=numericalReferenceKind(node.type))node.valueType=numericalReferenceSchema(kind);
                 // The historical Variant-constant writer omitted value_type.
                 // Its fixed operation identifies Variant unambiguously; a
                 // present conflicting declaration is preserved for diagnosis.
@@ -3089,7 +3135,9 @@ std::optional<FrogDraftData> readFrogDraftData(
                     node.indexDefaultIfOutOfBounds = *policy;
                 }
                 if (const auto *chain=nodeValue.member("labview_resource_error_call_chain")) {
-                    if (!isLabViewResourceErrorOperation(node.type) || chain->type!=JsonValue::Type::String ||
+                    const bool invalidInvoke = node.type.ends_with("application_control.invoke_node") &&
+                        (!node.applicationControl || !applicationControlWiredRestart(*node.applicationControl));
+                    if (invalidInvoke || !isLabViewResourceErrorOperation(node.type) || chain->type!=JsonValue::Type::String ||
                         chain->string.size()>65535 || chain->string.find('\r')!=std::string::npos) {
                         if(error)*error="Invalid imported synchronization Error source configuration.";
                         return std::nullopt;
@@ -3103,6 +3151,46 @@ std::optional<FrogDraftData> readFrogDraftData(
                         return std::nullopt;
                     }
                     node.searchReplaceLabViewBytes = *bytes;
+                }
+                if (nodeValue.member("labview_pde")) {
+                    if (!jsonBooleanField(nodeValue,"labview_pde").value_or(false)
+                            || node.kind!="primitive" || !isLabViewPde(node.type)) {
+                        if (error) *error = "Invalid sampled PDE variant.";
+                        return std::nullopt;
+                    }
+                    node.labViewPde=true;
+                }
+                if (nodeValue.member("labview_ode")) {
+                    if (!jsonBooleanField(nodeValue,"labview_ode").value_or(false)
+                            || node.kind!="primitive" || !isLabViewOde(node.type)) {
+                        if (error) *error = "Invalid sampled ODE variant.";
+                        return std::nullopt;
+                    }
+                    node.labViewOde=true;
+                }
+                if (nodeValue.member("labview_optimization")) {
+                    if (!jsonBooleanField(nodeValue,"labview_optimization").value_or(false)
+                            || node.kind!="primitive" || !labViewOptimizationFunction(node.type)) {
+                        if (error) *error = "Invalid LabVIEW optimization variant.";
+                        return std::nullopt;
+                    }
+                    node.labViewOptimization=true;
+                }
+                if (nodeValue.member("labview_spectral")) {
+                    if (!jsonBooleanField(nodeValue,"labview_spectral").value_or(false)
+                            || node.kind!="primitive" || !isLabViewSpectral(node.type)) {
+                        if (error) *error = "Invalid LabVIEW spectral variant.";
+                        return std::nullopt;
+                    }
+                    node.labViewSpectral=true;
+                }
+                if (nodeValue.member("labview_polynomial")) {
+                    if (!jsonBooleanField(nodeValue,"labview_polynomial").value_or(false)
+                            || node.kind!="primitive" || !isLabViewPolynomial(node.type)) {
+                        if (error) *error = "Invalid LabVIEW polynomial variant.";
+                        return std::nullopt;
+                    }
+                    node.labViewPolynomial=true;
                 }
                 if (nodeValue.member("json_labview_ordinal_keys")) {
                     const auto ordinals = jsonBooleanField(nodeValue, "json_labview_ordinal_keys");
@@ -3486,7 +3574,22 @@ std::optional<FrogDraftData> readFrogDraftData(
                 if (choiceConstant == nullptr) {
                     choiceConstant = objectField(nodeValue, "ring_constant");
                 }
-                if (choiceConstant != nullptr) {
+                if (node.kind == "primitive" && (node.type == "frog.studio.string.dropdown_constant" ||
+                    node.type == "string.dropdown_constant")) {
+                    std::string badField;
+                    auto value = document_internal::readStringDropdownLiteral(nodeValue, badField);
+                    if (!value) {
+                        if (error) *error = "Invalid String dropdown in " + node.id + badField;
+                        return std::nullopt;
+                    }
+                    node.enumItems = std::move(value->items);
+                    node.enumSelectedValue = value->selected;
+                    node.enumDomainId.clear();
+                    node.enumTextOverflowVisible = value->overflowVisible;
+                    node.enumDigitalDisplayVisible = value->digitalVisible;
+                    node.ringAllowUndefinedValues = value->allowUndefined;
+                    node.text = std::move(value->label);
+                } else if (choiceConstant != nullptr) {
                     const auto *choiceEntry = findFunctionCatalogEntryByDiagramNodeType(node.type);
                     const bool stringDropdown = choiceEntry != nullptr &&
                         choiceEntry->catalogId == "string.dropdown_constant";

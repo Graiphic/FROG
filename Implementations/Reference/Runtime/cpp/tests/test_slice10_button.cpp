@@ -8,6 +8,7 @@
 #include "json.hpp"
 #include "runtime.hpp"
 #include "ui.hpp"
+#include "button_render_checks.hpp"
 
 namespace {
 
@@ -41,6 +42,7 @@ std::string read_text(const std::filesystem::path& path) {
 }
 
 void assert_contains(const std::string& haystack, const std::string& needle) {
+    if (haystack.find(needle) == std::string::npos) std::cerr << "Missing: " << needle << std::endl;
     assert(haystack.find(needle) != std::string::npos);
 }
 
@@ -55,6 +57,7 @@ void test_button_runtime_core_consumes_frog_instance_and_wfrog_assets() {
     assert(runtime.package.kind == "widget_realization_package");
     assert(runtime.widgets.at("trigger_button").class_ref == "frog.widgets.button");
     assert(runtime.widgets.at("pressed_indicator").class_ref == "frog.widgets.boolean_indicator");
+    button_checks::indicator_source(runtime.widgets.at("pressed_indicator"));
     assert(runtime.widgets.at("trigger_button").asset_id == "button_rectangular_svg");
     assert(runtime.widgets.at("pressed_indicator").asset_id == "boolean_circular_svg");
     assert(runtime.widgets.at("trigger_button").class_ref != "frog.widgets.boolean_control");
@@ -65,9 +68,6 @@ void test_button_runtime_core_consumes_frog_instance_and_wfrog_assets() {
     assert(runtime.widgets.at("trigger_button").properties.at("state_text.style.font_weight").as_string() == "400");
     assert(runtime.widgets.at("trigger_button").properties.at("style.button_face.border_width").as_string() == "1px");
     assert(runtime.widgets.at("pressed_indicator").class_ref == "frog.widgets.boolean_indicator");
-    assert(runtime.widgets.at("pressed_indicator").properties.at("caption.style.font_size").as_string() == "18px");
-    assert(runtime.widgets.at("pressed_indicator").properties.at("state_text.style.font_weight").as_string() == "400");
-    assert(runtime.widgets.at("pressed_indicator").properties.at("style.state_face.border_width").as_string() == "0px");
     assert(std::filesystem::exists(runtime.asset_map.at("button_rectangular_svg")));
     assert(std::filesystem::exists(runtime.asset_map.at("boolean_circular_svg")));
     assert(runtime.asset_map.at("button_rectangular_svg").string().find("Libraries") != std::string::npos);
@@ -156,6 +156,7 @@ void test_headless_button_roundtrip() {
 void test_button_browser_ui_surface() {
     frog::runtime::ButtonBrowserUiRuntime runtime(contract_path(), wfrog_path());
     std::string html = runtime.render_html();
+    button_checks::check(html, "pressed_indicator", false, false);
 
     assert_contains(html, "Button Switch Until Released");
     assert_contains(html, "class='front-panel'");
@@ -199,10 +200,6 @@ void test_button_browser_ui_surface() {
     assert_contains(html, "data-frog-host-overlay='input' data-frog-align-to-part='button_face'");
     assert_contains(html, "name='trigger_pressed' value='true'");
     assert_contains(html, "aria-pressed='false'");
-    assert_contains(html, "data-frog-fill-false='#ef4444'");
-    assert_contains(html, "data-frog-fill-true='#22c55e'");
-    assert_contains(html, "data-frog-text-false='FALSE'");
-    assert_contains(html, "data-frog-text-true='TRUE'");
     assert_contains(html, "--frog-button-face-fill:#e2e8f0;");
     assert_contains(html, "--frog-button-face-hover-fill:#f1f5f9;");
     assert_contains(html, "--frog-button-face-pressed-fill:#e2e8f0;");
@@ -213,12 +210,6 @@ void test_button_browser_ui_surface() {
     assert_contains(html, "--frog-button-caption-font-weight:600;");
     assert_contains(html, "--frog-button-caption-font-family:system-ui, Segoe UI, Arial, sans-serif;");
     assert_contains(html, "--frog-button-state-text-font-weight:400;");
-    assert_contains(html, "--boolean-text-font-size:12px;");
-    assert_contains(html, "--boolean-text-font-weight:400;");
-    assert_contains(html, "--boolean-caption-font-size:18px;");
-    assert_contains(html, "--boolean-caption-font-weight:600;");
-    assert_contains(html, "--boolean-caption-font-family:system-ui, Segoe UI, Arial, sans-serif;");
-    assert_contains(html, "--boolean-state-face-border-width:0px;");
     assert_contains(html, "class='boolean-state-overlay' data-frog-part='state_text' data-svg-anchor='state_text.center' style='");
     assert_contains(html, "indicator.querySelector(\".boolean-state-overlay[data-frog-part='state_text']\")");
     assert_contains(html, "font-size:var(--boolean-caption-font-size)");
@@ -245,7 +236,6 @@ void test_button_browser_ui_surface() {
     assert_not_contains(html, "[data-widget-id='pressed_indicator'];");
     assert_not_contains(html, "font-size:14px");
     assert_not_contains(html, "top:49px");
-    assert_contains(html, ">OFF</span>");
     assert_contains(html, "aria-readonly='true'");
     assert_contains(html, "/state.json");
     assert_not_contains(html, "missing-skin");
@@ -257,6 +247,7 @@ void test_button_browser_ui_surface() {
 
     runtime.core.press_control();
     html = runtime.render_html();
+    button_checks::check(html, "pressed_indicator", true, true);
     assert_contains(html, "data-frog-visual-state='true'");
     assert_contains(html, "data-frog-physical-pressed='true'");
     assert_contains(html, "data-frog-hover-state='hover_true'");
@@ -267,8 +258,8 @@ void test_button_browser_ui_surface() {
     assert_contains(html, "--frog-button-face-hover-fill:#dbeafe;");
     assert_contains(html, "--frog-button-face-pressed-fill:#cbd5e1;");
     assert_contains(html, "--frog-button-face-stroke:#334155;");
-    assert_contains(html, ">ON</span>");
-    assert_contains(html, ">TRUE</span>");
+    runtime.core.release_control();
+    button_checks::check(runtime.render_html(), "pressed_indicator", false, false);
 }
 
 } // namespace

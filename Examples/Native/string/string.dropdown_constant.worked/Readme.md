@@ -6,7 +6,7 @@ Manual has six characters. Auto has four. The saved selection is Manual.
 
 ## Try it
 
-Studio 0.0.11.150 requires recovery to preview this dropdown. The example runner verifies the saved selection in simulation.
+Run the saved example with Manual selected. The result is 6. Choose Auto on the block diagram and run again to get 4. Save a copy, reopen it and run it again to check that Auto is still selected.
 
 ## Saved controls and constants
 

@@ -1,0 +1,750 @@
+{
+  "format": "frog.document.draft",
+  "draft_revision": 3,
+  "language": "FROG",
+  "title": "Raspberry Pi SPI segmented transfer",
+  "metadata": {
+    "name": "Raspberry Pi SPI segmented transfer",
+    "name_source": "document",
+    "program_version": "0.0.0.0",
+    "automatic_versioning": false,
+    "description": "Write, read and exchange bytes in one SPI transaction.",
+    "tags": [
+      "Raspberry Pi",
+      "SPI"
+    ]
+  },
+  "execution_policy": {
+    "version": 2,
+    "automatic_error_handling": false,
+    "debugging_allowed": true,
+    "clear_indicators_when_called": false,
+    "execution_system": "caller",
+    "priority": "normal",
+    "reentrancy": "non_reentrant",
+    "suspend_when_called": false
+  },
+  "storage": {
+    "version": 1,
+    "array_mode": "readable"
+  },
+  "frontPanel": {
+    "widgets": [
+      {
+        "bounds": {
+          "x": 40,
+          "y": 40,
+          "width": 325,
+          "height": 150
+        },
+        "classId": "frog.widgets.array_indicator",
+        "id": "received",
+        "label": "Bytes read",
+        "props": {
+          "dimensions.allow_resize": true,
+          "dimensions.rank": 1,
+          "dimensions.shape": [
+            0
+          ],
+          "display.horizontal_scrollbar_visible": false,
+          "display.vertical_scrollbar_visible": false,
+          "element.cell_height": 32,
+          "element.cell_width": 96,
+          "element.class_id": "frog.widgets.numeric_indicator",
+          "element.gap": 0,
+          "element.icon": false,
+          "element.role": "indicator",
+          "element.template": {
+            "bounds": {
+              "height": 32,
+              "width": 96,
+              "x": 0,
+              "y": 0
+            },
+            "classId": "frog.widgets.numeric_indicator",
+            "id": "received.element",
+            "label": "Numeric Indicator",
+            "props": {
+              "data_entry.use_type_defaults": true,
+              "data_type.named_numeric_size": "UInt8",
+              "data_type.representation": "u8",
+              "label.visible": false,
+              "layout.aura_band_px": 4,
+              "representation.kind": "uint8"
+            },
+            "role": "indicator",
+            "runtime": {
+              "asset": "asset:numeric_rectangular_svg",
+              "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+              "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+              "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+              "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+            },
+            "state": {
+              "value": 0
+            },
+            "typography": {
+              "inheritanceVersion": 1
+            },
+            "valueType": "u8"
+          },
+          "element.value_type": "u8",
+          "index_display.layout.box_height": 30,
+          "index_display.layout.box_width": 54,
+          "index_display.layout.gap": 4,
+          "index_display.layout.step_width": 16,
+          "index_display.visible": true,
+          "layout.aura_band_px": 4,
+          "style.index_display.container_border_width": "1px",
+          "style.index_display.container_padding": "4px",
+          "style.index_display.step_gap": 2,
+          "style.index_display.value_gap": 4,
+          "viewport.first_indices": [
+            0
+          ],
+          "viewport.orientation": "vertical",
+          "viewport.scrollbar_gap": 6,
+          "viewport.visible_counts": [
+            4
+          ]
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:array_shell_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/array/templates/array_shell.svg",
+          "realization": "Libraries/Realizations/Default/array.default.wfrog",
+          "sourceExample": "Examples/26_array_numeric_selection_roundtrip/main.frog",
+          "wfrog": "Examples/26_array_numeric_selection_roundtrip/ui/array_panel.wfrog"
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "frog.array<u8,rank=1>"
+      },
+      {
+        "bounds": {
+          "x": 390,
+          "y": 40,
+          "width": 190,
+          "height": 32
+        },
+        "classId": "frog.widgets.numeric_indicator",
+        "id": "completed",
+        "label": "Bytes completed",
+        "props": {
+          "data_entry.use_type_defaults": true,
+          "data_type.named_numeric_size": "UInt32",
+          "data_type.representation": "u32",
+          "label.visible": true,
+          "layout.aura_band_px": 4,
+          "representation.kind": "uint32"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:numeric_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+          "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+          "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+        },
+        "state": {
+          "value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "u32"
+      },
+      {
+        "id": "has-error",
+        "role": "indicator",
+        "classId": "frog.widgets.boolean_indicator",
+        "label": "SPI error",
+        "valueType": "bool",
+        "bounds": {
+          "x": 390,
+          "y": 90,
+          "width": 190,
+          "height": 32
+        },
+        "props": {
+          "layout.aura_band_px": 4,
+          "state_text.visible": false
+        },
+        "runtime": {
+          "asset": "asset:boolean_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+          "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+          "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+        },
+        "state": {
+          "value": false
+        }
+      },
+      {
+        "bounds": {
+          "x": 390,
+          "y": 140,
+          "width": 190,
+          "height": 32
+        },
+        "classId": "frog.widgets.numeric_indicator",
+        "id": "applied-speed",
+        "label": "Applied speed (Hz)",
+        "props": {
+          "data_entry.use_type_defaults": true,
+          "data_type.named_numeric_size": "UInt32",
+          "data_type.representation": "u32",
+          "label.visible": true,
+          "layout.aura_band_px": 4,
+          "representation.kind": "uint32"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:numeric_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+          "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+          "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+        },
+        "state": {
+          "value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "u32"
+      }
+    ],
+    "grid": {
+      "pitch": 8
+    }
+  },
+  "diagram": {
+    "nodes": [
+      {
+        "id": "open",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.spi.open",
+        "palette_catalog_id": "hardware.raspberry_pi.spi.open",
+        "layout": {
+          "x": 210,
+          "y": 281,
+          "width": 100,
+          "height": 100
+        },
+        "label_visible": false
+      },
+      {
+        "id": "transfer",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.spi.transfer",
+        "palette_catalog_id": "hardware.raspberry_pi.spi.transfer",
+        "layout": {
+          "x": 1000,
+          "y": 281,
+          "width": 100,
+          "height": 100
+        },
+        "label_visible": false
+      },
+      {
+        "id": "close",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.spi.close",
+        "palette_catalog_id": "hardware.raspberry_pi.spi.close",
+        "layout": {
+          "x": 1360,
+          "y": 281,
+          "width": 100,
+          "height": 100
+        },
+        "label_visible": false
+      },
+      {
+        "id": "alias",
+        "kind": "primitive",
+        "type": "frog.studio.string.constant",
+        "palette_catalog_id": "string.constant",
+        "layout": {
+          "x": 45,
+          "y": 296,
+          "width": 120,
+          "height": 25
+        },
+        "label_visible": false,
+        "value_type": "string",
+        "text": "Sensor",
+        "string_constant": {
+          "limit_to_single_line": true,
+          "size_to_text": false
+        }
+      },
+      {
+        "id": "payload",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_array_constant",
+        "palette_catalog_id": "array.constant",
+        "layout": {
+          "x": 786,
+          "y": 233,
+          "width": 140,
+          "height": 34
+        },
+        "label_visible": true,
+        "value_type": "u8",
+        "array_constant": {
+          "rank": 1,
+          "shape": [
+            4
+          ],
+          "values": [
+            "17",
+            "34",
+            "51",
+            "68"
+          ],
+          "visible_counts": [
+            4
+          ],
+          "first_indices": [
+            0
+          ],
+          "one_dimensional_vertical": false,
+          "element_label_visible": false,
+          "cell_size": {
+            "width": 58,
+            "height": 20,
+            "element_gap": 0
+          }
+        },
+        "label": "Bytes to send"
+      },
+      {
+        "id": "is-error",
+        "kind": "primitive",
+        "type": "frog.studio.error.is_error",
+        "palette_catalog_id": "error.is_error",
+        "layout": {
+          "x": 1515,
+          "y": 333,
+          "width": 46,
+          "height": 46
+        },
+        "label_visible": false
+      },
+      {
+        "id": "received-terminal",
+        "kind": "widget_value",
+        "type": "array:u8",
+        "widget": "received",
+        "layout": {
+          "x": 1152,
+          "y": 223,
+          "width": 87,
+          "height": 30
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "completed-terminal",
+        "kind": "widget_value",
+        "type": "u32",
+        "widget": "completed",
+        "layout": {
+          "x": 1152,
+          "y": 386,
+          "width": 87,
+          "height": 30
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "has-error-terminal",
+        "kind": "widget_value",
+        "type": "bool",
+        "widget": "has-error",
+        "layout": {
+          "x": 1620,
+          "y": 341,
+          "width": 87,
+          "height": 30
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "configure",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.spi.configure",
+        "palette_catalog_id": "hardware.raspberry_pi.spi.configure",
+        "layout": {
+          "x": 505,
+          "y": 281,
+          "width": 100,
+          "height": 100
+        },
+        "label_visible": false
+      },
+      {
+        "array_constant": {
+          "cell_size": {
+            "element_gap": 0,
+            "height": 111,
+            "width": 242
+          },
+          "element_label_visible": false,
+          "first_indices": [
+            0
+          ],
+          "one_dimensional_vertical": false,
+          "rank": 1,
+          "shape": [
+            3
+          ],
+          "values": [
+            "{\"array_cell_value\":1,\"valueType\":\"cluster<\\\"length\\\":u32,\\\"transmit\\\":bool,\\\"receive\\\":bool,\\\"speed_hz\\\":u32,\\\"delay_us\\\":u16,\\\"cs_change\\\":bool>\",\"value\":{\"fields\":[{\"field_id\":\"length\",\"value\":{\"array_cell_value\":1,\"valueType\":\"u32\",\"value\":{\"id\":\"segment-length\",\"classId\":\"frog.widgets.numeric_control\",\"role\":\"control\",\"valueType\":\"u32\",\"label\":\"length\",\"bounds\":{\"x\":8,\"y\":8,\"width\":65,\"height\":24},\"props\":{\"layout.aura_band_px\":4,\"data_type.representation\":\"u32\",\"data_type.named_numeric_size\":\"UInt32\",\"representation.kind\":\"uint32\",\"data_entry.use_type_defaults\":true},\"runtime\":{\"sourceExample\":\"Examples/41_numeric_placement_ide_view/main.frog\",\"wfrog\":\"Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog\",\"realization\":\"Libraries/Realizations/Default/numeric.default.wfrog\",\"asset\":\"asset:numeric_rectangular_svg\",\"defaultSvg\":\"Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg\"},\"state\":{\"value\":2},\"typography\":{\"inheritanceVersion\":1}},\"initial_value\":\"2\",\"numeric_value_present\":true}},{\"field_id\":\"transmit\",\"value\":{\"array_cell_value\":1,\"valueType\":\"bool\",\"value\":{\"id\":\"segment-transmit\",\"classId\":\"frog.widgets.boolean_control\",\"role\":\"control\",\"valueType\":\"bool\",\"label\":\"transmit\",\"bounds\":{\"x\":8,\"y\":40,\"width\":65,\"height\":24},\"props\":{\"layout.aura_band_px\":4,\"state_text.visible\":false},\"runtime\":{\"sourceExample\":\"Examples/42_boolean_placement_ide_view/main.frog\",\"wfrog\":\"Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog\",\"realization\":\"Libraries/Realizations/Default/boolean.default.wfrog\",\"asset\":\"asset:boolean_rectangular_svg\",\"defaultSvg\":\"Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg\"},\"state\":{\"value\":true},\"typography\":{\"inheritanceVersion\":1,\"stateTextFontFamily\":\"\",\"stateTextStyle\":\"plain\"}}}},{\"field_id\":\"receive\",\"value\":{\"array_cell_value\":1,\"valueType\":\"bool\",\"value\":{\"id\":\"segment-receive\",\"classId\":\"frog.widgets.boolean_control\",\"role\":\"control\",\"valueType\":\"bool\",\"label\":\"receive\",\"bounds\":{\"x\":8,\"y\":72,\"width\":65,\"height\":24},\"props\":{\"layout.aura_band_px\":4,\"state_text.visible\":false},\"runtime\":{\"sourceExample\":\"Examples/42_boolean_placement_ide_view/main.frog\",\"wfrog\":\"Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog\",\"realization\":\"Libraries/Realizations/Default/boolean.default.wfrog\",\"asset\":\"asset:boolean_rectangular_svg\",\"defaultSvg\":\"Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg\"},\"state\":{\"value\":false},\"typography\":{\"inheritanceVersion\":1,\"stateTextFontFamily\":\"\",\"stateTextStyle\":\"plain\"}}}},{\"field_id\":\"speed_hz\",\"value\":{\"array_cell_value\":1,\"valueType\":\"u32\",\"value\":{\"id\":\"segment-speed_hz\",\"classId\":\"frog.widgets.numeric_control\",\"role\":\"control\",\"valueType\":\"u32\",\"label\":\"speed_hz\",\"bounds\":{\"x\":124,\"y\":8,\"width\":65,\"height\":24},\"props\":{\"layout.aura_band_px\":4,\"data_type.representation\":\"u32\",\"data_type.named_numeric_size\":\"UInt32\",\"representation.kind\":\"uint32\",\"data_entry.use_type_defaults\":true},\"runtime\":{\"sourceExample\":\"Examples/41_numeric_placement_ide_view/main.frog\",\"wfrog\":\"Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog\",\"realization\":\"Libraries/Realizations/Default/numeric.default.wfrog\",\"asset\":\"asset:numeric_rectangular_svg\",\"defaultSvg\":\"Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg\"},\"state\":{\"value\":600000},\"typography\":{\"inheritanceVersion\":1}},\"initial_value\":\"600000\",\"numeric_value_present\":true}},{\"field_id\":\"delay_us\",\"value\":{\"array_cell_value\":1,\"valueType\":\"u16\",\"value\":{\"id\":\"segment-delay_us\",\"classId\":\"frog.widgets.numeric_control\",\"role\":\"control\",\"valueType\":\"u16\",\"label\":\"delay_us\",\"bounds\":{\"x\":124,\"y\":40,\"width\":65,\"height\":24},\"props\":{\"layout.aura_band_px\":4,\"data_type.representation\":\"u16\",\"data_type.named_numeric_size\":\"UInt16\",\"representation.kind\":\"uint16\",\"data_entry.use_type_defaults\":true},\"runtime\":{\"sourceExample\":\"Examples/41_numeric_placement_ide_view/main.frog\",\"wfrog\":\"Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog\",\"realization\":\"Libraries/Realizations/Default/numeric.default.wfrog\",\"asset\":\"asset:numeric_rectangular_svg\",\"defaultSvg\":\"Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg\"},\"state\":{\"value\":0},\"typography\":{\"inheritanceVersion\":1}},\"initial_value\":\"0\",\"numeric_value_present\":true}},{\"field_id\":\"cs_change\",\"value\":{\"array_cell_value\":1,\"valueType\":\"bool\",\"value\":{\"id\":\"segment-cs_change\",\"classId\":\"frog.widgets.boolean_control\",\"role\":\"control\",\"valueType\":\"bool\",\"label\":\"cs_change\",\"bounds\":{\"x\":124,\"y\":72,\"width\":65,\"height\":24},\"props\":{\"layout.aura_band_px\":4,\"state_text.visible\":false},\"runtime\":{\"sourceExample\":\"Examples/42_boolean_placement_ide_view/main.frog\",\"wfrog\":\"Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog\",\"realization\":\"Libraries/Realizations/Default/boolean.default.wfrog\",\"asset\":\"asset:boolean_rectangular_svg\",\"defaultSvg\":\"Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg\"},\"state\":{\"value\":false},\"typography\":{\"inheritanceVersion\":1,\"stateTextFontFamily\":\"\",\"stateTextStyle\":\"plain\"}}}}]}}",
+            "{\"array_cell_value\":1,\"valueType\":\"cluster<\\\"length\\\":u32,\\\"transmit\\\":bool,\\\"receive\\\":bool,\\\"speed_hz\\\":u32,\\\"delay_us\\\":u16,\\\"cs_change\\\":bool>\",\"value\":{\"fields\":[{\"field_id\":\"length\",\"value\":{\"array_cell_value\":1,\"valueType\":\"u32\",\"value\":{\"id\":\"segment-length\",\"classId\":\"frog.widgets.numeric_control\",\"role\":\"control\",\"valueType\":\"u32\",\"label\":\"length\",\"bounds\":{\"x\":8,\"y\":8,\"width\":65,\"height\":24},\"props\":{\"layout.aura_band_px\":4,\"data_type.representation\":\"u32\",\"data_type.named_numeric_size\":\"UInt32\",\"representation.kind\":\"uint32\",\"data_entry.use_type_defaults\":true},\"runtime\":{\"sourceExample\":\"Examples/41_numeric_placement_ide_view/main.frog\",\"wfrog\":\"Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog\",\"realization\":\"Libraries/Realizations/Default/numeric.default.wfrog\",\"asset\":\"asset:numeric_rectangular_svg\",\"defaultSvg\":\"Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg\"},\"state\":{\"value\":3},\"typography\":{\"inheritanceVersion\":1}},\"initial_value\":\"3\",\"numeric_value_present\":true}},{\"field_id\":\"transmit\",\"value\":{\"array_cell_value\":1,\"valueType\":\"bool\",\"value\":{\"id\":\"segment-transmit\",\"classId\":\"frog.widgets.boolean_control\",\"role\":\"control\",\"valueType\":\"bool\",\"label\":\"transmit\",\"bounds\":{\"x\":8,\"y\":40,\"width\":65,\"height\":24},\"props\":{\"layout.aura_band_px\":4,\"state_text.visible\":false},\"runtime\":{\"sourceExample\":\"Examples/42_boolean_placement_ide_view/main.frog\",\"wfrog\":\"Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog\",\"realization\":\"Libraries/Realizations/Default/boolean.default.wfrog\",\"asset\":\"asset:boolean_rectangular_svg\",\"defaultSvg\":\"Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg\"},\"state\":{\"value\":false},\"typography\":{\"inheritanceVersion\":1,\"stateTextFontFamily\":\"\",\"stateTextStyle\":\"plain\"}}}},{\"field_id\":\"receive\",\"value\":{\"array_cell_value\":1,\"valueType\":\"bool\",\"value\":{\"id\":\"segment-receive\",\"classId\":\"frog.widgets.boolean_control\",\"role\":\"control\",\"valueType\":\"bool\",\"label\":\"receive\",\"bounds\":{\"x\":8,\"y\":72,\"width\":65,\"height\":24},\"props\":{\"layout.aura_band_px\":4,\"state_text.visible\":false},\"runtime\":{\"sourceExample\":\"Examples/42_boolean_placement_ide_view/main.frog\",\"wfrog\":\"Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog\",\"realization\":\"Libraries/Realizations/Default/boolean.default.wfrog\",\"asset\":\"asset:boolean_rectangular_svg\",\"defaultSvg\":\"Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg\"},\"state\":{\"value\":true},\"typography\":{\"inheritanceVersion\":1,\"stateTextFontFamily\":\"\",\"stateTextStyle\":\"plain\"}}}},{\"field_id\":\"speed_hz\",\"value\":{\"array_cell_value\":1,\"valueType\":\"u32\",\"value\":{\"id\":\"segment-speed_hz\",\"classId\":\"frog.widgets.numeric_control\",\"role\":\"control\",\"valueType\":\"u32\",\"label\":\"speed_hz\",\"bounds\":{\"x\":124,\"y\":8,\"width\":65,\"height\":24},\"props\":{\"layout.aura_band_px\":4,\"data_type.representation\":\"u32\",\"data_type.named_numeric_size\":\"UInt32\",\"representation.kind\":\"uint32\",\"data_entry.use_type_defaults\":true},\"runtime\":{\"sourceExample\":\"Examples/41_numeric_placement_ide_view/main.frog\",\"wfrog\":\"Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog\",\"realization\":\"Libraries/Realizations/Default/numeric.default.wfrog\",\"asset\":\"asset:numeric_rectangular_svg\",\"defaultSvg\":\"Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg\"},\"state\":{\"value\":0},\"typography\":{\"inheritanceVersion\":1}},\"initial_value\":\"0\",\"numeric_value_present\":true}},{\"field_id\":\"delay_us\",\"value\":{\"array_cell_value\":1,\"valueType\":\"u16\",\"value\":{\"id\":\"segment-delay_us\",\"classId\":\"frog.widgets.numeric_control\",\"role\":\"control\",\"valueType\":\"u16\",\"label\":\"delay_us\",\"bounds\":{\"x\":124,\"y\":40,\"width\":65,\"height\":24},\"props\":{\"layout.aura_band_px\":4,\"data_type.representation\":\"u16\",\"data_type.named_numeric_size\":\"UInt16\",\"representation.kind\":\"uint16\",\"data_entry.use_type_defaults\":true},\"runtime\":{\"sourceExample\":\"Examples/41_numeric_placement_ide_view/main.frog\",\"wfrog\":\"Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog\",\"realization\":\"Libraries/Realizations/Default/numeric.default.wfrog\",\"asset\":\"asset:numeric_rectangular_svg\",\"defaultSvg\":\"Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg\"},\"state\":{\"value\":7},\"typography\":{\"inheritanceVersion\":1}},\"initial_value\":\"7\",\"numeric_value_present\":true}},{\"field_id\":\"cs_change\",\"value\":{\"array_cell_value\":1,\"valueType\":\"bool\",\"value\":{\"id\":\"segment-cs_change\",\"classId\":\"frog.widgets.boolean_control\",\"role\":\"control\",\"valueType\":\"bool\",\"label\":\"cs_change\",\"bounds\":{\"x\":124,\"y\":72,\"width\":65,\"height\":24},\"props\":{\"layout.aura_band_px\":4,\"state_text.visible\":false},\"runtime\":{\"sourceExample\":\"Examples/42_boolean_placement_ide_view/main.frog\",\"wfrog\":\"Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog\",\"realization\":\"Libraries/Realizations/Default/boolean.default.wfrog\",\"asset\":\"asset:boolean_rectangular_svg\",\"defaultSvg\":\"Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg\"},\"state\":{\"value\":true},\"typography\":{\"inheritanceVersion\":1,\"stateTextFontFamily\":\"\",\"stateTextStyle\":\"plain\"}}}}]}}",
+            "{\"array_cell_value\":1,\"valueType\":\"cluster<\\\"length\\\":u32,\\\"transmit\\\":bool,\\\"receive\\\":bool,\\\"speed_hz\\\":u32,\\\"delay_us\\\":u16,\\\"cs_change\\\":bool>\",\"value\":{\"fields\":[{\"field_id\":\"length\",\"value\":{\"array_cell_value\":1,\"valueType\":\"u32\",\"value\":{\"id\":\"segment-length\",\"classId\":\"frog.widgets.numeric_control\",\"role\":\"control\",\"valueType\":\"u32\",\"label\":\"length\",\"bounds\":{\"x\":8,\"y\":8,\"width\":65,\"height\":24},\"props\":{\"layout.aura_band_px\":4,\"data_type.representation\":\"u32\",\"data_type.named_numeric_size\":\"UInt32\",\"representation.kind\":\"uint32\",\"data_entry.use_type_defaults\":true},\"runtime\":{\"sourceExample\":\"Examples/41_numeric_placement_ide_view/main.frog\",\"wfrog\":\"Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog\",\"realization\":\"Libraries/Realizations/Default/numeric.default.wfrog\",\"asset\":\"asset:numeric_rectangular_svg\",\"defaultSvg\":\"Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg\"},\"state\":{\"value\":2},\"typography\":{\"inheritanceVersion\":1}},\"initial_value\":\"2\",\"numeric_value_present\":true}},{\"field_id\":\"transmit\",\"value\":{\"array_cell_value\":1,\"valueType\":\"bool\",\"value\":{\"id\":\"segment-transmit\",\"classId\":\"frog.widgets.boolean_control\",\"role\":\"control\",\"valueType\":\"bool\",\"label\":\"transmit\",\"bounds\":{\"x\":8,\"y\":40,\"width\":65,\"height\":24},\"props\":{\"layout.aura_band_px\":4,\"state_text.visible\":false},\"runtime\":{\"sourceExample\":\"Examples/42_boolean_placement_ide_view/main.frog\",\"wfrog\":\"Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog\",\"realization\":\"Libraries/Realizations/Default/boolean.default.wfrog\",\"asset\":\"asset:boolean_rectangular_svg\",\"defaultSvg\":\"Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg\"},\"state\":{\"value\":true},\"typography\":{\"inheritanceVersion\":1,\"stateTextFontFamily\":\"\",\"stateTextStyle\":\"plain\"}}}},{\"field_id\":\"receive\",\"value\":{\"array_cell_value\":1,\"valueType\":\"bool\",\"value\":{\"id\":\"segment-receive\",\"classId\":\"frog.widgets.boolean_control\",\"role\":\"control\",\"valueType\":\"bool\",\"label\":\"receive\",\"bounds\":{\"x\":8,\"y\":72,\"width\":65,\"height\":24},\"props\":{\"layout.aura_band_px\":4,\"state_text.visible\":false},\"runtime\":{\"sourceExample\":\"Examples/42_boolean_placement_ide_view/main.frog\",\"wfrog\":\"Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog\",\"realization\":\"Libraries/Realizations/Default/boolean.default.wfrog\",\"asset\":\"asset:boolean_rectangular_svg\",\"defaultSvg\":\"Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg\"},\"state\":{\"value\":true},\"typography\":{\"inheritanceVersion\":1,\"stateTextFontFamily\":\"\",\"stateTextStyle\":\"plain\"}}}},{\"field_id\":\"speed_hz\",\"value\":{\"array_cell_value\":1,\"valueType\":\"u32\",\"value\":{\"id\":\"segment-speed_hz\",\"classId\":\"frog.widgets.numeric_control\",\"role\":\"control\",\"valueType\":\"u32\",\"label\":\"speed_hz\",\"bounds\":{\"x\":124,\"y\":8,\"width\":65,\"height\":24},\"props\":{\"layout.aura_band_px\":4,\"data_type.representation\":\"u32\",\"data_type.named_numeric_size\":\"UInt32\",\"representation.kind\":\"uint32\",\"data_entry.use_type_defaults\":true},\"runtime\":{\"sourceExample\":\"Examples/41_numeric_placement_ide_view/main.frog\",\"wfrog\":\"Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog\",\"realization\":\"Libraries/Realizations/Default/numeric.default.wfrog\",\"asset\":\"asset:numeric_rectangular_svg\",\"defaultSvg\":\"Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg\"},\"state\":{\"value\":500000},\"typography\":{\"inheritanceVersion\":1}},\"initial_value\":\"500000\",\"numeric_value_present\":true}},{\"field_id\":\"delay_us\",\"value\":{\"array_cell_value\":1,\"valueType\":\"u16\",\"value\":{\"id\":\"segment-delay_us\",\"classId\":\"frog.widgets.numeric_control\",\"role\":\"control\",\"valueType\":\"u16\",\"label\":\"delay_us\",\"bounds\":{\"x\":124,\"y\":40,\"width\":65,\"height\":24},\"props\":{\"layout.aura_band_px\":4,\"data_type.representation\":\"u16\",\"data_type.named_numeric_size\":\"UInt16\",\"representation.kind\":\"uint16\",\"data_entry.use_type_defaults\":true},\"runtime\":{\"sourceExample\":\"Examples/41_numeric_placement_ide_view/main.frog\",\"wfrog\":\"Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog\",\"realization\":\"Libraries/Realizations/Default/numeric.default.wfrog\",\"asset\":\"asset:numeric_rectangular_svg\",\"defaultSvg\":\"Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg\"},\"state\":{\"value\":0},\"typography\":{\"inheritanceVersion\":1}},\"initial_value\":\"0\",\"numeric_value_present\":true}},{\"field_id\":\"cs_change\",\"value\":{\"array_cell_value\":1,\"valueType\":\"bool\",\"value\":{\"id\":\"segment-cs_change\",\"classId\":\"frog.widgets.boolean_control\",\"role\":\"control\",\"valueType\":\"bool\",\"label\":\"cs_change\",\"bounds\":{\"x\":124,\"y\":72,\"width\":65,\"height\":24},\"props\":{\"layout.aura_band_px\":4,\"state_text.visible\":false},\"runtime\":{\"sourceExample\":\"Examples/42_boolean_placement_ide_view/main.frog\",\"wfrog\":\"Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog\",\"realization\":\"Libraries/Realizations/Default/boolean.default.wfrog\",\"asset\":\"asset:boolean_rectangular_svg\",\"defaultSvg\":\"Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg\"},\"state\":{\"value\":false},\"typography\":{\"inheritanceVersion\":1,\"stateTextFontFamily\":\"\",\"stateTextStyle\":\"plain\"}}}}]}}"
+          ],
+          "visible_counts": [
+            1
+          ]
+        },
+        "array_element_icon": false,
+        "array_element_template": "{\"id\": \"spi-segment\", \"classId\": \"frog.widgets.cluster_control\", \"role\": \"control\", \"valueType\": \"cluster:u32|bool|bool|u32|u16|bool\", \"label\": \"SPI segment\", \"bounds\": {\"x\": 0, \"y\": 0, \"width\": 242, \"height\": 111}, \"props\": {\"layout.aura_band_px\": 4, \"cluster.padding\": 8, \"cluster.next_field_serial\": \"2\", \"cluster.auto_sizing\": \"none\", \"cluster.elements\": [{\"field_id\": \"length\", \"technical_name\": \"length\", \"logical_order\": 0, \"widget\": {\"id\": \"segment-length\", \"classId\": \"frog.widgets.numeric_control\", \"role\": \"control\", \"valueType\": \"u32\", \"label\": \"length\", \"bounds\": {\"x\": 8, \"y\": 8, \"width\": 65, \"height\": 24}, \"props\": {\"layout.aura_band_px\": 4, \"data_type.representation\": \"u32\", \"data_type.named_numeric_size\": \"UInt32\", \"representation.kind\": \"uint32\", \"data_entry.use_type_defaults\": true}, \"runtime\": {\"sourceExample\": \"Examples/41_numeric_placement_ide_view/main.frog\", \"wfrog\": \"Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog\", \"realization\": \"Libraries/Realizations/Default/numeric.default.wfrog\", \"asset\": \"asset:numeric_rectangular_svg\", \"defaultSvg\": \"Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg\"}, \"state\": {\"value\": 0}, \"typography\": {\"inheritanceVersion\": 1}}}, {\"field_id\": \"transmit\", \"technical_name\": \"transmit\", \"logical_order\": 1, \"widget\": {\"id\": \"segment-transmit\", \"classId\": \"frog.widgets.boolean_control\", \"role\": \"control\", \"valueType\": \"bool\", \"label\": \"transmit\", \"bounds\": {\"x\": 8, \"y\": 40, \"width\": 65, \"height\": 24}, \"props\": {\"layout.aura_band_px\": 4, \"state_text.visible\": false}, \"runtime\": {\"sourceExample\": \"Examples/42_boolean_placement_ide_view/main.frog\", \"wfrog\": \"Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog\", \"realization\": \"Libraries/Realizations/Default/boolean.default.wfrog\", \"asset\": \"asset:boolean_rectangular_svg\", \"defaultSvg\": \"Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg\"}, \"state\": {\"value\": false}, \"typography\": {\"inheritanceVersion\": 1, \"stateTextFontFamily\": \"\", \"stateTextStyle\": \"plain\"}}}, {\"field_id\": \"receive\", \"technical_name\": \"receive\", \"logical_order\": 2, \"widget\": {\"id\": \"segment-receive\", \"classId\": \"frog.widgets.boolean_control\", \"role\": \"control\", \"valueType\": \"bool\", \"label\": \"receive\", \"bounds\": {\"x\": 8, \"y\": 72, \"width\": 65, \"height\": 24}, \"props\": {\"layout.aura_band_px\": 4, \"state_text.visible\": false}, \"runtime\": {\"sourceExample\": \"Examples/42_boolean_placement_ide_view/main.frog\", \"wfrog\": \"Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog\", \"realization\": \"Libraries/Realizations/Default/boolean.default.wfrog\", \"asset\": \"asset:boolean_rectangular_svg\", \"defaultSvg\": \"Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg\"}, \"state\": {\"value\": false}, \"typography\": {\"inheritanceVersion\": 1, \"stateTextFontFamily\": \"\", \"stateTextStyle\": \"plain\"}}}, {\"field_id\": \"speed_hz\", \"technical_name\": \"speed_hz\", \"logical_order\": 3, \"widget\": {\"id\": \"segment-speed_hz\", \"classId\": \"frog.widgets.numeric_control\", \"role\": \"control\", \"valueType\": \"u32\", \"label\": \"speed_hz\", \"bounds\": {\"x\": 124, \"y\": 8, \"width\": 65, \"height\": 24}, \"props\": {\"layout.aura_band_px\": 4, \"data_type.representation\": \"u32\", \"data_type.named_numeric_size\": \"UInt32\", \"representation.kind\": \"uint32\", \"data_entry.use_type_defaults\": true}, \"runtime\": {\"sourceExample\": \"Examples/41_numeric_placement_ide_view/main.frog\", \"wfrog\": \"Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog\", \"realization\": \"Libraries/Realizations/Default/numeric.default.wfrog\", \"asset\": \"asset:numeric_rectangular_svg\", \"defaultSvg\": \"Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg\"}, \"state\": {\"value\": 0}, \"typography\": {\"inheritanceVersion\": 1}}}, {\"field_id\": \"delay_us\", \"technical_name\": \"delay_us\", \"logical_order\": 4, \"widget\": {\"id\": \"segment-delay_us\", \"classId\": \"frog.widgets.numeric_control\", \"role\": \"control\", \"valueType\": \"u16\", \"label\": \"delay_us\", \"bounds\": {\"x\": 124, \"y\": 40, \"width\": 65, \"height\": 24}, \"props\": {\"layout.aura_band_px\": 4, \"data_type.representation\": \"u16\", \"data_type.named_numeric_size\": \"UInt16\", \"representation.kind\": \"uint16\", \"data_entry.use_type_defaults\": true}, \"runtime\": {\"sourceExample\": \"Examples/41_numeric_placement_ide_view/main.frog\", \"wfrog\": \"Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog\", \"realization\": \"Libraries/Realizations/Default/numeric.default.wfrog\", \"asset\": \"asset:numeric_rectangular_svg\", \"defaultSvg\": \"Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg\"}, \"state\": {\"value\": 0}, \"typography\": {\"inheritanceVersion\": 1}}}, {\"field_id\": \"cs_change\", \"technical_name\": \"cs_change\", \"logical_order\": 5, \"widget\": {\"id\": \"segment-cs_change\", \"classId\": \"frog.widgets.boolean_control\", \"role\": \"control\", \"valueType\": \"bool\", \"label\": \"cs_change\", \"bounds\": {\"x\": 124, \"y\": 72, \"width\": 65, \"height\": 24}, \"props\": {\"layout.aura_band_px\": 4, \"state_text.visible\": false}, \"runtime\": {\"sourceExample\": \"Examples/42_boolean_placement_ide_view/main.frog\", \"wfrog\": \"Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog\", \"realization\": \"Libraries/Realizations/Default/boolean.default.wfrog\", \"asset\": \"asset:boolean_rectangular_svg\", \"defaultSvg\": \"Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg\"}, \"state\": {\"value\": false}, \"typography\": {\"inheritanceVersion\": 1, \"stateTextFontFamily\": \"\", \"stateTextStyle\": \"plain\"}}}]}, \"runtime\": {\"sourceExample\": \"Examples/44_cluster_widget_roundtrip/main.frog\", \"wfrog\": \"Examples/44_cluster_widget_roundtrip/ui/cluster_panel.wfrog\", \"realization\": \"Libraries/Realizations/Default/cluster.default.wfrog\", \"asset\": \"asset:cluster_shell_svg\", \"defaultSvg\": \"Libraries/Realizations/Default/assets/cluster/templates/cluster_shell.svg\"}, \"typography\": {\"inheritanceVersion\": 1}}",
+        "group": "",
+        "hidden": false,
+        "id": "segments",
+        "kind": "primitive",
+        "label": "SPI segments",
+        "label_auto_size": true,
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_horizontal_anchor": "right",
+        "label_offset": {
+          "x": 0,
+          "y": 0
+        },
+        "label_size": {
+          "height": 39,
+          "width": 134
+        },
+        "label_vertical_arrangement": "none",
+        "label_visible": true,
+        "layout": {
+          "x": 575,
+          "y": 60,
+          "width": 332,
+          "height": 142
+        },
+        "locked": false,
+        "palette_catalog_id": "array.other_constants.cluster",
+        "string_constant": {
+          "display_style": "normal",
+          "display_style_visible": false,
+          "horizontal_scrollbar_visible": false,
+          "limit_to_single_line": false,
+          "size_to_text": false,
+          "text_alignment": "left",
+          "update_while_typing": false,
+          "vertical_scrollbar_visible": false,
+          "wrap_at_word_breaks": true
+        },
+        "type": "frog.studio.array.other_constants.cluster",
+        "value_type": "cluster<\"length\":u32,\"transmit\":bool,\"receive\":bool,\"speed_hz\":u32,\"delay_us\":u16,\"cs_change\":bool>"
+      },
+      {
+        "id": "applied-speed-terminal",
+        "kind": "widget_value",
+        "type": "u32",
+        "widget": "applied-speed",
+        "layout": {
+          "x": 690,
+          "y": 390,
+          "width": 87,
+          "height": 30
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "speed_hz",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 341,
+          "y": 141,
+          "width": 92,
+          "height": 24
+        },
+        "value_type": "u32",
+        "label": "speed hz",
+        "label_visible": true,
+        "text": "1000000"
+      },
+      {
+        "id": "mode",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 341,
+          "y": 182,
+          "width": 92,
+          "height": 24
+        },
+        "value_type": "u8",
+        "label": "mode",
+        "label_visible": true,
+        "text": "3"
+      },
+      {
+        "id": "bits_per_word",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 341,
+          "y": 222,
+          "width": 92,
+          "height": 24
+        },
+        "value_type": "u8",
+        "label": "bits per word",
+        "label_visible": true,
+        "text": "8"
+      },
+      {
+        "id": "lsb_first",
+        "kind": "primitive",
+        "type": "frog.studio.boolean.true_constant",
+        "palette_catalog_id": "boolean.true_constant",
+        "layout": {
+          "x": 341,
+          "y": 254,
+          "width": 92,
+          "height": 24
+        },
+        "value_type": "bool",
+        "label": "lsb first",
+        "label_visible": true
+      }
+    ],
+    "edges": [
+      {
+        "id": "alias-input",
+        "from": {
+          "node": "alias",
+          "port": "value"
+        },
+        "to": {
+          "node": "open",
+          "port": "alias"
+        }
+      },
+      {
+        "id": "close-error",
+        "from": {
+          "node": "close",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "is-error",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "received-out",
+        "from": {
+          "node": "transfer",
+          "port": "data_out"
+        },
+        "to": {
+          "node": "received-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "has-error-out",
+        "from": {
+          "node": "is-error",
+          "port": "result"
+        },
+        "to": {
+          "node": "has-error-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "open-device",
+        "from": {
+          "node": "open",
+          "port": "device_out"
+        },
+        "to": {
+          "node": "configure",
+          "port": "device"
+        }
+      },
+      {
+        "id": "open-error",
+        "from": {
+          "node": "open",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "configure",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "configure-device",
+        "from": {
+          "node": "configure",
+          "port": "device_out"
+        },
+        "to": {
+          "node": "transfer",
+          "port": "device"
+        }
+      },
+      {
+        "id": "configure-error",
+        "from": {
+          "node": "configure",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "transfer",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "transfer-device",
+        "from": {
+          "node": "transfer",
+          "port": "device_out"
+        },
+        "to": {
+          "node": "close",
+          "port": "device"
+        }
+      },
+      {
+        "id": "transfer-error",
+        "from": {
+          "node": "transfer",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "close",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "speed_hz-input",
+        "from": {
+          "node": "speed_hz",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "speed_hz"
+        }
+      },
+      {
+        "id": "mode-input",
+        "from": {
+          "node": "mode",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "mode"
+        }
+      },
+      {
+        "id": "bits_per_word-input",
+        "from": {
+          "node": "bits_per_word",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "bits_per_word"
+        }
+      },
+      {
+        "id": "lsb_first-input",
+        "from": {
+          "node": "lsb_first",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "lsb_first"
+        }
+      },
+      {
+        "id": "segments-input",
+        "from": {
+          "node": "segments",
+          "port": "value"
+        },
+        "to": {
+          "node": "transfer",
+          "port": "segments"
+        }
+      },
+      {
+        "id": "payload-input",
+        "from": {
+          "node": "payload",
+          "port": "value"
+        },
+        "to": {
+          "node": "transfer",
+          "port": "data_in"
+        }
+      },
+      {
+        "id": "completed-out",
+        "from": {
+          "node": "transfer",
+          "port": "completed_bytes"
+        },
+        "to": {
+          "node": "completed-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "applied-speed-out",
+        "from": {
+          "node": "configure",
+          "port": "configured_speed_hz"
+        },
+        "to": {
+          "node": "applied-speed-terminal",
+          "port": "value"
+        }
+      }
+    ]
+  },
+  "icon": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 38 38\">\n  <title>Open SPI Device</title>\n  <rect x=\"1\" y=\"1\" width=\"36\" height=\"36\" rx=\"3\" fill=\"#34495b\" stroke=\"#718aa0\" stroke-width=\"2\"/>\n  <path fill=\"none\" stroke=\"#f4f7fa\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M7 25h10l4-6-4-6H7v12m14-6h10m-3-3 3 3-3 3\"/>\n</svg>"
+  }
+}

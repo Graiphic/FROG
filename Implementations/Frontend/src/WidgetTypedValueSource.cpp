@@ -439,6 +439,14 @@ struct Projection {
       auto result=object();result.object={{"real",component(parts->real)},{"imaginary",component(parts->imaginary)}};
       jsonBudget(result,depth);return result;
     }
+    if (physical->name=="c80" && widget.role=="indicator" && widget.initialValue) {
+      const auto parts=float80::complexParts(*widget.initialValue);
+      if(!parts)throw std::runtime_error("Invalid CXT indicator components.");
+      const auto re=float80SourceValue(parts->real), im=float80SourceValue(parts->imaginary);
+      if(!re||!im)throw std::runtime_error("CXT requires two finite extended values.");
+      auto result=object(); result.object={{"real",*re},{"imaginary",*im}};
+      jsonBudget(result,depth);return result;
+    }
     if (physical->name=="f80") {
       const auto result=widget.initialValue?float80SourceValue(*widget.initialValue):std::nullopt;
       if(!result)throw std::runtime_error("The extended Numeric requires an exact finite decimal value.");
@@ -448,9 +456,11 @@ struct Projection {
     if (physical->name == "fxp") {
       const auto configuration = fixedPointConfiguration(widget);
       const int width = configuration.wordLength;
-      // The editor stores a binary64 display value. Only use it when the
-      // entire word can be reconstructed exactly from that representation.
-      if (!widget.numericValue || configuration.complex || width < 1 || width > 53)
+      // For a wide scalar control, project the exact stored binary64 value.
+      // Other roles still need to represent every bit during publication.
+      const bool control = widget.role == "control" && isNumericWidget(widget);
+      if (!widget.numericValue || configuration.complex || width < 1 || width > 64 ||
+          (width > 53 && !control))
         throw std::runtime_error("This widget has no exact scalar fixed-point Source value.");
       const auto coefficient = std::ldexp(*widget.numericValue, width - configuration.integerWordLength);
       const auto magnitude = std::ldexp(1.0, width - (configuration.signedEncoding ? 1 : 0));
@@ -458,8 +468,12 @@ struct Projection {
       if (!std::isfinite(coefficient) || std::trunc(coefficient) != coefficient ||
           coefficient < minimum || coefficient >= magnitude)
         throw std::runtime_error("A fixed-point widget value must fit its declared unrounded word.");
-      const auto mask = (std::uint64_t{1} << width) - 1;
-      const auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(coefficient)) & mask;
+      // The range check above excludes 2^64. Only negative values pass
+      // through int64_t. A 64-bit format never shifts a word by 64.
+      const auto mask = ~std::uint64_t{0} >> (64 - width);
+      const auto bits = (coefficient < 0
+          ? static_cast<std::uint64_t>(static_cast<std::int64_t>(coefficient))
+          : static_cast<std::uint64_t>(coefficient)) & mask;
       auto result = object();
       result.object = {{"bits", string(std::to_string(bits))},
                        {"word_bits", numeric(std::to_string(width))},

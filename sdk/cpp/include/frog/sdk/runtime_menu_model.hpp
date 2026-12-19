@@ -37,9 +37,37 @@ inline const char *kindName(Kind k) {
     }
     throw std::invalid_argument("Unknown menu item type.");
 }
+// Stable application tags are shared by the editor, execution sessions and
+// exported hosts. A tag never encodes an arbitrary platform command number.
+struct ApplicationItem {
+    const char *group,*category,*id,*tag,*label,*shortcut;
+    Entry entry() const { return {id,tag,label,shortcut,Kind::Application}; }
+};
+inline constexpr ApplicationItem applicationItems[]{
+    {"file","File","new","APP_NEW","New FROG","Ctrl+N"},
+    {"file","File","open","APP_OPEN","Open...","Ctrl+O"},
+    {"file","File","close","APP_CLOSE","Close","Ctrl+W"},
+    {"file","File","save","APP_SAVE","Save","Ctrl+S"},
+    {"file","File","save_as","APP_SAVE_AS","Save As...",""},
+    {"edit","Edit","copy","APP_COPY","Copy","Ctrl+C"},
+    {"view","View","project_explorer","APP_PROJECT_EXPLORER","Project Explorer",""},
+    {"view","View","tools_palette","APP_TOOLS_PALETTE","Tools Palette",""},
+    {"project","Project","new_project","APP_NEW_PROJECT","New Project...",""},
+    {"project","Project","open_project","APP_OPEN_PROJECT","Open Project...",""},
+    {"operate","Operate","run","APP_RUN","Run","Ctrl+R"},
+    {"operate","Operate","stop","APP_STOP","Stop",""},
+    {"tools","Tools","options","APP_OPTIONS","Options...",""},
+    {"window","Window","diagram","APP_DIAGRAM","Block Diagram","Ctrl+E"},
+    {"window","Window","source","APP_SOURCE","FROG Source",""},
+    {"window","Window","minimize","APP_MINIMIZE","Minimize",""},
+    {"window","Window","maximize","APP_MAXIMIZE","Full Size",""},
+    {"window","Window","restore","APP_RESTORE","Restore",""},
+    {"help","Help","context_help","APP_CONTEXT_HELP","Context Help","Ctrl+H"},
+};
 inline bool applicationTag(std::string_view tag) {
-    const auto key = folded(tag);
-    return key=="app_close" || key=="app_run" || key=="app_stop";
+    const auto key=folded(tag);
+    for(const auto &item:applicationItems)if(folded(item.tag)==key)return true;
+    return false;
 }
 template<class Nodes, class Predicate>
 auto findEntry(Nodes &items, const Predicate &predicate) -> decltype(&items.front()) {
@@ -119,10 +147,22 @@ inline bool relocate(Tree &tree, const std::string &id, const std::string &targe
     return true;
 }
 inline Tree preset(bool minimal) {
-    Entry operate{"operate","operate","Operate",{},Kind::Submenu};
-    if(!minimal) operate.children.push_back({"run","APP_RUN","Run","Ctrl+R",Kind::Application});
-    operate.children.push_back({"stop","APP_STOP","Stop",{},Kind::Application});
-    operate.children.push_back({"close","APP_CLOSE","Close",{},Kind::Application});
-    return {std::move(operate)};
+    if(minimal) {
+        Entry operate{"operate","operate","Operate",{},Kind::Submenu};
+        for(auto tag:{"APP_STOP","APP_CLOSE"})for(const auto &item:applicationItems)
+            if(std::string_view(item.tag)==tag){
+                auto command=item.entry();
+                command.shortcut.clear();
+                operate.children.push_back(std::move(command));
+            }
+        return {std::move(operate)};
+    }
+    Tree tree;
+    for(const auto &item:applicationItems){
+        if(tree.empty()||tree.back().id!=item.group)
+            tree.push_back({item.group,item.group,item.category,{},Kind::Submenu});
+        tree.back().children.push_back(item.entry());
+    }
+    return tree;
 }
 }

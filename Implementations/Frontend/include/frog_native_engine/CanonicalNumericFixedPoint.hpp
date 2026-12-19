@@ -26,7 +26,9 @@ namespace frog::native_engine {
         const auto match = [&](const auto &actual) {
             return actual.id == expected.id && actual.input == expected.input &&
                 (!actual.input || actual.connected) &&
-                binding::fullTypeEqual(actual.type, binding::TypeRef::primitive(expected.type));
+                (binding::fullTypeEqual(actual.type, binding::TypeRef::primitive(expected.type)) ||
+                 (signature->kind == runtime::numeric_fixed_point::Kind::Convert && expected.id == "value" &&
+                  binding::fullTypeEqual(actual.type, binding::TypeRef::primitive("fxp"))));
         };
         if (std::count_if(ports.begin(), ports.end(), match) != 1) {
             if (at) *at = expected.id;

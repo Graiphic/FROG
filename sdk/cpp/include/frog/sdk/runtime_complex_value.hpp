@@ -102,4 +102,33 @@ private:
         return RuntimeValue{std::move(result)};
     }catch(...){return {};}
 }
+// CXT is not a double pair. Keep it separate so a CSG or CDB reader
+// cannot silently round either component, including on the Windows ABI.
+class RuntimeComplex80 final : public CompoundRuntimeValue {
+public:
+    RuntimeComplex80(const RuntimeFloat80 &real, const RuntimeFloat80 &imaginary) noexcept
+        : real_(real), imaginary_(imaginary) {}
+    const RuntimeFloat80 &real() const noexcept { return real_; }
+    const RuntimeFloat80 &imaginary() const noexcept { return imaginary_; }
+    std::string_view canonicalType() const noexcept override { return "c80"; }
+    bool isReference() const noexcept override { return false; }
+    bool valid() const noexcept override { return real_.valid() && imaginary_.valid(); }
+    bool validForOwner(const RuntimeValueOwner &owner) const noexcept override {
+        return runtimeValueOwnerValid(owner) && valid();
+    }
+    std::span<const RuntimeNamedField> fields() const noexcept override { return {}; }
+private:
+    const RuntimeFloat80 real_, imaginary_;
+};
+
+[[nodiscard]] inline const RuntimeComplex80 *runtimeComplex80(const RuntimeValue &value) noexcept {
+    const auto *p = std::get_if<std::shared_ptr<const CompoundRuntimeValue>>(&value);
+    return p && *p ? dynamic_cast<const RuntimeComplex80 *>(p->get()) : nullptr;
+}
+
+[[nodiscard]] inline std::optional<RuntimeValue> makeRuntimeComplex80(
+    const RuntimeFloat80 &real, const RuntimeFloat80 &imaginary) {
+    if (!real.valid() || !imaginary.valid()) return {};
+    return RuntimeValue{std::make_shared<const RuntimeComplex80>(real, imaginary)};
+}
 } // namespace frog::sdk::runtime

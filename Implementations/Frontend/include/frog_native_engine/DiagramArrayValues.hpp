@@ -29,6 +29,9 @@ class DiagramArrayValues {
         Representation representation;
         std::size_t count;
         std::vector<std::shared_ptr<Page>> pages;
+        // A digest identifies immutable backing bytes, never a caller-provided path.
+        std::string resource{};
+        bool resolved=false;
     };
 
 public:
@@ -77,6 +80,7 @@ public:
     [[nodiscard]] std::size_t capacity() const noexcept { return numeric_ ? size() : text_.capacity(); }
     [[nodiscard]] std::string operator[](std::size_t index) const {
         if (!numeric_) return text_[index];
+        if (unresolvedResource()) return "[resource]";
         const auto &page = numeric_->pages[index / cellsPerPage];
         if (!page) return "0";
         const auto offset = index % cellsPerPage;
@@ -96,6 +100,17 @@ public:
         std::forward<Edit>(edit)(prepared);
         *this = std::move(prepared);
     }
+    std::string_view resourceDigest() const noexcept {
+        return numeric_ ? std::string_view(numeric_->resource) : std::string_view{};
+    }
+    bool unresolvedResource() const noexcept {
+        return numeric_ && !numeric_->resource.empty() && !numeric_->resolved;
+    }
+    void bindResource(std::string digest, bool resolved) {
+        if(!numeric_ || numeric_.use_count()!=1) throw std::logic_error("Expected exclusive numeric storage.");
+        numeric_->resource=std::move(digest);
+        numeric_->resolved=resolved;
+    }
     void replaceAt(std::size_t index, std::string value) {
         if (index >= size()) throw std::out_of_range("Array cell index is outside the value.");
         if (numeric_) writeNumeric(index, std::move(value));
@@ -111,12 +126,14 @@ public:
             throw std::length_error("Invalid numeric Array growth.");
         if (!count) return true;
         if (numeric_ && numeric_->representation == representation && count == size()) return true;
+        if (unresolvedResource()) return false;
         DiagramArrayValues prepared;
         if (numeric_ && numeric_->representation == representation)
             prepared.numeric_ = std::make_shared<Storage>(*numeric_);
         else
             prepared.numeric_ = std::make_shared<Storage>(Storage{representation, 0, {}});
         prepared.numeric_->pages.resize(count / cellsPerPage + (count % cellsPerPage != 0));
+        prepared.numeric_->resource.clear();
         prepared.numeric_->count = count;
         if (!numeric_ || numeric_->representation != representation)
             for (std::size_t index = 0; index < size(); ++index)
@@ -164,7 +181,7 @@ public:
     // A new compact payload is decoded into an unpublished set of pages.
     // Validate exact word width first; preserve demand allocation for zeros.
     bool loadNumericWords(std::size_t start,std::span<const std::uint8_t> bytes) {
-        if (!numeric_ || numeric_.use_count()!=1) return false;
+        if (!numeric_ || numeric_.use_count()!=1 || !resourceDigest().empty()) return false;
         const auto width = wordBytes(numeric_->representation);
         if (bytes.size()%width || start>size() || bytes.size()/width>size()-start) return false;
         for (std::size_t cursor = 0; cursor < bytes.size();) {
@@ -193,7 +210,7 @@ public:
         return true;
     }
     bool loadNumericSpelling(std::size_t index, std::string text) {
-        if (!numeric_ || index >= size() || parse(numeric_->representation,text)) return false;
+        if (!numeric_ || !resourceDigest().empty() || index >= size() || parse(numeric_->representation,text)) return false;
         const auto &page = numeric_->pages[index/cellsPerPage];
         if (page) {
             const auto offset = index%cellsPerPage;
@@ -245,6 +262,9 @@ public:
         return bytes;
     }
     friend bool operator==(const DiagramArrayValues &a, const DiagramArrayValues &b) {
+        if (!a.resourceDigest().empty() || !b.resourceDigest().empty())
+            return a.resourceDigest()==b.resourceDigest() && a.size()==b.size() &&
+                   a.numeric_->representation==b.numeric_->representation;
         return a.storageIdentity() == b.storageIdentity() ||
             (a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin()));
     }
@@ -358,6 +378,8 @@ private:
         const auto bits = value == "0" ? std::optional<std::uint64_t>{0} : parse(numeric_->representation, value);
         if (bits == 0 && !numeric_->pages[pageIndex]) return;
         auto owner = numeric_.use_count() == 1 ? numeric_ : std::make_shared<Storage>(*numeric_);
+        if (unresolvedResource()) throw std::logic_error("Resolve the Array resource before editing.");
+        owner->resource.clear();
         auto &current = owner->pages[pageIndex];
         auto page = current ? (current.use_count() == 1 ? current : std::make_shared<Page>(*current)) :
             makePage(wordBytes(owner->representation));

@@ -1,0 +1,5 @@
+{
+  "format": "graiphic.pi.io/1",
+  "feedback": {"previous": "count"},
+  "period_output": "delay"
+}

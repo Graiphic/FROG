@@ -379,6 +379,8 @@ std::optional<double> normalizeNumericUserInput(
 }
 
 std::string numericRepresentationKind(const WidgetInstance &widget) {
+    if (widget.valueType=="c80" && widget.role=="indicator" && widget.numericRepresentationKind=="complex_float80")
+        return "complex_float80";
     if(!unavailableComplexNumericIdentity(widget.valueType).empty())return widget.valueType;
     if(widget.numericRepresentationKind&&!unavailableComplexNumericIdentity(*widget.numericRepresentationKind).empty()&&widget.valueType!="c32"&&widget.valueType!="c64")return *widget.numericRepresentationKind;
     if (widget.numericRepresentationKind.has_value() && !widget.numericRepresentationKind->empty()) {
@@ -802,6 +804,7 @@ bool setWidgetNumericExtendedValueLexeme(WidgetInstance &widget, std::string_vie
 }
 
 bool setWidgetNumericValue(WidgetInstance &widget, double value) {
+    if (widget.valueType=="c80") return false; // A scalar update cannot replace both components.
     if (isNumericWidget(widget) && numericCanonicalValueTypeIsComplex(widget.valueType)) {
         const auto text = numeric_value::complexNumberLexeme({value, 0.0}, widget.valueType);
         return text && setWidgetNumericComplexValueLexeme(widget, *text);
@@ -1479,6 +1482,14 @@ std::string formatNumericValue(const WidgetInstance &widget, double value) {
 }
 
 std::string formatNumericValue(const WidgetInstance &widget) {
+    if (widget.valueType=="c80" && widget.initialValue) {
+        const auto parts=float80::complexParts(*widget.initialValue);
+        if (!parts) return *widget.initialValue;
+        const auto digits=(std::max)(1,widget.numericDisplayDigits.value_or(6));
+        return widget.numericDisplayPrefix.value_or("") + float80::significantDigits(parts->real,digits) +
+               (parts->imaginary.starts_with('-')?"":"+") + float80::significantDigits(parts->imaginary,digits) +
+               "i" + widget.numericDisplaySuffix.value_or("");
+    }
     if (widget.valueType == "f80" && widget.initialValue)
         return widget.numericDisplayPrefix.value_or("") +
                float80::significantDigits(*widget.initialValue, (std::max)(1,widget.numericDisplayDigits.value_or(6))) +
@@ -1563,6 +1574,7 @@ std::string fixedPointNamedSize(const FixedPointConfiguration &configuration) {
 }
 
 std::string numericNamedSize(const WidgetInstance &widget) {
+    if (numericRepresentationKind(widget)=="complex_float80") return "Complex<Float80>";
     if(!unavailableComplexNumericIdentity(numericRepresentationKind(widget)).empty())return numericRepresentationKind(widget);
     if (numericRepresentationKind(widget) == "fixed_point") {
         return fixedPointNamedSize(fixedPointConfiguration(widget));

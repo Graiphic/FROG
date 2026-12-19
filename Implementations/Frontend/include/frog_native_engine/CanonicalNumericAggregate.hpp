@@ -536,6 +536,10 @@ struct CanonicalNumericAggregatePort {std::string id;binding::TypeRef type;bool 
 // policy: its real NumericImplicit contract must also be checked by the caller.
 [[nodiscard]] bool canonicalNumericScalarCoercionSupported(const binding::TypeRef &source,
     const binding::TypeRef &target) noexcept;
+// Lossless scalar join at a multi-region output. A false result keeps
+// the ordinary exact contract (including nominal schemas and aggregates).
+[[nodiscard]] bool numericTunnelWidening(const binding::TypeRef &source,
+    const binding::TypeRef &target) noexcept;
 struct CanonicalNumericCoercionRecipe {std::string_view operationId,inputPort;};
 // A derived Array receiver can reuse an existing typed conversion tree when
 // its complete result is exactly the receiver schema. Nominal types, arbitrary

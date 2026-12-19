@@ -5,7 +5,7 @@
 
 namespace frog::runtime::numeric_fixed_point {
 
-enum class Kind { Convert, FromI8, ToI8, Include, Remove, Clear, DefaultReal, DefaultComplex, ToDouble, ToComplex };
+enum class Kind { Convert, FromI8, ToI8, Include, Remove, Clear, DefaultReal, DefaultComplex, ToDouble, ToComplex, LowBitsFromI8 };
 
 struct Connector {
     std::string_view id;
@@ -24,6 +24,8 @@ inline constexpr Contract contracts[]{
     {Kind::Convert, "numeric.fixed_point.from_number", "frog.studio.numeric.fixed_point.from_number.v1",
         {{{"value", "f64", true}, {"model", "fxp", true}, {"result", "fxp"}}}},
     {Kind::FromI8, "numeric.fixed_point.cast_from_i8", "frog.studio.numeric.fixed_point.cast_from_i8.v1",
+        {{{"value", "i8", true}, {"model", "fxp", true}, {"result", "fxp"}}}},
+    {Kind::LowBitsFromI8, "numeric.fixed_point.cast_from_i8.low_bits", "frog.studio.numeric.fixed_point.cast_from_i8.low_bits.v1",
         {{{"value", "i8", true}, {"model", "fxp", true}, {"result", "fxp"}}}},
     {Kind::ToI8, "numeric.fixed_point.cast_to_i8", "frog.studio.numeric.fixed_point.cast_to_i8.v1",
         {{{"value", "fxp", true}, {"result", "i8"}, {}}}},

@@ -1,7 +1,7 @@
 #include "frog/semantics/declared_resource_type.hpp"
 #include "frog_native_engine/CalculusNodeBinding.hpp"
 #include "frog_native_engine/CanonicalNumericFixedConstants.hpp"
-#include "frog_native_engine/CanonicalNumericAggregate.hpp"
+#include "frog_native_engine/NumericArrayReceiver.hpp"
 #include "frog_native_engine/CanonicalVariantAnalysisNative.hpp"
 #include "frog_native_engine/DiagramBindingResolver.hpp"
 #include "frog_native_engine/ClassDefinition.hpp"
@@ -238,6 +238,67 @@ const FunctionPortBinding *unaryNumericFeedbackInput(const DiagramNode &node,
         }, wiredInputs);
     return inferred.resolution.accepted() && inferred.resolution.type == candidate
         ? input : nullptr;
+}
+// Follow a single Event output back to this loop's previous state. Only
+// a verified unary fixed point supplies evidence. Pass-throughs can agree
+// with that evidence, but can never type a register by themselves.
+template<class Nodes, class Incoming>
+std::optional<TypeRef> eventFeedbackType(const DiagramNode &loop,
+    const DiagramCaseStructureTunnel &member, const DiagramEdge &write,
+    const DiagramNode &event, const Nodes &nodes, Incoming incoming) {
+    const auto family = diagramStructureFamilyForNodeType(loop.type);
+    if ((family != DiagramStructureFamily::WhileLoop && family != DiagramStructureFamily::ForLoop) ||
+        write.diagramOwnerRegionId != "body" || event.diagramOwnerStructureId != loop.id ||
+        event.diagramOwnerRegionId != write.diagramOwnerRegionId) return std::nullopt;
+    const auto *output = findTunnel(event, write.from.portId);
+    if (!output || !output->outputFromStructure || write.from.portId != tunnelOutputId(output->id))
+        return std::nullopt;
+    const auto feeds = incoming(event.id);
+    const auto fromState = [&](const DiagramEdgeEndpoint &source) {
+        if (source.nodeId != event.id) return false;
+        const auto *in = findTunnel(event, source.portId);
+        if (!in || in->outputFromStructure || source.portId != tunnelOutputId(in->id)) return false;
+        const auto inputPort = tunnelInputId(in->id);
+        const DiagramEdge *feed = nullptr;
+        for (const auto *edge : feeds) if (edge->to.portId == inputPort) {
+            if (feed) return false;
+            feed = edge;
+        }
+        if (!feed || feed->diagramOwnerStructureId != loop.id || feed->diagramOwnerRegionId != "body" ||
+            feed->from.nodeId != loop.id) return false;
+        const auto *read = findTunnel(loop, feed->from.portId);
+        return read && !read->outputFromStructure && read->shiftRegisterPairId == member.shiftRegisterPairId &&
+            feed->from.portId == tunnelOutputId(read->id);
+    };
+    std::optional<TypeRef> candidate;
+    const auto target = tunnelInputId(output->id);
+    for (const auto *arm : feeds) {
+        if (arm->to.portId != target) continue;
+        if (arm->diagramOwnerStructureId != event.id) return std::nullopt;
+        if (fromState(arm->from)) continue;
+        const auto producer = nodes.find(arm->from.nodeId);
+        if (producer == nodes.end()) return std::nullopt;
+        const auto &op = *producer->second;
+        if (op.diagramOwnerStructureId != event.id || op.diagramOwnerRegionId != arm->diagramOwnerRegionId)
+            return std::nullopt;
+        const auto inputs = incoming(op.id);
+        if (inputs.size() != 1 || inputs.front()->diagramOwnerStructureId != event.id ||
+            inputs.front()->diagramOwnerRegionId != arm->diagramOwnerRegionId ||
+            !fromState(inputs.front()->from)) return std::nullopt;
+        const auto *entry = findFunctionCatalogEntryByDiagramNodeType(op.type);
+        if (!entry || entry->family != FunctionFamily::Numeric) return std::nullopt;
+        const auto *def = functionBindingDefinitionForNode(op);
+        const auto *port = def ? functionPort(*def, arm->from.portId) : nullptr;
+        if (!port || port->direction != FunctionPortDirection::Output) return std::nullopt;
+        const auto declared = parseType(port->defaultValueType);
+        if (!declared.valid() || declared.type.kind != TypeKind::Primitive || !declared.type.numeric() ||
+            (candidate && *candidate != declared.type)) return std::nullopt;
+        const auto *input = unaryNumericFeedbackInput(op, *def, *port, declared.type);
+        if (!input || input->portId != canonicalFunctionBindingPortId(entry->catalogId, inputs.front()->to.portId))
+            return std::nullopt;
+        candidate = declared.type;
+    }
+    return candidate;
 }
 TypeResolution promote(std::span<const TypeRef> types) {
     std::vector<std::string> storage;
@@ -846,6 +907,31 @@ BindingResult TypeResolver::tunnel(const DiagramNode &node, const DiagramCaseStr
             source.resolution.status != ResolutionStatus::Incompatible) {
             const auto writer = nodesById_.find(edge.from.nodeId);
             if (writer != nodesById_.end()) {
+                // Entering an alternative writer through one of its branches
+                // can hide that branch's other, wider operand. Re-evaluate the
+                // writer with this previous-state read as the cycle cut. No
+                // stored type or default value supplies evidence to this pass.
+                if (!probingShiftWriter_ && evaluationFrame_ && evaluationFrame_->ancestryDependent &&
+                    (isCase(*writer->second) || writer->second->type == "frog.studio.structures.event_structure")) {
+                    TypeResolver probe(nodes_, edges_, canvas_, leaf_, classes_);
+                    probe.probingShiftWriter_ = true;
+                    for (const auto &read : node.caseStructureTunnels)
+                        if (!read.outputFromStructure && read.shiftRegisterPairId == boundary.shiftRegisterPairId)
+                            probe.visiting_.insert(node.id + '\x1f' + tunnelOutputId(read.id));
+                    const auto alternative = probe.resolveSource(edge);
+                    if (alternative.resolution.accepted() &&
+                        (!source.resolution.type.known() || numericTunnelWidening(source.resolution.type, alternative.resolution.type)))
+                        source.resolution = alternative.resolution;
+                }
+                if (source.resolution.status == ResolutionStatus::Unresolved &&
+                    writer->second->type == "frog.studio.structures.event_structure") {
+                    if (const auto fixed = eventFeedbackType(node, boundary, edge, *writer->second,
+                            nodesById_, [this](const std::string &id) { return incomingEdges(id); })) {
+                        source.resolution = {ResolutionStatus::Compatible, *fixed, {}, {}};
+                        // The normal Event pass still checks every region and producer.
+                        source.complete = false;
+                    }
+                }
                 const auto *other = independentAddOperand(node, boundary, edge, *writer->second,
                     incomingEdges(writer->second->id));
                 if (other) {
@@ -934,7 +1020,24 @@ BindingResult TypeResolver::tunnel(const DiagramNode &node, const DiagramCaseStr
             types.push_back(std::move(type));
         }
     }
-    BindingResult result{unify(types), allSourcesComplete, {}};
+    auto common = unify(types);
+    // Only actual alternative writers participate. Never infer a new type
+    // from a saved cache, fallback indicator or an initializer's consumers.
+    if (common.status == ResolutionStatus::Incompatible && boundary.outputFromStructure &&
+        boundary.shiftRegisterPairId.empty() && sourcesByRegion.size() > 1 &&
+        (isCase(node) || node.type == "frog.studio.structures.event_structure")) {
+        const TypeRef *widest = nullptr;
+        for (const auto &type : types) {
+            if (!type.known()) continue;
+            if (!widest || numericTunnelWidening(*widest, type)) widest = &type;
+            else if (!fullTypeEqual(type, *widest) && !numericTunnelWidening(type, *widest)) {
+                widest = nullptr;
+                break;
+            }
+        }
+        if (widest) common = {ResolutionStatus::Compatible, *widest, {}, {}};
+    }
+    BindingResult result{std::move(common), allSourcesComplete, {}};
     if (diagramTunnelSupportsDefault(node, boundary)) {
         const auto regions = diagramOutputTunnelRegionIds(node, boundary);
         for (const auto &[region, count] : sourcesByRegion) {
@@ -1003,7 +1106,8 @@ BindingResult TypeResolver::tunnelPort(const DiagramNode &node,
 BindingResult TypeResolver::paletteFunction(const DiagramNode &node, std::string_view port) {
     const auto *entry = findFunctionCatalogEntryByDiagramNodeType(node.type);
     if(entry) port=canonicalFunctionBindingPortId(entry->catalogId,port);
-    const auto *definition = entry && ((tensorMath(entry->catalogId) && tensorMath(entry->catalogId)->variadic) || entry->catalogId=="array.tensor.split" || entry->catalogId=="array.tensor.concat")
+    const auto *definition = entry && (node.labViewOde || node.labViewOptimization || (tensorMath(entry->catalogId) && tensorMath(entry->catalogId)->variadic) || entry->catalogId=="array.tensor.split" || entry->catalogId=="array.tensor.concat" ||
+        entry->catalogId=="numeric.fixed_point.from_number")
         ? functionBindingDefinitionForNode(node) : entry ? findFunctionBindingDefinition(entry->catalogId) : nullptr;
     const auto *binding = definition ? functionPort(*definition, port) : nullptr;
     if (!binding) return fromParsed({{}, "Unknown palette port.", false});
@@ -1250,22 +1354,38 @@ BindingResult TypeResolver::paletteFunction(const DiagramNode &node, std::string
         auto value=source(port);
         if(entry->catalogId=="dialog.cursor.set_cursor" && port=="cursor" && value.resolution.accepted()) {
             auto &type=value.resolution.type;
-            if(type==TypeRef::primitive("u16")) {
-                static constexpr std::string_view names[]{"Automatic","Arrow","Wait","Text","Crosshair","Hand",
-                    "Unavailable","Move","Horizontal resize","Vertical resize","Diagonal NW-SE","Diagonal NE-SW"};
-                type.choiceKind=ChoiceKind::Ring;
-                type.choices.clear();
+            const auto incoming=incomingEdges(node.id);
+            const bool connected=std::any_of(incoming.begin(),incoming.end(),[&](const auto *edge) {
+                return canonicalFunctionBindingPortId(entry->catalogId,edge->to.portId)==port;
+            });
+            // The authored domain is nominal. Its physical representation is
+            // still the historical U16. Keep existing wires in their own type.
+            static constexpr std::string_view names[]{"Automatic","Arrow","Wait","Text","Crosshair","Hand",
+                "Unavailable","Move","Horizontal resize","Vertical resize","Diagonal NW-SE","Diagonal NE-SW"};
+            if(!connected) {
+                type=TypeRef::enumeration("Cursor",TypeRef::primitive("u16"));
+                type.choiceKind=ChoiceKind::Enum;
                 for(std::uint32_t i=0;i<std::size(names);++i)
-                    type.choices.push_back({std::to_string(i),std::string(names[i]),i,false,true});
-            } else if(type.known() && type!=TypeRef::reference("frog.cursor"))
-                return invalid("Set Cursor accepts a system cursor choice (U16) or a cursor reference.");
+                    type.choices.push_back({"cursor_"+std::to_string(i),std::string(names[i]),i,false,true});
+            } else if(type.kind==TypeKind::Enum) {
+                if(type.name!="Cursor" || type.children.size()!=1 || type.children.front()!=TypeRef::primitive("u16") ||
+                   type.choices.size()!=std::size(names))
+                    return invalid("Set Cursor requires the complete Cursor enum with U16 representation.");
+                for(std::size_t i=0;i<type.choices.size();++i)
+                    if(type.choices[i].value!=i || type.choices[i].id!="cursor_"+std::to_string(i))
+                        return invalid("The Cursor enum no longer matches the system cursor codes.");
+            } else if(type.known() && type!=TypeRef::primitive("u16") && type!=TypeRef::reference("frog.cursor"))
+                return invalid("Set Cursor accepts the Cursor enum, a U16 code or a cursor reference.");
         }
         return value;
     }
     if (binding->direction == FunctionPortDirection::Input) return source(port);
-    if (node.labViewResourceErrorCallChain && entry->catalogId == "variant.data_type_analysis.get_array_info" &&
-        port == "array_lengths") {
-        const auto type = canonicalVariantAnalysisInternalPortType(entry->catalogId, port, false, true);
+    if (entry->catalogId.starts_with("variant.data_type_analysis.")) {
+        // Resolve service outputs before polymorphic consumers copy their types.
+        // For Enum fields the catalogue expression names the domain but does
+        // not supply its choices. Use the same contract as draft migration.
+        const auto type = canonicalVariantAnalysisInternalPortType(
+            entry->catalogId, port, false, node.labViewResourceErrorCallChain.has_value());
         if (type) return fromParsed({*type, {}, false});
     }
     const auto expr = parseTypeExpr(binding->typeExpression);
@@ -1548,6 +1668,10 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
             evidence.push_back({edge->to.portId,source.resolution.type});
         }
         auto result=resolvePartialDifferentialPort(node.type,port,evidence);
+        if(node.labViewPde && (node.type=="math.pde.render.helmholtz2d.polygon" ||
+            node.type=="frog.studio.math.pde.render.helmholtz2d.polygon") &&
+           port=="triangulation_plot" && result.resolution.accepted())
+            result.resolution.type=binding::parseType(niPolygonTraces).type;
         return {std::move(result.resolution),result.complete&&upstreamComplete,{}};
     }
     if(isGeometryFunction(node.type)) {
@@ -1645,7 +1769,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
             upstreamComplete=upstreamComplete&&source.complete;
             evidence.push_back({edge->to.portId,source.resolution.type});
         }
-        auto result=resolvePolynomialPort(node.type,port,evidence);
+        auto result=resolvePolynomialPort(polynomialBindingId(node.type,node.labViewPolynomial),port,evidence);
         return {std::move(result.resolution),result.complete&&upstreamComplete,{}};
     }
     if(isLinearAlgebraFunction(node.type)) {
@@ -1679,7 +1803,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
             upstreamComplete=upstreamComplete&&source.complete;
             evidence.push_back({edge->to.portId,source.resolution.type});
         }
-        auto result=resolveOrdinaryDifferentialPort(node.type,port,evidence);
+        auto result=resolveOrdinaryDifferentialPort(node.labViewOde ? node.type+".labview" : node.type,port,evidence);
         const bool complete=individualInput
             ? result.resolution.accepted()&&upstreamComplete&&
                 (binding->requirement!=FunctionPortRequirement::Required||!evidence.empty())
@@ -2602,7 +2726,7 @@ TypeResolution TypeResolver::connectionInRegion(const DiagramEdgeEndpoint &sourc
     }
     if(found!=nodesById_.end() && isOrdinaryDifferentialFunction(found->second->type)) {
         std::vector<OrdinaryDifferentialTypeEvidence> evidence{{target.portId,sourceResult.resolution.type}};
-        return resolveOrdinaryDifferentialPort(found->second->type,target.portId,evidence).resolution;
+        return resolveOrdinaryDifferentialPort(found->second->labViewOde ? found->second->type+".labview" : found->second->type,target.portId,evidence).resolution;
     }
     if(found!=nodesById_.end() && isEllipticParabolicFunction(found->second->type)) {
         std::vector<EllipticParabolicTypeEvidence> evidence{{target.portId,sourceResult.resolution.type}};
@@ -2723,7 +2847,7 @@ TypeResolution TypeResolver::connectionInRegion(const DiagramEdgeEndpoint &sourc
             if(!previous.resolution.accepted())return previous.resolution;
             evidence.push_back({port,previous.resolution.type});
         }
-        return resolvePolynomialPort(found->second->type,inputPort,evidence).resolution;
+        return resolvePolynomialPort(polynomialBindingId(found->second->type,found->second->labViewPolynomial),inputPort,evidence).resolution;
     }
     if(found!=nodesById_.end() && findConnectivityFunction(found->second->type)) {
         const auto &node=*found->second;
@@ -2959,10 +3083,36 @@ TypeResolution TypeResolver::connectionInRegion(const DiagramEdgeEndpoint &sourc
     }
     auto targetResult = resolve(target);
     if (targetResult.resolution.status == ResolutionStatus::Incompatible) return targetResult.resolution;
+    if (found != nodesById_.end() && (isCase(*found->second) ||
+        found->second->type == "frog.studio.structures.event_structure")) {
+        const auto *face = findTunnel(*found->second, target.portId);
+        if (face && face->outputFromStructure && face->shiftRegisterPairId.empty() &&
+            target.portId == tunnelInputId(face->id)) {
+            const auto &current = targetResult.resolution.type;
+            const auto &candidate = sourceResult.resolution.type;
+            if (numericTunnelWidening(candidate, current))
+                return connectReceiver(current, ConnectionPolicy::NumericImplicit);
+            // Preview the reverse insertion order without narrowing this source.
+            if (numericTunnelWidening(current, candidate)) return sourceResult.resolution;
+        }
+    }
     // An unwired dynamic tunnel takes its first type from the candidate source.
     if (found != nodesById_.end() &&
         findTunnel(*found->second, target.portId) != nullptr && !targetResult.resolution.type.known())
         return sourceResult.resolution;
+    if (found!=nodesById_.end() && found->second->kind=="widget_value" && target.portId=="value" &&
+        targetResult.resolution.type.kind==TypeKind::Array && sourceResult.resolution.type.known()) {
+        const auto &from=sourceResult.resolution.type;
+        const auto &to=targetResult.resolution.type;
+        auto result=connectReceiver(to,ConnectionPolicy::NumericImplicit);
+        if (result.status==ResolutionStatus::Coercion && !numericArrayIndicatorRecipe(from,to))
+            result={ResolutionStatus::Incompatible,{},"binding.indicator_array_conversion",
+                "No implicit numeric array conversion is available."};
+        if (result.status==ResolutionStatus::Incompatible)
+            result.message="Indicator "+target.nodeId+"/"+target.portId+" expects "+to.canonical()+
+                ", received "+from.canonical()+". "+result.message;
+        return result;
+    }
     return connectReceiver(targetResult.resolution.type,
         found != nodesById_.end() && (isCase(*found->second) || findTunnel(*found->second, target.portId))
             ? ConnectionPolicy::Exact : ConnectionPolicy::NumericImplicit);

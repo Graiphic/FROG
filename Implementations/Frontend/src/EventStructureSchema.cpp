@@ -97,8 +97,18 @@ bool eventHasDataField(const DiagramEventBinding &binding,std::string_view id) n
     const auto *spec=eventNotificationSpec(binding.kind);
     if(binding.kind=="vi_activation" &&
         eventBindingSourceScope(binding)!=EventSourceScope::Application)return false;
+    // Dynamic describes how the registration reaches the Event structure,
+    // not the class of its source. For a single-scope notification (notably
+    // Value Change), the schema includes that scope's reference field. Never
+    // infer a reference from one of several possible source scopes here.
+    auto scope=eventBindingSourceScope(binding);
+    if(spec && scope==EventSourceScope::Dynamic && binding.source.starts_with("dynamic:")) {
+        for(const auto candidate:{EventSourceScope::Control,EventSourceScope::Pane,
+                EventSourceScope::Vi,EventSourceScope::Application})
+            if(spec->sourceScopes==scopeBit(candidate))scope=candidate;
+    }
     return spec && (hasField(spec->dataFields,id) ||
-        (spec->sourceReference && id==sourceReferenceId(eventBindingSourceScope(binding))));
+        (spec->sourceReference && id==sourceReferenceId(scope)));
 }
 void addLimitation(EventDataAuthoringSchema &schema,std::string text) {
     if(std::find(schema.limitations.begin(),schema.limitations.end(),text)==schema.limitations.end())

@@ -297,7 +297,7 @@
   "metadata": {
     "author": "",
     "automatic_versioning": false,
-    "description": "Identify ber and bei in the complex result for argument 2.\nSelect Simulation and run the example.\nCheck Value = {\"imaginary\":0.9722916273066614,\"real\":0.7517341827138082}",
+    "description": "Run the example in Studio with x = 2 and integer order n = 0. In Value, read ber as the real part and bei as the imaginary part. Save a copy and run it again after reopening.\nCheck Value = {\"imaginary\":0.9722916273066614,\"real\":0.7517341827138082}",
     "documentation_uri": "",
     "name": "Inspect the Kelvin functions ber and bei",
     "name_source": "document",

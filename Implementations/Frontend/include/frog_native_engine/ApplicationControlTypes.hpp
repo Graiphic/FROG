@@ -47,6 +47,14 @@ struct ApplicationControlNode {
     bool operator==(const ApplicationControlNode &) const = default;
 };
 
+// A wire carrying a null is not an implicit request to address this application.
+inline bool applicationControlWiredRestart(const ApplicationControlNode &node) {
+    return node.kind==ApplicationControlKind::Invoke && node.expectedClass=="frog.application" &&
+        node.methodId=="application.restart" && node.target.kind==ApplicationControlTargetKind::Unbound &&
+        node.target.ownerDocumentId.empty() && node.target.widgetId.empty() &&
+        !node.valueType.known() && node.properties.empty() && node.parameters.empty();
+}
+
 // Neutral member/parameter/port descriptions. No widget or host authority.
 enum class ApplicationControlMemberKind { Property, Method };
 enum class ApplicationControlParameterDirection { In, Out, InOut };

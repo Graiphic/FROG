@@ -8,6 +8,7 @@
 #include "frog_native_engine/ReferenceWidget.hpp"
 #include "frog_native_engine/TabControl.hpp"
 #include "frog_native_engine/QueueReferenceLiteral.hpp"
+#include "frog_native_engine/CalculusNodeBinding.hpp"
 #include "frog_native_engine/NotifierReferenceLiteral.hpp"
 #include "frog_native_engine/SemaphoreReferenceLiteral.hpp"
 #include "frog_native_engine/RendezvousReferenceLiteral.hpp"
@@ -87,21 +88,26 @@ static std::vector<ApplicationControlMemberDescriptor> baseApplicationControlMem
         item.id=std::move(id);item.label=std::move(label);item.group=std::move(group);
         item.type=std::forward<decltype(type)>(type);item.readable=read;item.writable=write;
         item.authoringAvailable=available;item.unavailableReason=std::move(reason);
-        item.help="Private document authoring provider; runtime access is unavailable.";
+        // A live instance still validates rights, owner and provider. A class
+        // specifier alone never supplies a value, a document or a presentation.
+        item.runtimeAvailable=available && item.id!="front_panel.open_state" &&
+            item.id!="string.selection_start" && item.id!="string.selection_end" && item.id!="string.selected_text";
+        item.help=item.runtimeAvailable?"Uses the target object in the current document session.":
+            "Availability depends on the target and its document provider.";
         if(item.id=="position" || item.id=="bounds" || item.id=="size")
-            item.help="Logical document/container coordinates in model units. Root writes use the canvas bounds service and its minimum sizes; contained geometry is read-only here. Runtime access is unavailable.";
+            item.help="Logical document/container coordinates in model units. Root writes use the canvas bounds service and its minimum sizes; contained geometry is read-only.";
         else if(item.id.ends_with(".font.size"))
-            item.help="Effective text size in points, including inherited size. A write creates an override for this part; Use Default Font restores inheritance. Runtime access is unavailable.";
+            item.help="Effective text size in points, including inherited size. A write creates an override for this part; Use Default Font restores inheritance.";
         else if(item.id=="array_element")
             item.help="Reference to the element presentation template. Value/default access is unavailable on this object; access cells through Array data operations.";
         else if(item.id=="numeric.minimum" || item.id=="numeric.maximum" || item.id=="numeric.increment")
-            item.help="Typed Numeric Data Entry authoring property. The current model stores limits/steps as f64; values that cannot be represented exactly are rejected. Complex policy and runtime provider are unavailable.";
+            item.help="Typed Numeric Data Entry authoring property. The current model stores limits/steps as f64; values that cannot be represented exactly are rejected. Complex limits are unavailable.";
         else if(item.id=="numeric.radix")
             item.help="View of the existing integer display format: Decimal=10, Hexadecimal=16, Octal=8, Binary=2. A write changes that format; it does not create an independent radix state.";
         else if(item.id=="items.strings")
-            item.help="EDIT only. Position edits preserve existing item identities/values/flags; appended items use the existing next-free U32 transport. Removing the selected item uses the existing setter: first enabled Numeric item, first visible enabled Dropdown item, then its empty-domain policy. Enum schema changes use the shared document command and terminal/schema synchronization; runtime mutation is unavailable.";
+            item.help="Position edits preserve existing item identities/values/flags; appended items use the existing next-free U32 transport. Removing the selected item uses the existing setter: first enabled Numeric item, first visible enabled Dropdown item, then its empty-domain policy. Enum schema changes use the shared document command and terminal/schema synchronization; runtime mutation is unavailable.";
         else if(item.id=="items.strings_and_values")
-            item.help="EDIT only. Values retain the target unsigned representation T and the existing U32 item storage; U8/U16 reject values outside their range. Labels/values remain associated, with existing row IDs/flags preserved. Removing the selected value uses the existing Ring setter: first enabled item when undefined values are disabled; otherwise retain the value. Runtime mutation and signed/floating item storage are unavailable.";
+            item.help="Values retain the target unsigned representation T and the existing U32 item storage; U8/U16 reject values outside their range. Labels/values remain associated, with existing row IDs/flags preserved. Removing the selected value uses the existing Ring setter: first enabled item when undefined values are disabled; otherwise retain the value. Runtime mutation and signed/floating item storage are unavailable.";
         else if(item.id=="label.transparent")
             item.help="Transparent uses the existing transparent-color model. To make a transparent label opaque, set an explicit Background Color first; no inherited color is invented.";
         result.push_back(std::move(item));
@@ -238,7 +244,7 @@ static std::vector<ApplicationControlMemberDescriptor> baseApplicationControlMem
         radix.choices={{"decimal","Decimal",10,false,true},{"hexadecimal","Hexadecimal",16,false,true},
             {"octal","Octal",8,false,true},{"binary","Binary",2,false,true}};
         const bool integerDisplay=valueType.kind==binding::TypeKind::Unknown ||
-            (valueType.kind==binding::TypeKind::Primitive && numericCanonicalValueTypeIsIntegral(valueType.name));
+            (valueType.kind==binding::TypeKind::Primitive && (valueType.integer() || valueType.name=="bigint"));
         property("numeric.radix","Display.Radix","Display",std::move(radix),true,true,integerDisplay,
             integerDisplay?"":"The current Numeric editor exposes radix formats only for integer representations.");
         if(classId=="frog.control.timestamp" || (valueType.kind==binding::TypeKind::Primitive && valueType.name=="timestamp")) {
@@ -323,6 +329,7 @@ static std::vector<ApplicationControlMemberDescriptor> baseApplicationControlMem
     method("set_focus","Set Focus",false);
     return result;
 }
+#ifndef FROG_RUNTIME_PRECOMPILED_ONLY
 std::string applicationControlReferenceClass(const WidgetInstance &widget) {
     if(widget.classId=="frog.studio.widgets.collection")return "frog.control";
     if(isNumericColorBox(widget))return "frog.control.color_box";
@@ -336,6 +343,7 @@ std::string applicationControlReferenceClass(const WidgetInstance &widget) {
         return "frog.control.error_cluster";
     return widget.classId;
 }
+#endif
 namespace {
 using Descriptor=ApplicationControlMemberDescriptor;
 using Direction=ApplicationControlParameterDirection;
@@ -352,6 +360,8 @@ std::vector<Descriptor> referenceCatalogue(std::string_view classId,const TypeRe
         Descriptor member;member.id=std::move(id);member.label=std::move(label);
         member.type=std::forward<decltype(type)>(type);member.readable=read;member.writable=write;
         member.authoringAvailable=available;member.unavailableReason=std::move(reason);
+        member.runtimeAvailable=available && (control || text || member.id.starts_with("identity.") ||
+            member.id=="application" || member.id=="front_panel" || member.id=="panes" || member.id=="controls");
         member.help="The descriptor configures a typed operation; target capabilities are checked separately. Runtime access requires its own provider.";
         result.push_back(std::move(member));
     };
@@ -476,19 +486,24 @@ std::vector<Descriptor> referenceCatalogue(std::string_view classId,const TypeRe
     if(definition && applicationControlReferenceWidgetBase(classId).find("path")!=std::string_view::npos) {
         property("path.browse_button_visible","Browse Button Visible",primitive("bool"),true,true);
         method("path.browse_for_path","Browse for Path",false);
-        unavailable("path.browse_mode","Mode",primitive("string"),"A public per-control browse-mode configuration is unavailable.");
-        unavailable("path.match_pattern","Match Pattern",primitive("string"),"A public per-control browse-filter configuration is unavailable.");
+        property("path.browse_mode","Mode",primitive("string"),true,true);
+        property("path.match_pattern","Match Pattern",primitive("string"),true,true);
     }
     if(definition && widgetDefinitionHasCapability(*definition,WidgetCapability::ArrayContainer)) {
         const WidgetInstance *element=nullptr;
+#ifndef FROG_RUNTIME_PRECOMPILED_ONLY
         if(presentation)if(const auto *array=arrayContainerState(*presentation))element=array->elementTemplate.get();
+#endif
         TypeRef elementType=valueType.kind==binding::TypeKind::Array && !valueType.children.empty()?valueType.children.front():TypeRef{};
         for(auto &member:result)if(member.id=="array_element") {
+#ifndef FROG_RUNTIME_PRECOMPILED_ONLY
             if(element) {
                 const auto schema=binding::widgetType(*element);
                 member.type=TypeRef::reference(applicationControlReferenceClass(*element),
                     schema.valid() && schema.type.known()?std::optional{schema.type}:std::nullopt);
-            } else member.type=TypeRef::reference("frog.control",elementType.known()?std::optional{elementType}:std::nullopt);
+            } else
+#endif
+                member.type=TypeRef::reference("frog.control",elementType.known()?std::optional{elementType}:std::nullopt);
             member.migrationAliases.push_back("array_element.reference");
         }
         unavailable("array.selection_start","Selection Start[]",TypeRef::array(primitive("u32")),"The Array model does not store a cell selection range.");
@@ -516,6 +531,7 @@ std::vector<Descriptor> referenceCatalogue(std::string_view classId,const TypeRe
             property(id,label,primitive("string"));
         for(auto &member:result)if(member.id=="kind")member.runtimeAvailable=true;
         if(only.empty() || only=="application.quit")result.push_back(applicationQuitMethod());
+        method("application.restart","Restart",true);
         property("executable_path","Executable Path",primitive("path"));
         property("application_directory","Application Directory",primitive("path"));
         property("command_line_arguments","Command Line Arguments",TypeRef::array(primitive("string")));
@@ -733,15 +749,20 @@ std::vector<ApplicationControlMemberDescriptor> applicationControlMembers(std::s
     std::set<const WidgetInstance *> visited;
     while(schema.kind==binding::TypeKind::Array && schema.children.size()==1) {
         if(current && !visited.insert(current).second)break;
+#ifndef FROG_RUNTIME_PRECOMPILED_ONLY
         const auto *array=current?arrayContainerState(*current):nullptr;
         current=array?array->elementTemplate.get():nullptr;
+#endif
         auto elementSchema=schema.children.front();schema=std::move(elementSchema);
         prefix.push_back("Array Element");operation.push_back("array_element");
         std::string childClass="frog.control";
+#ifndef FROG_RUNTIME_PRECOMPILED_ONLY
         if(current) {
             const auto actual=binding::widgetType(*current);if(actual.valid())schema=actual.type;
             childClass=applicationControlReferenceClass(*current);
-        } else if(schema.kind==binding::TypeKind::Array)childClass="frog.widgets.array_control";
+        } else
+#endif
+        if(schema.kind==binding::TypeKind::Array)childClass="frog.widgets.array_control";
         else if(schema.kind==binding::TypeKind::Cluster)childClass="frog.widgets.cluster_control";
         else if(schema.kind==binding::TypeKind::Enum)childClass="frog.widgets.enum_control";
         else if(schema.kind==binding::TypeKind::Primitive) {
@@ -771,6 +792,7 @@ std::vector<ApplicationControlMemberDescriptor> applicationControlMembers(std::s
     }
     return result;
 }
+#ifndef FROG_RUNTIME_PRECOMPILED_ONLY
 const WidgetInstance *applicationControlReferencePresentation(const DiagramNode &node,
     std::span<const DiagramNode> nodes,std::span<const DiagramEdge> edges,FrogWidgetDataView canvas) {
     return applicationControlReferencePresentation(node,nodes,edges,canvas,{});
@@ -919,6 +941,7 @@ const WidgetInstance *applicationControlReferencePresentation(const DiagramNode 
     return nullptr;
 }
 
+#endif
 std::optional<ApplicationControlMemberDescriptor> applicationControlMember(std::string_view classId,
     const TypeRef &valueType,std::string_view memberId,const WidgetInstance *presentation) {
     // Value descriptions are root members. Do not build unrelated subobject
@@ -934,6 +957,7 @@ std::optional<ApplicationControlMemberDescriptor> applicationControlMember(std::
             return std::move(member);
     return {};
 }
+#ifndef FROG_RUNTIME_PRECOMPILED_ONLY
 const ApplicationControlMemberDescriptor *ApplicationControlMemberLookup::find(std::string_view memberId) {
     if(memberId.empty())return nullptr;
     // Preserve the single-member path and its root precedence for Value,
@@ -961,6 +985,7 @@ std::string applicationControlClassLabel(std::string_view classId,const TypeRef 
     if(classId==kEventRegistrationReferenceClass)return "Event Registration";
     if(classId==kUserEventReferenceClass)return "User Event";
     if(classId=="frog.gobject")return "Graphical Object";
+    if(classId=="graphics.scene3d")return "3D Scene";
     if(classId==kOccurrenceReferenceClass)return "Occurrence";
     if(classId==kRendezvousReferenceClass)return "Rendezvous";
     if(classId==kReferenceWidgetClass)return "Reference";
@@ -1063,6 +1088,8 @@ std::vector<ApplicationControlDiagnostic> validateApplicationControlNode(const A
     if(!ref.known() || ref.kind!=binding::TypeKind::Reference) {
         error("application_control.reference_type",{},"A complete reference type is required.");return result;
     }
+    if(isNullSceneReference(node,ref)||isNullCalculusCallback(node,ref))return result;
+    if(isNullCalculusCallback(node,ref))return result;
     if(isNullQueueReferenceValue(node) && isQueueReference(ref) && ref.children.size()==1 &&
         ref.children.front()==node.valueType) return result;
     if(isNullNotifierReferenceValue(node) && isNotifierReference(ref) && ref.children.size()==1 &&
@@ -1111,4 +1138,5 @@ std::vector<ApplicationControlDiagnostic> validateApplicationControlNode(const A
     }
     return result;
 }
+#endif
 } // namespace frog::native_engine

@@ -153,6 +153,11 @@ std::string_view canonicalNumericAggregateMigrationIdentity(std::string_view id)
 bool canonicalNumericScalarCoercionSupported(const binding::TypeRef &source,const binding::TypeRef &target) noexcept {
     try {return plainScalar(source)&&plainScalar(target)&&source!=target;}catch(...){return false;}
 }
+bool numericTunnelWidening(const binding::TypeRef &source,const binding::TypeRef &target) noexcept {
+    if(!canonicalNumericScalarCoercionSupported(source,target))return false;
+    const auto a=numeric::physicalType(source.name),b=numeric::physicalType(target.name);
+    return a.kind==b.kind && a.bits<b.bits && numeric::binaryPromotionType(source.name,target.name)==target.name;
+}
 std::optional<CanonicalNumericCoercionRecipe> canonicalNumericTreeCoercionRecipe(
     const binding::TypeRef &source,const binding::TypeRef &target) noexcept {
     try {

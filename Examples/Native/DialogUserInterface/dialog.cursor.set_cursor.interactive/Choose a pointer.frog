@@ -1,0 +1,874 @@
+{
+  "diagram": {
+    "nodes": [
+      {
+        "boundary": {
+          "inputs": [],
+          "outputs": []
+        },
+        "group": "",
+        "hidden": false,
+        "id": "node_8",
+        "kind": "structure",
+        "label": "While Loop",
+        "label_font": {
+          "family": "",
+          "point_size": 11,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_visible": false,
+        "layout": {
+          "x": 16,
+          "y": 16,
+          "width": 987,
+          "height": 643
+        },
+        "locked": false,
+        "palette_catalog_id": "structures.while_loop",
+        "regions": [
+          {
+            "diagram": {
+              "edges": [
+                {
+                  "from": {
+                    "node": "node_9",
+                    "port": "tunnel:tunnel-1:output"
+                  },
+                  "id": "edge_2",
+                  "to": {
+                    "node": "node_8",
+                    "port": "condition"
+                  }
+                }
+              ],
+              "nodes": [
+                {
+                  "boundary": {
+                    "inputs": [],
+                    "outputs": [
+                      {
+                        "id": "tunnel-1",
+                        "type": "bool",
+                        "use_default_if_unwired": true
+                      }
+                    ]
+                  },
+                  "event_structure_data_node_normalized_y": 0.5,
+                  "event_structure_visible_case_index": 0,
+                  "group": "",
+                  "hidden": false,
+                  "id": "node_9",
+                  "kind": "structure",
+                  "label": "Event Structure",
+                  "label_font": {
+                    "family": "",
+                    "point_size": 11,
+                    "style": "plain",
+                    "use_default_size": true
+                  },
+                  "label_visible": false,
+                  "layout": {
+                    "x": 192,
+                    "y": 96,
+                    "width": 722,
+                    "height": 515
+                  },
+                  "locked": false,
+                  "palette_catalog_id": "structures.event_structure",
+                  "regions": [
+                    {
+                      "diagram": {
+                        "edges": [
+                          {
+                            "id": "w1_finish_cursor",
+                            "from": {
+                              "node": "cursor_value",
+                              "port": "value"
+                            },
+                            "to": {
+                              "node": "finish",
+                              "port": "cursor"
+                            }
+                          },
+                          {
+                            "id": "w2_result_value",
+                            "from": {
+                              "node": "finish",
+                              "port": "error_out"
+                            },
+                            "to": {
+                              "node": "result",
+                              "port": "value"
+                            }
+                          },
+                          {
+                            "id": "w4_finish_target",
+                            "from": {
+                              "node": "this-frog",
+                              "port": "reference_out"
+                            },
+                            "to": {
+                              "node": "finish",
+                              "port": "target"
+                            }
+                          }
+                        ],
+                        "nodes": [
+                          {
+                            "font": {
+                              "family": "",
+                              "geometry_initialized": true,
+                              "point_size": 15,
+                              "style": "plain",
+                              "use_default_size": true
+                            },
+                            "group": "",
+                            "hidden": false,
+                            "id": "this-frog",
+                            "kind": "primitive",
+                            "label": "Ce FROG",
+                            "label_auto_size": true,
+                            "label_font": {
+                              "family": "",
+                              "point_size": 15,
+                              "style": "plain",
+                              "use_default_size": true
+                            },
+                            "label_horizontal_anchor": "right",
+                            "label_offset": {
+                              "x": 0,
+                              "y": 0
+                            },
+                            "label_size": {
+                              "height": 32,
+                              "width": 120
+                            },
+                            "label_vertical_arrangement": "none",
+                            "label_visible": false,
+                            "layout": {
+                              "x": 270,
+                              "y": 235,
+                              "width": 127,
+                              "height": 30
+                            },
+                            "locked": false,
+                            "palette_catalog_id": "application_control.reference",
+                            "studio_application_control": {
+                              "expected_class": "frog.program",
+                              "kind": "reference",
+                              "method_id": "",
+                              "parameters": [],
+                              "profile": "frog.studio.application_control@1",
+                              "properties": [],
+                              "target": {
+                                "kind": "this_frog",
+                                "owner_document": "",
+                                "widget_id": ""
+                              },
+                              "value_schema": {
+                                "canonical": "unknown",
+                                "children": [],
+                                "choice_kind": "none",
+                                "choices": [],
+                                "field_names": []
+                              }
+                            },
+                            "type": "frog.studio.application_control.reference"
+                          },
+                          {
+                            "id": "cursor_value",
+                            "widget": "cursor",
+                            "type": "enum:u16",
+                            "kind": "widget_value",
+                            "label_visible": true,
+                            "layout": {
+                              "x": 400,
+                              "y": 305,
+                              "width": 66,
+                              "height": 30
+                            }
+                          },
+                          {
+                            "id": "finish",
+                            "kind": "primitive",
+                            "type": "frog.studio.dialog.cursor.set_cursor",
+                            "label_visible": false,
+                            "layout": {
+                              "x": 549,
+                              "y": 289,
+                              "width": 48,
+                              "height": 48
+                            }
+                          },
+                          {
+                            "group": "",
+                            "hidden": false,
+                            "id": "result",
+                            "kind": "widget_value",
+                            "label_auto_size": true,
+                            "label_font": {
+                              "family": "",
+                              "point_size": 15,
+                              "style": "plain",
+                              "use_default_size": true
+                            },
+                            "label_horizontal_anchor": "left",
+                            "label_offset": {
+                              "x": 0,
+                              "y": 0
+                            },
+                            "label_size": {
+                              "height": 39,
+                              "width": 84
+                            },
+                            "label_vertical_arrangement": "none",
+                            "label_visible": false,
+                            "layout": {
+                              "height": 29.75,
+                              "width": 66.3,
+                              "x": 710,
+                              "y": 300
+                            },
+                            "locked": false,
+                            "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
+                            "widget": "error"
+                          }
+                        ],
+                        "wire_fragments": [],
+                        "zoom_percent": 100
+                      },
+                      "event": {
+                        "kind": "value_change",
+                        "source": "cursor",
+                        "studio_bindings": [
+                          {
+                            "kind": "value_change",
+                            "source": "cursor",
+                            "source_scope": "control"
+                          }
+                        ]
+                      },
+                      "event_data_fields": [
+                        "source",
+                        "type",
+                        "time",
+                        "control_ref",
+                        "old_value",
+                        "new_value"
+                      ],
+                      "event_label": "\"cursor\": Value Change",
+                      "id": "case_1",
+                      "studio_event_selected_fields_version": "schema-v1",
+                      "studio_event_vkey_encoding": "enum-v1",
+                      "subdiagram_label_text": "Apply the selected pointer",
+                      "studio_event_data_node_normalized_y": 0.64
+                    },
+                    {
+                      "diagram": {
+                        "edges": [
+                          {
+                            "id": "w1_node_9_tunnel_tunnel-1_input",
+                            "from": {
+                              "node": "node_9",
+                              "port": "event_data.new_value"
+                            },
+                            "to": {
+                              "node": "node_9",
+                              "port": "tunnel:tunnel-1:input"
+                            }
+                          }
+                        ],
+                        "nodes": [],
+                        "wire_fragments": [],
+                        "zoom_percent": 100
+                      },
+                      "event": {
+                        "kind": "value_change",
+                        "source": "stop",
+                        "studio_bindings": [
+                          {
+                            "kind": "value_change",
+                            "source": "stop",
+                            "source_scope": "control"
+                          }
+                        ]
+                      },
+                      "event_data_fields": [
+                        "source",
+                        "type",
+                        "time",
+                        "control_ref",
+                        "old_value",
+                        "new_value"
+                      ],
+                      "event_label": "\"Stop\": Value Change",
+                      "id": "case_3",
+                      "studio_event_selected_fields_version": "schema-v1",
+                      "studio_event_vkey_encoding": "enum-v1",
+                      "subdiagram_label_text": "Finish on Stop",
+                      "studio_event_data_node_normalized_y": 0.52
+                    }
+                  ],
+                  "structure_subdiagram_label_alignment": "center",
+                  "structure_subdiagram_label_height": 32,
+                  "structure_subdiagram_label_visible": true,
+                  "structure_terminals": {
+                    "event_data": {
+                      "exposed_in_body": true,
+                      "fields": [
+                        {
+                          "body_port": "event_data.source",
+                          "id": "source",
+                          "type": "string"
+                        },
+                        {
+                          "body_port": "event_data.type",
+                          "id": "type",
+                          "type": "string"
+                        },
+                        {
+                          "body_port": "event_data.time",
+                          "id": "time",
+                          "type": "u64"
+                        }
+                      ],
+                      "outer_visible": false,
+                      "read_only": true,
+                      "role": "event_data"
+                    },
+                    "timeout": {
+                      "body_port": "timeout_value",
+                      "exposed_in_body": true,
+                      "outer_port": "timeout",
+                      "outer_visible": true,
+                      "read_only": true,
+                      "role": "timeout_milliseconds",
+                      "type": "i64"
+                    }
+                  },
+                  "structure_tunnels": [
+                    {
+                      "id": "tunnel-1",
+                      "normalized_position": 0.8752598752598753,
+                      "output_from_structure": true,
+                      "side": "right",
+                      "use_default_if_unwired": true,
+                      "value_type": "bool"
+                    }
+                  ],
+                  "structure_type": "event_structure",
+                  "studio_event_dynamic_terminals_visible": false,
+                  "studio_event_response_node_normalized_y": 0.5,
+                  "type": "frog.studio.structures.event_structure"
+                },
+                {
+                  "id": "stop_value",
+                  "widget": "stop",
+                  "type": "bool",
+                  "kind": "widget_value",
+                  "label_visible": true,
+                  "layout": {
+                    "x": 116,
+                    "y": 267,
+                    "width": 66.3,
+                    "height": 29.75
+                  }
+                }
+              ],
+              "wire_fragments": [],
+              "zoom_percent": 100
+            },
+            "id": "body"
+          }
+        ],
+        "structure_subdiagram_label_alignment": "center",
+        "structure_terminals": {
+          "condition": {
+            "body_port": "condition",
+            "exposed_in_body": true,
+            "outer_visible": false,
+            "read_only": false,
+            "role": "stop_if_true",
+            "type": "bool"
+          },
+          "index": {
+            "body_port": "iteration",
+            "exposed_in_body": true,
+            "outer_visible": false,
+            "read_only": true,
+            "role": "index",
+            "type": "i64"
+          }
+        },
+        "structure_tunnels": [],
+        "structure_type": "while_loop",
+        "type": "frog.studio.structures.while_loop",
+        "while_loop_condition_normalized_x": 0.956311,
+        "while_loop_condition_normalized_y": 0.853175,
+        "while_loop_condition_visible": true,
+        "while_loop_iteration_normalized_x": 0.0121359,
+        "while_loop_iteration_normalized_y": 0.789683,
+        "while_loop_iteration_visible": false,
+        "while_loop_stop_if_true": true,
+        "while_loop_subdiagram_label_height": 31,
+        "while_loop_subdiagram_label_text": "Choose a pointer or stop",
+        "while_loop_subdiagram_label_visible": true
+      }
+    ],
+    "edges": [],
+    "zoom_percent": 100
+  },
+  "draft_revision": 6,
+  "execution_policy": {
+    "automatic_error_handling": true,
+    "clear_indicators_when_called": false,
+    "debugging_allowed": true,
+    "execution_system": "caller",
+    "priority": "normal",
+    "reentrancy": "non_reentrant",
+    "suspend_when_called": false,
+    "version": 2
+  },
+  "format": "frog.document.draft",
+  "frontPanel": {
+    "canvas": {
+      "coordinate_space": "panel_pixels",
+      "height": 460,
+      "width": 896
+    },
+    "grid": {
+      "pitch": 12
+    },
+    "widgets": [
+      {
+        "bounds": {
+          "x": 62,
+          "y": 64,
+          "width": 244,
+          "height": 38
+        },
+        "classId": "frog.widgets.enum_control",
+        "id": "cursor",
+        "label": "Cursor",
+        "props": {
+          "data_type.named_numeric_size": "UInt16",
+          "data_type.representation": "u16",
+          "display.increment_decrement_visible": true,
+          "enum.domain_id": "Cursor",
+          "items": [
+            {
+              "id": "cursor_0",
+              "numeric_value": 0,
+              "enabled": true,
+              "visible": true,
+              "text": "Automatic"
+            },
+            {
+              "id": "cursor_1",
+              "numeric_value": 1,
+              "enabled": true,
+              "visible": true,
+              "text": "Arrow"
+            },
+            {
+              "id": "cursor_2",
+              "numeric_value": 2,
+              "enabled": true,
+              "visible": true,
+              "text": "Wait"
+            },
+            {
+              "id": "cursor_3",
+              "numeric_value": 3,
+              "enabled": true,
+              "visible": true,
+              "text": "Text"
+            },
+            {
+              "id": "cursor_4",
+              "numeric_value": 4,
+              "enabled": true,
+              "visible": true,
+              "text": "Crosshair"
+            },
+            {
+              "id": "cursor_5",
+              "numeric_value": 5,
+              "enabled": true,
+              "visible": true,
+              "text": "Hand"
+            },
+            {
+              "id": "cursor_6",
+              "numeric_value": 6,
+              "enabled": true,
+              "visible": true,
+              "text": "Unavailable"
+            },
+            {
+              "id": "cursor_7",
+              "numeric_value": 7,
+              "enabled": true,
+              "visible": true,
+              "text": "Move"
+            },
+            {
+              "id": "cursor_8",
+              "numeric_value": 8,
+              "enabled": true,
+              "visible": true,
+              "text": "Horizontal resize"
+            },
+            {
+              "id": "cursor_9",
+              "numeric_value": 9,
+              "enabled": true,
+              "visible": true,
+              "text": "Vertical resize"
+            },
+            {
+              "id": "cursor_10",
+              "numeric_value": 10,
+              "enabled": true,
+              "visible": true,
+              "text": "Diagonal NW-SE"
+            },
+            {
+              "id": "cursor_11",
+              "numeric_value": 11,
+              "enabled": true,
+              "visible": true,
+              "text": "Diagonal NE-SW"
+            }
+          ],
+          "items.sequential_values": true,
+          "label.visible": true,
+          "layout.aura_band_px": 4,
+          "representation.kind": "uint16",
+          "value": "cursor_0"
+        },
+        "role": "control",
+        "runtime": {
+          "asset": "asset:enum_rectangular_ring_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/enum/templates/enum_rectangular_ring.svg",
+          "popupAsset": "asset:enum_dropdown_list_svg",
+          "realization": "Libraries/Realizations/Default/enum.default.wfrog",
+          "sourceExample": "Examples/08_enum_value_roundtrip/main.frog",
+          "wfrog": "Examples/08_enum_value_roundtrip/ui/enum_panel.wfrog"
+        },
+        "state": {
+          "value.selected_value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1,
+          "resolvedPointSize": 11
+        },
+        "valueType": "enum_item_id"
+      },
+      {
+        "bounds": {
+          "x": 368,
+          "y": 64,
+          "width": 314,
+          "height": 206
+        },
+        "classId": "frog.widgets.cluster_indicator",
+        "id": "error",
+        "label": "error out",
+        "props": {
+          "cluster.auto_sizing": "none",
+          "cluster.elements": [
+            {
+              "field_id": "status",
+              "logical_order": 0,
+              "technical_name": "status",
+              "widget": {
+                "bounds": {
+                  "height": 36,
+                  "width": 36,
+                  "x": 12,
+                  "y": 43
+                },
+                "classId": "frog.widgets.boolean_indicator",
+                "geometry": {
+                  "labelOffset": {
+                    "x": 0,
+                    "y": -1
+                  }
+                },
+                "id": "widget-8.status",
+                "label": "status",
+                "props": {
+                  "label.visible": true,
+                  "layout.aura_band_px": 4,
+                  "state_colors.false_fill": "#20B45A",
+                  "state_colors.false_stroke": "#168A43",
+                  "state_colors.true_fill": "#FFFFFF",
+                  "state_colors.true_stroke": "#CC3E3E",
+                  "state_text.color": "#CC3E3E",
+                  "state_text.false_text": "",
+                  "state_text.lock_in_center": true,
+                  "state_text.true_text": "!",
+                  "state_text.visible": true
+                },
+                "role": "indicator",
+                "runtime": {
+                  "asset": "asset:boolean_circular_svg",
+                  "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_circular.svg",
+                  "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+                  "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+                  "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+                },
+                "state": {
+                  "value": false
+                },
+                "typography": {
+                  "inheritanceVersion": 1,
+                  "resolvedPointSize": 15,
+                  "stateTextFontFamily": "",
+                  "stateTextStyle": "bold"
+                },
+                "valueType": "bool"
+              }
+            },
+            {
+              "field_id": "code",
+              "logical_order": 1,
+              "technical_name": "code",
+              "widget": {
+                "bounds": {
+                  "height": 42,
+                  "width": 144,
+                  "x": 25,
+                  "y": 38
+                },
+                "classId": "frog.widgets.numeric_indicator",
+                "geometry": {
+                  "labelOffset": {
+                    "x": 50,
+                    "y": 4
+                  },
+                  "numericValue": {
+                    "offsetX": 46,
+                    "width": 63
+                  }
+                },
+                "id": "widget-8.code",
+                "label": "code",
+                "props": {
+                  "data_entry.increment_step": 1,
+                  "data_entry.use_type_defaults": false,
+                  "data_type.named_numeric_size": "Int32",
+                  "data_type.representation": "i32",
+                  "display.increment_buttons_side": "right",
+                  "display.increment_buttons_visible": true,
+                  "label.visible": true,
+                  "layout.aura_band_px": 4,
+                  "representation.kind": "int32"
+                },
+                "role": "indicator",
+                "runtime": {
+                  "asset": "asset:numeric_rectangular_svg",
+                  "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+                  "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+                  "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+                  "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+                },
+                "state": {
+                  "value": 0
+                },
+                "typography": {
+                  "inheritanceVersion": 1,
+                  "resolvedPointSize": 15
+                },
+                "valueType": "i32"
+              }
+            },
+            {
+              "field_id": "source",
+              "logical_order": 2,
+              "technical_name": "source",
+              "widget": {
+                "bounds": {
+                  "height": 48,
+                  "width": 150,
+                  "x": 15,
+                  "y": 112
+                },
+                "classId": "frog.widgets.string_indicator",
+                "geometry": {
+                  "labelOffset": {
+                    "x": 0,
+                    "y": -1
+                  }
+                },
+                "id": "widget-8.source",
+                "label": "source",
+                "props": {
+                  "display.horizontal_scrollbar_visible": false,
+                  "display.string.style": "normal",
+                  "display.string.style_selector_visible": false,
+                  "display.vertical_scrollbar_visible": false,
+                  "interaction.text.single_line": false,
+                  "interaction.text.update_while_typing": false,
+                  "interaction.text.wrap_at_word_breaks": true,
+                  "label.visible": true,
+                  "layout.aura_band_px": 4,
+                  "layout.size_to_text": false,
+                  "text.horizontal_alignment": "left",
+                  "text.value": ""
+                },
+                "role": "indicator",
+                "runtime": {
+                  "asset": "asset:string_rectangular_svg",
+                  "defaultSvg": "Libraries/Realizations/Default/assets/string/templates/string_rectangular.svg",
+                  "realization": "Libraries/Realizations/Default/string.default.wfrog",
+                  "sourceExample": "Examples/07_string_value_roundtrip/main.frog",
+                  "wfrog": "Examples/07_string_value_roundtrip/ui/string_panel.wfrog"
+                },
+                "typography": {
+                  "inheritanceVersion": 1,
+                  "resolvedPointSize": 15
+                },
+                "valueType": "string"
+              }
+            }
+          ],
+          "cluster.next_field_serial": "3",
+          "cluster.padding": 12,
+          "data.default": "{\n  \"id\": \"widget-8\",\n  \"classId\": \"frog.widgets.cluster_indicator\",\n  \"role\": \"indicator\",\n  \"valueType\": \"cluster:bool|i32|string\",\n  \"label\": \"error_out\",\n  \"bounds\": {\n    \"x\": 696,\n    \"y\": 528,\n    \"width\": 174,\n    \"height\": 173\n  },\n  \"props\": {\n    \"layout.aura_band_px\": 4,\n    \"cluster.padding\": 12,\n    \"cluster.next_field_serial\": \"3\",\n    \"cluster.auto_sizing\": \"none\",\n    \"style.frame.border_color\": \"#8793A1\",\n    \"cluster.elements\": [\n      {\n        \"field_id\": \"status\",\n        \"technical_name\": \"status\",\n        \"logical_order\": 0,\n        \"widget\":         {\n          \"id\": \"widget-8.status\",\n          \"classId\": \"frog.widgets.boolean_indicator\",\n          \"role\": \"indicator\",\n          \"valueType\": \"bool\",\n          \"label\": \"status\",\n          \"bounds\": {\n            \"x\": 12,\n            \"y\": 43,\n            \"width\": 36,\n            \"height\": 36\n          },\n          \"props\": {\n            \"layout.aura_band_px\": 4,\n            \"label.visible\": true,\n            \"state_text.false_text\": \"\",\n            \"state_text.true_text\": \"!\",\n            \"state_text.visible\": true,\n            \"state_text.color\": \"#CC3E3E\",\n            \"state_colors.false_fill\": \"#20B45A\",\n            \"state_colors.true_fill\": \"#FFFFFF\",\n            \"state_colors.false_stroke\": \"#168A43\",\n            \"state_colors.true_stroke\": \"#CC3E3E\",\n            \"state_text.lock_in_center\": true\n          },\n          \"runtime\": {\n            \"sourceExample\": \"Examples/42_boolean_placement_ide_view/main.frog\",\n            \"wfrog\": \"Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog\",\n            \"realization\": \"Libraries/Realizations/Default/boolean.default.wfrog\",\n            \"asset\": \"asset:boolean_circular_svg\",\n            \"defaultSvg\": \"Libraries/Realizations/Default/assets/boolean/templates/boolean_circular.svg\"\n          },\n          \"state\": {\n            \"value\": false\n          },\n          \"geometry\": {\n            \"labelOffset\": {\n              \"x\": 0,\n              \"y\": -1\n            }\n          },\n          \"typography\": {\n            \"inheritanceVersion\": 1,\n            \"resolvedPointSize\": 15,\n            \"stateTextFontFamily\": \"\",\n            \"stateTextStyle\": \"bold\"\n          }\n        }\n      },\n      {\n        \"field_id\": \"code\",\n        \"technical_name\": \"code\",\n        \"logical_order\": 1,\n        \"widget\":         {\n          \"id\": \"widget-8.code\",\n          \"classId\": \"frog.widgets.numeric_indicator\",\n          \"role\": \"indicator\",\n          \"valueType\": \"i32\",\n          \"label\": \"code\",\n          \"bounds\": {\n            \"x\": 25,\n            \"y\": 38,\n            \"width\": 144,\n            \"height\": 42\n          },\n          \"props\": {\n            \"layout.aura_band_px\": 4,\n            \"label.visible\": true,\n            \"data_type.representation\": \"i32\",\n            \"data_type.named_numeric_size\": \"Int32\",\n            \"representation.kind\": \"int32\",\n            \"data_entry.use_type_defaults\": false,\n            \"data_entry.increment_step\": 1,\n            \"display.increment_buttons_visible\": true,\n            \"display.increment_buttons_side\": \"right\"\n          },\n          \"runtime\": {\n            \"sourceExample\": \"Examples/41_numeric_placement_ide_view/main.frog\",\n            \"wfrog\": \"Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog\",\n            \"realization\": \"Libraries/Realizations/Default/numeric.default.wfrog\",\n            \"asset\": \"asset:numeric_rectangular_svg\",\n            \"defaultSvg\": \"Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg\"\n          },\n          \"state\": {\n            \"value\": 0\n          },\n          \"geometry\": {\n            \"numericValue\": {\n              \"offsetX\": 46,\n              \"width\": 63\n            },\n            \"labelOffset\": {\n              \"x\": 50,\n              \"y\": 4\n            }\n          },\n          \"typography\": {\n            \"inheritanceVersion\": 1,\n            \"resolvedPointSize\": 15\n          }\n        }\n      },\n      {\n        \"field_id\": \"source\",\n        \"technical_name\": \"source\",\n        \"logical_order\": 2,\n        \"widget\":         {\n          \"id\": \"widget-8.source\",\n          \"classId\": \"frog.widgets.string_indicator\",\n          \"role\": \"indicator\",\n          \"valueType\": \"string\",\n          \"label\": \"source\",\n          \"bounds\": {\n            \"x\": 15,\n            \"y\": 112,\n            \"width\": 150,\n            \"height\": 48\n          },\n          \"props\": {\n            \"layout.aura_band_px\": 4,\n            \"label.visible\": true,\n            \"text.value\": \"\",\n            \"display.string.style\": \"normal\",\n            \"text.horizontal_alignment\": \"left\",\n            \"display.string.style_selector_visible\": false,\n            \"interaction.text.single_line\": false,\n            \"interaction.text.wrap_at_word_breaks\": true,\n            \"interaction.text.update_while_typing\": false,\n            \"display.vertical_scrollbar_visible\": false,\n            \"display.horizontal_scrollbar_visible\": false,\n            \"layout.size_to_text\": false\n          },\n          \"runtime\": {\n            \"sourceExample\": \"Examples/07_string_value_roundtrip/main.frog\",\n            \"wfrog\": \"Examples/07_string_value_roundtrip/ui/string_panel.wfrog\",\n            \"realization\": \"Libraries/Realizations/Default/string.default.wfrog\",\n            \"asset\": \"asset:string_rectangular_svg\",\n            \"defaultSvg\": \"Libraries/Realizations/Default/assets/string/templates/string_rectangular.svg\"\n          },\n          \"geometry\": {\n            \"labelOffset\": {\n              \"x\": 0,\n              \"y\": -1\n            }\n          },\n          \"typography\": {\n            \"inheritanceVersion\": 1,\n            \"resolvedPointSize\": 15\n          }\n        }\n      }\n    ],\n    \"label.visible\": true\n  },\n  \"runtime\": {\n    \"sourceExample\": \"Examples/44_cluster_widget_roundtrip/main.frog\",\n    \"wfrog\": \"Examples/44_cluster_widget_roundtrip/ui/cluster_panel.wfrog\",\n    \"realization\": \"Libraries/Realizations/Default/cluster.default.wfrog\",\n    \"asset\": \"asset:cluster_shell_svg\",\n    \"defaultSvg\": \"Libraries/Realizations/Default/assets/cluster/templates/cluster_shell.svg\"\n  },\n  \"typography\": {\n    \"inheritanceVersion\": 1,\n    \"resolvedPointSize\": 15\n  }\n}\n",
+          "label.visible": true,
+          "layout.aura_band_px": 4,
+          "style.frame.border_color": "#8793A1"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:cluster_shell_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/cluster/templates/cluster_shell.svg",
+          "realization": "Libraries/Realizations/Default/cluster.default.wfrog",
+          "sourceExample": "Examples/44_cluster_widget_roundtrip/main.frog",
+          "wfrog": "Examples/44_cluster_widget_roundtrip/ui/cluster_panel.wfrog"
+        },
+        "typography": {
+          "inheritanceVersion": 1,
+          "resolvedPointSize": 15
+        },
+        "valueType": "cluster:bool|i32|string"
+      },
+      {
+        "bounds": {
+          "x": 572,
+          "y": 325,
+          "width": 130,
+          "height": 44
+        },
+        "classId": "frog.widgets.button",
+        "id": "stop",
+        "label": "Stop",
+        "props": {
+          "behavior.mechanical_action": "switch_when_pressed",
+          "label.visible": true,
+          "layout.aura_band_px": 4,
+          "state_text.false_text": "STOP",
+          "state_text.true_text": "ON",
+          "state_text.visible": true
+        },
+        "role": "control",
+        "runtime": {
+          "asset": "asset:button_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/button/templates/button_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/button.default.wfrog",
+          "sourceExample": "Examples/11_button_switch_when_pressed/main.frog",
+          "wfrog": "Examples/11_button_switch_when_pressed/ui/button_panel.wfrog"
+        },
+        "state": {
+          "value": false
+        },
+        "typography": {
+          "inheritanceVersion": 1,
+          "resolvedPointSize": 15,
+          "stateTextFontFamily": "",
+          "stateTextStyle": "plain"
+        },
+        "valueType": "bool"
+      }
+    ]
+  },
+  "host": {
+    "front_panel_window": {
+      "allow_close": true,
+      "allow_minimize": true,
+      "allow_resize": true,
+      "horizontal_scrollbar_visible": true,
+      "initial_position": "centered",
+      "menu_bar_visible": true,
+      "minimum_height": 0,
+      "minimum_width": 0,
+      "scroll_to_origin": false,
+      "style": "standard",
+      "toolbar_visible": true,
+      "vertical_scrollbar_visible": true
+    },
+    "launch": {
+      "trigger": "manual"
+    },
+    "version": 1
+  },
+  "ide": {
+    "front_panel": {
+      "viewport_origin": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "windows": {
+      "coordinate_space": "screen_pixels",
+      "diagram": {
+        "bounds": {
+          "height": 614,
+          "width": 914,
+          "x": 1006,
+          "y": 110
+        },
+        "maximized": true
+      },
+      "frog_source": {
+        "bounds": {
+          "height": 574,
+          "width": 774,
+          "x": 1146,
+          "y": 200
+        },
+        "maximized": false
+      },
+      "front_panel": {
+        "bounds": {
+          "height": 675,
+          "width": 920,
+          "x": 120,
+          "y": 110
+        },
+        "maximized": false
+      }
+    }
+  },
+  "interface": {
+    "inputs": [],
+    "outputs": []
+  },
+  "language": "FROG",
+  "metadata": {
+    "author": "",
+    "automatic_versioning": false,
+    "created_by": "0.0.10.780",
+    "description": "",
+    "documentation_uri": "",
+    "name": "main",
+    "name_source": "document",
+    "program_version": "0.0.0.0",
+    "saved_by": "0.0.11.135",
+    "tags": []
+  },
+  "title": "Choose a pointer"
+}

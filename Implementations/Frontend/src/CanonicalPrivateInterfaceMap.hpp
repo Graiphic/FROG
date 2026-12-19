@@ -57,9 +57,12 @@ inline std::optional<Issue> validatePortHistory(const source::JsonValue &map,con
 inline std::optional<Issue> validate(const source::JsonValue &map,const std::string &path) {
     using Json=source::JsonValue;
     if(map.type!=Json::Type::Object)return Issue{IssueKind::Invalid,path,"The retained private interface map must be an object."};
-    constexpr std::string_view names[]={"binding_map_profile","layout_profile_id","layout_pattern_id","layoutPatternId","visual_transforms","visualTransforms","widget_port_owners","detached_inputs","detached_outputs"};
+    constexpr std::string_view names[]={"binding_map_profile","layout_profile_id","layout_pattern_id","layoutPatternId","visual_transforms","visualTransforms","widget_port_owners","detached_inputs","detached_outputs","receiver_dispatch"};
     for(const auto &[key,_]:map.object)if(std::find(std::begin(names),std::end(names),key)==std::end(names))
         return Issue{IssueKind::UnknownField,canonical_json::pointer(path,key),"This private interface-map field has no presentation adaptation contract."};
+    if (const auto *mode = map.member("receiver_dispatch"); mode &&
+        (mode->type != Json::Type::String || (mode->string != "dynamic" && mode->string != "static")))
+        return Issue{IssueKind::Invalid,canonical_json::pointer(path,"receiver_dispatch"),"Invalid object input dispatch mode."};
     for(const auto key:{"binding_map_profile","layout_profile_id","layout_pattern_id","layoutPatternId"})
         if(const auto *value=map.member(key);value&&value->type!=Json::Type::String)
             return Issue{IssueKind::Invalid,canonical_json::pointer(path,key),"A private interface-map profile/pattern must remain a string."};

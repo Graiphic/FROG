@@ -6,6 +6,7 @@ import math
 import struct
 
 from pylabview import LVdatafill, LVdatatype, LVheap, LVmisc, LVparts
+from import_labview_interfaces import CREATE_USER_EVENT, event_template_issue
 from import_labview_interfaces import ExactRead, F64_WAVEFORM_TYPE, InterfaceTypes, fixed_point_format
 from import_labview_profile import (
     TYPES, ProfileRefusal, children, constant_value, decode_constant_value, field, heap_root, identity, initial_value, items,
@@ -207,7 +208,7 @@ class HeapTypes(InterfaceTypes):
                 element = f"array<{element[6:]}>"
             return f"set<{element}>"
         if family in ("Path", "LVVariant", "Refnum", "TypeDef", "UnitUInt8", "UnitUInt16", "UnitUInt32",
-                       "MeasureData", "NumFloatExt", "NumComplex64", "NumComplex128"):
+                       "MeasureData", "NumFloatExt", "NumComplex64", "NumComplex128", "NumComplexExt"):
             native = self.native_type(dtype, location)
             require(native, "unsupported_type", f"Unsupported {family} descriptor.", location)
             return DATE_RECORD_NATIVE if self.is_date_record(dtype, native) else native
@@ -226,18 +227,20 @@ class HeapTypes(InterfaceTypes):
             return "cluster<" + ",".join(fields) + ">"
         if family in ("Array", "SubArray"):
             rank = len(dtype.dimensions)
-            require(rank in (1, 2) and len(dtype.clients) == 1 and all(
+            require(rank in (1, 2, 3) and len(dtype.clients) == 1 and all(
                 dim.flags == 255 and dim.fixedSize == 0xFFFFFF for dim in dtype.dimensions),
-                "array_type", "The array must declare a dynamic rank-one or rank-two shape.", location)
+                "array_type", "Expected one to three dynamic array dimensions.", location)
             item = self._child(dtype.clients[0])
             require(item is not None, "array_type", "The array has no resolved element type.", location)
             element = self.native_type(item, location)
+            require(rank != 3 or element in ("f64", "c64", "i32"), "array_type",
+                    "Only DBL, CDB and I32 tensors have verified rank-three connectors.", location)
             require(element, "array_type", "The array element has no supported native representation.", location)
             if self.is_date_record(item, element):
                 element = DATE_RECORD_NATIVE
             if rank == 1 and element in TYPES.values():
                 return "array:" + element
-            return f"array<{element},rank=2>" if rank == 2 else f"array<{element}>"
+            return f"array<{element},rank={rank}>" if rank > 1 else f"array<{element}>"
         require(family in TYPES, "unsupported_type", f"Unsupported source type '{family}'.", location)
         return TYPES[family]
 
@@ -259,7 +262,7 @@ def empty_numeric_array_element(types, descriptor, display, location):
         return None
     try:
         dtype = types.of(descriptor, location)
-        if dtype in ("array:i32", "array:f64") and types.of(display, location) == dtype:
+        if dtype in ("array:u16", "array:i32", "array:f64") and types.of(display, location) == dtype:
             return dtype.removeprefix("array:")
     except ProfileRefusal:
         pass
@@ -306,6 +309,12 @@ def waveform_display(body, dtype, role, location, encoding, types):
     settings = {"profile": "WFG-1-linear"}
     if graph_type == 103:
         settings["chart"] = strip_chart(body, types, location)
+    settings.update(graph_axes(body, location, encoding))
+    return settings
+
+
+def graph_axes(body, location, encoding):
+    settings = {}
     axes = set()
     for scale in members(body, "partsList", location):
         if kind(scale) != "scale":
@@ -431,18 +440,122 @@ def inline_panel_default(vi, obj, descriptor, location):
     family = descriptor.fullType().name
     waveform = family == "MeasureData" and descriptor.flavor == LVdatatype.MEASURE_DATA_FLAVOR.Float64Waveform.value
     fixed = fixed_point_format(descriptor) if family == "FixedPoint" else None
-    require(isinstance(raw.content, bytes) and (waveform or fixed or family in TYPES or
-            family in ("Array", "NumFloatExt", "UnitFloat64", "NumComplex64", "NumComplex128")), "panel_default",
+    typed_integer = False
+    if family == "TypeDef" and len(descriptor.clients) == 1 and isinstance(raw.content, bytes):
+        stored = HeapTypes(vi)._child(descriptor.clients[0]).fullType().name
+        typed_integer = len(raw.content) == {"NumInt32": 4, "NumUInt16": 2}.get(stored)
+    # These dense homogeneous records in FPHb have no padding. Select
+    # the exact width by the declared field types, never by length alone.
+    dense_record = False
+    if family == "Cluster" and len(descriptor.clients) in (2, 3, 4, 6, 8) and isinstance(raw.content, bytes):
+        types = HeapTypes(vi)
+        members = [types._child(c).fullType().name for c in descriptor.clients]
+        width = {"NumFloat64": 8, "NumInt32": 4}.get(members[0])
+        dense_record = (width is not None and len(set(members)) == 1
+                        and (len(members) <= 3 or members[0] == "NumFloat64")
+                        and len(raw.content) == width * len(members))
+        # Termination records use a packed I32 followed by a DBL.
+        dense_record = dense_record or (tuple(members) == ("NumInt32", "NumFloat64") and len(raw.content) == 12)
+    # Stopping criteria are stored inline as six packed primitive fields.
+    ni_criteria = False
+    if (family == "TypeDef" and len(descriptor.clients) == 1 and isinstance(raw.content, bytes)
+            and tuple(getattr(descriptor, "labels", ()) or ()) == (b"NI_Gmath.lvlib", b"stopping criteria.ctl")):
+        types = HeapTypes(vi)
+        data = types._child(descriptor.clients[0])
+        schema = ((b"function tolerance", "NumFloat64"), (b"parameter tolerance", "NumFloat64"),
+                  (b"max iterations", "NumInt32"), (b"max function calls", "NumInt32"),
+                  (b"gradient tolerance", "NumFloat64"), (b"max time (sec)", "NumFloat64"))
+        ni_criteria = (data.fullType().name == "Cluster" and len(raw.content) == 40 and
+                       tuple((types._child(c).label, types._child(c).fullType().name)
+                             for c in data.clients) == schema)
+    # Dense inline scalar records in the two NI optimization libraries.
+    # Check the owner, the member, all names, the wire types and byte length.
+    if family == "TypeDef" and len(descriptor.clients)==1 and isinstance(raw.content,bytes):
+        profiles = {
+            (b"NI_Gmath.lvlib", b"cno_tuning parameters.ctl"): (
+                (b"constraint weight","NumFloat64"), (b"maximum minor iterations","NumInt32")),
+            (b"NI_AAL_GlobalOptimization.lvlib", b"DE_Stopping Criteria.ctl"): (
+                (b"max iterations","NumInt32"),(b"max function calls","NumInt32"),(b"max time (sec)","NumFloat64")),
+            (b"NI_AAL_GlobalOptimization.lvlib", b"DE_Settings.ctl"): (
+                (b"population size","NumInt32"),(b"scale factor","NumFloat64"),(b"crossover probability","NumFloat64"),
+                (b"bound mapping method","NumUInt16"),(b"mutation method","NumUInt16"),(b"crossover method","NumUInt16"))}
+        saved=profiles.get(tuple(getattr(descriptor,"labels",()) or ()))
+        if saved:
+            types=HeapTypes(vi)
+            record=types._child(descriptor.clients[0])
+            widths={"NumInt32":4,"NumFloat64":8,"NumUInt16":2}
+            def layout(index,child):
+                td=types._child(child)
+                if tuple(descriptor.labels)==(b"NI_AAL_GlobalOptimization.lvlib",b"DE_Settings.ctl") and index>=3:
+                    methods=(b"DE_Bound Mapping Method.ctl",b"DE_Mutation Method.ctl",b"DE_Crossover Method.ctl")
+                    if (index>5 or td.fullType().name!="TypeDef" or len(td.clients)!=1 or
+                            tuple(td.labels)!=(b"NI_AAL_GlobalOptimization.lvlib",methods[index-3])):return None
+                    td=types._child(td.clients[0])
+                return td.label,td.fullType().name
+            ni_criteria=(record.fullType().name=="Cluster" and len(raw.content)==sum(widths[t] for _,t in saved)
+                         and tuple(layout(i,c) for i,c in enumerate(record.clients))==saved)
+    if family == "TypeDef" and len(descriptor.clients) == 1 and isinstance(raw.content, bytes):
+        typedef = tuple(getattr(descriptor, "labels", ()) or ())
+        if typedef in ((b"SIM Diagram Parameters.ctl",), (b"NI_DAE.lvlib", b"Radau5_Parameters.ctl")):
+            types = HeapTypes(vi)
+            record = types._child(descriptor.clients[0])
+            require(record.fullType().name == "Cluster", "panel_default", "Expected model parameters.", location)
+            params = [types._child(c) for c in record.clients]
+            if len(typedef) == 1:
+                require(len(params) == 10 and params[5].fullType().name == "TypeDef" and len(params[5].clients) == 1
+                        and tuple(params[5].labels) == (b"SIM Continuous Solvers.ctl",),
+                        "panel_default", "Expected continuous solver parameter.", location)
+                params[5] = types._child(params[5].clients[0])
+                names = (b"Initial Time", b"Final Time", b"Time Step", b"Absolute Tolerance", b"Relative Tolerance",
+                         b"Continuous Solver", b"Discrete Time Step", b"Minimum Time Step", b"Maximum Time Step", b"Initial Time Step")
+                enum = (b"Runge-Kutta 1 (Euler)", b"Runge-Kutta 2", b"Runge-Kutta 3", b"Runge-Kutta 4",
+                        b"Runge-Kutta 23 (variable)", b"Runge-Kutta 45 (variable)", b"BDF (variable)",
+                        b"Adams-Moulton (variable)", b"Rosenbrock (variable)", b"Discrete States Only")
+                ni_criteria = (tuple(p.label for p in params) == names and len(raw.content) == 74 and
+                    all(p.fullType().name == ("UnitUInt16" if i == 5 else "NumFloat64") for i,p in enumerate(params))
+                    and tuple(v.label for v in params[5].values) == enum and int.from_bytes(raw.content[40:42],"big") < len(enum))
+            else:
+                names = (b"initial time", b"final time", b"Absolute Tolerance", b"Relative Tolerance", b"minimum time step",
+                         b"maximum time step", b"initial time step")
+                valid = tuple(p.label for p in params) == names
+                cursor = 0
+                for i,p in enumerate(params):
+                    if i in (2,3):
+                        valid = (valid and p.fullType().name == "Array" and len(p.dimensions) == 1
+                                 and len(p.clients) == 1 and types._child(p.clients[0]).fullType().name == "NumFloat64"
+                                 and cursor+4 <= len(raw.content))
+                        if not valid:break
+                        size = int.from_bytes(raw.content[cursor:cursor+4], "big")
+                        valid = size <= vi.po.array_data_limit
+                        cursor += 4+8*size
+                    else:
+                        valid = valid and p.fullType().name == "NumFloat64"
+                        cursor += 8
+                ni_criteria = valid and cursor == len(raw.content)
+    if family == "Cluster" and len(descriptor.clients) == 3 and isinstance(raw.content, bytes) and len(raw.content) == 20:
+        types = HeapTypes(vi)
+        axes = [types._child(c) for c in descriptor.clients]
+        if (tuple(x.fullType().name for x in axes) == ("NumFloat64", "NumFloat64", "NumInt32")
+                and tuple(x.label for x in axes) in ((b"initial t", b"final t", b"# of t-points"),
+                        (b"start x", b"end x", b"# of x-points"), (b"start y", b"end y", b"# of y-points"))):
+            dense_record = True
+    require(isinstance(raw.content, bytes) and (waveform or fixed or typed_integer or dense_record or ni_criteria or family in TYPES or
+            family in ("Array", "NumFloatExt", "UnitFloat64", "UnitFloatExt", "NumComplex64", "NumComplex128")), "panel_default",
             f"No verified inline panel default reader for {family}.", location)
     payload = raw.content
     if family == "UnitFloat64":
         require(len(payload) == 8, "panel_default", "The saved Double with units requires exactly eight bytes.", location)
+    if family == "UnitFloatExt":
+        require(len(payload) == 16, "panel_default", "An extended default with units requires one binary128 value.", location)
+        word = int.from_bytes(payload, "big")
+        require(((word >> 112) & 0x7fff) != 0x7fff and not (word & ((1 << 49) - 1)),
+                "physical_precision", "The saved value is outside finite exact F80.", location)
     if fixed:
         value_bytes = 8 + int(fixed[2])
         # FPHb also stores the tested signed 32.16 word with a status byte in
         # a sixteen-byte native slot. Only the first nine bytes form the value.
         # DFDS and other formats still follow their exact existing reader.
-        padded = fixed == (32, 16, True) and len(payload) == 16
+        padded = fixed == (32, 16, True, True) and len(payload) == 16
         require(len(payload) == value_bytes or padded, "panel_fixed_point_default",
                 "The saved fixed-point default has an unqualified byte layout.", location)
         payload = payload[:value_bytes]
@@ -452,9 +565,21 @@ def inline_panel_default(vi, obj, descriptor, location):
                   "i64": 8, "u64": 8, "f32": 4, "f64": 8}
         width = 16 if dtype == "array<f80>" else widths.get(dtype.removeprefix("array:"))
         count = int.from_bytes(raw.content[:4], "big")
-        require((dtype.startswith("array:") or dtype == "array<f80>") and width is not None and count <= vi.po.array_data_limit
-                and len(raw.content) == 4 + count * width, "panel_default",
-                "The inline array must contain a complete rank-one scalar payload.", location)
+        if dtype == "array:string":
+            # Inline rank-one Strings carry a 32-bit byte length per element.
+            # Preflight the complete span before letting the typed reader allocate.
+            offset = 4
+            require(offset <= len(payload) and count <= min(vi.po.array_data_limit, (len(payload) - offset) // 4),
+                    "panel_default", "Incomplete inline String array dimension.", location)
+            for _ in range(count):
+                require(offset + 4 <= len(payload), "panel_default", "Truncated String length.", location)
+                offset += 4 + int.from_bytes(payload[offset:offset + 4], "big")
+                require(offset <= len(payload), "panel_default", "Truncated inline String.", location)
+            require(offset == len(payload), "panel_default", "Unexpected trailing bytes in String array.", location)
+        else:
+            require((dtype.startswith("array:") or dtype == "array<f80>") and width is not None and count <= vi.po.array_data_limit
+                    and len(raw.content) == 4 + count * width, "panel_default",
+                    "The inline array must contain a complete rank-one scalar payload.", location)
     stream = ExactRead(payload)
     record = LVdatafill.newDataFillObjectWithTD(vi, (b"FPHb", 0), -1, 0, descriptor, vi.po)
     record.initWithRSRC(stream)
@@ -480,7 +605,9 @@ def read_widgets(vi, types):
         body = field(item, "ddo", location)
         dtype = types.of(item, location)
         role = "indicator" if flags(item, location) & 1 else "control"
-        if dtype in ("variant", "path", "timestamp", "f80", "fxp", "c32", "c64") or dtype.startswith(("cluster<", "ref<", "map<", "enum<", "array<")):
+        if (dtype in ("variant", "path", "timestamp", "f80", "fxp", "c32", "c64")
+                or (kind(body) == "stdRing" and dtype in ("u16", "i32"))
+                or dtype.startswith(("cluster<", "ref<", "map<", "enum<", "array<"))):
             descriptor = types.heap(item, "typeDesc", location)
             require(types.of(body, location) == dtype, "panel_type",
                     "The panel and diagram-facing type descriptors disagree.", location)
@@ -526,17 +653,46 @@ def read_widgets(vi, types):
             descriptor, data, default_role = defaults[uid]
             require(types.descriptor(descriptor, location) == dtype and default_role == role,
                     "default_type", "The data-space role or type disagrees with the panel heap.", location)
-            if data is not None:
-                value = data_value(data, dtype, types, location, widget_string=True)
+            stored = data
         else:
             descriptor = types.heap(item, "typeDesc", location)
             stored = inline_panel_default(vi, item, descriptor, location)
-            if stored is not None:
-                value = data_value(stored, dtype, types, location, widget_string=True)
+        if (role == "indicator" and kind(body) == "stdNum" and dtype == "f64" and stored is not None
+                and type(stored.value) is float and math.isinf(stored.value)):
+            native = panel_widget(uid, body, descriptor, stored, role, types, vi.textEncoding)
+            widgets[uid] = Widget(uid, name, dtype, role, rect(body, "bounds", location), None, panel_declaration=native)
+            continue
+        if stored is not None:
+            value = data_value(stored, dtype, types, location, widget_string=True)
         widgets[uid] = Widget(uid, name, dtype, role, rect(body, "bounds", location), value, waveform)
     require(len(order) == len(widgets) and set(order) == widgets.keys(), "panel_coverage",
             "Panel references and objects do not match.", "FPHb/ddoList")
     return widgets
+
+
+def ring_literal(uid, descriptor, display, dtype, types, major, location):
+    from import_labview_panel import saved_ring_items
+    from import_labview_source_diagram import _zero_ring_item_table
+    family = {"u16": "NumUInt16", "i32": "NumInt32"}[dtype]
+    require(types.of(display, location) == dtype
+            and not members(display, "ringDisabledIndicies", location, optional=True),
+            "constant_ring", "The Ring display type or disabled items are not supported.", location)
+    raw = field(descriptor, "ConstValue", location).content
+    width = int(dtype[1:]) // 8
+    padded = raw == bytes(width + 1)
+    if padded:
+        require(major == 20 and _zero_ring_item_table(display, location) is not None,
+                "constant_ring", "Unverified padded Ring zero.", location)
+    selected = decode_constant_value(raw, dtype, location)
+    result = saved_ring_items(display, family, selected, types.encoding, location)
+    require(result is not None, "constant_ring", "Missing or ambiguous Ring catalogue.", location)
+    items, _, index = result
+    require(len(items) <= 4096 and all(item["value"] >= 0 for item in items)
+            and (not padded or index == 0), "constant_ring", "Unrepresentable Ring selection.", location)
+    return {"id": f"lv-constant-{uid}", "kind": "primitive", "label_visible": False,
+            "type": "frog.studio.numeric.ring_constant", "palette_catalog_id": "numeric.ring_constant",
+            "value_type": dtype, "ring_constant": {"selected_value": selected, "allow_undefined_values": False,
+                "items": [{k: item[k] for k in ("id", "label", "value")} for item in items]}}
 
 
 class DiagramReader:
@@ -586,6 +742,7 @@ class DiagramReader:
             descriptor = self.resolve(binding, location)
             binding_kind = kind(descriptor)
             require(binding_kind in TERM_BINDINGS or (owner_kind == "exprNode" and binding_kind == "bDDCO")
+                    or (owner_kind == "fBox" and binding_kind == "fBoxDCO")
                     or (owner_kind in FORMAT_NODES and binding_kind == owner_kind + "Arg"), "terminal_descriptor",
                     f"Unsupported terminal descriptor '{binding_kind}'.", location)
             dtype = self.types.of(descriptor, location)
@@ -602,19 +759,25 @@ class DiagramReader:
                 else:
                     # HeapTypes.descriptor emits rank-one arrays of structured values in canonical form.
                     require(dtype.startswith("array<") and dtype.endswith(">")
-                            and not dtype.endswith(",rank=2>"), "loop_tunnel_type",
+                            and not dtype.endswith((",rank=2>", ",rank=3>")), "loop_tunnel_type",
                             "An indexing tunnel must connect a rank-one Array to its element.", location)
                     dtype = dtype[len("array<"):-1]
                 if saved_dtype is not None:
                     saved_dtype = saved_dtype[len("array<"):-1]
             value = None
             position = rect(descriptor, "termBounds", location, optional=True)
-            if binding_kind == "bDConstDCO":
+            if binding_kind == "fBoxDCO":
+                label = field(descriptor, "vblName", location)
+                require(kind(label) == "textHair", "formula_variable", "Missing Formula Box name.", location)
+                value = text(field(label, "text", location).content, location)
+            elif binding_kind == "bDConstDCO":
                 display = field(descriptor, "ddo", location)
                 if dtype.startswith("array:"):
                     require(empty_numeric_array_element(self.types, descriptor, display, location),
                             "constant_type", "Only a decoded empty rank-one numeric array literal is supported.", location)
                     value = []
+                elif kind(display) == "stdRing" and dtype in ("u16", "i32"):
+                    value = ring_literal(uid, descriptor, display, dtype, self.types, self.major_version, location)
                 elif dtype.startswith("enum<"):
                     from import_labview_editable import saved_enum_literal
                     from import_labview_source_diagram import _zero_ring_item_table
@@ -681,7 +844,7 @@ class DiagramReader:
         uid = identity(item, "BDHb")
         location = f"BDHb/uid:{uid}"
         category = kind(item)
-        require(uid not in self.nodes and category in STRUCTURES | EXPANDABLE_NODES | FORMAT_NODES | {"sRN", "prim", "exprNode"},
+        require(uid not in self.nodes and category in STRUCTURES | EXPANDABLE_NODES | FORMAT_NODES | {"sRN", "prim", "exprNode", "fBox"},
                 "diagram_node", f"Unsupported or repeated diagram node '{category}'.", location)
         self.nodes[uid] = None
         terms = tuple(self.read_terminal(self.resolve(term, location), diagram, uid, category, location)
@@ -701,6 +864,21 @@ class DiagramReader:
         primitive = None
         if category == "prim":
             primitive = primitive_code(item, location)
+            if primitive == CREATE_USER_EVENT:
+                schemas = {}
+                for terminal_id in terms:
+                    terminal = self.terms[terminal_id]
+                    slot = terminal.parameter or 0
+                    if slot not in (0, 8):
+                        continue
+                    descriptor = self.definitions.get(terminal.binding_uid)
+                    require(descriptor is not None and terminal.binding_kind == "parm" and slot not in schemas,
+                            "user_event_template", "Cannot identify the user event type terminals.", location)
+                    td = self.types.heap(descriptor, "typeDesc", location)
+                    schemas[slot] = self.types.describe(td, location)
+                issue = event_template_issue(schemas.get(0), schemas.get(8))
+                if issue:
+                    raise ProfileRefusal("user_event_template", issue, location)
         operands = ()
         result = None
         cluster_fields = ()
@@ -727,7 +905,11 @@ class DiagramReader:
                     and outgoing == [result], "array_bindings",
                     "The array operand order or aggregate does not match the declared terminals.", location)
         expression = None
-        if category == "exprNode":
+        if category == "fBox":
+            record = field(item, "formula", location)
+            require(kind(record) == "textHair", "formula_source", "Missing Formula Box text.", location)
+            expression = text(field(record, "text", location).content, location)
+        elif category == "exprNode":
             label = field(item, "textNodeLabel", location)
             record = field(label, "textRec", location)
             expression = text(field(record, "text", location).content, location)

@@ -238,4 +238,67 @@ inline std::optional<std::string> complexNumberLexeme(ComplexNumber value, std::
     return runtimeComplexNumberLexeme(value, type);
 }
 
+// A signed scalar FXP literal carries its binary-point descriptor with its
+// decimal token. No rounding via binary64, even at the boundary of the word.
+struct FixedPointLiteral {
+    unsigned width, integer;
+    std::uint64_t bits;
+    std::string_view decimal;
+};
+inline std::optional<FixedPointLiteral> parseFixedPointLiteral(std::string_view text) {
+    if (text.size()>96 || !text.starts_with("<+/-,"))
+        return {};
+    text.remove_prefix(5);
+    const auto component=[&](unsigned &result,char end) {
+        const auto first=text.data(), last=first+text.size();
+        const auto r=std::from_chars(first,last,result);
+        if (r.ec!=std::errc{} || r.ptr==last || *r.ptr!=end) return false;
+        text.remove_prefix(static_cast<std::size_t>(r.ptr-first)+1);
+        return true;
+    };
+    unsigned width=0, integer=0;
+    if (!component(width,',') || !component(integer,'>') ||
+        !width || width>53 || integer>width || !text.starts_with(' ')) return {};
+    text.remove_prefix(1);
+    const auto token=text;
+    const bool negative=text.starts_with('-');
+    if (negative) text.remove_prefix(1);
+    if (text.empty()) return {};
+    std::uint64_t magnitude=0;
+    const auto whole=std::from_chars(text.data(),text.data()+text.size(),magnitude);
+    if (whole.ec!=std::errc{}) return {};
+    text.remove_prefix(static_cast<std::size_t>(whole.ptr-text.data()));
+    const auto limit=std::uint64_t{1}<<(width-1);
+    if (magnitude>limit) return {};
+    std::array<unsigned char,53> digits{};
+    std::size_t used=0;
+    if (!text.empty()) {
+        if (text.front()!='.' || text.size()<2) return {};
+        text.remove_prefix(1);
+        while (text.ends_with('0')) text.remove_suffix(1);
+        if (text.size()>width-integer) return {};
+        for (const char digit:text) {
+            if (digit<'0'||digit>'9') return {};
+            digits[used++]=static_cast<unsigned char>(digit-'0');
+        }
+    }
+    // Move the binary point using decimal digits. A remainder after the last
+    // shift is an unrepresentable source value, not a request for saturation.
+    for (unsigned j=integer; j<width; ++j) {
+        unsigned carry=0;
+        for (auto k=used;k>0;--k) {
+            const unsigned v=2*digits[k-1]+carry;
+            digits[k-1]=static_cast<unsigned char>(v%10);
+            carry=v/10;
+        }
+        magnitude=2*magnitude+carry;
+        if (magnitude>limit) return {};
+    }
+    for (auto digit:digits) if (digit) return {};
+    if (!negative && magnitude==limit) return {};
+    const auto mask=(std::uint64_t{1}<<width)-1;
+    return FixedPointLiteral{width,integer,(negative ? std::uint64_t{0}-magnitude : magnitude)&mask,token};
+}
+
+
 } // namespace frog::native_engine::numeric_value

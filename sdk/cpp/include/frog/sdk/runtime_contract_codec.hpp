@@ -6,6 +6,7 @@
 #include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <span>
 #include <string>
 #include <type_traits>
@@ -46,6 +47,12 @@ inline constexpr std::uint8_t kFloat80Tag = 19;
 inline constexpr std::uint8_t kFixedPointTag = 20;
 inline constexpr std::uint8_t kComplexFixedPointTag = 21;
 
+// Compare before multiplication, including targets with a 32-bit size_t.
+inline constexpr bool fitsElementStorage(std::uint32_t count, std::size_t width,
+    std::size_t limit = (std::numeric_limits<std::size_t>::max)()) noexcept {
+    return width != 0 && count <= limit / width;
+}
+
 class Writer final {
 public:
     explicit Writer(bool typed = false, bool packed = false, const RuntimeValueOwner *arrayOwner = nullptr,
@@ -62,7 +69,7 @@ public:
         if (!allowBytes(sizeof(Unsigned))) return;
         for (std::size_t index = 0; index < sizeof(Unsigned); ++index) {
             data_.push_back(static_cast<std::uint8_t>(value & 0xffU));
-            value >>= 8U;
+            if constexpr (sizeof(Unsigned) > 1) value >>= 8U;
         }
     }
 
@@ -103,7 +110,7 @@ public:
         else if(runtimeFixedPoint(value))tag=kFixedPointTag;
         else if(runtimeComplexFixedPoint(value))tag=kComplexFixedPointTag;
         else if(runtimeNullReferenceOwner(value))tag=15;
-        else if(runtimeComplex(value))tag=13;
+        else if(runtimeComplex(value) || runtimeComplex80(value))tag=13;
         else if(const auto *array=runtimeArray(value))
             tag=limits_.compactNumericArrays&&array->packedCells()?kPrivateCompactNumericArrayTag:8;
         else if(const auto *variant=runtimeVariant(value))tag=variant->isEmptyVariant()?14:9;
@@ -192,6 +199,19 @@ public:
             break;
         }
         case 13U: {
+            if (const auto *pair = runtimeComplex80(value)) {
+                if (!typed_ || packed_ || !pair->valid() || valueBytes_ > 16'000'000 - 20) {
+                    valid_ = false;
+                    return;
+                }
+                valueBytes_ += 20;
+                string(pair->canonicalType());
+                for (const auto *component : {&pair->real(), &pair->imaginary()}) {
+                    unsignedInteger(component->signExponent());
+                    unsignedInteger(component->significand());
+                }
+                break;
+            }
             const auto *complex=runtimeComplex(value);
             if(!typed_||packed_||!complex||!complex->valid()) {valid_=false;return;}
             const std::size_t payload=complex->canonicalType()=="c32"?8:16;
@@ -510,7 +530,7 @@ public:
             std::uint8_t rank=0;std::uint32_t count=0;
             if(!unsignedInteger(rank) || !unsignedInteger(count) || rank != 1 || count>kMaximumF64ArrayElements)
                 return fail("Packed Array rank/count exceeds the exact rank1 f64 profile.");
-            if(count>(std::numeric_limits<std::size_t>::max)()/sizeof(double))return fail("Not enough memory to complete this operation.");
+            if (!fitsElementStorage(count, sizeof(double)))return fail("Not enough memory to complete this operation.");
             const auto payload=static_cast<std::size_t>(count)*sizeof(double);
             const auto begin=cursor_;++arrayDepth_;
             if(payload>kMaximumF64ArrayPayloadBytes-valueBytes_ || !reserve(payload))
@@ -534,7 +554,21 @@ public:
         }
         case 13U: {
             if(!typed_||packed_)return fail("Complex values require the explicit typed private codec profile.");
-            std::string canonical;if(!string(canonical)||(canonical!="c32"&&canonical!="c64"))return fail("Invalid complex value type.");
+            std::string canonical;
+            if (!string(canonical)) return false;
+            if (canonical == "c80") {
+                if (valueBytes_ > 16'000'000 - 20) return fail("CXT exceeds the typed byte budget.");
+                std::uint16_t re, im;
+                std::uint64_t real, imaginary;
+                if (!unsignedInteger(re) || !unsignedInteger(real) ||
+                    !unsignedInteger(im) || !unsignedInteger(imaginary)) return false;
+                auto pair = makeRuntimeComplex80(RuntimeFloat80(re, real), RuntimeFloat80(im, imaginary));
+                if (!pair) return fail("Invalid extended complex components.");
+                valueBytes_ += 20;
+                value = std::move(*pair);
+                return true;
+            }
+            if (canonical != "c32" && canonical != "c64") return fail("Invalid complex value type.");
             const std::size_t payload=canonical=="c32"?8:16;
             if(payload>16'000'000-valueBytes_)return fail("Complex value exceeds its declared byte budget.");valueBytes_+=payload;
             std::uint64_t real=0,imaginary=0;
@@ -592,7 +626,7 @@ public:
                     else if(!legacyF32)return fail("Invalid numeric IPE Array element or type descriptor.");
                 }
                 if(!complete) {
-                    if(size>(std::numeric_limits<std::size_t>::max)()/sizeof(RuntimeValue))
+                    if (!fitsElementStorage(size, sizeof(RuntimeValue)))
                         return fail("Not enough memory to complete this operation.");
                     std::vector<RuntimeValue> elements;elements.reserve(size);
                     for(std::uint32_t i=0;i<size;++i){valueNodes_=0;valueBytes_=0;RuntimeValue v;if(!runtimeValue(v,depth+1))return false;elements.push_back(std::move(v));}

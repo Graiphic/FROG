@@ -253,12 +253,20 @@ void attributeDraftSourceDiagnostic(DocumentDiagnostic &diagnostic,FrogDraftData
     if(diagnostic.subjectId.empty())diagnostic.subjectId=!diagnostic.edgeId.empty()?diagnostic.edgeId:
         !diagnostic.nodeId.empty()?diagnostic.nodeId:diagnostic.widgetId;
 }
+ImmutableFrontendInput::ImmutableFrontendInput(std::string_view source)
+    :bytes(std::make_shared<const std::string>(source)),digest(hashing::sha256Hex(*bytes)) {}
 DraftFrontendPreparation prepareDraftFrontend(std::string_view bytes,std::string_view uri,
     const ConditionalDisableCompilationContext &context,const DraftDependencyResolver &resolver,
     const std::function<void()> &checkpoint) {
+    return prepareDraftFrontend(bytes,uri,context,resolver,checkpoint,nullptr);
+}
+DraftFrontendPreparation prepareDraftFrontend(std::string_view bytes,std::string_view uri,
+    const ConditionalDisableCompilationContext &context,const DraftDependencyResolver &resolver,
+    const std::function<void()> &checkpoint,const ImmutableFrontendInput *captured) {
     DraftFrontendPreparation out;
-    out.originalDraft=std::make_shared<const std::string>(bytes);
-    out.originalSourceUri=uri;out.originalSourceSha256=hashing::sha256Hex(bytes);
+    const bool owned=captured&&bytes.data()==captured->bytes->data()&&bytes.size()==captured->bytes->size();
+    out.originalDraft=owned?captured->bytes:std::make_shared<const std::string>(bytes);
+    out.originalSourceUri=uri;out.originalSourceSha256=owned?captured->digest:hashing::sha256Hex(*out.originalDraft);
     const auto poll=[&]{if(checkpoint)checkpoint();};
     const auto error=[&](std::string code,std::string message,std::string path,
         DocumentDiagnosticDomain domain=DocumentDiagnosticDomain::Semantics,
@@ -293,6 +301,7 @@ DraftFrontendPreparation prepareDraftFrontend(std::string_view bytes,std::string
         attributeDraftSourceDiagnostic(out.diagnostics.back(),FrogDraftData{},*raw);
         return out;
     }
+    poll();
     auto normalized=prepareExecutionStorageSource(bytes,&why);
     if(!normalized){
         const bool resourceLimit = why == document_internal::executionArrayStorageBudgetError;
@@ -315,6 +324,7 @@ DraftFrontendPreparation prepareDraftFrontend(std::string_view bytes,std::string
         else error("preparation.source.unreadable",why,{},DocumentDiagnosticDomain::Integrity,DocumentDiagnosticStage::Read);
     };
     FrogDocumentReadDiagnostic readDiagnostic;
+    poll();
     auto document=readFrogDraftData(*normalized,&why,&readDiagnostic);
     if(!document){readFailure(readDiagnostic);return out;}
     const auto &revisionOwner=authoredEnvelope?*authoredEnvelope:*raw;
@@ -424,6 +434,7 @@ DraftFrontendPreparation prepareDraftFrontend(std::string_view bytes,std::string
             auto &diagnostic=out.diagnostics.back();diagnostic.subjectId=fragment.id;
             attributeDraftSourceDiagnostic(diagnostic,*document,*raw);
         }
+        poll();
         auto connections=inspectDraftTypedConnections(*document);
         auto required=inspectDraftRequiredInputs(*document,&connections.connectedPorts);
         connections.diagnostics.insert(connections.diagnostics.end(),std::make_move_iterator(required.begin()),std::make_move_iterator(required.end()));
@@ -444,7 +455,7 @@ DraftFrontendPreparation prepareDraftFrontend(std::string_view bytes,std::string
     poll();
     if(hasClasses||std::any_of(document->diagramNodes.begin(),document->diagramNodes.end(),needsCallContextProjection)) {
         auto calls=projectPreparedSubFrogExecution({std::make_shared<const FrogDraftData>(*document),projected,
-            std::string(uri),resolver,context,true,out.originalDraft},rewroteRoot?nullptr:&*raw);
+            std::string(uri),resolver,context,true,out.originalDraft,owned?captured:nullptr,checkpoint},rewroteRoot?nullptr:&*raw);
         for(const auto &issue:calls.diagnostics){error(issue.code,issue.message,issue.sourcePath,issue.domain);out.diagnostics.back().sourceUri=issue.sourceUri;out.diagnostics.back().subjectId=issue.callsiteId;out.diagnostics.back().callsiteId=issue.callsiteId;if(!issue.callsiteId.empty()){out.diagnostics.back().relatedSourceUri=uri;out.diagnostics.back().relatedSourcePath=identityPath(*raw,issue.callsiteId);}}
         if(!out.diagnostics.empty())return out;
         out.subprogramDependencyFingerprint=std::move(calls.dependencyFingerprint);out.dependencies=std::move(calls.frozenSources);
@@ -452,6 +463,7 @@ DraftFrontendPreparation prepareDraftFrontend(std::string_view bytes,std::string
             dependency.source.bytes=out.originalDraft;
             dependency.source.sha256=out.originalSourceSha256;
         }
+        poll();
         out.dependencyIdentities=std::move(calls.identities);document=std::move(calls.document);projected=serializeFrogDraftData(*document);
     }
     if((hasPolymorphicCalls||hasClasses)&&!inspectConnections())return out;
@@ -513,9 +525,18 @@ DraftFrontendPreparation prepareDraftFrontend(std::string_view bytes,std::string
         migration.publicSource=std::make_shared<const FrogSourceDocument>(std::move(*sourceWithProvenance));
     }
     const IdentityPathIndex authoredIdentities(*raw);
+    // First match wins exactly as in the original projection. All keys borrow
+    // stable owned IDs until the final mapping is rebuilt for this revision.
+    std::unordered_map<std::string_view,std::size_t> projection;
+    projection.reserve(out.dependencyIdentities.size());
+    for(std::size_t i=0;i<out.dependencyIdentities.size();++i)
+        projection.try_emplace(out.dependencyIdentities[i].projectedId,i);
+    poll();
     for(auto &mapping:migration.identities) {
-        const auto dependency=std::find_if(out.dependencyIdentities.begin(),out.dependencyIdentities.end(),[&](const auto &entry){return entry.projectedId==mapping.id;});
-        if(dependency!=out.dependencyIdentities.end()) {mapping.originalPointer=authoredIdentities.find(dependency->callsiteId);mapping.generated=dependency->generated;}
+        if(const auto pos=projection.find(mapping.id);pos!=projection.end()) {
+            const auto &dependency=out.dependencyIdentities[pos->second];
+            mapping.originalPointer=authoredIdentities.find(dependency.callsiteId);mapping.generated=dependency.generated;
+        }
         else if(generated.contains(mapping.id)||generated.contains(mapping.id.substr(0,mapping.id.find(':')))){mapping.generated=true;mapping.originalPointer="/diagram";}
         else if(const auto original=authoredIdentities.find(mapping.id);!original.empty())mapping.originalPointer=original;
     }

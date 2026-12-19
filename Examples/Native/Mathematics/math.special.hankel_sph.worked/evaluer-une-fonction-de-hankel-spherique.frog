@@ -354,7 +354,7 @@
   "metadata": {
     "author": "",
     "automatic_versioning": false,
-    "description": "Compare the components of the order-zero result at argument 2.\nSelect Simulation and run the example.\nCheck Value = {\"imaginary\":0.2080734182735712,\"real\":0.45464871341284085}",
+    "description": "Run the example in Studio with x = 2, order n = 0 and type = 0. Compare both parts of Value with the values below. Keep the spherical order and type as I32 integers.\nCheck Value = {\"imaginary\":0.2080734182735712,\"real\":0.45464871341284085}",
     "documentation_uri": "",
     "name": "Evaluate a spherical Hankel function",
     "name_source": "document",

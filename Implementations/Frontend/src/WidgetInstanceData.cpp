@@ -579,7 +579,7 @@ std::size_t ringSelectedItemIndex(const WidgetInstance &widget) noexcept {
     return 0U;
 }
 
-bool setRingItems(WidgetInstance &widget, std::vector<RingItem> items) {
+static bool applyRingItems(WidgetInstance &widget, std::vector<RingItem> items, bool restoreLabels) {
     const bool dropdown = isStringDropdownWidget(widget);
     if (!isRingWidget(widget) && !isEnumWidget(widget) && !dropdown && !isListboxWidget(widget)) {
         return false;
@@ -610,7 +610,7 @@ bool setRingItems(WidgetInstance &widget, std::vector<RingItem> items) {
     }
 
     for (std::size_t index = 0; index < items.size(); ++index) {
-        if (!dropdown && items[index].label.empty()) {
+        if (!restoreLabels && !dropdown && items[index].label.empty()) {
             items[index].label = "Item " + std::to_string(index);
         }
     }
@@ -664,6 +664,14 @@ bool setRingItems(WidgetInstance &widget, std::vector<RingItem> items) {
         }
     }
     return true;
+}
+
+bool setRingItems(WidgetInstance &widget, std::vector<RingItem> items) {
+    return applyRingItems(widget, std::move(items), false);
+}
+
+bool restoreRingItems(WidgetInstance &widget, std::vector<RingItem> items) {
+    return applyRingItems(widget, std::move(items), true);
 }
 
 bool setChoiceItemStrings(WidgetInstance &widget,std::span<const std::string> strings) {

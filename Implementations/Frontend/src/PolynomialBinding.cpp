@@ -18,7 +18,10 @@ const auto &laws(){static const auto value=[] {
     }};
     for(auto &l:result){for(const auto &p:l.inputs)l.inputIds.push_back(p.id);for(const auto &p:l.outputs)l.outputIds.push_back(p.id);}return result;
 }();return value;}
-std::size_t ordinal(std::string_view id){for(std::size_t i=0;i<laws().size();++i)if(id==laws()[i].catalog||id==laws()[i].operation||
+std::size_t ordinal(std::string_view id){
+    if(id.ends_with(".owned.v1.labview") && isLabViewPolynomial(id.substr(0,id.size()-17)))
+        id.remove_suffix(8);
+    for(std::size_t i=0;i<laws().size();++i)if(id==laws()[i].catalog||id==laws()[i].operation||
     (id.starts_with("frog.studio.")&&id.substr(12)==laws()[i].catalog))return i;return laws().size();}
 PolynomialTypeResult fail(std::string_view code,std::string_view message){return {{ResolutionStatus::Incompatible,{},std::string(code),std::string(message)},false};}
 bool numeric(const TypeRef &t){return t.kind==TypeKind::Primitive&&t.numeric()&&t.name!="f128"&&t.name!="c128";}
@@ -34,6 +37,11 @@ std::span<const std::string_view> polynomialOutputPortIds(std::string_view id) n
 PolynomialTypeResult resolvePolynomialPort(std::string_view id,std::string_view port,std::span<const PolynomialTypeEvidence> evidence){
     const auto index=ordinal(id);if(index==laws().size())return fail("math.polynomial.unknown_function","Unknown Polynomial operation.");
     const auto &law=laws()[index];const Port *requested=nullptr;bool input=false;
+    // Only the imported NI operation uses all four selector values.
+    const auto kind=[&](const Port &p)->std::string_view {
+        if(id==labViewRootOperation && p.id=="refine")return "u16";
+        return p.kind;
+    };
     for(const auto &p:law.inputs)if(p.id==port){requested=&p;input=true;}
     for(const auto &p:law.outputs)if(p.id==port)requested=&p;
     if(!requested)return fail("math.polynomial.missing_port","No such Polynomial connector.");
@@ -43,7 +51,7 @@ PolynomialTypeResult resolvePolynomialPort(std::string_view id,std::string_view 
         if(!seen.insert(e.portId).second)return fail("math.polynomial.multiple_sources","A Polynomial input has multiple sources.");
         const auto p=std::find_if(law.inputs.begin(),law.inputs.end(),[&](const auto &p){return p.id==e.portId;});
         if(p==law.inputs.end())return fail("math.polynomial.unexpected_input","An undeclared Polynomial input is connected.");
-        if(!e.valueType.known()){complete=false;continue;}const auto &t=e.valueType;const auto k=p->kind;
+        if(!e.valueType.known()){complete=false;continue;}const auto &t=e.valueType;const auto k=kind(*p);
         if(data(k)){
             const TypeRef *leaf=&t;std::size_t rank=0;
             if(t.kind==TypeKind::Array&&t.children.size()==1){leaf=&t.children[0];rank=t.rank;}
@@ -61,7 +69,7 @@ PolynomialTypeResult resolvePolynomialPort(std::string_view id,std::string_view 
         }
     }
     for(const auto &p:law.inputs)if(p.required){const auto *t=supplied(p.id);if(!t||!t->known())complete=false;}
-    const auto k=requested->kind;const auto leaf=complex?"c64":"f64";TypeRef result;
+    const auto k=kind(*requested);const auto leaf=complex?"c64":"f64";TypeRef result;
     if(k=="xy")result=binding::parseType("cluster<X:array<f64>,Y:array<f64>>").type;
     else if(k=="like_x"||k=="query"){
         const auto *x=supplied("x");const auto rank=x&&x->kind==TypeKind::Array?x->rank:law.catalog.ends_with(".linear_evaluate")?1u:0u;result=rank?TypeRef::array(TypeRef::primitive(leaf),rank):TypeRef::primitive(leaf);

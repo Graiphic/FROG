@@ -595,7 +595,15 @@ void actualMembers() {
         }
         return result;
     };
-    const auto capture=captureClassProgram(roots,resolve);
+    std::size_t sourceReads = 0;
+    const auto counted = [&](const DraftDependencyRequest &request) {
+        if (request.kind == DraftDependencyKind::Source) ++sourceReads;
+        return resolve(request);
+    };
+    const auto metadata = captureClassHierarchy(roots, counted);
+    check(metadata.hierarchy && sourceReads == 0, "Exploring class metadata loaded member diagrams");
+    const auto capture=captureClassProgram(roots,counted);
+    check(sourceReads == 6, "Each actual member must be resolved once per capture");
     if(!capture.accepted())throw std::runtime_error(capture.issues.empty()?capture.classes.issues.front().message:capture.issues.front().message);
     check(capture.methods.size()==6,"Actual member closure is incomplete");
     const ClassCallTarget member{"analog","measure-analog"};
@@ -623,6 +631,28 @@ void actualMembers() {
     files["analog.measure.frog"]=serializeFrogDraftData(changed);assertRefused("class.method_connector");
     files["analog.measure.frog"]=saved;
     check(captureClassProgram(roots,resolve).accepted(),"Restored actual member did not recover");
+
+    // A legacy child can describe a stale type/direction while the two
+    // actual implementations are still compatible. Neither source is repaired.
+    const auto oldClass = files.at("analog.fclass");
+    auto staleChild = definitions.at("analog");
+    auto &staleMethod = staleChild.methods.front();
+    const auto dataPort = std::find_if(staleMethod.ports.begin(), staleMethod.ports.end(),
+        [](const auto &p){ return p.kind == ClassPortKind::Data; });
+    check(dataPort != staleMethod.ports.end(), "Missing data slot in the actual override fixture");
+    dataPort->input = !dataPort->input;
+    const auto staleBytes = writeClassDefinition(staleChild);
+    files["analog.fclass"] = staleBytes;
+    sourceReads = 0;
+    const auto repaired = captureClassProgram(roots, counted);
+    check(repaired.accepted() && sourceReads == 6 && files.at("analog.fclass") == staleBytes &&
+        files.at("analog.measure.frog") == saved, "A stale override projection defeated the actual pane");
+    const auto *actualChild = repaired.classes.hierarchy->findMethod(member);
+    check(actualChild && std::any_of(actualChild->ports.begin(), actualChild->ports.end(), [&](const auto &p) {
+        return p.publicPortId == dataPort->publicPortId && p.slot == dataPort->slot && p.input != dataPort->input;
+    }), "The override slot was rebound by caption or its stale direction");
+    files["analog.fclass"] = oldClass;
+    std::cout << "CLASS_CONNECTOR_CAPTURE metadata_reads=0 actual_reads=6 stale_override=accepted files_unchanged=1\n";
 
     const auto &hierarchy=*capture.classes.hierarchy;
     const auto analog=TypeRef::object("analog"),digital=TypeRef::object("digital"),parent=TypeRef::object("sensor");
@@ -666,6 +696,10 @@ void actualMembers() {
         files[implementation.implementation.path] = serializeFrogDraftData(*draft.document);
     }
     const auto forwarded = captureClassProgram(roots, resolve);
+    for (const auto &problem : forwarded.issues)
+        std::cerr << problem.code << " " << problem.message << '\n';
+    for (const auto &problem : forwarded.classes.issues)
+        std::cerr << problem.code << " " << problem.message << '\n';
     check(forwarded.accepted() && forwarded.classes.hierarchy->requiresParentCall(member),
         "The authenticated member's parent call did not satisfy the obligation");
     const auto *forwardedMember = forwarded.findMember(member);

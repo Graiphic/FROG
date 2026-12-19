@@ -800,7 +800,7 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
         auto model = input("type");
         if (!model.resolution.accepted()) return model;
         const auto &receiver = model.resolution.type;
-        if (!runtime::studio_numeric::supportedPhysicalType(receiver.name) ||
+        if ((!runtime::studio_numeric::supportedPhysicalType(receiver.name) && receiver.name != "f80") ||
             !fullTypeEqual(receiver, TypeRef::primitive(receiver.name)))
             return invalid("Coerce To Type requires a plain integer or floating-point type model.");
         if (port == "type") return model;
@@ -808,7 +808,8 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
         const auto value = input("data_in");
         if (!value.resolution.accepted()) return value;
         if (!fullTypeEqual(value.resolution.type, receiver) &&
-            !canonicalNumericScalarCoercionSupported(value.resolution.type, receiver))
+            (receiver.name == "f80" || value.resolution.type.name == "f80" ||
+             !canonicalNumericScalarCoercionSupported(value.resolution.type, receiver)))
             return invalid("Coerce To Type requires a numeric value convertible to its type model.");
         model.complete = model.complete && value.complete;
         if (port == "data_in")
@@ -1069,6 +1070,11 @@ static BindingResult resolvePolymorphicFunctionImpl(const DiagramNode &node,
         const auto *output = findFunctionBindingPort(definition, "result");
         if (!output) return invalid("Conversion has no result contract.");
         const auto target = parseType(output->defaultValueType).type;
+        if (id == "numeric.conversion.to_cxt") {
+            if (!fullTypeEqual(value.resolution.type, TypeRef::primitive("c64")))
+                return invalid("To CXT requires an exact CDB scalar input.");
+            return declared->direction == FunctionPortDirection::Input ? value : result(value, target);
+        }
         if (id == "numeric.conversion.to_ext") {
             if (!fullTypeEqual(value.resolution.type, TypeRef::primitive("f64")))
                 return invalid("To EXT requires an exact DBL scalar input.");

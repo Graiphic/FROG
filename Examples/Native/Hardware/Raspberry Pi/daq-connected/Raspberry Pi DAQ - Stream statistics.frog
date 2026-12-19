@@ -1,0 +1,1336 @@
+{
+  "format": "frog.document.draft",
+  "draft_revision": 3,
+  "language": "FROG",
+  "title": "Connected DAQ — Read stream statistics",
+  "metadata": {
+    "name": "Connected DAQ — Read stream statistics",
+    "name_source": "document",
+    "program_version": "0.0.0.0",
+    "automatic_versioning": false,
+    "description": "Start a software-paced U32 stream and read three blocks. Show the index and mean of the third block and the buffer status at Stop.",
+    "tags": [
+      "Raspberry Pi",
+      "Stream"
+    ]
+  },
+  "execution_policy": {
+    "version": 2,
+    "automatic_error_handling": false,
+    "debugging_allowed": true,
+    "clear_indicators_when_called": false,
+    "execution_system": "caller",
+    "priority": "normal",
+    "reentrancy": "non_reentrant",
+    "suspend_when_called": false
+  },
+  "storage": {
+    "version": 1,
+    "array_mode": "readable"
+  },
+  "frontPanel": {
+    "widgets": [
+      {
+        "id": "failed",
+        "role": "indicator",
+        "classId": "frog.widgets.boolean_indicator",
+        "label": "Stream error",
+        "valueType": "bool",
+        "bounds": {
+          "x": 36,
+          "y": 54,
+          "width": 185,
+          "height": 31
+        },
+        "props": {
+          "layout.aura_band_px": 4,
+          "state_text.visible": false
+        },
+        "runtime": {
+          "asset": "asset:boolean_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+          "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+          "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+        },
+        "state": {
+          "value": false
+        }
+      },
+      {
+        "bounds": {
+          "x": 250,
+          "y": 54,
+          "width": 185,
+          "height": 31
+        },
+        "classId": "frog.widgets.numeric_indicator",
+        "id": "produced",
+        "label": "Blocks produced",
+        "props": {
+          "data_entry.use_type_defaults": true,
+          "data_type.named_numeric_size": "UInt64",
+          "data_type.representation": "u64",
+          "label.visible": true,
+          "layout.aura_band_px": 4,
+          "representation.kind": "uint64"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:numeric_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+          "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+          "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+        },
+        "state": {
+          "value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "u64"
+      },
+      {
+        "bounds": {
+          "x": 464,
+          "y": 54,
+          "width": 185,
+          "height": 31
+        },
+        "classId": "frog.widgets.numeric_indicator",
+        "id": "read",
+        "label": "Blocks read",
+        "props": {
+          "data_entry.use_type_defaults": true,
+          "data_type.named_numeric_size": "UInt64",
+          "data_type.representation": "u64",
+          "label.visible": true,
+          "layout.aura_band_px": 4,
+          "representation.kind": "uint64"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:numeric_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+          "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+          "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+        },
+        "state": {
+          "value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "u64"
+      },
+      {
+        "bounds": {
+          "x": 36,
+          "y": 135,
+          "width": 185,
+          "height": 31
+        },
+        "classId": "frog.widgets.numeric_indicator",
+        "id": "overrun",
+        "label": "Overruns",
+        "props": {
+          "data_entry.use_type_defaults": true,
+          "data_type.named_numeric_size": "UInt64",
+          "data_type.representation": "u64",
+          "label.visible": true,
+          "layout.aura_band_px": 4,
+          "representation.kind": "uint64"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:numeric_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+          "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+          "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+        },
+        "state": {
+          "value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "u64"
+      },
+      {
+        "bounds": {
+          "x": 250,
+          "y": 135,
+          "width": 185,
+          "height": 31
+        },
+        "classId": "frog.widgets.numeric_indicator",
+        "id": "average",
+        "label": "Last block mean",
+        "props": {
+          "data_entry.use_type_defaults": true,
+          "data_type.named_numeric_size": "Float64",
+          "data_type.representation": "f64",
+          "layout.aura_band_px": 4,
+          "representation.kind": "float64"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:numeric_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+          "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+          "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+        },
+        "state": {
+          "value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "f64"
+      },
+      {
+        "bounds": {
+          "x": 464,
+          "y": 135,
+          "width": 185,
+          "height": 31
+        },
+        "classId": "frog.widgets.numeric_indicator",
+        "id": "index",
+        "label": "Last block start index",
+        "props": {
+          "data_entry.use_type_defaults": true,
+          "data_type.named_numeric_size": "UInt64",
+          "data_type.representation": "u64",
+          "label.visible": true,
+          "layout.aura_band_px": 4,
+          "representation.kind": "uint64"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:numeric_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+          "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+          "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+        },
+        "state": {
+          "value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "u64"
+      }
+    ],
+    "grid": {
+      "pitch": 8
+    }
+  },
+  "diagram": {
+    "nodes": [
+      {
+        "id": "direction",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 74,
+          "y": 160,
+          "width": 44,
+          "height": 16
+        },
+        "label_visible": false,
+        "label": "Acquisition",
+        "value_type": "u32",
+        "text": "1"
+      },
+      {
+        "id": "timing",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 74,
+          "y": 180,
+          "width": 44,
+          "height": 16
+        },
+        "label_visible": false,
+        "label": "Software clock",
+        "value_type": "u32",
+        "text": "1"
+      },
+      {
+        "id": "block_period_ms",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 74,
+          "y": 200,
+          "width": 44,
+          "height": 16
+        },
+        "label_visible": false,
+        "label": "Period, ms",
+        "value_type": "u32",
+        "text": "25"
+      },
+      {
+        "id": "samples_per_block",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 74,
+          "y": 220,
+          "width": 44,
+          "height": 16
+        },
+        "label_visible": false,
+        "label": "Samples per block",
+        "value_type": "u32",
+        "text": "4"
+      },
+      {
+        "id": "capacity_blocks",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 74,
+          "y": 240,
+          "width": 44,
+          "height": 16
+        },
+        "label_visible": false,
+        "label": "Capacity in blocks",
+        "value_type": "u32",
+        "text": "64"
+      },
+      {
+        "id": "policy",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 74,
+          "y": 260,
+          "width": 44,
+          "height": 16
+        },
+        "label_visible": false,
+        "label": "Drop oldest on overrun",
+        "value_type": "u32",
+        "text": "1"
+      },
+      {
+        "id": "configure",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.stream.configure",
+        "palette_catalog_id": "hardware.raspberry_pi.stream.configure",
+        "layout": {
+          "x": 190,
+          "y": 132,
+          "width": 160,
+          "height": 160
+        },
+        "label_visible": true
+      },
+      {
+        "boundary": {
+          "inputs": [
+            {
+              "id": "entry-task",
+              "type": "ref<\"frog.pi.stream.task\">"
+            },
+            {
+              "id": "waiting-task",
+              "type": "ref<\"frog.pi.stream.task\">"
+            },
+            {
+              "id": "reading-task",
+              "type": "ref<\"frog.pi.stream.task\">"
+            },
+            {
+              "id": "entry-error",
+              "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>"
+            },
+            {
+              "id": "waiting-error",
+              "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>"
+            },
+            {
+              "id": "reading-error",
+              "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "task",
+              "type": "ref<\"frog.pi.stream.task\">"
+            },
+            {
+              "id": "error",
+              "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>"
+            },
+            {
+              "id": "block",
+              "type": "array<u32>"
+            },
+            {
+              "id": "index",
+              "type": "u64"
+            }
+          ]
+        },
+        "group": "",
+        "hidden": false,
+        "id": "sequence",
+        "kind": "structure",
+        "label": "Sequence Structure",
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_visible": false,
+        "layout": {
+          "x": 390,
+          "y": 118,
+          "width": 574,
+          "height": 245
+        },
+        "locked": false,
+        "palette_catalog_id": "structures.sequence_structure",
+        "regions": [
+          {
+            "id": "start",
+            "studio_title": "Start",
+            "studio_width": 160,
+            "studio_subdiagram_label_text": "Software clock",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "start",
+                  "kind": "primitive",
+                  "type": "frog.studio.hardware.raspberry_pi.stream.start",
+                  "palette_catalog_id": "hardware.raspberry_pi.stream.start",
+                  "layout": {
+                    "x": 427,
+                    "y": 191,
+                    "width": 96,
+                    "height": 96
+                  },
+                  "label_visible": false,
+                  "label": "Start Stream"
+                }
+              ],
+              "edges": [
+                {
+                  "id": "agent-wire-start-task",
+                  "from": {
+                    "node": "sequence",
+                    "port": "tunnel:entry-task:output"
+                  },
+                  "to": {
+                    "node": "start",
+                    "port": "task"
+                  }
+                },
+                {
+                  "id": "agent-wire-start-error",
+                  "from": {
+                    "node": "sequence",
+                    "port": "tunnel:entry-error:output"
+                  },
+                  "to": {
+                    "node": "start",
+                    "port": "error_in"
+                  }
+                },
+                {
+                  "id": "agent-wire-start-out-task",
+                  "from": {
+                    "node": "start",
+                    "port": "task_out"
+                  },
+                  "to": {
+                    "node": "sequence",
+                    "port": "tunnel:waiting-task:input"
+                  }
+                },
+                {
+                  "id": "agent-wire-start-out-error",
+                  "from": {
+                    "node": "start",
+                    "port": "error_out"
+                  },
+                  "to": {
+                    "node": "sequence",
+                    "port": "tunnel:waiting-error:input"
+                  }
+                }
+              ],
+              "wire_fragments": [],
+              "zoom_percent": 100
+            }
+          },
+          {
+            "id": "delay",
+            "studio_title": "Wait",
+            "studio_width": 162,
+            "studio_subdiagram_label_text": "Fill the buffer",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "milliseconds",
+                  "kind": "primitive",
+                  "type": "frog.studio.numeric.numeric_constant",
+                  "value_type": "u32",
+                  "label": "Float Constant",
+                  "label_visible": false,
+                  "palette_catalog_id": "numeric.numeric_constant",
+                  "label_auto_size": true,
+                  "label_vertical_arrangement": "none",
+                  "label_offset": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "label_size": {
+                    "width": 24,
+                    "height": 31
+                  },
+                  "label_font": {
+                    "family": "",
+                    "style": "plain",
+                    "use_default_size": true,
+                    "point_size": 15
+                  },
+                  "text": "120",
+                  "hidden": false,
+                  "locked": false,
+                  "group": "",
+                  "layout": {
+                    "x": 568,
+                    "y": 237,
+                    "width": 37,
+                    "height": 19
+                  }
+                },
+                {
+                  "id": "wait",
+                  "kind": "primitive",
+                  "type": "frog.studio.structures.wait",
+                  "label": "Wait",
+                  "label_visible": false,
+                  "palette_catalog_id": "structures.wait",
+                  "label_auto_size": true,
+                  "label_vertical_arrangement": "none",
+                  "label_offset": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "label_size": {
+                    "width": 24,
+                    "height": 31
+                  },
+                  "label_font": {
+                    "family": "",
+                    "style": "plain",
+                    "use_default_size": true,
+                    "point_size": 15
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "group": "",
+                  "layout": {
+                    "x": 629,
+                    "y": 226,
+                    "width": 41,
+                    "height": 41
+                  }
+                }
+              ],
+              "edges": [
+                {
+                  "id": "agent-wire-delay-task",
+                  "from": {
+                    "node": "sequence",
+                    "port": "tunnel:waiting-task:output"
+                  },
+                  "to": {
+                    "node": "sequence",
+                    "port": "tunnel:reading-task:input"
+                  }
+                },
+                {
+                  "id": "agent-wire-delay-error",
+                  "from": {
+                    "node": "sequence",
+                    "port": "tunnel:waiting-error:output"
+                  },
+                  "to": {
+                    "node": "sequence",
+                    "port": "tunnel:reading-error:input"
+                  }
+                },
+                {
+                  "id": "agent-wire-wait",
+                  "from": {
+                    "node": "milliseconds",
+                    "port": "value"
+                  },
+                  "to": {
+                    "node": "wait",
+                    "port": "milliseconds_to_wait"
+                  }
+                }
+              ],
+              "wire_fragments": [],
+              "zoom_percent": 100
+            }
+          },
+          {
+            "id": "read",
+            "studio_title": "Read",
+            "studio_width": 252,
+            "studio_subdiagram_label_text": "Three blocks",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "read-1",
+                  "kind": "primitive",
+                  "type": "frog.studio.hardware.raspberry_pi.stream.read",
+                  "palette_catalog_id": "hardware.raspberry_pi.stream.read",
+                  "layout": {
+                    "x": 722,
+                    "y": 195,
+                    "width": 59,
+                    "height": 59
+                  },
+                  "label_visible": false,
+                  "label": "Read 1"
+                },
+                {
+                  "id": "read-2",
+                  "kind": "primitive",
+                  "type": "frog.studio.hardware.raspberry_pi.stream.read",
+                  "palette_catalog_id": "hardware.raspberry_pi.stream.read",
+                  "layout": {
+                    "x": 800,
+                    "y": 195,
+                    "width": 59,
+                    "height": 59
+                  },
+                  "label_visible": false,
+                  "label": "Read 2"
+                },
+                {
+                  "id": "read-3",
+                  "kind": "primitive",
+                  "type": "frog.studio.hardware.raspberry_pi.stream.read",
+                  "palette_catalog_id": "hardware.raspberry_pi.stream.read",
+                  "layout": {
+                    "x": 878,
+                    "y": 195,
+                    "width": 59,
+                    "height": 59
+                  },
+                  "label_visible": false,
+                  "label": "Read 3"
+                }
+              ],
+              "edges": [
+                {
+                  "id": "agent-wire-first-task",
+                  "from": {
+                    "node": "sequence",
+                    "port": "tunnel:reading-task:output"
+                  },
+                  "to": {
+                    "node": "read-1",
+                    "port": "task"
+                  }
+                },
+                {
+                  "id": "agent-wire-first-error",
+                  "from": {
+                    "node": "sequence",
+                    "port": "tunnel:reading-error:output"
+                  },
+                  "to": {
+                    "node": "read-1",
+                    "port": "error_in"
+                  }
+                },
+                {
+                  "id": "agent-wire-read-1-task_out",
+                  "from": {
+                    "node": "read-1",
+                    "port": "task_out"
+                  },
+                  "to": {
+                    "node": "read-2",
+                    "port": "task"
+                  }
+                },
+                {
+                  "id": "agent-wire-read-1-error_out",
+                  "from": {
+                    "node": "read-1",
+                    "port": "error_out"
+                  },
+                  "to": {
+                    "node": "read-2",
+                    "port": "error_in"
+                  }
+                },
+                {
+                  "id": "agent-wire-read-2-task_out",
+                  "from": {
+                    "node": "read-2",
+                    "port": "task_out"
+                  },
+                  "to": {
+                    "node": "read-3",
+                    "port": "task"
+                  }
+                },
+                {
+                  "id": "agent-wire-read-2-error_out",
+                  "from": {
+                    "node": "read-2",
+                    "port": "error_out"
+                  },
+                  "to": {
+                    "node": "read-3",
+                    "port": "error_in"
+                  }
+                },
+                {
+                  "id": "agent-wire-last-task",
+                  "from": {
+                    "node": "read-3",
+                    "port": "task_out"
+                  },
+                  "to": {
+                    "node": "sequence",
+                    "port": "tunnel:task:input"
+                  }
+                },
+                {
+                  "id": "agent-wire-last-error",
+                  "from": {
+                    "node": "read-3",
+                    "port": "error_out"
+                  },
+                  "to": {
+                    "node": "sequence",
+                    "port": "tunnel:error:input"
+                  }
+                },
+                {
+                  "id": "agent-wire-last-block",
+                  "from": {
+                    "node": "read-3",
+                    "port": "block"
+                  },
+                  "to": {
+                    "node": "sequence",
+                    "port": "tunnel:block:input"
+                  }
+                },
+                {
+                  "id": "agent-wire-last-index",
+                  "from": {
+                    "node": "read-3",
+                    "port": "first_sample"
+                  },
+                  "to": {
+                    "node": "sequence",
+                    "port": "tunnel:index:input"
+                  }
+                }
+              ],
+              "wire_fragments": [],
+              "zoom_percent": 100
+            }
+          }
+        ],
+        "structure_subdiagram_label_alignment": "center",
+        "structure_subdiagram_label_height": 34,
+        "structure_subdiagram_label_visible": true,
+        "structure_tunnels": [
+          {
+            "id": "entry-task",
+            "normalized_position": 0.39,
+            "output_from_structure": false,
+            "side": "left",
+            "studio_sequence_frame": "start",
+            "value_type": "ref<\"frog.pi.stream.task\">"
+          },
+          {
+            "id": "waiting-task",
+            "normalized_position": 0.39,
+            "output_from_structure": false,
+            "side": "left",
+            "studio_sequence_frame": "delay",
+            "value_type": "ref<\"frog.pi.stream.task\">",
+            "studio_sequence_outer_frame": "start"
+          },
+          {
+            "id": "reading-task",
+            "normalized_position": 0.39,
+            "output_from_structure": false,
+            "side": "left",
+            "studio_sequence_frame": "read",
+            "value_type": "ref<\"frog.pi.stream.task\">",
+            "studio_sequence_outer_frame": "delay"
+          },
+          {
+            "id": "entry-error",
+            "normalized_position": 0.68,
+            "output_from_structure": false,
+            "side": "left",
+            "studio_sequence_frame": "start",
+            "value_type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>"
+          },
+          {
+            "id": "waiting-error",
+            "normalized_position": 0.68,
+            "output_from_structure": false,
+            "side": "left",
+            "studio_sequence_frame": "delay",
+            "value_type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
+            "studio_sequence_outer_frame": "start"
+          },
+          {
+            "id": "reading-error",
+            "normalized_position": 0.68,
+            "output_from_structure": false,
+            "side": "left",
+            "studio_sequence_frame": "read",
+            "value_type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
+            "studio_sequence_outer_frame": "delay"
+          },
+          {
+            "id": "task",
+            "normalized_position": 0.21,
+            "output_from_structure": true,
+            "side": "right",
+            "studio_sequence_frame": "read",
+            "value_type": "ref<\"frog.pi.stream.task\">"
+          },
+          {
+            "id": "error",
+            "normalized_position": 0.75,
+            "output_from_structure": true,
+            "side": "right",
+            "studio_sequence_frame": "read",
+            "value_type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>"
+          },
+          {
+            "id": "block",
+            "normalized_position": 0.47,
+            "output_from_structure": true,
+            "side": "right",
+            "studio_sequence_frame": "read",
+            "value_type": "array<u32>"
+          },
+          {
+            "id": "index",
+            "normalized_position": 0.59,
+            "output_from_structure": true,
+            "side": "right",
+            "studio_sequence_frame": "read",
+            "value_type": "u64"
+          }
+        ],
+        "structure_type": "sequence_structure",
+        "studio_sequence_profile": "flat_sequence",
+        "studio_sequence_selected_frame": "read",
+        "type": "frog.studio.structures.sequence_structure"
+      },
+      {
+        "id": "stop",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.stream.stop",
+        "palette_catalog_id": "hardware.raspberry_pi.stream.stop",
+        "layout": {
+          "x": 1010,
+          "y": 130,
+          "width": 96,
+          "height": 96
+        },
+        "label_visible": true,
+        "label": "Stop Stream"
+      },
+      {
+        "id": "release",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.stream.release",
+        "palette_catalog_id": "hardware.raspberry_pi.stream.release",
+        "layout": {
+          "x": 1150,
+          "y": 130,
+          "width": 84,
+          "height": 84
+        },
+        "label_visible": true
+      },
+      {
+        "group": "",
+        "hidden": false,
+        "id": "mean",
+        "kind": "primitive",
+        "label": "Mean",
+        "label_auto_size": true,
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_horizontal_anchor": "center",
+        "label_offset": {
+          "x": 0,
+          "y": 0
+        },
+        "label_size": {
+          "height": 39,
+          "width": 52
+        },
+        "label_vertical_arrangement": "none",
+        "label_visible": false,
+        "layout": {
+          "x": 1180,
+          "y": 326,
+          "width": 48,
+          "height": 48
+        },
+        "locked": false,
+        "palette_catalog_id": "math.statistics.mean",
+        "type": "frog.studio.math.statistics.mean"
+      },
+      {
+        "cluster_field_id_paths": [
+          [
+            "produced"
+          ],
+          [
+            "read"
+          ],
+          [
+            "overrun"
+          ]
+        ],
+        "cluster_field_names": [
+          "produced",
+          "read",
+          "overrun"
+        ],
+        "cluster_function_terminals": 3,
+        "group": "",
+        "hidden": false,
+        "id": "counts",
+        "kind": "primitive",
+        "label": "Unbundle By Name",
+        "label_auto_size": true,
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_horizontal_anchor": "center",
+        "label_offset": {
+          "x": 0,
+          "y": 0
+        },
+        "label_size": {
+          "height": 39,
+          "width": 174
+        },
+        "label_vertical_arrangement": "none",
+        "label_visible": false,
+        "layout": {
+          "x": 1150,
+          "y": 242,
+          "width": 96,
+          "height": 68
+        },
+        "locked": false,
+        "palette_catalog_id": "cluster.unbundle_by_name",
+        "type": "frog.studio.cluster.unbundle_by_name"
+      },
+      {
+        "id": "is-error",
+        "kind": "primitive",
+        "type": "frog.studio.error.is_error",
+        "palette_catalog_id": "error.is_error",
+        "layout": {
+          "x": 1280,
+          "y": 154,
+          "width": 48,
+          "height": 48
+        },
+        "label_visible": false
+      },
+      {
+        "id": "failed-terminal",
+        "kind": "widget_value",
+        "type": "bool",
+        "widget": "failed",
+        "layout": {
+          "x": 1376,
+          "y": 164,
+          "width": 66,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "produced-terminal",
+        "kind": "widget_value",
+        "type": "u64",
+        "widget": "produced",
+        "layout": {
+          "x": 1376,
+          "y": 230,
+          "width": 66,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "read-terminal",
+        "kind": "widget_value",
+        "type": "u64",
+        "widget": "read",
+        "layout": {
+          "x": 1376,
+          "y": 264,
+          "width": 66,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "overrun-terminal",
+        "kind": "widget_value",
+        "type": "u64",
+        "widget": "overrun",
+        "layout": {
+          "x": 1376,
+          "y": 298,
+          "width": 66,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "average-terminal",
+        "kind": "widget_value",
+        "type": "f64",
+        "widget": "average",
+        "layout": {
+          "x": 1376,
+          "y": 332,
+          "width": 66,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "index-terminal",
+        "kind": "widget_value",
+        "type": "u64",
+        "widget": "index",
+        "layout": {
+          "x": 1376,
+          "y": 366,
+          "width": 66,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "explanation",
+        "kind": "comment",
+        "text": "Software U32 acquisition. Four samples per block, 25 ms per block.\nRead three blocks, show the statistics and release the task.",
+        "comment_auto_size": false,
+        "vertical_arrangement": "none",
+        "font": {
+          "family": "",
+          "style": "plain",
+          "point_size": 11,
+          "use_default_size": false,
+          "geometry_initialized": false
+        },
+        "layout": {
+          "x": 74,
+          "y": 36,
+          "width": 1000,
+          "height": 51
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "agent-wire-configure-direction",
+        "from": {
+          "node": "direction",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "direction"
+        }
+      },
+      {
+        "id": "agent-wire-configure-timing",
+        "from": {
+          "node": "timing",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "timing"
+        }
+      },
+      {
+        "id": "agent-wire-configure-block_period_ms",
+        "from": {
+          "node": "block_period_ms",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "block_period_ms"
+        }
+      },
+      {
+        "id": "agent-wire-configure-samples_per_block",
+        "from": {
+          "node": "samples_per_block",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "samples_per_block"
+        }
+      },
+      {
+        "id": "agent-wire-configure-capacity_blocks",
+        "from": {
+          "node": "capacity_blocks",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "capacity_blocks"
+        }
+      },
+      {
+        "id": "agent-wire-configure-policy",
+        "from": {
+          "node": "policy",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "policy"
+        }
+      },
+      {
+        "id": "agent-wire-entry-task",
+        "from": {
+          "node": "configure",
+          "port": "task_out"
+        },
+        "to": {
+          "node": "sequence",
+          "port": "tunnel:entry-task:input"
+        }
+      },
+      {
+        "id": "agent-wire-entry-error",
+        "from": {
+          "node": "configure",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "sequence",
+          "port": "tunnel:entry-error:input"
+        }
+      },
+      {
+        "id": "agent-wire-stop-task",
+        "from": {
+          "node": "sequence",
+          "port": "tunnel:task:output"
+        },
+        "to": {
+          "node": "stop",
+          "port": "task"
+        }
+      },
+      {
+        "id": "agent-wire-stop-error",
+        "from": {
+          "node": "sequence",
+          "port": "tunnel:error:output"
+        },
+        "to": {
+          "node": "stop",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "agent-wire-release-task",
+        "from": {
+          "node": "stop",
+          "port": "task_out"
+        },
+        "to": {
+          "node": "release",
+          "port": "task"
+        }
+      },
+      {
+        "id": "agent-wire-release-error",
+        "from": {
+          "node": "stop",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "release",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "agent-wire-stats",
+        "from": {
+          "node": "stop",
+          "port": "status"
+        },
+        "to": {
+          "node": "counts",
+          "port": "cluster"
+        }
+      },
+      {
+        "id": "agent-wire-detect-error",
+        "from": {
+          "node": "release",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "is-error",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "agent-wire-display-error",
+        "from": {
+          "node": "is-error",
+          "port": "result"
+        },
+        "to": {
+          "node": "failed-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "agent-wire-display-index",
+        "from": {
+          "node": "sequence",
+          "port": "tunnel:index:output"
+        },
+        "to": {
+          "node": "index-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "agent-wire-compute-mean",
+        "from": {
+          "node": "sequence",
+          "port": "tunnel:block:output"
+        },
+        "to": {
+          "node": "mean",
+          "port": "x"
+        }
+      },
+      {
+        "id": "agent-wire-display-mean",
+        "from": {
+          "node": "mean",
+          "port": "mean"
+        },
+        "to": {
+          "node": "average-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "agent-wire-produced",
+        "from": {
+          "node": "counts",
+          "port": "element1"
+        },
+        "to": {
+          "node": "produced-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "agent-wire-read",
+        "from": {
+          "node": "counts",
+          "port": "element2"
+        },
+        "to": {
+          "node": "read-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "agent-wire-overrun",
+        "from": {
+          "node": "counts",
+          "port": "element3"
+        },
+        "to": {
+          "node": "overrun-terminal",
+          "port": "value"
+        }
+      }
+    ],
+    "zoom_percent": 100,
+    "wire_fragments": []
+  },
+  "icon": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 38 38\">\n  <title>Configure Stream</title>\n  <rect x=\"1\" y=\"1\" width=\"36\" height=\"36\" rx=\"3\" fill=\"#34495b\" stroke=\"#718aa0\" stroke-width=\"2\"/>\n  <g fill=\"none\" stroke=\"#f4f7fa\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M7 10h24M7 19h24M7 28h24\"/><path d=\"M14 7v6m10 3v6m-12 3v6\" stroke-width=\"4\"/>\n  </g>\n</svg>"
+  }
+}

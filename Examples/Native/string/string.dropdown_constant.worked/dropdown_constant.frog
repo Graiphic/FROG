@@ -10,7 +10,7 @@
   "metadata": {
     "name": "Dropdown String Constant",
     "name_source": "document",
-    "description": "Select Manual in the dropdown and Run in Simulation to read its length (6). Select Auto and Run again to read 4.\nSelect Simulation and run the example.\nCheck result = 6",
+    "description": "Run the saved example with Manual selected. The result is 6. Choose Auto on the block diagram and run again to get 4. Save a copy, reopen it and run it again to check that Auto is still selected.\nCheck result = 6",
     "author": "",
     "automatic_versioning": false,
     "program_version": "0.0.0.0",
@@ -228,7 +228,7 @@
         "id": "example-explanation",
         "kind": "comment",
         "comment_auto_size": false,
-        "text": "Dropdown String Constant\nManual has six characters. Auto has four.\nSimulation check for Manual = 6",
+        "text": "Dropdown String Constant\nManual has six characters. Auto has four.\nCheck Manual = 6 and Auto = 4.",
         "vertical_arrangement": "none",
         "font": {
           "family": "",

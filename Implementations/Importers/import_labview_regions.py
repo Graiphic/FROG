@@ -129,6 +129,41 @@ def _case_regions(graph, node, regions, target, binding_type, notes):
             candidate, = candidates
             if selection.displayed_region in (None, candidate):
                 default_region = candidate
+    # When LabVIEW omits SelectDefaultCase, accept only an explicit
+    # integer Default label corroborated by the complete numeric table.
+    if (default_region is None and selection.default_index is None and "SelectDefaultCase" not in node.fields
+            and binding and not binding.enum_labels and dtype in INTEGER_TYPES and selection.displayed_label
+            and selection.range_rules and not selection.exact_string_table
+            and len(selection.range_rules) == len(matched) == len(regions)):
+        rules = selection.range_rules
+        width = int(dtype[1:])
+        low = 0 if dtype.startswith("u") else -(1 << (width - 1))
+        high = low + (1 << width) - 1
+        if (all(r.start_kind == r.end_kind == 0 and low <= r.start == r.end <= high for r in rules)
+                and len({r.start for r in rules}) == len(rules)):
+            for rule in rules:
+                if (selection.displayed_label == f"{rule.start}, Default"
+                        and selection.displayed_region in (None, rule.region)):
+                    default_region = rule.region
+                    break
+            # LabVIEW 20 can omit SelectDefaultCase for the first arm. The visible
+            # second arm must be named by its exact integer and *not* be Default.
+            # Only the two-entry U16 table measured with out-of-range values qualifies.
+            if (default_region is None and dtype == "u16" and binding.kind == "caseSel"
+                    and binding.owner == node.uid and binding.type_kind == "NumUInt16"
+                    and node.kind == "select" and len(node.regions) == 2
+                    and node.flags == 0x10010000 and selection.active_region is None
+                    and selection.displayed_region == node.regions[1] and selection.displayed_label == "1"
+                    and [(r.start, r.region) for r in rules] == list(enumerate(node.regions))
+                    and all(key in node.fields and node.fields[key].value == value
+                            for key, value in (("SelectNRightType", 2), ("dIdx", 1)))
+                    and "SelectSelLabFlags" in node.fields and node.fields["SelectSelLabFlags"].payload == b"\x10\x9c"
+                    and "SelectStringArray" in node.fields and not node.fields["SelectStringArray"].children):
+                vi = getattr(getattr(binding_type, "table", None), "vi", None)
+                if vi is not None and vi.getFileVersion().get("major") == 20:
+                    from import_labview_profile import saved_bad_node
+                    if not saved_bad_node(vi):
+                        default_region = node.regions[0]
     for uid, region in regions.items():
         if uid == default_region:
             region["default"] = True
@@ -313,6 +348,10 @@ def value_change_data(graph, region, widget, types, signal_uses):
     """Project the NI Boolean payload rows of an already qualified Value Change case."""
     if widget.get("role") != "control" or widget.get("valueType") != "bool":
         return None
+    return _selected_event_data(graph, region, types, signal_uses)
+
+
+def _selected_event_data(graph, region, types, signal_uses, user_source=None):
     diagram = graph.diagrams[region]
     shelves = [graph.nodes[uid] for uid in diagram.nodes if graph.nodes[uid].kind == "eventDataNode"]
     if len(shelves) != 1:
@@ -321,7 +360,7 @@ def value_change_data(graph, region, widget, types, signal_uses):
     aggregate = node.fields.get("dcoAgg")
     rows = node.fields.get("dcoList")
     binding = graph.bindings.get(aggregate.uid) if aggregate else None
-    if not binding or binding.type_label != "Event Data" or not rows or not 1 <= len(rows.children) <= 2:
+    if not binding or binding.type_label != "Event Data" or not rows or not 1 <= len(rows.children) <= (16 if user_source else 2):
         return None
     schema = types.schema(binding)
     if not schema or schema.family != "Cluster" or len(node.terminals) != len(rows.children) + 1:
@@ -342,6 +381,10 @@ def value_change_data(graph, region, widget, types, signal_uses):
 
     payload = {b"OldVal": "old_value", b"NewVal": "new_value"}
     labels = [child.field_label() for child in schema.children]
+    if user_source:
+        payload = _direct_payload_fields(schema, user_source, types.encoding)
+        if not payload:
+            return None
     fields, ports = [], {}
     for row in rows.children:
         selected = graph.bindings.get(row.uid)
@@ -352,8 +395,14 @@ def value_change_data(graph, region, widget, types, signal_uses):
         field = payload.get(label)
         # NI counts the saved alignment slot in this index. Resolve the label
         # through the aggregate schema and check the selected terminal binding.
-        if (not field or field in fields or labels.count(label) != 1 or schema.children[index].family != "Boolean"
-                or selected.type_label != label.decode("ascii") or types(selected) != "bool"):
+        if not field or field in fields or labels.count(label) != 1 or selected.type_label != label.decode(types.encoding):
+            return None
+        if user_source:
+            member = types.schema(selected)
+            if (index < 4 or not member or not member.complete or types(selected) == "unknown"
+                    or member.representation(include_label=True) != schema.children[index].representation(include_label=True)):
+                return None
+        elif schema.children[index].family != "Boolean" or types(selected) != "bool":
             return None
         terminal = terminals[row.uid]
         if any(signal.diagram != region or signal.source != terminal.uid or not signal.targets
@@ -364,27 +413,79 @@ def value_change_data(graph, region, widget, types, signal_uses):
     return node.uid, fields, ports
 
 
-def _single_dynamic_events(graph, node, types):
-    # The LV20 index 2 selects the sole User Event nested in this one-field
-    # source cluster. Other layouts require resolving their own index table.
+def _direct_payload_fields(schema, source, encoding):
+    # LabVIEW flattens the payload after the four Event Data header fields.
+    header = schema.children[:4]
+    if (not schema.complete or [v.field_label() for v in header] != [b"Source", b"Type", b"Time", b"UsrEvtRef"]
+            or any(v.native_type(encoding) != "u32" for v in header[:3])
+            or header[3].representation() != source.representation()):
+        return None
+    data = source.children[0]
+    while data.family == "TypeDef" and len(data.children) == 1:
+        data = data.children[0]
+    if (data.family != "Cluster" or not data.complete or not data.children or
+            tuple(v.representation(include_label=True) for v in data.children) !=
+            tuple(v.representation(include_label=True) for v in schema.children[4:])):
+        return None
+    ids = data.named_cluster_ids(encoding)
+    if not ids:
+        return None
+    # Same escaping as eventPayloadFieldComponent in EventReference.hpp.
+    return {v.field_label(): "user_data/" + name.replace("%", "%25").replace("/", "%2F").replace("#", "%23")
+            for v, name in zip(data.children, ids)}
+
+
+def _dynamic_registration(graph, node, types):
     registrations = []
     for uid in node.boundary_bindings:
         binding = graph.bindings.get(uid)
         if not binding or binding.kind != "eventDynDCO" or binding.owner != node.uid:
             continue
-        if any(graph.signals[s].source is not None and t in graph.signals[s].targets
-               for s in graph.diagrams[node.diagram].signals for t in binding.terminals):
-            registrations.append(types.schema(binding))
-    if len(registrations) != 1 or not registrations[0]:
-        return {}
-    source = registrations[0].single_user_event_field()
+        for uid_signal in graph.diagrams[node.diagram].signals:
+            signal = graph.signals[uid_signal]
+            if signal.source is not None and set(signal.targets).intersection(binding.terminals):
+                registrations.append((types.schema(binding), signal, binding))
+    if len(registrations) != 1 or not registrations[0][0]:
+        return None, {}
+    registration, signal, binding = registrations[0]
+    # LV20 reserves one index for a source cluster. A direct reference has no wrapper.
+    direct = registration.direct_user_event_source()
+    source = direct or registration.single_user_event_field()
     if not source:
-        return {}
-    expected = {"source": 1, "regFlags": 1, "eSource": 25, "eFlags": 0, "ddoUID": 0, "dynIndex": 2}
-    return {i: source.field_label().decode(types.encoding) for i, row in _event_specs(node).items()
+        return None, {}
+    if direct:
+        receivers = [graph.terminals.get(t) for t in signal.targets if t in binding.terminals]
+        if (len(receivers) != 1 or not receivers[0] or receivers[0].owner != node.uid
+                or receivers[0].binding != binding.uid or receivers[0].direction != "sink"
+                or receivers[0].diagram != node.diagram or signal.diagram != node.diagram):
+            return None, {}
+        terminal = graph.terminals.get(signal.source)
+        producer = graph.bindings.get(terminal.binding) if terminal else None
+        upstream = types.schema(producer) if producer else None
+        if (not upstream or terminal.direction != "source" or terminal.diagram != node.diagram
+                or upstream.direct_user_event_source() != direct
+                or upstream.representation() != registration.representation()):
+            return None, {}
+    expected = {"source": 1, "regFlags": 1, "eSource": 25, "eFlags": 0, "ddoUID": 0, "dynIndex": 1 if direct else 2}
+    label = source.children[0].field_label() if direct else source.field_label()
+    return direct, {i: label.decode(types.encoding) for i, row in _event_specs(node).items()
             if row.keys() == expected.keys() | {"diagramIdx", "type", "menuTag"}
             and row["type"].value == 1000 and not row["menuTag"].payload and not row["menuTag"].children
             and all(row[k].value == v for k, v in expected.items())}
+
+
+def _single_dynamic_events(graph, node, types):
+    return _dynamic_registration(graph, node, types)[1]
+
+
+def user_event_shelves(graph, node, types, signal_uses):
+    direct, cases = _dynamic_registration(graph, node, types)
+    if direct:
+        for region in node.regions:
+            if graph.diagrams[region].index in cases:
+                shelf = _selected_event_data(graph, region, types, signal_uses, direct)
+                if shelf:
+                    yield region, shelf
 
 
 def _event_regions(node, regions, target, notes, responses, controls, dynamic):
@@ -496,6 +597,49 @@ def _register_pair(graph, binding):
     return None
 
 
+def _dbl_row_tunnel(graph, types, signals, owner, binding):
+    """LV can persist a matrix tunnel without its indexing bit. Prove the
+    rank change from the outside matrix and the inner row before using it."""
+    if (owner.kind != "forLoop" or binding.flags not in (0x800, 0x801)
+            or binding.uid not in owner.boundary_bindings or len(set(binding.terminals)) != 2):
+        return None
+
+    def matches(ref, rank):
+        schema = types.schema(ref) if ref else None
+        if (not schema or len(schema.children) != 1 or schema.detail != ((255, 0xffffff),) * rank
+                or schema.children[0].family != "NumFloat64" or not schema.children[0].complete):
+            return False
+        if rank == 1 and schema.family == "SubArray":
+            # A view never becomes a new saved array value or a reference.
+            return ref.kind == "aIDCO" and ref.flags == 0x20000
+        return schema.family == "Array" and schema.complete and types(ref) == (
+            "array<f64,rank=2>" if rank == 2 else "array<f64>")
+
+    if not matches(binding, 2):
+        return None
+    output = bool(binding.flags & 1)
+    faces = {owner.diagram: 2, owner.regions[0]: 1}
+    for uid in binding.terminals:
+        term = graph.terminals.get(uid)
+        signal = signals.get(uid)
+        if (not term or term.uid != uid or term.binding != binding.uid or not signal
+                or term.diagram not in faces or signal.diagram != term.diagram):
+            return None
+        rank = faces.pop(term.diagram)
+        producer = (rank == 2) == output
+        if ((rank == 2 and term.owner != owner.uid)
+                or term.direction != ("source" if producer else "sink")
+                or (uid == signal.source) != producer or (not producer and uid not in signal.targets)):
+            return None
+        for other in (signal.targets if producer else (signal.source,)):
+            peer = graph.terminals.get(other)
+            if (not peer or peer.uid != other or peer.diagram != term.diagram
+                    or peer.direction != ("sink" if producer else "source")
+                    or not matches(graph.bindings.get(peer.binding), rank)):
+                return None
+    return True, "array<f64>" if output else "array<f64,rank=2>"
+
+
 def loop_tunnel_modes(graph, types):
     """Verify both faces against their producers and consumers in the enclosing and inner diagrams."""
     def array_type(binding):
@@ -517,6 +661,9 @@ def loop_tunnel_modes(graph, types):
         enum_input = (b.flags == 0x40800 and owner.kind == "forLoop" and
                       b.type_kind == "UnitUInt16" and bool(b.enum_labels))
         if not enum_input and b.flags not in (0x800, 0x801, 0x01000800, 0x01000801):
+            continue
+        if b.type_kind == "Array" and (row := _dbl_row_tunnel(graph, types, signals, owner, b)):
+            found[b.uid] = row
             continue
         indexed = bool(b.flags & 0x01000000)
         element = array_type(b) if indexed else types(b)
@@ -545,6 +692,10 @@ def loop_tunnel_modes(graph, types):
     return found
 
 
+BOOL_USER_EVENT = 'ref<"frog.events.user",bool>'
+BOOL_USER_REGISTRATION = 'ref<"frog.events.registration",cluster<"source_1:user_event":' + BOOL_USER_EVENT + '>>'
+
+
 def _tunnel(graph, node, target, binding, exterior, interior, dtype, wired, notes, mode):
     if len(exterior) != 1 or exterior[0].direction is None:
         notes.append(_note(node, "tunnel_faces_unqualified", "The stored inner and outer directions do not establish a native tunnel.",
@@ -567,9 +718,10 @@ def _tunnel(graph, node, target, binding, exterior, interior, dtype, wired, note
                  "output_from_structure": output}
     if mode and mode[0]:
         boundary["tunnel_mode"] = placement["tunnel_mode"] = "indexing"
-    # LV20 saved scalar output mode measured on both error Case branches.
+    # LV20 Case outputs measured on scalar data and typed Boolean event references.
     if (binding.kind == "selTun" and binding.flags == 0x300801 and output
-            and dtype in {"bool", "u32"} and outer.uid in wired and len(interior) == 2):
+            and dtype in {"bool", "u32", BOOL_USER_EVENT, BOOL_USER_REGISTRATION}
+            and outer.uid in wired and len(interior) == 2):
         missing = [term for term in interior if term.uid not in wired]
         error_case = [{"kind": "error_status", "value": "true"}]
         clean_case = [{"kind": "error_status", "value": "false"}]
@@ -624,7 +776,7 @@ def project_region_owner(graph, node, diag_by_uid, binding_type, *, close_respon
              for terminal in graph.signals[signal].endpoints}
     endpoints = {}
     modes = loop_modes or {}
-    indexed_count = any(uid in modes and modes[uid][0] and graph.bindings[uid].flags == 0x01000800
+    indexed_count = any(uid in modes and modes[uid][0] and graph.bindings[uid].flags in (0x01000800, 0x800)
                         for uid in node.boundary_bindings)
     for uid in node.boundary_bindings:
         binding = graph.bindings.get(uid)

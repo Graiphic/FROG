@@ -23,7 +23,7 @@ constexpr std::string_view textProfile = "numeric-cell-text-le32-v1";
 constexpr std::string_view elementsProfile = "numeric-elements-json-le32-v1";
 using Json = source::JsonValue;
 bool isNumericWordArrayProfile(std::string_view profile) noexcept {
-    return profile==numericWordArrayProfile || profile==exactNarrowNumericWordArrayProfile;
+    return profile==numericResourceProfile || profile==numericWordArrayProfile || profile==exactNarrowNumericWordArrayProfile;
 }
 std::size_t valueCount(const Json &root) {
     if(root.type!=Json::Type::Object&&root.type!=Json::Type::Array)return 1;
@@ -321,6 +321,20 @@ std::optional<std::string> encodeArrayStorage(std::span<const std::string> cells
 std::optional<std::string> encodeDiagramArrayStorage(const DiagramArrayValues &cells,
     ArrayStorageWriteContext &context, bool compactable, std::string_view type) {
     const auto count = cells.size();
+    if (!cells.resourceDigest().empty()) {
+        const auto parsed=binding::parseType(type);
+        const auto scalar=numericElementType(parsed);
+        const auto width=DiagramArrayValues::numericWordBytes(scalar);
+        if (!compactable || !width || !cells.hasNumericWords(scalar) ||
+            count>context.remainingNumericWordsBytes/width)
+            throw std::runtime_error("Array resource type or byte budget mismatch.");
+        context.remainingNumericWordsBytes-=count*width;
+        std::ostringstream stream;
+        stream<<"{\"encoding\":\""<<numericResourceProfile<<"\",\"element_type\":\""<<scalar
+              <<"\",\"count\":"<<count<<",\"decoded_bytes\":"<<count*width
+              <<",\"sha256\":\""<<cells.resourceDigest()<<"\"}";
+        return stream.str();
+    }
     constexpr std::size_t largeArrayCells = 4096;
     const bool required = compactable && count != 0 && context.mode != FrogArrayStorageMode::Readable &&
         (count >= largeArrayCells || count > context.readableCells ||
@@ -382,6 +396,21 @@ bool decodeDiagramArrayStorage(const Json &configuration, DiagramArrayValues &ou
     if((!shape.empty()&&(shape.size()!=rank||checkedArrayElementCount(shape)!=count))||
        (shape.empty()&&rank!=1))return fail("numeric Array shape and count disagree.");
 
+    if (profile==numericResourceProfile) {
+        const auto digest=jsonStringField(*envelope,"sha256").value_or("");
+        if (envelope->object.size()!=5 || digest.size()!=64 ||
+            digest.find_first_not_of("0123456789abcdef")!=std::string::npos ||
+            byteCount!=std::uint64_t(count)*width || shape.size()!=rank)
+            return fail("invalid numeric resource digest, shape or byte length.");
+        DiagramArrayValues resource;
+        if(!resource.resizeNumeric(count,elementType))return fail("unsupported numeric resource type.");
+        const auto *resolver=numericResourceResolver;
+        if(resolver && !resolver->load(resolver->context,digest,byteCount,resource,error))return false;
+        resource.bindResource(digest,resolver!=nullptr);
+        out.swap(resource);
+        budget-=byteCount;
+        return true;
+    }
     const auto *chunks = objectField(*envelope, "chunks");
     if (!chunks || chunks->type != Json::Type::Array ||
         chunks->array.size() != (std::uint64_t(byteCount) + chunkBytes - 1) / chunkBytes)
@@ -580,6 +609,18 @@ bool decodeComposedPackedNumericArray(const Json &value,const binding::TypeRef &
     DiagramArrayValues &cells,std::vector<std::uint32_t> &extents,
     std::vector<std::pair<std::size_t,std::uint64_t>> &spellings,
     std::size_t &remainingWords,std::string &error) {
+    const auto *payload=value.member(composedNumericArrayField);
+    if(payload && jsonStringField(*payload,"encoding")==numericResourceProfile && !numericResourceResolver) {
+        error="A verified local numeric resource is required before execution.";
+        return false;
+    }
+    return inspectComposedPackedNumericArray(value,type,cells,extents,spellings,remainingWords,error);
+}
+
+bool inspectComposedPackedNumericArray(const Json &value,const binding::TypeRef &type,
+    DiagramArrayValues &cells,std::vector<std::uint32_t> &extents,
+    std::vector<std::pair<std::size_t,std::uint64_t>> &spellings,
+    std::size_t &remainingWords,std::string &error) {
     const auto *shape=value.member("shape"),*payload=value.member(composedNumericArrayField);
     const auto fail=[&](std::string reason){error=std::move(reason);return false;};
     const auto element=type.children.size()==1&&type.children[0].kind==binding::TypeKind::Primitive?
@@ -721,6 +762,9 @@ static bool inflateArrayStorageImpl(Json &root, std::string &error, bool allowCo
                         *keptPackedArrays=true;
                         retainedConfiguration=&value->object.at("array_constant");
                     } else {
+                    if(jsonStringField(*envelope,"encoding")==numericResourceProfile) {
+                        error="A numeric resource cannot be expanded to inline JSON cells.";return false;
+                    }
                     const auto count=jsonUnsignedField(*envelope,"count");
                     const auto available=remainingCells+valueCount(*envelope)-1U;
                     if (count && *count>available) {error=executionArrayStorageBudgetError;return false;}

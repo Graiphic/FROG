@@ -100,9 +100,9 @@ struct Work {
  }
  std::shared_ptr<const PreparedFittingModelSource> build(const DiagramNode &node,const Location &where,std::size_t depth){poll();if(depth>=limits.maximumDepth||++models>limits.maximumModels)refuse("fitting.model.limit","The fitting model closure exceeds its model-count/depth budget.",where.uri,node.id,where.path,DocumentDiagnosticDomain::Control,DocumentDiagnosticStage::Resolve,true);if(node.callDocumentPath.empty()||node.callDocumentPath.size()>8192||node.callDocumentPath.find('\0')!=std::string::npos)refuse("fitting.model.reference_invalid","An authored model source reference must be nonempty, bounded and free of NUL.",where.uri,node.id,where.path,DocumentDiagnosticDomain::Dependency,DocumentDiagnosticStage::Resolve);
   unsigned dimensions=1;std::string profile(recipeProfile);
-  if(auto kind=numericalModelKind(node.type)) {
-   if(node.kind!="fitting_model_reference"||binding::parseType(node.valueType).type!=binding::parseType(nativeNumericalModelSchema(node.type)).type)
-    refuse(kind>=4?"differential.function.reference_type":"optimization.objective.reference_type","The numerical reference lost its exact selected strict callable schema.",where.uri,node.id,where.path);
+  if(auto kind=numericalReferenceKind(node.type)) {
+   if(node.kind!="fitting_model_reference"||binding::parseType(node.valueType).type!=binding::parseType(numericalReferenceSchema(kind)).type)
+    refuse("optimization.objective.reference_type","The objective reference lost its exact selected strict callable schema.",where.uri,node.id,where.path);
    profile=numericalRecipeProfile(kind);
   }
   if(node.kind=="calculus_function_reference") {

@@ -1,0 +1,26 @@
+{
+  "format": "graiphic.pi.virtual-spi/1",
+  "devices": {
+    "Sensor": {
+      "speed_limit_hz": 2000000,
+      "applied_max_hz": 750000,
+      "mode": 3,
+      "bits_per_word": 8,
+      "lsb_first": true,
+      "repeat": true,
+      "transactions": [
+        {
+          "segments": [
+            {"size": 2, "speed_hz": 600000, "delay_us": 0, "flags": 1},
+            {"size": 3, "speed_hz": 0, "delay_us": 7, "flags": 6},
+            {"size": 2, "speed_hz": 500000, "delay_us": 0, "flags": 3}
+          ],
+          "tx": [17, 34, 51, 68],
+          "rx": [160, 161, 162, 204, 187],
+          "outcome": "complete",
+          "partial_bytes": 0
+        }
+      ]
+    }
+  }
+}

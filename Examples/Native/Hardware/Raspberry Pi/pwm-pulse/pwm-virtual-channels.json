@@ -1,0 +1,4 @@
+{
+  "format": "graiphic.pi.virtual-pwm/1",
+  "channels": ["Led"]
+}

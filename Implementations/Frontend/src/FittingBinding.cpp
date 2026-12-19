@@ -154,6 +154,95 @@ const std::array<FunctionLaw,28> &laws() {
                 {{"default","frog.studio.math.fitting.polynomial_fit_coefficients.owned.v1","Default"},{{"coefficient_constraints","array<cluster<order:i32,coefficient:f64>>",false,"Coefficient Constraint"},{"polynomial_order","i32",false,"polynomial order"},{"y","array<f64>",true,"Y"},{"x","array<f64>",true,"X"},{"weight","array<f64>",false,"Weight"},{"tolerance","f64",false,"tolerance"},{"method","u16",false,"method"},{"algorithm","u16",false,"algorithm"}},{{"coefficients","array<f64>",false,"Polynomial Coefficients"},{"error","i32",false,"error"}},{{"coefficient_constraints","array<cluster<order:i32,coefficient:f64>>","[]"},{"polynomial_order","i32","2"},{"weight","array<f64>","[]"},{"tolerance","f64","0.0001"},{"method","u16","0"},{"algorithm","u16","0"}},{},{}}
             },{}},
         }};
+        // A saved NI connector uses its own numerical conventions. Keep the
+        // native descriptor first and share its exact connector and defaults.
+        const auto imported = [&](std::string_view base, FittingVariantDescriptor descriptor) {
+            for (auto &function : result) {
+                const auto it = std::find_if(function.variants.begin(), function.variants.end(),
+                    [&](const auto &v){ return v.descriptor.operationId == base; });
+                if (it == function.variants.end()) continue;
+                auto law = *it;
+                law.descriptor = descriptor;
+                for (auto &port : law.inputs) if (port.id=="model_reference")
+                    port.type=R"FROG(ref<"connectivity.document.strict",cluster<"in_parameters":array<f64>,"in_x":array<f64>,"in_data":variant,"in_selector":cluster<"model_function":bool,"gradient":bool>,"out_value":array<f64>,"out_gradient":array<f64,rank=2>,"out_diagnostic":cluster<"status":bool,"code":i32,"source":string>>>)FROG";
+                function.variants.push_back(std::move(law));
+                return;
+            }
+        };
+        imported("frog.studio.math.fitting.polynomial_fit.owned.v1",
+                 {"labview_default", "frog.studio.math.fitting.polynomial_fit.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.cubic_spline_fit.owned.v1",
+                 {"labview_default", "frog.studio.math.fitting.cubic_spline_fit.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.b_spline_fit.xy.owned.v1",
+                 {"labview_xy", "frog.studio.math.fitting.b_spline_fit.labview_xy.owned.v1", "LabVIEW xy"});
+        imported("frog.studio.math.fitting.b_spline_fit.nd.owned.v1",
+                 {"labview_nd", "frog.studio.math.fitting.b_spline_fit.labview_nd.owned.v1", "LabVIEW nd"});
+        imported("frog.studio.math.fitting.fitting_on_sphere.owned.v1",
+                 {"labview_default", "frog.studio.math.fitting.fitting_on_sphere.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.remove_outliers.range.owned.v1",
+                 {"labview_range", "frog.studio.math.fitting.remove_outliers.labview_range.owned.v1", "LabVIEW range"});
+        imported("frog.studio.math.fitting.remove_outliers.index.owned.v1",
+                 {"labview_index", "frog.studio.math.fitting.remove_outliers.labview_index.owned.v1", "LabVIEW index"});
+        imported("frog.studio.math.fitting.goodness_of_fit.owned.v1",
+                 {"labview_default", "frog.studio.math.fitting.goodness_of_fit.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.linear_fit_intervals.confidence.owned.v1",
+                 {"labview_confidence", "frog.studio.math.fitting.linear_fit_intervals.labview_confidence.owned.v1", "LabVIEW confidence"});
+        imported("frog.studio.math.fitting.linear_fit_intervals.prediction.owned.v1",
+                 {"labview_prediction", "frog.studio.math.fitting.linear_fit_intervals.labview_prediction.owned.v1", "LabVIEW prediction"});
+        imported("frog.studio.math.fitting.exponential_fit_intervals.confidence.owned.v1",
+                 {"labview_confidence", "frog.studio.math.fitting.exponential_fit_intervals.labview_confidence.owned.v1", "LabVIEW confidence"});
+        imported("frog.studio.math.fitting.exponential_fit_intervals.prediction.owned.v1",
+                 {"labview_prediction", "frog.studio.math.fitting.exponential_fit_intervals.labview_prediction.owned.v1", "LabVIEW prediction"});
+        imported("frog.studio.math.fitting.power_fit_intervals.confidence.owned.v1",
+                 {"labview_confidence", "frog.studio.math.fitting.power_fit_intervals.labview_confidence.owned.v1", "LabVIEW confidence"});
+        imported("frog.studio.math.fitting.power_fit_intervals.prediction.owned.v1",
+                 {"labview_prediction", "frog.studio.math.fitting.power_fit_intervals.labview_prediction.owned.v1", "LabVIEW prediction"});
+        imported("frog.studio.math.fitting.gaussian_fit_intervals.confidence.owned.v1",
+                 {"labview_confidence", "frog.studio.math.fitting.gaussian_fit_intervals.labview_confidence.owned.v1", "LabVIEW confidence"});
+        imported("frog.studio.math.fitting.gaussian_fit_intervals.prediction.owned.v1",
+                 {"labview_prediction", "frog.studio.math.fitting.gaussian_fit_intervals.labview_prediction.owned.v1", "LabVIEW prediction"});
+        imported("frog.studio.math.fitting.logarithm_fit_intervals.confidence.owned.v1",
+                 {"labview_confidence", "frog.studio.math.fitting.logarithm_fit_intervals.labview_confidence.owned.v1", "LabVIEW confidence"});
+        imported("frog.studio.math.fitting.logarithm_fit_intervals.prediction.owned.v1",
+                 {"labview_prediction", "frog.studio.math.fitting.logarithm_fit_intervals.labview_prediction.owned.v1", "LabVIEW prediction"});
+        imported("frog.studio.math.fitting.polynomial_fit_intervals.confidence.owned.v1",
+                 {"labview_confidence", "frog.studio.math.fitting.polynomial_fit_intervals.labview_confidence.owned.v1", "LabVIEW confidence"});
+        imported("frog.studio.math.fitting.polynomial_fit_intervals.prediction.owned.v1",
+                 {"labview_prediction", "frog.studio.math.fitting.polynomial_fit_intervals.labview_prediction.owned.v1", "LabVIEW prediction"});
+        imported("frog.studio.math.fitting.linear_fit_coefficients.owned.v1",
+                 {"labview_default", "frog.studio.math.fitting.linear_fit_coefficients.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.exponential_fit_coefficients.owned.v1",
+                 {"labview_default", "frog.studio.math.fitting.exponential_fit_coefficients.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.power_fit_coefficients.owned.v1",
+                 {"labview_default", "frog.studio.math.fitting.power_fit_coefficients.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.logarithm_fit_coefficients.owned.v1",
+                 {"labview_default", "frog.studio.math.fitting.logarithm_fit_coefficients.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.polynomial_fit_coefficients.owned.v1",
+                 {"labview_default", "frog.studio.math.fitting.polynomial_fit_coefficients.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.general_linear_fit.owned.v1",
+                 {"labview_default", "frog.studio.math.fitting.general_linear_fit.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.linear_fit.owned.v1",
+                 {"labview_default", "frog.studio.math.fitting.linear_fit.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.logarithm_fit.owned.v1",
+                 {"labview_default", "frog.studio.math.fitting.logarithm_fit.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.exponential_fit.owned.v1",
+                 {"labview_default", "frog.studio.math.fitting.exponential_fit.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.power_fit.owned.v1",
+                 {"labview_default", "frog.studio.math.fitting.power_fit.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.gaussian_peak_fit.owned.v1",
+                 {"labview_default", "frog.studio.math.fitting.gaussian_peak_fit.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.gaussian_fit_coefficients.owned.v1",
+                 {"labview_default", "frog.studio.math.fitting.gaussian_fit_coefficients.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.nonlinear_curve_fit.formula.owned.v1",
+                 {"labview_formula", "frog.studio.math.fitting.nonlinear_curve_fit.labview_formula.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.nonlinear_curve_fit.function.owned.v1",
+                 {"labview_function", "frog.studio.math.fitting.nonlinear_curve_fit.labview_function.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.constrained_nonlinear_curve_fit.lm.owned.v1",
+                 {"labview_lm", "frog.studio.math.fitting.constrained_nonlinear_curve_fit.labview_lm.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.constrained_nonlinear_curve_fit.trdl.owned.v1",
+                 {"labview_trdl", "frog.studio.math.fitting.constrained_nonlinear_curve_fit.labview_trdl.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.fitting.nonlinear_curve_fit_intervals.function.owned.v1",
+                 {"labview_function", "frog.studio.math.fitting.nonlinear_curve_fit_intervals.labview_function.owned.v1", "LabVIEW"});
         for(auto &function:result)for(auto &variant:function.variants) {
             for(const auto &p:variant.inputs)variant.inputIds.push_back(p.id);
             for(const auto &p:variant.outputs)variant.outputIds.push_back(p.id);

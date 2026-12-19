@@ -88,6 +88,52 @@ const std::array<FunctionLaw,14> &laws() {
                 {{"default","frog.studio.math.interpolation.spline_interpolation.owned.v1","Default"},{{"y","array<f64>",true,"Y"},{"x","array<f64>",true,"X"},{"interpolant","array<f64>",true,"Interpolant"},{"x_value","f64",true,"x value"}},{{"interpolation_value","f64",false,"interpolation value"},{"error","i32",false,"error"}},{},{},{}},
             },{}},
         }};
+        // A saved import selects the LabVIEW numerical convention explicitly.
+        // Clone before computing port lists so ranks, optional defaults and
+        // direction changes cannot diverge from the native connector.
+        const auto imported = [&](std::string_view base, InterpolationVariantDescriptor descriptor) {
+            for (auto &function : result) {
+                const auto it = std::find_if(function.variants.begin(), function.variants.end(),
+                    [&](const auto &v){ return v.descriptor.operationId == base; });
+                if (it == function.variants.end()) continue;
+                auto law = *it;
+                law.descriptor = descriptor;
+                function.variants.push_back(std::move(law));
+                return;
+            }
+        };
+        imported("frog.studio.math.interpolation.interpolate_1d.owned.v1",
+                 {"labview_default", "frog.studio.math.interpolation.interpolate_1d.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.interpolation.interpolate_2d.grid_axes.owned.v1",
+                 {"labview_grid_axes", "frog.studio.math.interpolation.interpolate_2d.labview_grid_axes.owned.v1", "LabVIEW grid axes"});
+        imported("frog.studio.math.interpolation.interpolate_2d.grid_matrices.owned.v1",
+                 {"labview_grid_matrices", "frog.studio.math.interpolation.interpolate_2d.labview_grid_matrices.owned.v1", "LabVIEW grid matrices"});
+        imported("frog.studio.math.interpolation.interpolate_2d.query_axes.owned.v1",
+                 {"labview_query_axes", "frog.studio.math.interpolation.interpolate_2d.labview_query_axes.owned.v1", "LabVIEW query axes"});
+        imported("frog.studio.math.interpolation.interpolate_2d_scattered.points2d.owned.v1",
+                 {"labview_points2d", "frog.studio.math.interpolation.interpolate_2d_scattered.labview_points2d.owned.v1", "LabVIEW points2d"});
+        imported("frog.studio.math.interpolation.interpolate_2d_scattered.points1d.owned.v1",
+                 {"labview_points1d", "frog.studio.math.interpolation.interpolate_2d_scattered.labview_points1d.owned.v1", "LabVIEW points1d"});
+        imported("frog.studio.math.interpolation.spline_interpolation_1d.owned.v1",
+                 {"labview_default", "frog.studio.math.interpolation.spline_interpolation_1d.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.interpolation.hermite_interpolation_1d.owned.v1",
+                 {"labview_default", "frog.studio.math.interpolation.hermite_interpolation_1d.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.interpolation.create_interpolating_polynomial.owned.v1",
+                 {"labview_default", "frog.studio.math.interpolation.create_interpolating_polynomial.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.interpolation.evaluate_interpolating_polynomial.owned.v1",
+                 {"labview_default", "frog.studio.math.interpolation.evaluate_interpolating_polynomial.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.interpolation.interpolate_1d_fourier.owned.v1",
+                 {"labview_default", "frog.studio.math.interpolation.interpolate_1d_fourier.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.interpolation.search_ordered_table.owned.v1",
+                 {"labview_default", "frog.studio.math.interpolation.search_ordered_table.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.interpolation.polynomial_interpolation.owned.v1",
+                 {"labview_default", "frog.studio.math.interpolation.polynomial_interpolation.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.interpolation.rational_interpolation.owned.v1",
+                 {"labview_default", "frog.studio.math.interpolation.rational_interpolation.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.interpolation.spline_interpolant.owned.v1",
+                 {"labview_default", "frog.studio.math.interpolation.spline_interpolant.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.interpolation.spline_interpolation.owned.v1",
+                 {"labview_default", "frog.studio.math.interpolation.spline_interpolation.labview_default.owned.v1", "LabVIEW"});
         for(auto &function:result)for(auto &variant:function.variants) {
             for(const auto &p:variant.inputs)variant.inputIds.push_back(p.id);
             for(const auto &p:variant.outputs)variant.outputIds.push_back(p.id);

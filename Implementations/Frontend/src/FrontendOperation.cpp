@@ -3,6 +3,7 @@
 // Request ownership/resolution boundary around the actual common producers.
 // This file contains no type inference, interpreter, backend or filesystem I/O.
 #include "FrontendOperation.hpp"
+#include "CanonicalComposedExecutionIr.hpp"
 #include "FrogDraftJson.hpp"
 #include "frog_native_engine/CanonicalExecutionIr.hpp"
 #include "frog_native_engine/CanonicalEventExecutionIr.hpp"
@@ -300,6 +301,12 @@ struct Request {
         const auto close=[&] {try{release.finish();}catch(...){fail("frontend.release_callback_failed","The release callback threw an exception.","resolve","dependency",std::string(ownerUri),std::string(pointer));}};
         if(status!=FROG_FRONTEND_RESOLVED) {
             std::string message="The explicit resolver refused the authored dependency.";
+            // A resolver refusal leaves captureDocument before the class
+            // validator can attach the member's authored path to the error.
+            if (kind == FROG_FRONTEND_DEPENDENCY_SOURCE && pointer.starts_with("/methods/") &&
+                pointer.ends_with("/implementation") && !reference.empty() && reference.size() <= 8192 &&
+                reference.find_first_of("\r\n") == std::string_view::npos)
+                message = "Cannot resolve class member '" + std::string(reference) + "'.";
             if(resolved.error_message.data&&resolved.error_message.size<=8192&&text(span(resolved.error_message)))message+=" "+std::string(span(resolved.error_message));
             close();
             if(status==FROG_FRONTEND_RESOLVE_CANCELLED)fail("frontend.cancelled",message,"resolve","control",std::string(ownerUri),std::string(pointer),FROG_FRONTEND_CANCELLED);
@@ -596,9 +603,23 @@ bool validUtf8(std::string_view text) noexcept {
     }return true;
 }
 
+// This witness can be made only by the internal producer. No lookup by
+// pathname, file time or untrusted metadata. The host owns at most one
+// successful projection per open document and drops it on close.
+struct DraftProjection {
+    struct Read {
+        ne::DraftDependencyRequest request;
+        std::string uri,identity,version,digest;
+    };
+    std::shared_ptr<const ne::DraftFrontendPreparation> draft;
+    std::string context;
+    std::vector<Read> reads;
+    ne::structured_ir::Fragments fragments;
+};
 OperationResult runOperation(frog_frontend_operation operation,const frog_frontend_config &config,
     const frog_frontend_request *request,std::shared_ptr<const ne::FrogSourceDocument> capturedSource,
-    PreparedSourceCallback preparedSource) {
+    PreparedSourceCallback preparedSource,const ne::ImmutableFrontendInput *capturedBytes,
+    const std::shared_ptr<const DraftProjection> &previous) {
     apiArguments(operation,config,request);
     if(operation==FROG_FRONTEND_DESCRIBE&&capturedSource)throw ApiFailure{FROG_FRONTEND_INVALID_ARGUMENT};
     Request work{request,normalized(config.limits)};
@@ -618,7 +639,10 @@ OperationResult runOperation(frog_frontend_operation operation,const frog_fronte
         // strict public UTF-8/JSON reader. Semantic admission is still rerun.
         const bool draft=span(request->source_format_id)==ne::kFrogDraftDocumentFormat;
         if((!draft&&!capturedSource&&!validUtf8(span(request->source_bytes)))||!validUtf8(span(request->semantic_context_json)))throw ApiFailure{FROG_FRONTEND_INVALID_ARGUMENT};
-        work.rootHash=ne::hashing::sha256Hex(span(request->source_bytes));
+        const auto input=span(request->source_bytes);
+        if(capturedBytes&&(input.data()!=capturedBytes->bytes->data()||input.size()!=capturedBytes->bytes->size()))
+            throw ApiFailure{FROG_FRONTEND_INVALID_ARGUMENT};
+        work.rootHash=capturedBytes?capturedBytes->digest:ne::hashing::sha256Hex(input);
         // Capture valid context metadata even when the source format is later
         // refused. Do not resolve dependencies or change refusal precedence.
         std::string contextError;
@@ -637,11 +661,44 @@ OperationResult runOperation(frog_frontend_operation operation,const frog_fronte
         }
         auto source=std::move(capturedSource);std::string error;
         std::shared_ptr<const ne::DraftFrontendPreparation> draftPrepared;
+        std::shared_ptr<const DraftProjection> projection;
         if(draft) {
             if(source)throw ApiFailure{FROG_FRONTEND_INVALID_ARGUMENT};
             const auto context=work.conditionalContext();
-            auto prepared=ne::prepareDraftFrontend(span(request->source_bytes),work.uri(),context,
-                [&](const ne::DraftDependencyRequest &wanted){return work.draftDependency(wanted);},[&]{work.poll();});
+            const auto contextBytes=span(request->semantic_context_json);
+            bool retain=capturedBytes && preparedSource && input.size()<=8*1024*1024;
+            if(retain && previous && previous->draft->originalSourceUri==work.uri() &&
+               previous->context==contextBytes && previous->draft->sourceRevision==draftRevision &&
+               previous->draft->originalSourceSha256==work.rootHash && *previous->draft->originalDraft==input) {
+                // Replay the exact ordered resolver prefix, including its limit
+                // checks. Stop at the first difference. captureDocument pins the
+                // results for the subsequent full pass, even on a changed edge.
+                bool current=true;
+                for(const auto &read:previous->reads) {
+                    work.poll();
+                    const auto value=work.draftDependency(read.request);
+                    if(value.canonicalUri!=read.uri || value.identity!=read.identity ||
+                       value.version!=read.version || value.sha256!=read.digest) {current=false;break;}
+                }
+                if(current) {
+                    projection=previous;
+                    draftPrepared=previous->draft;
+                    // Re-attribute the same non-blocking migration notices
+                    // to the current request, in their original order.
+                    for(const auto &diagnostic:draftPrepared->diagnostics)
+                        work.draftDiagnostic(diagnostic);
+                }
+            }
+            if(!draftPrepared) {
+            std::vector<DraftProjection::Read> reads;
+            auto prepared=ne::prepareDraftFrontend(input,work.uri(),context,
+                [&](const ne::DraftDependencyRequest &wanted){
+                    auto value=work.draftDependency(wanted);
+                    if(retain && reads.size()<256 && !value.sha256.empty())
+                        reads.push_back({wanted,value.canonicalUri,value.identity,value.version,value.sha256});
+                    else retain=false;
+                    return value;
+                },[&]{work.poll();},capturedBytes);
             for(const auto &diagnostic:prepared.diagnostics)work.draftDiagnostic(diagnostic);
             if(!prepared.accepted()) {
                 if(prepared.diagnostics.empty())work.diagnostic({FROG_FRONTEND_REJECTED,"frontend.draft_preparation_failed","Draft preparation is incomplete.","validate","control",work.uri(),{}});
@@ -661,16 +718,23 @@ OperationResult runOperation(frog_frontend_operation operation,const frog_fronte
                 prepared.source=std::make_shared<const ne::FrogSourceDocument>(std::move(*attached));
                 prepared.dependencies.insert(prepared.dependencies.end(),models.frozenSources.begin(),models.frozenSources.end());
             }
-            source=prepared.source;work.projectedHash=ne::hashing::sha256Hex(source->originalUtf8());
-            work.draftMappings=prepared.identities;
-            for(const auto &mapping:prepared.identities) {
+            draftPrepared=std::make_shared<const ne::DraftFrontendPreparation>(std::move(prepared));
+            if(retain && models.models.empty() && models.frozenSources.empty() && models.diagnostics.empty() &&
+               std::none_of(draftPrepared->diagnostics.begin(),draftPrepared->diagnostics.end(),
+                   [](const auto &d){return d.blocksRun || d.blocksBuild;}) &&
+               draftPrepared->projectedDraft.size()<=8*1024*1024)
+                projection=std::make_shared<const DraftProjection>(DraftProjection{draftPrepared,std::string(contextBytes),std::move(reads)});
+            }
+            work.poll();
+            source=draftPrepared->source;work.projectedHash=ne::hashing::sha256Hex(source->originalUtf8());
+            work.draftMappings=draftPrepared->identities;
+            for(const auto &mapping:draftPrepared->identities) {
                 auto record=cj::object();record.object={{"id",cj::string(mapping.id)},{"kind",cj::string(mapping.kind)},
                     {"source_pointer",cj::string(mapping.originalPointer)},{"public_pointer",cj::string(mapping.publicPointer)},{"generated",cj::boolean(mapping.generated)}};
                 work.maps.object["draft_identities"].type=Json::Type::Array;
                 work.maps.object["draft_identities"].array.push_back(std::move(record));
                 if(!mapping.generated)work.objectPaths[mapping.id]=mapping.originalPointer;
             }
-            draftPrepared=std::make_shared<const ne::DraftFrontendPreparation>(std::move(prepared));
         } else if(!source) {
             auto owner=std::make_shared<const std::string>(request->source_bytes.data,request->source_bytes.size);
             auto parsed=ne::FrogSourceDocument::readOwned(std::move(owner),&error);
@@ -739,7 +803,16 @@ OperationResult runOperation(frog_frontend_operation operation,const frog_fronte
         std::optional<ne::CanonicalExecutionIr> regular;
         std::optional<ne::CanonicalEventExecutionIr> event;
         if(eventSource(*source))event=ne::CanonicalEventExecutionIr::derive(*source,work.firDocumentId,options,&diagnostics);
-        else regular=ne::CanonicalExecutionIr::derive(*source,work.firDocumentId,options,&diagnostics);
+        else if(projection) {
+            auto next=std::make_shared<DraftProjection>();
+            next->draft=projection->draft;next->context=projection->context;next->reads=projection->reads;
+            next->fragments.source=source;
+            const auto *prior=previous&&previous->context==next->context &&
+                previous->draft->originalSourceUri==work.uri()?&previous->fragments:nullptr;
+            ne::structured_ir::DerivationScope scope(prior,next->fragments,[&]{work.poll();});
+            regular=ne::CanonicalExecutionIr::derive(*source,work.firDocumentId,options,&diagnostics);
+            projection=std::move(next);
+        } else regular=ne::CanonicalExecutionIr::derive(*source,work.firDocumentId,options,&diagnostics);
         work.poll();
         if(!regular&&!event) {
             frog_frontend_outcome outcome=FROG_FRONTEND_REJECTED;
@@ -785,6 +858,12 @@ OperationResult runOperation(frog_frontend_operation operation,const frog_fronte
                 if(regular)result.typedFir=std::make_shared<const ne::CanonicalExecutionIr>(std::move(*regular));
                 else result.typedEvent=std::make_shared<const ne::CanonicalEventExecutionIr>(std::move(*event));
             }
+        }
+        result.projection=projection;
+        result.projectionReused=projection && previous && projection->draft==previous->draft;
+        if(projection) {
+            result.firVisited=projection->fragments.visited;
+            result.firReused=projection->fragments.hits;
         }
         return result;
     }catch(const Failure &failure) {

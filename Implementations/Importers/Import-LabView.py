@@ -363,6 +363,46 @@ def inspect(data, source, report, *, allow_unread_defaults=False):
     return vi
 
 
+def refine_panel_requirements(report, requirement, document, mapping):
+    """Retire only provisional cluster occurrences proven to be native error widgets."""
+    if not requirement:
+        return
+    from import_labview_panel import ERROR_CLUSTER_TYPE
+    by_id = {}
+    for widget in document["frontPanel"]["widgets"]:
+        key = widget.get("id")
+        by_id[key] = widget if key not in by_id else None
+
+    def verified(uid):
+        source = mapping.get("bindings", {}).get(uid, {})
+        if (source.get("class"), source.get("resource"), source.get("source_type")) != ("fPDCO", "FPHb", "Cluster"):
+            return False
+        widget = by_id.get(f"lv-widget-{uid}")
+        if not widget or widget.get("valueType") != ERROR_CLUSTER_TYPE:
+            return False
+        role = widget.get("role")
+        if role not in ("control", "indicator") or widget.get("classId") != f"frog.widgets.cluster_{role}":
+            return False
+        fields = widget.get("props", {}).get("cluster.elements", ())
+        if len(fields) != 3:
+            return False
+        schema = (("status", "boolean", "bool"), ("code", "numeric", "i32"), ("source", "string", "string"))
+        for index, (field, (name, family, dtype)) in enumerate(zip(fields, schema)):
+            child = field.get("widget", {})
+            if (field.get("field_id") != name or field.get("logical_order") != index
+                    or child.get("role") != role or child.get("valueType") != dtype
+                    or child.get("classId") != f"frog.widgets.{family}_{role}"):
+                return False
+        return True
+
+    remaining = [row for row in requirement["occurrences"] if not verified(row["uid"])]
+    if remaining:
+        requirement.update(count=len(remaining), occurrences=remaining, source=remaining[0]["source"],
+                           resource=remaining[0]["source"])
+    else:
+        report["diagnostics"][:] = [item for item in report["diagnostics"] if item is not requirement]
+
+
 def record_editing_diagnostics(report, mapping):
     # The executable translator can stop early. The editing pass still read
     # source objects and identified additional operations and unresolved wires.
@@ -386,7 +426,13 @@ def record_editing_diagnostics(report, mapping):
         detail = Refusal(code, message, source).diagnostic
         if name:
             detail["object"] = name
-        diagnostics.append(detail)
+        # Keep the scalar profile refusal for diagnostic details, but
+        # lead with the actionable defect identified by the editing pass.
+        if (code == "event_registration_unconfigured" and len(mapping["notes"]) == 1 and diagnostics
+                and diagnostics[0]["code"] == "labview_import.diagram_topology"):
+            diagnostics.insert(0, detail)
+        else:
+            diagnostics.append(detail)
         by_source.setdefault(source, []).append(detail)
 
     from import_labview_structured import OPERATIONS
@@ -668,7 +714,9 @@ def retry_windows_sharing(operation):
 
 @contextlib.contextmanager
 def analysis_directory(parent):
-    scratch = Path(tempfile.mkdtemp(prefix=".labview-analysis-", dir=parent)).resolve()
+    # A CLI analysis without --report uses the default temporary directory.
+    location = publication_path(parent) if parent is not None else None
+    scratch = Path(tempfile.mkdtemp(prefix=".labview-analysis-", dir=location)).resolve()
     try:
         yield scratch
     finally:
@@ -774,12 +822,17 @@ def main():
         except ProfileRefusal as error:
             primary = Refusal(error.code, str(error), error.resource).diagnostic
             report["diagnostics"].append(primary)
+            panel_requirement = None
             for diagnostic in projection_requirement_diagnostics(vi):
                 if diagnostic["code"] == primary["code"] and any(
                         item["source"] == primary["source"] for item in diagnostic["occurrences"]):
                     primary.update(count=diagnostic["count"], occurrences=diagnostic["occurrences"])
                 else:
                     report["diagnostics"].append(diagnostic)
+                    # Only the supplementary inventory is provisional. The actual
+                    # profile refusal, including a real cluster failure, stays intact.
+                    if diagnostic["code"] == "labview_import.panel_cluster":
+                        panel_requirement = diagnostic
             if args.analyze or args.editable_only:
                 from import_labview_editable import project_editable
                 hashes = {}
@@ -819,6 +872,7 @@ def main():
                                   presentation=mapping["presentation"],
                                   source_regions=len(mapping["diagrams"]), source_signals=len(mapping["signals"]),
                                   frontend_validated=False)
+                    refine_panel_requirements(report, panel_requirement, document, mapping)
                     record_editing_diagnostics(report, mapping)
                     if not args.analyze:
                         mapping["source_sha256"] = digest

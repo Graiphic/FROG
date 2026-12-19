@@ -18,7 +18,8 @@ inline constexpr Contract rows[]{
     {"numeric.complex.real_imaginary_to_polar","frog.studio.numeric.complex.real_imaginary_to_polar",reim,rtheta},
     {"numeric.complex.polar_to_real_imaginary","frog.studio.numeric.complex.polar_to_real_imaginary",rtheta,reim},
     {"numeric.conversion.to_csg","frog.studio.numeric.conversion.to_csg",value,result},
-    {"numeric.conversion.to_cdb","frog.studio.numeric.conversion.to_cdb",value,result}
+    {"numeric.conversion.to_cdb","frog.studio.numeric.conversion.to_cdb",value,result},
+    {"numeric.conversion.to_cxt","frog.studio.numeric.conversion.to_cxt",value,result}
 };
 inline bool complex(const rt::ValueType &t){return t.canonicalName=="c32"||t.canonicalName=="c64";}
 inline bool real(const rt::ValueType &t){return studio_numeric::supportedPhysicalType(t.canonicalName);}
@@ -29,6 +30,7 @@ inline bool complexOutput(const Contract &c){return c.catalogId=="numeric.comple
 inline std::string expectedType(const Contract &c,std::span<const rt::ValueType> inputs) {
     if(c.catalogId=="numeric.conversion.to_csg")return "c32";
     if(c.catalogId=="numeric.conversion.to_cdb")return "c64";
+    if (c.catalogId == "numeric.conversion.to_cxt") return "c80";
     auto common=realType(inputs.front());
     if(inputs.size()==2)common=studio_numeric::binaryPromotionType(common,realType(inputs[1]));
     return std::string(complexOutput(c)?(common=="f32"?"c32":"c64"):(common=="f32"?"f32":"f64"));
@@ -44,6 +46,8 @@ inline bool signatureValid(std::string_view id,std::span<const rt::ValueType> in
     const auto reject=[&](std::string_view why){if(message)*message=why;return false;};
     try {
         const auto *c=contract(id);if(!c||inputs.size()!=c->inputs.size()||outputs.size()!=c->outputs.size())return reject("Complex operation has an unknown identity or wrong semantic arity.");
+        if (c->catalogId == "numeric.conversion.to_cxt" && inputs.front().canonicalName != "c64")
+            return reject("To Extended Precision Complex requires a CDB input.");
         for(const auto &t:inputs) {
             if(t!=rt::valueTypeFromCanonicalName(t.canonicalName))return reject("Complex leaf input type is not canonical.");
             if(fromComplex(*c)) {if(t.canonicalName!="f32"&&t.canonicalName!="f64"&&!complex(t))return reject("This complex decomposition accepts only f32/f64/c32/c64 leaves.");}

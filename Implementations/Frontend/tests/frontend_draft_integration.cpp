@@ -763,6 +763,90 @@ void packedIntegralArrayLiteral(Context &context) {
             "Packed integral Save/Open lost exact words or authoring lexemes");
     }
 }
+void variantMetadataSize(Context &context) {
+    const auto check=[&](const char *catalog,const char *port,bool imported,const char *domain,
+                         const char *secondFieldType,std::size_t choices) {
+        FrogDraftData document;
+        document.title="Variant metadata array size";
+        // Only type derivation is under test. An I32 payload is also legal for
+        // Get Array Information, which reports the wrong payload at run time.
+        document.diagramNodes={literal("n","i32","7"),operation("box","variant.to_variant"),
+            operation("info",catalog),operation("size","array.size")};
+        auto &nodes=document.diagramNodes;
+        nodes[0].layout={32,101,48,30};
+        nodes[1].layout={136,92,48,48};
+        nodes[2].layout={240,110,48,48};
+        nodes[3].layout={344,104,48,48};
+        for(auto &node:nodes)node.labelVisible=false;
+        if(imported)nodes[2].labViewResourceErrorCallChain="Fixture Variant";
+        wire(document,"value","n","value","box","data");
+        wire(document,"payload","box","variant","info","variant");
+        wire(document,"metadata","info",port,"size","array");
+        indicator(document,"i32","size","size");
+        nodes.back().layout={448,113,66,30};
+        binding::TypeResolver resolver(nodes,document.diagramEdges,document.widgets);
+        const auto out=resolver.resolve({"info",port}).resolution;
+        const auto in=resolver.resolve({"size","array"}).resolution;
+        const auto count=resolver.resolve({"size","size"}).resolution;
+        need(out.accepted()&&in.accepted()&&binding::fullTypeEqual(out.type,in.type),
+             "Array Size must retain the complete metadata type");
+        need(out.type.kind==binding::TypeKind::Array&&out.type.rank==1&&out.type.children.size()==1,
+             "Unexpected metadata array rank");
+        const auto &row=out.type.children.front();
+        need(row.kind==binding::TypeKind::Cluster&&row.children.size()==2&&
+             row.children[1]==binding::TypeRef::primitive(secondFieldType),
+             "Metadata second field lost its representation");
+        const auto &choice=row.children.front();
+        need(choice.kind==binding::TypeKind::Enum&&choice.name==domain&&choice.choices.size()==choices&&
+             choice.children.size()==1&&choice.children.front()==binding::TypeRef::primitive("u16"),
+             "Metadata Enum domain, representation or choices missing");
+        need(count.accepted()&&count.type==binding::TypeRef::primitive("i32"),"Unexpected metadata count type");
+        static_cast<void>(qualify(context,document));
+    };
+    check("variant.data_type_analysis.get_array_info","array_lengths",false,"variant.analysis.memory_type","i32",3);
+    check("variant.data_type_analysis.get_array_info","array_lengths",true,"variant.analysis.memory_type","u32",3);
+    check("variant.data_type_analysis.get_numeric_info","units",false,"variant.analysis.unit_type","i16",10);
+}
+void variantEnumConversion(Context &context) {
+    // Resolve the actual service output, then validate the consumer's schema
+    // and derive the draft. The payload is irrelevant to this compile-time test.
+    const auto check=[&](const char *catalog,const char *port,const char *domain,
+                         const char *width,std::size_t count,int outputRow) {
+        FrogDraftData document;
+        document.title="Data Type Analysis enum conversion";
+        document.diagramNodes={literal("n","i32","7"),operation("box","variant.to_variant"),
+            operation("info",catalog),operation("cast","numeric.conversion.to_u16")};
+        auto &nodes=document.diagramNodes;
+        const double y=116.0+12.0*outputRow;
+        nodes[0].layout={32,101,48,30};
+        nodes[1].layout={136,92,48,48};
+        nodes[2].layout={240,110,48,48};
+        nodes[3].layout={344,y-24,48,48};
+        for(auto &node:nodes)node.labelVisible=false;
+        wire(document,"value","n","value","box","data");
+        wire(document,"payload","box","variant","info","variant");
+        wire(document,"choice","info",port,"cast","value");
+        indicator(document,"u16","cast","result");
+        nodes.back().layout={448,y-15,66,30};
+        binding::TypeResolver resolver(nodes,document.diagramEdges,document.widgets);
+        const auto out=resolver.resolve({"info",port}).resolution;
+        const auto in=resolver.resolve({"cast","value"}).resolution;
+        const auto result=resolver.resolve({"cast","result"}).resolution;
+        need(out.accepted()&&in.accepted()&&binding::fullTypeEqual(out.type,in.type),
+             "To U16 must retain the service Enum on its input");
+        const auto &choice=out.type;
+        need(choice.kind==binding::TypeKind::Enum&&choice.name==domain&&choice.choices.size()==count&&
+             choice.children.size()==1&&choice.children.front()==binding::TypeRef::primitive(width),
+             "Incomplete Data Type Analysis Enum");
+        need(result.accepted()&&result.type==binding::TypeRef::primitive("u16"),"Expected a U16 scalar");
+        static_cast<void>(qualify(context,document));
+    };
+    check("variant.data_type_analysis.get_type_info","type","variant.analysis.data_type","u8",48,0);
+    check("variant.data_type_analysis.get_numeric_info","representation","variant.analysis.numeric_representation","u32",15,2);
+    check("variant.data_type_analysis.get_refnum_info","reference_type","variant.analysis.refnum_type","u16",34,0);
+    check("variant.data_type_analysis.get_refnum_info","vi_server_generic_type","variant.analysis.vi_server_type","u16",221,2);
+    check("variant.data_type_analysis.get_hardware_reference_info","tag_type","variant.analysis.tag_type","u16",23,0);
+}
 void numericArrayAndScalarMigration(Context &context) {
     for(const auto *catalog:{"numeric.multiply","numeric.subtract"})for(const bool scalarFirst:{false,true}) {
         FrogDraftData document;document.title="I32 numeric Array and scalar admission";
@@ -986,9 +1070,158 @@ void independentStructureDiagnostics(Context &context) {
 }
 
 }
-int main() {
+
+void dropdownRoundTrip(Context &context, const std::filesystem::path &path) {
+    std::ifstream stream(path, std::ios::binary);
+    need(stream.good(), "Cannot read the dropdown fixture");
+    const std::string original((std::istreambuf_iterator<char>(stream)), std::istreambuf_iterator<char>());
+    need(hashing::sha256Hex(original) == "b7e25f4d2c2f8932c8f556d08cad0d70e3276937c266ebc006f970d0d6e5fcd3",
+         "Unexpected wired fixture");
+    const auto source = json(original);
+    const auto node = [](Json &root) -> Json & {
+        return root.object.at("diagram").object.at("nodes").array.at(0);
+    };
+    const auto constant = [](const FrogDraftData &doc) -> const DiagramNode & {
+        const auto it = std::find_if(doc.diagramNodes.begin(), doc.diagramNodes.end(),
+                                     [](const auto &n) { return n.id == "operation"; });
+        need(it != doc.diagramNodes.end() && doc.diagramNodes.size() == 4 && doc.diagramEdges.size() == 3,
+             "Unexpected object or edge count after Open");
+        return *it;
+    };
+    const auto label = std::string("\xc3\xa9t\xc3\xa9 \xf0\x9f\x90\xb8");
+    const auto checkFir = [&](const std::string &bytes, const DiagramNode &saved) {
+        const auto root = json(bytes);
+        const auto &unit = root.object.at("unit").object;
+        const auto &objects = unit.at("objects").array;
+        need(objects.size() == 4 && unit.at("connections").array.size() == 3, "The FIR changed the graph");
+        const auto it = std::find_if(objects.begin(), objects.end(), [](const Json &o) {
+            return o.object.at("attributes").object.at("source_node_id").string == "operation";
+        });
+        need(it != objects.end() && it->object.at("kind").string == "frog.core.constant", "Missing String literal");
+        const auto &attributes = it->object.at("attributes").object;
+        const auto &ports = it->object.at("ports").array;
+        const auto &schema = attributes.at("studio_type_schema");
+        need(attributes.at("literal_value").type == Json::Type::String &&
+             attributes.at("literal_value").string == saved.text && attributes.at("value_type").string == "string" &&
+             ports.size() == 1 && ports.front().object.at("type_ref").string == "string" &&
+             canonical_json::encode(ports.front().object.at("studio_type_schema")) == canonical_json::encode(schema),
+             "Wrong payload or port type");
+        const auto &choices = schema.object.at("choices").array;
+        need(schema.object.at("choice_kind").string == (saved.enumItems.empty() ? "none" : "dropdown") &&
+             choices.size() == saved.enumItems.size(), "FIR lost the choice domain");
+        for (std::size_t i = 0; i < choices.size(); ++i) {
+            const auto &choice = choices[i].object;
+            const auto &item = saved.enumItems[i];
+            need(choice.at("id").string == item.id && choice.at("label").string == item.label &&
+                 choice.at("value").string == std::to_string(item.value) && choice.at("visible").boolean == item.visible &&
+                 choice.at("disabled").boolean == item.disabled, "FIR choice metadata differs from saved choices");
+        }
+    };
+    const auto exercise = [&](const Json &value, const std::string &expected) {
+        const auto in = canonical_json::encode(value);
+        const auto first = readFrogDraftData(in);
+        need(first.has_value(), "Cannot open dropdown");
+        const auto &loaded = constant(*first);
+        const auto &raw = value.object.at("diagram").object.at("nodes").array.front();
+        const auto *cfg = raw.member("ring_constant");
+        const auto inspect = [&](const DiagramNode &n) {
+            need(n.text == expected && n.enumItems.size() == (cfg ? cfg->object.at("items").array.size() : 0),
+                 "Cached text or an invented item replaced the actual selection");
+            if (!cfg) return;
+            need(std::to_string(n.enumSelectedValue) == cfg->object.at("selected_value").string, "Key changed");
+            for (std::size_t i = 0; i < n.enumItems.size(); ++i) {
+                const auto &field = cfg->object.at("items").array[i];
+                const auto &choice = n.enumItems[i];
+                need(field.object.at("id").string == choice.id && field.object.at("label").string == choice.label &&
+                     field.object.at("value").string == std::to_string(choice.value) &&
+                     choice.disabled == (field.member("disabled") && field.member("disabled")->boolean) &&
+                     choice.visible == (!field.member("visible") || field.member("visible")->boolean), "Item metadata changed");
+            }
+        };
+        inspect(loaded);
+        const auto direct = call(context, in, revision(in), "{}", true);
+        need(direct.outcome == FROG_FRONTEND_SUCCESS, "The original selection cannot be derived");
+        checkFir(direct.fir, loaded);
+        const auto saved = serializeFrogDraftData(*first);
+        const auto reopened = readFrogDraftData(saved);
+        need(reopened.has_value(), "Cannot reopen dropdown");
+        inspect(constant(*reopened));
+        const auto second = serializeFrogDraftData(*reopened);
+        const auto finalDoc = readFrogDraftData(second);
+        need(finalDoc.has_value(), "Second reopen failed");
+        inspect(constant(*finalDoc));
+        checkFir(qualify(context, *finalDoc).fir, constant(*finalDoc));
+    };
+    for (const std::string_view item : {"normal","picture-false","bare","reordered","flags","spaces","empty","legacy",
+            "legacy-empty","nonordinal","shorter","largest","legacy-empty-no-ring"}) {
+        auto draft = source;
+        auto &op = node(draft).object;
+        auto &ring = op.at("ring_constant").object;
+        auto &items = ring.at("items").array;
+        std::string expected = label;
+        if (item == "bare") op["type"] = canonical_json::string("string.dropdown_constant");
+        if (item == "picture-false") ring["picture_ring"] = canonical_json::boolean(false);
+        if (item == "reordered") std::reverse(items.begin(), items.end());
+        if (item == "flags") {
+            items[1].object["disabled"] = canonical_json::boolean(true);
+            items[1].object["visible"] = canonical_json::boolean(false);
+        }
+        if (item == "spaces" || item == "shorter" || item == "empty") {
+            expected = item == "empty" ? "" : item == "spaces" ? "  " + label.substr(0,5) + "  " : label.substr(0,5);
+            items[1].object["label"] = canonical_json::string(expected);
+        }
+        if (item == "nonordinal") { ring["selected_value"] = json("1"); expected = "wrong"; }
+        if (item == "largest") ring["selected_value"] = items[1].object["value"] = json("4294967295");
+        if (item == "legacy" || item == "legacy-empty" || item == "legacy-empty-no-ring") {
+            expected = item == "legacy" ? "abc" : "";
+            op["text"] = canonical_json::string(expected);
+            if (item == "legacy-empty") items.clear();
+            else op.erase("ring_constant");
+        }
+        exercise(draft, expected);
+    }
+    for (const std::string_view item : {"picture-true","picture-bad","same-id","duplicate","missing","invalid","overflow","enum","hidden",
+            "undefined","wrong-type","float","legacy-null","duplicate-id-first","empty-id","label","bad-key"}) {
+        auto draft = source;
+        auto &op = node(draft).object;
+        auto &ring = op.at("ring_constant").object;
+        auto &items = ring.at("items").array;
+        if (item == "picture-true") ring["picture_ring"] = canonical_json::boolean(true);
+        if (item == "picture-bad") ring["picture_ring"] = json("0");
+        if (item == "same-id") items[1].object["id"] = canonical_json::string("A");
+        if (item == "duplicate-id-first") items[0].object["id"] = canonical_json::string("B");
+        if (item == "duplicate") items[0].object["value"] = json("28");
+        if (item == "missing") ring.erase("selected_value");
+        if (item == "invalid") ring["selected_value"] = json("9");
+        if (item == "overflow") ring["selected_value"] = json("4294967296");
+        if (item == "enum") op["enum_constant"] = canonical_json::object();
+        if (item == "hidden") items[1].object["visible"] = json("0");
+        if (item == "undefined") {
+            ring["allow_undefined_values"] = canonical_json::boolean(true);
+            ring["selected_value"] = json("100");
+        }
+        if (item == "wrong-type") op["value_type"] = canonical_json::string("i32");
+        if (item == "float") items[0].object["value"] = json("1.5");
+        if (item == "empty-id") items[1].object["id"] = canonical_json::string("");
+        if (item == "label") items[1].object.erase("label");
+        if (item == "bad-key") ring["selected_value"] = canonical_json::boolean(true);
+        if (item == "legacy-null") { op.erase("text"); op.erase("ring_constant"); }
+        const auto bytes = canonical_json::encode(draft);
+        need(!readFrogDraftData(bytes), "Reader silently repaired an invalid dropdown");
+        const auto denied = call(context, bytes, revision(bytes), "{}", true);
+        need(denied.outcome == FROG_FRONTEND_REJECTED && denied.fir.empty(), "Invalid selection became executable");
+    }
+    std::cout << "DROPDOWN_ROUNDTRIP_PASS cases=13 rejected=17\n";
+}
+
+int main(int argc, char **argv) {
     try {
         Context context;
+        if (argc > 1 && std::string_view(argv[1]) == "--dropdown-frog") {
+            need(argc == 3, "Specify one source fixture");
+            dropdownRoundTrip(context, std::filesystem::path(argv[2]));
+            return 0;
+        }
         rootSourceBudget(context);
         extendedIndicatorState(context);
         extendedArrayState(context);
@@ -1004,6 +1237,8 @@ int main() {
         wireRouteIntentPresentation(context);
         packedArrayLiteral(context);
         packedIntegralArrayLiteral(context);
+        variantMetadataSize(context);
+        variantEnumConversion(context);
         numericArrayAndScalarMigration(context);
         colorBoxArrayPresentation(context);
         const auto exact=qualify(context,scalar("i64"));

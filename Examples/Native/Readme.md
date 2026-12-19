@@ -249,9 +249,10 @@ Open a diagram or read its instructions first. Use a copy when experimenting. Ea
 - [Edit only — Identify a mouse](Connectivity/connectivity.input_device.initialize_mouse.editable/initialize_mouse.frog) · [Instructions](Connectivity/connectivity.input_device.initialize_mouse.editable/Readme.md)
 - [Edit only — Inspect a local command](Connectivity/connectivity.system_exec.worked/preparer-une-commande-locale.frog) · [Instructions](Connectivity/connectivity.system_exec.worked/Readme.md)
 
-## DialogUserInterface (1)
+## DialogUserInterface (2)
 
 - [Register, send and flush a user event](DialogUserInterface/events.user_event.register_generate_flush_cleanup/main.frog) · [Instructions](DialogUserInterface/events.user_event.register_generate_flush_cleanup/Readme.md)
+- [Choose a pointer](DialogUserInterface/dialog.cursor.set_cursor.interactive/Choose%20a%20pointer.frog) · [Instructions](DialogUserInterface/dialog.cursor.set_cursor.interactive/Readme.md)
 
 ## Error (25)
 
@@ -306,6 +307,25 @@ Open a diagram or read its instructions first. Use a copy when experimenting. Ea
 - [Read three bytes into a buffer](File/file.binary_read_preallocated.worked/lire-trois-octets-dans-un-tampon.frog) · [Instructions](File/file.binary_read_preallocated.worked/Readme.md)
 - [Set sharing for an open file](File/file.deny_access.worked/fixer-le-partage-d-un-fichier-ouvert.frog) · [Instructions](File/file.deny_access.worked/Readme.md)
 - [Round-trip a voltage through XML](File/file.flatten_to_xml.worked/serialiser-puis-relire-une-tension-en-xml.frog) · [Instructions](File/file.flatten_to_xml.worked/Readme.md)
+
+## Hardware/Raspberry Pi (16)
+
+- [Run a standalone counter](Hardware/Raspberry%20Pi/counter-autonomous/Pi%20button%20and%20counter.frog) · [Instructions](Hardware/Raspberry%20Pi/counter-autonomous/Readme.md)
+- [GPIO — Write and read back an output](Hardware/Raspberry%20Pi/gpio-read-back/Raspberry%20Pi%20GPIO%20read-back.frog) · [Instructions](Hardware/Raspberry%20Pi/gpio-read-back/Readme.md)
+- [GPIO — Count button presses](Hardware/Raspberry%20Pi/gpio-edge-counter/Raspberry%20Pi%20GPIO%20-%20Button%20edge%20counter.frog) · [Instructions](Hardware/Raspberry%20Pi/gpio-edge-counter/Readme.md)
+- [Stream — Queue one block](Hardware/Raspberry%20Pi/stream-queue/Raspberry%20Pi%20Stream%20queued%20generation.frog) · [Instructions](Hardware/Raspberry%20Pi/stream-queue/Readme.md)
+- [Connected DAQ — Read stream statistics](Hardware/Raspberry%20Pi/daq-connected/Raspberry%20Pi%20DAQ%20-%20Stream%20statistics.frog) · [Instructions](Hardware/Raspberry%20Pi/daq-connected/Readme.md)
+- [PC-to-Pi stream — Pause and resume](Hardware/Raspberry%20Pi/stream-pc-to-pi/Raspberry%20Pi%20Stream%20-%20Pause%20and%20resume.frog) · [Instructions](Hardware/Raspberry%20Pi/stream-pc-to-pi/Readme.md)
+- [I2C — Read three bytes from a register](Hardware/Raspberry%20Pi/i2c-register/Raspberry%20Pi%20I2C%20register%20read.frog) · [Instructions](Hardware/Raspberry%20Pi/i2c-register/Readme.md)
+- [SPI — Transfer three segments](Hardware/Raspberry%20Pi/spi-segments/Raspberry%20Pi%20SPI%20segmented%20transfer.frog) · [Instructions](Hardware/Raspberry%20Pi/spi-segments/Readme.md)
+- [UART — Read a delimited frame](Hardware/Raspberry%20Pi/uart-frames/Raspberry%20Pi%20UART%20framed%20exchange.frog) · [Instructions](Hardware/Raspberry%20Pi/uart-frames/Readme.md)
+- [PWM — Change the duty cycle](Hardware/Raspberry%20Pi/pwm-pulse/Raspberry%20Pi%20PWM%20pulse%20width.frog) · [Instructions](Hardware/Raspberry%20Pi/pwm-pulse/Readme.md)
+- [I2C — Read a TMP117 temperature](Hardware/Raspberry%20Pi/i2c-temperature/Raspberry%20Pi%20%E2%80%94%20Read%20a%20TMP117%20temperature.frog) · [Instructions](Hardware/Raspberry%20Pi/i2c-temperature/Readme.md)
+- [Acquisition — Read blocks from an ADS1115](Hardware/Raspberry%20Pi/daq-acquisition/Raspberry%20Pi%20%E2%80%94%20Read%20blocks%20from%20an%20ADS1115.frog) · [Instructions](Hardware/Raspberry%20Pi/daq-acquisition/Readme.md)
+- [GPIO diagnostics — Handle an I/O failure](Hardware/Raspberry%20Pi/io-diagnostics/Raspberry%20Pi%20GPIO%20-%20I-O%20diagnostics.frog) · [Instructions](Hardware/Raspberry%20Pi/io-diagnostics/Readme.md)
+- [Board health — Check supply voltage and temperatures](Hardware/Raspberry%20Pi/board-health/Raspberry%20Pi%20Board%20Health.frog) · [Instructions](Hardware/Raspberry%20Pi/board-health/Readme.md)
+- [GPIO — Blink an LED three times](Hardware/Raspberry%20Pi/led-blink/Raspberry%20Pi%20LED%20Blink.frog) · [Instructions](Hardware/Raspberry%20Pi/led-blink/Readme.md)
+- [Power and cooling — Check boot flags and fan speed](Hardware/Raspberry%20Pi/power-cooling/Raspberry%20Pi%20Power%20and%20Cooling.frog) · [Instructions](Hardware/Raspberry%20Pi/power-cooling/Readme.md)
 
 ## Mathematics (449)
 

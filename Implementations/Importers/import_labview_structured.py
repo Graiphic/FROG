@@ -10,9 +10,50 @@ import re
 from import_labview_profile import SavedNaN, bounds, convert_constant, initial_value, require
 
 
+# A primitive is identified by its two NI IDs, never by the VI filename.
+# These parameter lists describe the saved DBL overloads in NI slot order.
+REAL_MATH = {
+    (1202, 74): ("math.trigonometric.tan", ("x",)),
+    (1204, 75): ("math.trigonometric.csc", ("x",)),
+    (1203, 76): ("math.trigonometric.sec", ("x",)),
+    (1205, 77): ("math.trigonometric.cot", ("x",)),
+    (1206, 78): ("math.trigonometric.asin", ("x",)),
+    (1207, 79): ("math.trigonometric.acos", ("x",)),
+    (23050, 508): ("math.trigonometric.acsc", ("x",)),
+    (23051, 509): ("math.trigonometric.asec", ("x",)),
+    (23052, 510): ("math.trigonometric.acot", ("x",)),
+    (1227, 87): ("math.trigonometric.sinc", ("x",)),
+    (1214, 81): ("math.hyperbolic.sinh", ("x",)),
+    (1215, 82): ("math.hyperbolic.cosh", ("x",)),
+    (1216, 83): ("math.hyperbolic.tanh", ("x",)),
+    (1217, 84): ("math.hyperbolic.asinh", ("x",)),
+    (1218, 85): ("math.hyperbolic.acosh", ("x",)),
+    (1219, 86): ("math.hyperbolic.atanh", ("x",)),
+    (23053, 511): ("math.hyperbolic.csch", ("x",)),
+    (23054, 512): ("math.hyperbolic.sech", ("x",)),
+    (23055, 513): ("math.hyperbolic.coth", ("x",)),
+    (23056, 514): ("math.hyperbolic.acsch", ("x",)),
+    (23057, 515): ("math.hyperbolic.asech", ("x",)),
+    (23058, 516): ("math.hyperbolic.acoth", ("x",)),
+    (1209, 47): ("math.exponential.natural_logarithm", ("x",)),
+    (1222, 48): ("math.exponential.exponential_minus_one", ("x",)),
+    (1221, 49): ("math.exponential.natural_logarithm_plus_one", ("x",)),
+    (1212, 50): ("math.exponential.power_of_10", ("x",)),
+    (1210, 51): ("math.exponential.logarithm_base_10", ("x",)),
+    (1223, 52): ("math.exponential.power_of_2", ("x",)),
+    (1225, 53): ("math.exponential.logarithm_base_2", ("x",)),
+    (1213, 89): ("math.exponential.power_of_x", ("x", "y")),
+    (1224, 90): ("math.exponential.logarithm_base_x", ("x", "y")),
+    (23062, 520): ("math.exponential.y_th_root_of_x", ("x", "y")),
+}
+
+
 # Slot numbers are NI parameter identities. Optional, unwired NI parameters
 # can look like output terminals in termList. The DCO carries their actual direction.
 SCALAR_PORTS = {
+    **{key: (op, ("result",), args) for key, (op, args) in REAL_MATH.items()},
+    (1151, 65): ("numeric.conversion.to_csg", ("result",), ("value",)),
+    (1152, 66): ("numeric.conversion.to_cdb", ("result",), ("value",)),
     (1302, 165): ("structures.wait", ("millisecond_timer_value",), ("milliseconds_to_wait",)),
     (1327, 166): ("structures.wait_until_next", ("millisecond_timer_value",), ("millisecond_multiple",)),
     (1077, 31): ("path.to_string", ("result",), ("value",)),
@@ -329,8 +370,11 @@ def empty_array_constant(id_, element, shape=(0,)):
                                "visible_counts": [1] * rank, "cell_size": {"width": 36, "height": 27}}}
 
 
+QUOTIENT_REMAINDER = ("numeric.quotient_remainder", ("remainder", "quotient"), ("y", "x"))
+
+
 def append_ports(flags, operands, result, terminals):
-    """Map exact ordered scalar rows or the admitted array/scalar append."""
+    """Map rows in saved DCO order. Do not silently flatten higher-rank inputs."""
     count = len(operands)
     if not 1 <= count <= 32 or len(set((*operands, result))) != count + 1 or len(terminals) != count + 1:
         return None
@@ -340,15 +384,15 @@ def append_ports(flags, operands, result, terminals):
         return None
     rows = [by_binding[binding] for binding in operands]
     aggregate = by_binding[result]
-    scalar = rows[-1][1]
-    array = f"array<{scalar}>"
-    if scalar not in ("i32", "f64") or aggregate[1:] != (array, 1, True):
+    array = aggregate[1]
+    if array not in ("array<i32>", "array<f64>") or aggregate[2:] != (1, True):
         return None
+    scalar = array[6:-1]
     if flags in (None, 0, 0x1000):
         if any(row[1:] != (scalar, 0, False) for row in rows):
             return None
-    elif (flags != 0x10000 or count != 2 or rows[0][1:] != (array, 0x50000, False)
-          or rows[1][1:] != (scalar, 0, False)):
+    elif (flags != 0x10000 or count < 2 or not any(row[1] == array for row in rows)
+          or any(row[1:] not in ((array, 0x50000, False), (scalar, 0, False)) for row in rows)):
         return None
     return {**{row[0]: ("array_a" if index == 1 else "array_b" if index == 2 else f"input_{index}")
                for index, row in enumerate(rows, 1)}, aggregate[0]: "result"}
@@ -371,6 +415,35 @@ def user_event_priority_conversion(target, port):
         return None
     catalog = "numeric.conversion.to_i32"
     return operation(target["id"] + "-priority-i32", "frog.studio." + catalog, catalog)
+
+
+def indexed_f64_frame(frame_id, scalar, input_name):
+    frame = structure(frame_id, "for_loop")
+    for side, tunnel, output, dtype in (("left", "values", False, "array<f64>"),
+                                      ("right", "results", True, "f64")):
+        frame["boundary"]["outputs" if output else "inputs"].append(
+            {"id": tunnel, "type": dtype, "tunnel_mode": "indexing"})
+        frame["structure_tunnels"].append({"id": tunnel, "side": side, "normalized_position": 0.48,
+            "value_type": dtype, "output_from_structure": output, "tunnel_mode": "indexing"})
+    frame["structure_terminals"] = {
+        "count": {"type": "i64", "outer_visible": True, "exposed_in_body": True, "read_only": True,
+                  "role": "count", "outer_port": "count", "body_port": "count_value"},
+        "index": {"type": "i64", "outer_visible": False, "exposed_in_body": True, "read_only": True,
+                  "role": "index", "body_port": "iteration"},
+    }
+    # A synthetic region needs no synthetic NI diagram UID. Its nodes and
+    # wires are still identified by the original primitive in the map.
+    body = draft_diagram()
+    frame["regions"] = [{"id": "body", "diagram": body}]
+    body["nodes"].append(scalar)
+    id_ = scalar["id"]
+    read = boundary_port("values", "output")
+    write = boundary_port("results", "input")
+    body["edges"] = [
+        wire(frame_id+"-read", Connector(frame_id, read, "f64", True), Connector(id_, input_name, "f64", False)),
+        wire(frame_id+"-write", Connector(id_, "result", "f64", True), Connector(frame_id, write, "f64", False)),
+    ]
+    return frame
 
 
 class Projection:
@@ -452,6 +525,36 @@ class Projection:
                                  "source_fields": source_term.cluster_fields, "target_fields": fields})
         return Connector(bundle, "result", target.dtype, True)
 
+    def formula_box(self, member):
+        """One real assignment. Bind by the Formula Box's own DCO names, never by panel labels."""
+        location = f"BDHb/uid:{member.uid}"
+        terms = [self.graph.terms[tid] for tid in member.terms]
+        outputs = [t for t in terms if t.source]
+        require(len(outputs) == 1 and len(terms) >= 2 and
+                len({t.binding_uid for t in terms}) == len(terms) and
+                all(t.binding_kind == "fBoxDCO" and t.dtype == "f64" and
+                    t.binding_flags == (0x200005 if t.source else 0x200000) for t in terms),
+                "formula_signature", "Expected named DBL inputs and a single DBL output.", location)
+        output, = outputs
+        names = {t.value: t for t in terms}
+        require(len(names) == len(terms) and all(re.fullmatch(r"[a-zA-Z_][a-zA-Z_0-9]*", k) for k in names),
+                "formula_variable", "The Formula Box variables must have distinct identifiers.", location)
+        assignment = re.fullmatch(r"\s*([a-zA-Z_][a-zA-Z_0-9]*)\s*=\s*([a-zA-Z_0-9.+*/() \t\r\n-]+?)\s*;\s*",
+                                  member.expression)
+        require(assignment and assignment[1] == output.value and
+                not re.search(r"\+\+|--|//|/\*|\*/|\*\*", assignment[2]),
+                "formula_assignment", "Expected one real arithmetic assignment to the saved output.", location)
+        inputs = {k: t for k, t in names.items() if not t.source}
+        require(all(self.is_wired(t.uid) for t in inputs.values()),
+                "formula_input", "An input of the Formula Box is unwired.", location)
+        source = re.sub(r"\s+", " ", assignment[2].strip())
+        require(len(source) <= 512 and not re.search(r"(?<![a-zA-Z_0-9])(?:[0-9]+_[0-9]|0[xXbBoO])", source),
+                "formula_assignment", "Use decimal numeric literals.", location)
+        self.arithmetic(member, inputs, output, source, f"lv-formula-{member.uid}")
+        self.adaptations.append({"uid": member.uid, "kind": "formula_box", "expression": member.expression,
+                                 "variables": [{"name": t.value, "terminal": t.uid, "binding": t.binding_uid,
+                                                "direction": "out" if t.source else "in"} for t in terms]})
+
     def expression(self, member):
         location = f"BDHb/uid:{member.uid}"
         terms = [self.graph.terms[i] for i in member.terms]
@@ -459,9 +562,16 @@ class Projection:
                 and all(t.dtype == "f64" and t.binding_kind == "bDDCO" for t in terms),
                 "expression_signature", "Expected one DBL input and one DBL output.", location)
         argument, output = sorted(terms, key=lambda term: term.source)
-        source = member.expression.strip()
+        # NI saves a blank Expression Node as spaces. Its DBL input is
+        # forwarded unchanged. Do not accept missing text or arbitrary syntax.
+        source = "x" if re.fullmatch(r" +", member.expression) else member.expression.strip()
         require(re.fullmatch(r"[xpieE0-9.()+*/ \t-]+", source) is not None, "expression_syntax",
                 "Only real arithmetic in x and pi is qualified.", location)
+        self.arithmetic(member, {"x": argument}, output, source, f"lv-expression-{member.uid}")
+        self.adaptations.append({"uid": member.uid, "kind": "scalar_expression", "expression": source})
+
+    def arithmetic(self, member, inputs, output, source, prefix):
+        location = f"BDHb/uid:{member.uid}"
         try:
             tree = ast.parse(source, mode="eval").body
         except (ValueError, SyntaxError, RecursionError):
@@ -471,29 +581,37 @@ class Projection:
         # zero divisors and overflow, which the finite-only formula evaluator rejects.
         operators = {ast.Add: (1050, 103), ast.Sub: (1051, 104), ast.Mult: (1052, 105),
                      ast.Div: (1053, 106), ast.USub: (1069, 39)}
-        x_count = sum(isinstance(n, ast.Name) and n.id == "x" for n in ast.walk(tree))
-        require(x_count, "expression_syntax", "A scalar expression must reference its input.", location)
-        prefix = f"lv-expression-{member.uid}"
+        uses = {name: 0 for name in inputs}
+        for part in ast.walk(tree):
+            if isinstance(part, ast.Name):
+                if part.id in uses:
+                    uses[part.id] += 1
+                else:
+                    require(member.kind == "exprNode" and part.id == "pi", "expression_syntax",
+                            "The expression contains an unresolved operand.", location)
+        require(all(uses.values()), "expression_syntax", "An input is unused in the expression.", location)
         serial = 0
-        shared = None
-        if x_count > 1 or isinstance(tree, ast.Name):
-            # Multiple uses of x are branches of one incoming NI terminal.
-            id_ = prefix + "-input"
-            op = "numeric.conversion.to_dbl"
-            self.node(member.diagram, member.uid, operation(id_, "frog.studio." + op, op))
-            self.port(argument.uid, id_, "value", "f64", False)
-            shared = Connector(id_, "result", "f64", True)
+        shared = {}
+        for name, count in uses.items():
+            if count > 1 or isinstance(tree, ast.Name):
+                # Multiple uses are branches of one incoming NI terminal.
+                argument = inputs[name]
+                id_ = prefix + "-input" + (f"-{argument.uid}" if member.kind == "fBox" else "")
+                op = "numeric.conversion.to_dbl"
+                self.node(member.diagram, member.uid, operation(id_, "frog.studio." + op, op))
+                self.port(argument.uid, id_, "value", "f64", False)
+                shared[name] = Connector(id_, "result", "f64", True)
 
         def emit(expr, target=None):
             nonlocal serial
             serial += 1
             index = serial
             id_ = f"{prefix}-{index}"
-            if isinstance(expr, ast.Name) and expr.id == "x":
-                if shared is None:
-                    self.port(argument.uid, target.node, target.name, "f64", False)
+            if isinstance(expr, ast.Name) and expr.id in inputs:
+                if expr.id not in shared:
+                    self.port(inputs[expr.id].uid, target.node, target.name, "f64", False)
                     return None
-                origin = shared
+                origin = shared[expr.id]
             elif isinstance(expr, ast.Constant) or isinstance(expr, ast.Name) and expr.id == "pi":
                 if isinstance(expr, ast.Constant):
                     literal = ast.get_source_segment(source, expr)
@@ -520,7 +638,6 @@ class Projection:
 
         result = emit(tree)
         self.port(output.uid, result.node, result.name, "f64", True)
-        self.adaptations.append({"uid": member.uid, "kind": "scalar_expression", "expression": source})
 
     def shift_registers(self, source, target):
         location = f"BDHb/uid:{source.uid}"
@@ -737,8 +854,25 @@ class Projection:
 
     def primitive(self, member):
         location = f"BDHb/uid:{member.uid}"
-        if member.primitive == (1166, 160):
+        if member.primitive in ((2402, 335), (1166, 160)):
             terms = {self.graph.terms[uid].parameter or 0: self.graph.terms[uid] for uid in member.terms}
+            if 0 in terms and terms[0].dtype == "f80":
+                coerce = member.primitive == (2402, 335)
+                model = "f80" if coerce else "string"
+                require(member.flags == 0 and len(member.terms) == len(terms) == 3 and set(terms) == {0, 1, 2}
+                        and all(t.dtype == ("f80" if i == 0 else model) and t.binding_kind == "parm"
+                                and t.binding_flags == int(i == 2) and t.source == (i == 2)
+                                and t.override is None and self.is_wired(t.uid) for i, t in terms.items()),
+                        "extended_cast_signature", "Expected an exact wired EXT conversion with its type model.", location)
+                ident = f"lv-operation-{member.uid}"
+                op = "numeric.conversion.coerce_to_type" if coerce else "numeric.data_manipulation.adapt_to_type"
+                names = ("data_in", "type", "data_out") if coerce else ("x", "type", "result")
+                self.node(member.diagram, member.uid, operation(ident, "frog.studio." + op, op), member.bounds)
+                for i, name in enumerate(names):
+                    term = terms[i]
+                    self.port(term.uid, ident, name, term.dtype, term.source)
+                return
+        if member.primitive == (1166, 160):
             if len(terms) == len(member.terms) == 3 and set(terms) == {0, 1, 2} and terms[2].dtype == "string":
                 require(member.flags == 0x1000 and terms[0].dtype == "array:u32" and terms[1].dtype == "string"
                         and all(t.binding_kind == "parm" and t.binding_flags == int(i == 2)
@@ -774,11 +908,14 @@ class Projection:
             names = ("array", "delimiter", "array_type", "string", "format") if read else (
                 "string", "delimiter", "array", "format")
             types = (dtype, "string", dtype, "string", "string") if read else ("string", "string", dtype, "string")
-            require(member.flags == 0x1000 and dtype == "array:i32"
+            integer_vector = member.flags == 0x1000 and dtype == "array:i32"
+            double_matrix = (member.flags == 0 and dtype == "array<f64,rank=2>"
+                             and all(t.override is None and self.is_wired(t.uid) for t in terms.values()))
+            require((integer_vector or double_matrix)
                     and len(terms) == len(names) == len(member.terms) and set(terms) == set(range(len(names)))
                     and all(t.binding_kind == "parm" and t.binding_flags == int(i == 0) and t.dtype == types[i]
                             for i, t in terms.items()), "spreadsheet_signature",
-                    "Expected the exact rank-one I32 Spreadsheet signature.", location)
+                    "Expected a rank-one I32 or fully wired rank-two DBL Spreadsheet signature.", location)
             op = ("string.conversion.spreadsheet_string_to_array" if read
                   else "string.conversion.array_to_spreadsheet_string")
             id_ = f"lv-operation-{member.uid}"
@@ -1022,9 +1159,21 @@ class Projection:
                     dtype = "i32" if name in ("rows", "columns") else "array<f64,rank=2>"
                     require(term.dtype == dtype, "matrix_signature",
                             "The saved matrix or dimension representation has not been qualified.", location)
-                if member.primitive == (1228, 93):
-                    require(member.flags == 0x11000 and term.dtype == "array:f64" and self.is_wired(term.uid),
-                            "atan2_signature", "Expected wired rank-one DBL ports for the saved atan2 variant.", location)
+                if member.primitive == (1228, 93) and member.flags == 0x11000:
+                    require(term.dtype == "array:f64" and self.is_wired(term.uid),
+                            "atan2_signature", "Expected wired rank-one DBL ports for this atan2 variant.", location)
+                elif member.primitive in REAL_MATH or member.primitive == (1228, 93):
+                    binary = len(names) == 3
+                    flags = (1, 0, 0x10000) if binary else (1, 0x10000)
+                    require(member.flags == (0x10000 if binary else 0)
+                            and term.dtype == "f64" and term.binding_flags == flags[slot]
+                            and term.override is None and term.source == output and self.is_wired(term.uid),
+                            "math_signature", "Expected the exact wired DBL parameter signature.", location)
+                if member.primitive in ((1151, 65), (1152, 66)):
+                    require(member.flags == 0 and term.dtype == ("c32" if member.primitive == (1151, 65) else "c64")
+                            and term.binding_flags == int(output) and term.override is None
+                            and term.source == output and self.is_wired(term.uid),
+                            "complex_signature", "Expected a wired, same-precision complex conversion.", location)
                 if member.primitive == (1510, 124):
                     require(member.flags == 0x1000 and term.dtype == ("i32" if slot == 1 else "string")
                             and (slot == 3 or self.is_wired(term.uid)), "pick_line_signature",
@@ -1046,16 +1195,23 @@ class Projection:
             return
         if member.primitive == (1056, 108):
             # The persisted GS port named "quotient" is the R socket; "remainder" is IQ.
-            ports = {(True, 0): "remainder", (True, 1): "quotient", (False, 2): "y", (False, 3): "x"}
+            catalog, outputs, inputs = QUOTIENT_REMAINDER
+            ports = {(slot < len(outputs), slot): name for slot, name in enumerate(outputs + inputs)}
             terms = [self.graph.terms[uid] for uid in member.terms]
             keys = [(t.source, t.parameter or 0) for t in terms]
             require(len(keys) == len(ports) and set(keys) == ports.keys() and
                     len({t.dtype for t in terms}) == 1 and
-                    all(t.binding_kind == "parm" and t.dtype in ("i32", "u32") for t in terms), "primitive_signature",
+                    all(t.binding_kind == "parm" for t in terms) and
+                    (terms[0].dtype in ("i32", "u32") or
+                     (terms[0].dtype == "f64" and member.flags == 0x10000 and
+                      all(t.binding_flags == (1 if t.source else 0x10000) and
+                          t.override is None and self.is_wired(t.uid) for t in terms))), "primitive_signature",
                     "Unexpected Quotient & Remainder parameters or representation.", location)
             id_ = f"lv-operation-{member.uid}"
+            # Only I32 and U32 have a fixed mode. DBL is inferred from both wired inputs.
+            fixed = {} if terms[0].dtype == "f64" else {"value_type": terms[0].dtype}
             self.node(member.diagram, member.uid, operation(id_, "frog.studio.numeric.quotient_remainder",
-                      "numeric.quotient_remainder", value_type=terms[0].dtype), member.bounds)
+                      catalog, **fixed), member.bounds)
             for term, key in zip(terms, keys):
                 self.port(term.uid, id_, ports[key], term.dtype, term.source)
             return
@@ -1111,34 +1267,12 @@ class Projection:
         palette = SCALAR_PORTS[member.primitive][0]
         id_ = f"lv-operation-{member.uid}"
         frame_id = f"{id_}-indexed"
-        frame = structure(frame_id, "for_loop")
-        for side, tunnel, output, dtype in (("left", "values", False, "array<f64>"),
-                                          ("right", "results", True, "f64")):
-            frame["boundary"]["outputs" if output else "inputs"].append(
-                {"id": tunnel, "type": dtype, "tunnel_mode": "indexing"})
-            frame["structure_tunnels"].append({"id": tunnel, "side": side, "normalized_position": 0.48,
-                "value_type": dtype, "output_from_structure": output, "tunnel_mode": "indexing"})
-        frame["structure_terminals"] = {
-            "count": {"type": "i64", "outer_visible": True, "exposed_in_body": True, "read_only": True,
-                      "role": "count", "outer_port": "count", "body_port": "count_value"},
-            "index": {"type": "i64", "outer_visible": False, "exposed_in_body": True, "read_only": True,
-                      "role": "index", "body_port": "iteration"},
-        }
-        # A synthetic region needs no synthetic NI diagram UID. Its nodes and
-        # wires are still identified by the original primitive in the map.
-        body = draft_diagram()
-        frame["regions"] = [{"id": "body", "diagram": body}]
+        frame = indexed_f64_frame(frame_id, operation(id_, "frog.studio." + palette, palette), "x")
+        body = frame["regions"][0]["diagram"]
         self.node(member.diagram, member.uid, frame, member.bounds, "indexed_rank1_f64")
-        body["nodes"].append(operation(id_, "frog.studio." + palette, palette))
         self.source_nodes.append({"id": id_, "uid": member.uid, "diagram_uid": member.diagram,
                                   "target_region": frame_id + "/body", "source_bounds": member.bounds,
                                   "source_operation": palette, "primitive_identity": list(member.primitive)})
-        read = boundary_port("values", "output")
-        write = boundary_port("results", "input")
-        body["edges"] = [
-            wire(frame_id+"-read", Connector(frame_id, read, "f64", True), Connector(id_, "x", "f64", False)),
-            wire(frame_id+"-write", Connector(id_, "result", "f64", True), Connector(frame_id, write, "f64", False)),
-        ]
         self.port(slots[1].uid, frame_id, boundary_port("values", "input"), slots[1].dtype, False)
         self.port(slots[0].uid, frame_id, boundary_port("results", "output"), slots[0].dtype, True)
         self.adaptations.append({"uid": member.uid, "kind": "indexed_rank1_f64", "frame_id": frame_id,
@@ -1170,28 +1304,31 @@ class Projection:
         if member.flags == 0x200000 and any(t.dtype == "array<f64,rank=2>" for t in terms):
             bindings = (*member.operand_bindings, member.result_binding)
             by_binding = {t.binding_uid: t for t in terms}
-            require(len(terms) == len(bindings) == len(set(bindings)) == 3 and set(bindings) == by_binding.keys(),
-                    "matrix_build_signature", "Expected two ordered columns and a matrix result.", location)
+            columns = len(member.operand_bindings)
+            require(1 <= columns <= 32 and len(terms) == len(bindings) == len(set(bindings))
+                    and set(bindings) == by_binding.keys(),
+                    "matrix_build_signature", "Expected 1..32 ordered columns and a matrix result.", location)
             ordered = [by_binding[b] for b in bindings]
-            require(all(t.binding_kind == "aBuildDCO" and t.source == (i == 2)
-                        and t.binding_flags == int(i == 2)
-                        and t.dtype == ("array<f64,rank=2>" if i == 2 else "array:f64") and self.is_wired(t.uid)
+            require(all(t.binding_kind == "aBuildDCO" and t.source == (i == columns)
+                        and t.binding_flags == int(i == columns)
+                        and t.dtype == ("array<f64,rank=2>" if i == columns else "array:f64") and self.is_wired(t.uid)
                         for i, t in enumerate(ordered)),
-                    "matrix_build_type", "Expected two DBL vectors connected to Build Matrix.", location)
+                    "matrix_build_type", "Expected ordered DBL vectors connected to Build Matrix.", location)
             node_id = f"lv-build-matrix-{member.uid}"
             self.node(member.diagram, member.uid, operation(node_id, "frog.studio.array.matrix.build",
-                      "array.matrix.build"), member.bounds)
-            for term, port in zip(ordered, ("element1", "element2", "result")):
+                      "array.matrix.build", array_function_terminals=columns), member.bounds)
+            for i, term in enumerate(ordered):
+                port = "result" if i == columns else f"element{i + 1}"
                 self.port(term.uid, node_id, port, term.dtype, term.source)
             return
         ports = append_ports(member.flags, member.operand_bindings, member.result_binding,
                              [(t.uid, t.binding_uid, t.binding_kind, tunnel_type(t.dtype), t.binding_flags, t.source)
                               for t in terms])
         require(ports, "build_array_signature",
-                "Build Array requires 1..32 same-type scalars or a matching array/scalar pair, with a rank-one result.", location)
+                "Build Array requires 1..32 matching scalar or rank-one rows with a rank-one result.", location)
         id_ = f"lv-build-array-{member.uid}"
         self.node(member.diagram, member.uid, operation(id_, "frog.studio.array.build", "array.build",
-                  build_array_inputs=len(member.operand_bindings), build_array_concatenate=False), member.bounds)
+                  build_array_inputs=len(member.operand_bindings), build_array_concatenate=member.flags == 0x10000), member.bounds)
         self.source_nodes[-1].update(source_operation="array.build", operand_bindings=list(member.operand_bindings))
         for term in terms:
             self.port(term.uid, id_, ports[term.uid], term.dtype, term.source)
@@ -1454,7 +1591,7 @@ class Projection:
                 self.adaptations.append({"uid": term.uid, "kind": "ieee_nan_literal",
                                          "bits": f"{term.value.bits:016x}"})
                 return
-            if term.dtype.startswith("enum<"):
+            if term.dtype.startswith("enum<") or (isinstance(term.value, dict) and "ring_constant" in term.value):
                 payload = term.value
             elif term.dtype.startswith("cluster<"):
                 payload = operation(f"lv-constant-{term.uid}", "frog.studio.cluster.constant","cluster.constant",
@@ -1493,6 +1630,8 @@ class Projection:
                 self.build_waveform(member)
             elif member.kind == "prim" or member.uid in self.graph.resource_nodes:
                 self.primitive(member)
+            elif member.kind == "fBox":
+                self.formula_box(member)
             elif member.kind == "exprNode":
                 self.expression(member)
             elif member.kind in ("select", "whileLoop"):
@@ -1626,6 +1765,52 @@ class Projection:
                                           "producer_uid": signal.source, "consumer_uid": consumer})
 
 
+def arrange_formula_tree(diagram):
+    """Place each arithmetic subtree on its own rows before the Studio layout pass."""
+    nodes = {n["id"]: n for n in diagram["nodes"]}
+    inputs = {uid: [] for uid in nodes}
+    producers = set()
+    for edge in diagram["edges"]:
+        origin, target = edge["from"]["node"], edge["to"]["node"]
+        if origin in producers or origin not in nodes or target not in nodes:
+            return  # Keep the regular DAG placement for fan-out.
+        producers.add(origin)
+        inputs[target].append((edge["to"]["port"], origin))
+    roots = nodes.keys() - producers
+    if len(roots) != 1:
+        return
+    sink, = roots
+    if nodes[sink]["kind"] != "widget_value" or len(inputs[sink]) != 1:
+        return
+    # Draw from the indicator back to its producers, in port order.
+    # A second operand starts below the full subtree feeding the first.
+    positions = {}
+    next_row = 100
+
+    def place(uid, depth):
+        nonlocal next_row
+        children = sorted(inputs[uid])
+        if children:
+            first = place(children[0][1], depth + 1)
+            center = first + (9 if len(children) == 2 else 0)
+            for _, child in children[1:]:
+                place(child, depth + 1)
+        else:
+            center = next_row
+            next_row += 66
+        positions[uid] = depth, center
+        return center
+
+    place(sink, 0)
+    if positions.keys() != nodes.keys():
+        return
+    leftmost = max(depth for depth, _ in positions.values())
+    for uid, (depth, center) in positions.items():
+        box = nodes[uid]["layout"]
+        box["x"] = 212 + 158 * (leftmost - depth) - box["width"] / 2
+        box["y"] = center - box["height"] / 2
+
+
 def arrange(diagram, left, top):
     """Arrange editable nodes by signal dependencies and retain roomy region bounds."""
     nodes = {item["id"]: item for item in diagram["nodes"] if not item.get("constant_owner_node_id")}
@@ -1675,6 +1860,8 @@ def project(graph, source, source_sha256):
             "diagram_coverage", "Some decoded panel terminals or structure boundaries were not projected.", "BDHb")
     document_diagram = projection.diagrams[graph.root]
     arrange(document_diagram, 70, 50)
+    if {member.kind for member in graph.nodes.values()} == {"sRN", "fBox"}:
+        arrange_formula_tree(document_diagram)
     widgets, widget_mapping = [], []
     positions = {"control": 40, "indicator": 40}
     for uid, source_widget in graph.widgets.items():

@@ -317,8 +317,13 @@ struct DiagramNode {
     // document: only the operation and these choices survive save/copy/Undo.
     bool fileReadLines = false;
     bool fileConvertEol = true;
+    bool labViewOptimization = false;
     std::string fileDataType = "f64";
     bool fileXmlArray = false;
+    bool labViewPde = false;
+    bool labViewOde = false;
+    bool labViewSpectral = false;
+    bool labViewPolynomial = false;
     // Presence carries the source wire's XML name and the LabVIEW XML layout.
     std::optional<std::string> fileXmlLabViewRootName;
     BooleanArraySignExtensionMode booleanArraySignExtensionMode =
@@ -708,6 +713,44 @@ struct LabViewResourceErrorSite {
     std::string_view libraryCaller{};
 };
 
+inline bool isImportedGridMember(std::string_view type,std::string_view member) noexcept {
+    constexpr std::string_view prefix="frog.studio.";
+    if(type.starts_with(prefix))type.remove_prefix(prefix.size());
+    return (type=="math.formula.roots_vi" && member=="NI_Gmath.lvlib:Find All Zeros of f(x) (VI).vi") ||
+           (type=="math.formula.newton_vi" && member=="NI_Gmath.lvlib:Newton Raphson Zero Finder (VI).vi") ||
+           (type=="math.formula.ridders_vi" && member=="NI_Gmath.lvlib:Ridders Zero Finder (VI).vi") ||
+           (type=="math.formula.system_root_vi" && member=="NI_Gmath.lvlib:nD Nonlinear System Single Solution (VI).vi") ||
+           (type=="math.formula.system_roots_vi" && member=="NI_Gmath.lvlib:nD Nonlinear System Solver (VI).vi") ||
+           (type=="math.formula.extrema_xy" && member=="NI_Gmath.lvlib:Extrema of f(x1,x2).vi") ||
+           (type=="math.formula.system_roots" && member=="NI_Gmath.lvlib:nD Nonlinear System Solver (Formula).vi") ||
+           (type=="math.formula.system_root" && member=="NI_Gmath.lvlib:nD Nonlinear System Single Solution (Formula).vi") ||
+           (type=="math.formula.zeros_extrema" && member=="NI_Gmath.lvlib:Zeros and Extrema of f(x).vi") ||
+           (type=="math.formula.all_zeros" && member=="NI_Gmath.lvlib:Find All Zeros of f(x) (Formula).vi") ||
+           (type=="math.formula.newton_raphson" && member=="NI_Gmath.lvlib:Newton Raphson Zero Finder (Formula).vi") ||
+           (type=="math.formula.ridders" && member=="NI_Gmath.lvlib:Ridders Zero Finder (Formula).vi") ||
+           (type=="math.formula.partial_derivatives" && member=="NI_Gmath.lvlib:Partial Derivatives of f(x1,x2).vi") ||
+           (type=="math.formula.eval_node_table" && member=="NI_Gmath.lvlib:Eval Parsed Formula Node.vi") ||
+           (type=="math.formula.parse_table" && member=="NI_Gmath.lvlib:Parse Formula String.vi") ||
+           (type=="math.formula.eval_table" && member=="NI_Gmath.lvlib:Eval Parsed Formula String.vi") ||
+           (type=="math.formula.substitute_variables" && member=="NI_Gmath.lvlib:Substitute Variables.vi") ||
+           (type=="math.formula.curve_length" && member=="NI_Gmath.lvlib:Curve Length.vi") ||
+           (type=="math.formula.differentiation" && member=="NI_Gmath.lvlib:Differentiation.vi") ||
+           (type=="math.formula.integration" && member=="NI_Gmath.lvlib:Integration.vi") ||
+           (type=="math.formula.limit" && member=="NI_Gmath.lvlib:Limit.vi") ||
+           (type=="math.formula.polar_optimal" && member=="NI_Gmath.lvlib:Eval Polar to Rect Optimal Step.vi") ||
+           (type=="math.formula.y_optimal" && member=="NI_Gmath.lvlib:Eval y=f(x) Optimal Step.vi") ||
+           (type=="math.formula.xy_optimal" && member=="NI_Gmath.lvlib:Eval X-Y(t) Optimal Step.vi") ||
+           (type=="math.formula.polar" && member=="NI_Gmath.lvlib:Eval Polar to Rect.vi") ||
+           (type=="math.formula.xy_parameters" && member=="NI_Gmath.lvlib:Eval X-Y(a,t).vi") ||
+           (type=="math.formula.xy" && member=="NI_Gmath.lvlib:Eval X-Y(t).vi") ||
+           (type=="math.formula.xyz_parameters" && member=="NI_Gmath.lvlib:Eval X-Y-Z(a,t1,t2).vi") ||
+           (type=="math.formula.xyz" && member=="NI_Gmath.lvlib:Eval X-Y-Z(t1,t2).vi") ||
+           (type=="math.formula.y_parameters" && member=="NI_Gmath.lvlib:Eval y=f(a,x).vi") ||
+           (type=="math.formula.y_parameters" && member=="NI_Gmath.lvlib:Eval y=f(x).vi") ||
+           (type=="math.formula.surface_parameters" && member=="NI_Gmath.lvlib:Eval y=f(a,x1,x2).vi") ||
+           (type=="math.formula.surface" && member=="NI_Gmath.lvlib:Eval y=f(x1,x2).vi");
+}
+
 inline LabViewResourceErrorSite labViewResourceErrorSite(std::string_view type) {
     constexpr std::string_view prefix = "frog.studio.";
     if (type.starts_with(prefix)) type.remove_prefix(prefix.size());
@@ -722,12 +765,56 @@ inline LabViewResourceErrorSite labViewResourceErrorSite(std::string_view type) 
         type.remove_suffix(std::string_view(".binary.v1").size());
     if (type == "string.conversion.unflatten_from_json.data.v1")
         type.remove_suffix(std::string_view(".data.v1").size());
+    if(type.starts_with("math.formula.") && type.ends_with(".labview.v1"))
+        type.remove_suffix(std::string_view(".labview.v1").size());
     struct Entry { std::string_view operation; LabViewResourceErrorSite site; };
     static constexpr Entry sites[] = {
+        {"math.formula.eval_string", {"NI_Gmath.lvlib:Eval Formula String.vi"}},
+        {"math.formula.node", {"NI_Gmath.lvlib:Eval Formula Node.vi"}},
+        {"math.formula.single_scalar", {"NI_Gmath.lvlib:Eval Single-Variable Scalar.vi"}},
+        {"math.formula.single_array", {"NI_Gmath.lvlib:Eval Single-Variable Array.vi"}},
+        {"math.formula.multi_scalar", {"NI_Gmath.lvlib:Eval Multi-Variable Scalar.vi"}},
+        {"math.formula.multi_array", {"NI_Gmath.lvlib:Eval Multi-Variable Array.vi"}},
+        {"math.formula.polar", {"NI_Gmath.lvlib:Eval Polar to Rect.vi"}},
+        {"math.formula.xy_parameters", {"NI_Gmath.lvlib:Eval X-Y(a,t).vi"}},
+        {"math.formula.xy", {"NI_Gmath.lvlib:Eval X-Y(t).vi"}},
+        {"math.formula.xyz_parameters", {"NI_Gmath.lvlib:Eval X-Y-Z(a,t1,t2).vi"}},
+        {"math.formula.xyz", {"NI_Gmath.lvlib:Eval X-Y-Z(t1,t2).vi"}},
+        {"math.formula.y_parameters", {"NI_Gmath.lvlib:Eval y=f(a,x).vi"}},
+        {"math.formula.y_uniform", {"NI_Gmath.lvlib:Eval y=f(x).vi"}},
+        {"math.formula.surface_parameters", {"NI_Gmath.lvlib:Eval y=f(a,x1,x2).vi"}},
+        {"math.formula.surface", {"NI_Gmath.lvlib:Eval y=f(x1,x2).vi"}},
+        {"math.formula.polar_optimal", {"NI_Gmath.lvlib:Eval Polar to Rect Optimal Step.vi"}},
+        {"math.formula.y_optimal", {"NI_Gmath.lvlib:Eval y=f(x) Optimal Step.vi"}},
+        {"math.formula.xy_optimal", {"NI_Gmath.lvlib:Eval X-Y(t) Optimal Step.vi"}},
+        {"math.formula.curve_length", {"NI_Gmath.lvlib:Curve Length.vi"}},
+        {"math.formula.differentiation", {"NI_Gmath.lvlib:Differentiation.vi"}},
+        {"math.formula.integration", {"NI_Gmath.lvlib:Integration.vi"}},
+        {"math.formula.limit", {"NI_Gmath.lvlib:Limit.vi"}},
+        {"math.formula.substitute_variables", {"NI_Gmath.lvlib:Substitute Variables.vi"}},
+        {"math.formula.parse_table", {"NI_Gmath.lvlib:Parse Formula String.vi"}},
+        {"math.formula.eval_table", {"NI_Gmath.lvlib:Eval Parsed Formula String.vi"}},
+        {"math.formula.parse_node_table", {"NI_Gmath.lvlib:Parse Formula Node.vi",true}},
+        {"math.formula.eval_node_table", {"NI_Gmath.lvlib:Eval Parsed Formula Node.vi"}},
+        {"math.formula.partial_derivatives", {"NI_Gmath.lvlib:Partial Derivatives of f(x1,x2).vi"}},
+        {"math.formula.newton_raphson", {"NI_Gmath.lvlib:Newton Raphson Zero Finder (Formula).vi"}},
+        {"math.formula.ridders", {"NI_Gmath.lvlib:Ridders Zero Finder (Formula).vi"}},
+        {"math.formula.all_zeros", {"NI_Gmath.lvlib:Find All Zeros of f(x) (Formula).vi"}},
+        {"math.formula.zeros_extrema", {"NI_Gmath.lvlib:Zeros and Extrema of f(x).vi"}},
+        {"math.formula.system_root", {"NI_Gmath.lvlib:nD Nonlinear System Single Solution (Formula).vi"}},
+        {"math.formula.system_roots", {"NI_Gmath.lvlib:nD Nonlinear System Solver (Formula).vi"}},
+        {"math.formula.extrema_xy", {"NI_Gmath.lvlib:Extrema of f(x1,x2).vi"}},
+        {"math.formula.roots_vi", {"NI_Gmath.lvlib:Find All Zeros of f(x) (VI).vi"}},
+        {"math.formula.newton_vi", {"NI_Gmath.lvlib:Newton Raphson Zero Finder (VI).vi"}},
+        {"math.formula.ridders_vi", {"NI_Gmath.lvlib:Ridders Zero Finder (VI).vi"}},
+        {"math.formula.system_root_vi", {"NI_Gmath.lvlib:nD Nonlinear System Single Solution (VI).vi"}},
+        {"math.formula.system_roots_vi", {"NI_Gmath.lvlib:nD Nonlinear System Solver (VI).vi"}},
         {"application_control.close_reference", {"Close Reference in "}},
         {"object_reference.close_borrowed.v1", {"Close Reference in "}},
         {"application_control.property_node", {"Property Node in "}},
         {"object_reference.property.v1", {"Property Node in "}},
+        {"application_control.invoke_node", {"Invoke Node in "}},
+        {"object_reference.invoke.v1", {"Invoke Node in "}},
         {"application_control.to_more_specific_class", {"To More Specific Class in "}},
         {"object_reference.to_more_specific_class.v1", {"To More Specific Class in "}},
         {"file.text_read", {"Read from Text File in "}},

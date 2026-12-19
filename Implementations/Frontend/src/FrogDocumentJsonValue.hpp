@@ -52,4 +52,16 @@ void deserializeStructureProperties(
     const JsonValue &nodeValue,
     DiagramNode &node);
 
+
+// Decode before the ordinary Ring reader can repair duplicate IDs or invent keys.
+// A populated dropdown is selected by its unsigned key, never its position or cached text.
+struct StringDropdownLiteral {
+    std::string label;
+    std::vector<RingItem> items;
+    std::uint32_t selected{};
+    bool allowUndefined{}, overflowVisible{true}, digitalVisible{};
+};
+[[nodiscard]] std::optional<StringDropdownLiteral> readStringDropdownLiteral(
+    const JsonValue &node, std::string &invalidField);
+
 } // namespace frog::native_engine::document_internal

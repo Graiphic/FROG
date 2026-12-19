@@ -3838,7 +3838,7 @@ def has_nonfinite_float(tensor, values):
             and not np.isfinite(values).all())
 
 
-def constant_tensor(op, location):
+def constant_tensor(op, location, *, resource=False):
     """Decode literals into the native scalar or array carrier, preserving their element type."""
     import numpy as np
     require(len(op.attribute) == 1, "constant_attribute", location, "Constant requires exactly one value attribute.")
@@ -3888,7 +3888,10 @@ def constant_tensor(op, location):
         tensor = numpy_helper.from_array(np.asarray(getattr(attr, descriptor[2]), dtype=descriptor[1]))
     require(not tensor.external_data and tensor.data_location != TensorProto.EXTERNAL, "external_initializer_unavailable",
             location, "A constant must embed its tensor data.")
-    shape(onnx.helper.make_tensor_value_info("literal", tensor.data_type, list(tensor.dims)), location)
+    if resource:
+        compact.logical_bytes("literal",tensor.dims,tensor.data_type)
+    else:
+        shape(onnx.helper.make_tensor_value_info("literal", tensor.data_type, list(tensor.dims)), location)
     arr = tensor_array(tensor)
     require(not has_nonfinite_float(tensor, arr) or tensor.data_type in IEEE_FLOAT_WORDS, "initializer_value", location,
             "A non-finite constant requires an exact draft encoding.")
@@ -7092,6 +7095,164 @@ def decode_model(data):
 
 
 @dataclass
+class NativeTensorGraph:
+    model: object
+    shapes: dict
+    resources: dict
+
+
+NATIVE_RESOURCE_PROFILE = "onnx.native.resources.v1"
+# Only expose profiles with a typed Studio projection. The ONNX checker
+# validates the original schema, including the optional input positions.
+RESOURCE_OPERATIONS = frozenset("""
+    Add And ArgMax Cast Concat Constant ConstantOfShape Conv ConvTranspose Div Equal
+    Expand Gather GatherND Greater GreaterOrEqual Less MatMul MaxPool Mul
+    NonMaxSuppression NonZero Range ReduceMax Reshape Resize ScatterND Shape
+    Sigmoid Slice Softmax Split Squeeze Sub Transpose Unsqueeze Where Relu
+""".split())
+
+
+def mapping_attribute(a):
+    # A tensor has no protobuf integer slot. Keep its type and shape in the
+    # correspondence report, including the single fill element of ConstantOfShape.
+    if a.type == onnx.AttributeProto.TENSOR:
+        value = {"name": a.name, "type": TensorProto.DataType.Name(a.t.data_type),
+                 "shape": list(a.t.dims)}
+        if not a.t.external_data and math.prod(a.t.dims) == 1 and a.t.data_type in CAST_TYPES:
+            cell = tensor_array(a.t).item()
+            value["value"] = utf8_text(cell) if isinstance(cell, bytes) else cell
+        return value
+    if a.type == onnx.AttributeProto.STRINGS:
+        v = [utf8_text(t) for t in a.strings]
+    elif a.type == onnx.AttributeProto.STRING:
+        v = utf8_text(a.s)
+    elif a.type in (onnx.AttributeProto.INTS, onnx.AttributeProto.FLOATS):
+        v = list(a.ints) if a.type == onnx.AttributeProto.INTS else list(a.floats)
+    else:
+        v = a.f if a.type == onnx.AttributeProto.FLOAT else a.i
+    return {"name": a.name, "value": v}
+
+
+def native_tensor_graph(raw):
+    if (next((o.version for o in raw.opset_import if not o.domain),0) != 17 or
+            any(n.domain or n.op_type not in RESOURCE_OPERATIONS for n in raw.graph.node) or
+            any(t.external_data or t.data_location == TensorProto.EXTERNAL
+                for t in compact.tensor_items(raw.graph))):
+        return None
+    # Inference here is for leaf type and rank, not for specializing data-dependent extents.
+    # No external data or custom schemas can be opened by this step.
+    model = shape_inference.infer_shapes(raw, strict_mode=True, check_type=True, data_prop=True)
+    graph = model.graph
+    shapes = {}
+    types = model_types(model)
+    leaves = {TensorProto.FLOAT,TensorProto.INT64,TensorProto.BOOL}
+    for v in (*graph.input,*graph.output,*graph.value_info):
+        dims = compact.dims(v)
+        if dims is None or types[v.name] not in leaves:
+            return None
+        compact.logical_bytes(v.name,dims,types[v.name])
+        shapes[v.name] = dims
+    for v in graph.input:
+        if None in shapes[v.name] or math.prod(shapes[v.name]) > 4294967295:
+            return None
+    for t in graph.initializer:
+        if t.name in shapes and any(v.name==t.name for v in graph.input):
+            return None
+        if t.data_type not in leaves:
+            return None
+        shapes[t.name] = tuple(t.dims)
+    for n in graph.node:
+        if any(v and v not in shapes for v in (*n.input,*n.output)):
+            return None
+        attrs = {a.name:helper.get_attribute_value(a) for a in n.attribute}
+        if n.op_type in ('Conv','ConvTranspose','MaxPool') and (
+                len(shapes[n.input[0]])!=4 or types[n.input[0]]!=TensorProto.FLOAT or
+                len(n.output)!=1 or attrs.get('auto_pad',b'NOTSET')!=b'NOTSET'):
+            return None
+        if n.op_type=='Resize' and (len(shapes[n.input[0]])!=4 or
+                attrs.get('mode',b'nearest') not in (b'linear',b'nearest') or
+                attrs.get('coordinate_transformation_mode',b'half_pixel') not in (b'half_pixel',b'asymmetric') or
+                attrs.get('exclude_outside',0) or (len(n.input)>1 and n.input[1])):
+            return None
+        if n.op_type=='ScatterND' and attrs.get('reduction',b'none')!=b'none':
+            return None
+        if n.op_type=='GatherND' and attrs.get('batch_dims',0)!=0:
+            return None
+        if n.op_type in ('Concat','Split') and max(len(n.input),len(n.output))>MAX_TENSOR_NODE_ARITY:
+            return None
+    return NativeTensorGraph(model, shapes, {})
+
+
+def tensor_resource(array, leaf, resources):
+    # The array codec and its cumulative byte counter use unsigned 32-bit sizes.
+    if array.size < 256 or leaf not in ("f32","i64"):
+        return None
+    require(array.nbytes <= 0xffffffff, "resource_budget", "/graph",
+            "A single numeric constant exceeds the native resource envelope.")
+    raw = array.astype(array.dtype.newbyteorder("<"), copy=False).tobytes(order="C")
+    key = hashlib.sha256(raw).hexdigest()
+    resources.setdefault(key,raw)
+    return dict(encoding="numeric-resource-le-v1",count=array.size,decoded_bytes=len(raw),
+                element_type=leaf,sha256=key)
+
+
+def layout_tensor_graph(nodes, edges):
+    # Place constants beside their first user instead of one distant column.
+    # Literal and functional columns alternate. Shared values have one producer.
+    from collections import defaultdict, deque
+    table = {n['id']:n for n in nodes if n['kind']!='comment'}
+    parents, children = defaultdict(list), defaultdict(list)
+    for edge in edges:
+        a,b = edge['from']['node'],edge['to']['node']
+        parents[b].append(a)
+        children[a].append(b)
+    degree = {i:len(parents[i]) for i in table}
+    queue = deque(i for i in table if not degree[i])
+    level, order = {}, []
+    while queue:
+        i = queue.popleft()
+        order.append(i)
+        level[i] = 1+max((level[p] for p in parents[i]),default=-1)
+        for t in children[i]:
+            degree[t]-=1
+            if not degree[t]:
+                queue.append(t)
+    require(len(order)==len(table),"cycle","/graph","Cyclic native projection.")
+    # Schedule auxiliary calculations (shape, mask indices, etc.) as late
+    # as their first consumer allows. Otherwise every unrelated ConstantOfShape
+    # lands in the first few columns, burying the input and the first layers.
+    for i in reversed(order):
+        if children[i]:
+            level[i] = min(level[t] for t in children[i])-1
+    original = {key:index for index,key in enumerate(table)}
+    def row_priority(key):
+        if parents[key] or table[key]["kind"]=="widget_value":
+            return (0,original[key])
+        return (1,min((original[t] for t in children[key]),default=len(table)),original[key])
+    columns = defaultdict(list)
+    for i in order:
+        columns[level[i]].append(i)
+    for k in sorted(columns):
+        cursor = 100
+        for i in sorted(columns[k],key=row_priority):
+            node = table[i]
+            box = node['layout']
+            box.update(x=150+k*366,y=cursor)
+            if node.get("array_constant"):
+                node['label'] = node['label'] if len(node['label'])<=22 else '…'+node['label'][-20:]
+                array = node["array_constant"]
+                if isinstance(array.get("values"),dict) and array["values"].get("encoding")=="numeric-resource-le-v1":
+                    array["cell_size"]["width"]=142
+                    node["constant_array_cell_bounds_automatic"]=False
+                    box["width"]=226
+            cursor += max(138, int(box['height'])+85, 24*len(parents[i])+68)
+    for n in nodes:
+        if n['kind']=='comment' and n['id'].removesuffix('-note') in table:
+            at = table[n['id'].removesuffix('-note')]['layout']
+            n['layout'].update(x=at['x'],y=at['y']+54)
+
+
+@dataclass
 class CompactGraph:
     model: object
     identity: str
@@ -7100,7 +7261,14 @@ class CompactGraph:
 def prepare_model(raw, digest, base, transformations):
     try:
         large = compact.inspect_sizes(raw.graph,base)
-        if not large:
+        # A large inferred feature map can still be valid for the standard
+        # projector. Do not divert older opsets just for intermediate shapes.
+        if not large or (len(raw.graph.node)<=MAX_NODES and
+                         all(not t.external_data and t.data_location!=TensorProto.EXTERNAL and
+                             math.prod(t.dims)<=compact.PREVIEW for t in compact.tensor_items(raw.graph)) and
+                         all(compact.dims(v) is not None and None not in compact.dims(v)
+                             and math.prod(compact.dims(v))<=compact.PREVIEW
+                             for v in (*raw.graph.input,*raw.graph.output) if v.type.HasField("tensor_type"))):
             try:
                 return project_model(raw,base,transformations=transformations)
             except ImportRefusal as problem:
@@ -7111,6 +7279,9 @@ def prepare_model(raw, digest, base, transformations):
                 if not all(n.op_type in compact.OPS and not n.domain for n in raw.graph.node):
                     raise
         compact.verify_graph(raw,base)
+        native = native_tensor_graph(raw)
+        if native is not None:
+            return native
         return CompactGraph(raw,compact.graph_identity(raw,digest,base))
     except compact.Refusal as err:
         raise ImportRefusal(err.reason,str(err.where),str(err)) from err
@@ -8902,6 +9073,8 @@ def sequence_widget(prototypes, role, leaf, ident):
     return array, sequence_carrier(leaf)
 
 def convert(model, digest, language="en"):
+    if isinstance(model,NativeTensorGraph):
+        return _convert_flat_model(model.model,digest,language,resources=model)
     if isinstance(model,CompactGraph):
         return _installed_module('import_onnx_tensor_graph').draft(model,compact,digest,language)
     if isinstance(model, ConditionalImport):
@@ -8924,7 +9097,7 @@ def convert(model, digest, language="en"):
     return _convert_flat_model(model, digest, language)
 
 
-def _convert_flat_model(model, digest, language, projection=None, runtime_extents=frozenset()):
+def _convert_flat_model(model, digest, language, projection=None, runtime_extents=frozenset(), resources=None):
     layout_started = time.perf_counter()
     graph = model.graph
     opsets = {entry.domain: entry.version for entry in model.opset_import}
@@ -8944,7 +9117,8 @@ def _convert_flat_model(model, digest, language, projection=None, runtime_extent
     lane_height = 110
     first_row = 96
     operations_x = 270
-    shapes_by_name = model_shapes(model, projection.conditional_values if projection else runtime_extents)
+    shapes_by_name = resources.shapes if resources else model_shapes(
+        model, projection.conditional_values if projection else runtime_extents)
     types_by_name = model_types(model)
     typed = graph_declarations(graph)
     maps = {name: carrier for name, value in typed.items() if (carrier := map_carrier(value)) is not None}
@@ -8994,7 +9168,7 @@ def _convert_flat_model(model, digest, language, projection=None, runtime_extent
     positions = {v.name: first_row + lane_height * i for i, v in enumerate(graph.input)}
     for i, v in enumerate(graph.initializer):
         positions.setdefault(v.name, first_row + lane_height * (len(inputs) + i))
-    for level, group in layers.items():
+    for level, group in (() if resources else layers.items()):
         group.sort(key=lambda op: ((sum(positions[v] for v in op.input if v) / sum(bool(v) for v in op.input) if any(op.input) else first_row), list(graph.node).index(op)))
         previous, gap = 0, 90
         for op in group:
@@ -9004,6 +9178,8 @@ def _convert_flat_model(model, digest, language, projection=None, runtime_extent
             for value in op.output:
                 if value:
                     positions[value] = previous
+    if resources:
+        positions.update(dict.fromkeys(shapes_by_name,first_row))
     # Different values from a multi-output node can share a source lane.
     # Give their distinct indicator terminals separate lanes in that column.
     output_rows = {}
@@ -9247,6 +9423,7 @@ def _convert_flat_model(model, digest, language, projection=None, runtime_extent
                 return complex_lexeme(value)
             return utf8_text(value) if native == "string" else str(value.item()).lower()
         title = output if label is None else label
+        payload = tensor_resource(arr,native,resources.resources) if resources else None
         if tensor.dims:
             sizes = list(tensor.dims)
             kind = "frog.studio.numeric.numeric_array_constant"
@@ -9258,7 +9435,7 @@ def _convert_flat_model(model, digest, language, projection=None, runtime_extent
                  type=kind, value_type=native,
                  label=title, label_visible=True,
                  array_constant={"rank": len(sizes), "shape": sizes,
-                                 "values": [editor_literal(v) for v in arr.flat],
+                                 "values": payload or [editor_literal(v) for v in arr.flat],
                                  "first_indices": [0] * len(sizes), "visible_counts": [1] * len(sizes),
                                  "one_dimensional_vertical": False,
                                  "cell_size": {"width": 46.2, "height": 46.2, "element_gap": 0}})
@@ -9271,6 +9448,11 @@ def _convert_flat_model(model, digest, language, projection=None, runtime_extent
                  text=token, label=title, label_visible=True)
         if output is not None:
             producers[output] = (ident, "value")
+        if payload:
+            mapping[-1].update(onnx_value=output,type=TensorProto.DataType.Name(tensor.data_type),
+                               shape=list(tensor.dims),resource=payload["sha256"]+".frogdata",
+                               sha256=payload["sha256"],bytes=arr.nbytes)
+            return
         value = arr.tolist()
         if is_complex:
             value = complex_tensor_lexemes(arr)
@@ -9352,7 +9534,7 @@ def _convert_flat_model(model, digest, language, projection=None, runtime_extent
         if tensor.data_type in COMPLEX_TYPES:
             initial[tensor.name] = values if values.ndim else values[()]
         else:
-            initial[tensor.name] = values.tolist()
+            initial[tensor.name] = (None if resources and values.size>=256 else values.tolist())
         if tensor.name not in inputs:
             ident = stable_id("initializer", tensor.name)
             emit_literal(ident, path, tensor, positions[tensor.name], tensor.name)
@@ -9407,7 +9589,7 @@ def _convert_flat_model(model, digest, language, projection=None, runtime_extent
         operation_type, ports = OPERATIONS[operation.op_type]
         label = operation.name if operation.name and len(operation.name) <= 14 else operation.op_type + " " + str(i + 1)
         if operation.op_type == "Constant":
-            source = constant_tensor(operation, path)
+            source = constant_tensor(operation, path, resource=bool(resources))
             x = operations_x + 132 * (depth[output] - 1)
             if has_nonfinite_float(source, tensor_array(source)):
                 _, record = emit_exact_float(ident, path, source, positions[output], output, label, x, "constant")
@@ -9493,7 +9675,7 @@ def _convert_flat_model(model, digest, language, projection=None, runtime_extent
              type=operation_type, label=label, label_visible=True, **configuration)
         mapping[-1].update(onnx_name=operation.name, op_type=operation.op_type,
                            domain=operation.domain, opset=opsets[operation.domain],
-                           attributes=[{"name": a.name, "value": list(a.ints) if a.type == onnx.AttributeProto.INTS else list(a.floats) if a.type == onnx.AttributeProto.FLOATS else [utf8_text(t) for t in a.strings] if a.type==onnx.AttributeProto.STRINGS else utf8_text(a.s) if a.type == onnx.AttributeProto.STRING else a.f if a.type == onnx.AttributeProto.FLOAT else a.i} for a in operation.attribute],
+                           attributes=[mapping_attribute(a) for a in operation.attribute],
                            inputs=list(operation.input), outputs=list(operation.output), shape=shapes_by_name[output])
         if operation.domain == ML_DOMAIN and operation.op_type in MAP_OPERATIONS:
             descriptor = native_map_operation(operation, opsets[ML_DOMAIN], typed, path)
@@ -10113,6 +10295,19 @@ def _convert_flat_model(model, digest, language, projection=None, runtime_extent
                "shape_inference": "ONNX strict; original bytes retained", "language": language,
                "layout": "dependency ranks; native Studio cleanup measures final footprints and routes",
                "timings": {"initial_layout_ms": layout_ms}}
+    if resources:
+        document.update(draft_revision=3,storage={"version":1,"array_mode":"automatic"})
+        layout_tensor_graph(nodes,edges)
+        descriptors = {r["source"]:r for r in mapping if "resource" in r}
+        for item in initializer_records:
+            if item["source"] in descriptors:
+                item.pop("value",None)
+                entry = descriptors[item["source"]]
+                item.update(resource=entry["resource"],sha256=entry["sha256"],bytes=entry["bytes"])
+        require(sum(r["bytes"] for r in descriptors.values())<=0xffffffff,
+                "resource_budget","/graph","Cumulative native resource budget exceeded.")
+        receipt.update(profile=NATIVE_RESOURCE_PROFILE,layout="typed dependency ranks with adjacent literals",
+                       resources={key+".frogdata":len(data) for key,data in resources.resources.items()})
     if projection is not None:
         _restore_structures(document, receipt, projection, producers, shapes_by_name, types_by_name, optionals)
     return document, receipt
@@ -10497,7 +10692,14 @@ def analyze(data, resource_base=None):
         raw = decode_model(data)
         report["content"] = describe(raw)
         model = prepare_model(raw, report["sha256"], resource_base, report["transformations"])
+        if isinstance(model,NativeTensorGraph):
+            draft, receipt = convert(model,report["sha256"])
+            report.update(status="compatible",profile=NATIVE_RESOURCE_PROFILE,
+                          execution="native",objects=len(draft["diagram"]["nodes"]),
+                          resources=len(model.resources))
+            return report
         if isinstance(model,CompactGraph):
+            report.update(execution="Python / NumPy (Python Nodes)")
             report.update(status="compatible",profile="onnx.tensor.v1",resource_sha256=model.identity)
             return report
         if isinstance(model, (ConditionalImport, GradientImport)):
@@ -10576,12 +10778,22 @@ def main():
             if isinstance(model,CompactGraph):
                 require(compact.graph_identity(model.model,digest,args.onnx_file.parent,stage)==model.identity,
                         "source_changed","/graph","An external tensor changed during conversion.")
+            if isinstance(model,NativeTensorGraph):
+                for key, raw in model.resources.items():
+                    dest=stage/(key+".frogdata")
+                    dest.write_bytes(raw)
+                    require(source_digest(dest)==key,"resource_digest","/graph","Numeric resource changed.")
             validate(args.frontend.resolve(strict=True), stage, document_name)
             validated = time.perf_counter()
             receipt["timings"].update(analysis_ms=(checked-start)*1000, conversion_ms=(converted-checked)*1000,
                                       frontend_ms=(validated-converted)*1000)
             (stage / "onnx-mapping.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            if isinstance(model,CompactGraph):
+            if isinstance(model,NativeTensorGraph):
+                report = dict(format="frog.import.analysis.v1",kind="onnx",status="compatible",
+                              profile=NATIVE_RESOURCE_PROFILE,sha256=digest,execution="native",
+                              resources=len(model.resources),content=describe(model.model),
+                              diagnostics=[],transformations=transformations)
+            elif isinstance(model,CompactGraph):
                 report = dict(format="frog.import.analysis.v1",kind="onnx",status="compatible",
                               profile="onnx.tensor.v1",sha256=digest,resource_sha256=model.identity,
                               content=describe(model.model),diagnostics=[],transformations=[])

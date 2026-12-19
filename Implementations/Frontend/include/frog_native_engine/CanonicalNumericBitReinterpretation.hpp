@@ -20,6 +20,15 @@ inline bool canonicalNumericBitReinterpretationSignatureValid(std::string_view i
         for(const auto &p:ports){if(p.input&&p.id==c->input&&p.connected&&!data)data=&p;else if(p.input&&p.id=="type"&&!target)target=&p;
             else if(!p.input&&p.id==c->output&&!out)out=&p;else return fail("Bit reinterpretation has an unknown, duplicate or undriven connector.",p.id);}
         if(!data||!target||!out)return fail("Bit reinterpretation lost a required descriptor.");
+        // A connected EXT model can retain the complete EXT value. Type Cast
+        // to String writes the 16-byte external form, never a native ABI dump.
+        if (binding::fullTypeEqual(data->type, Type::primitive("f80"))) {
+            const auto result = Type::primitive(c->kind == b::Kind::Reinterpret ? "f80" : "string");
+            if (!target->connected || !binding::fullTypeEqual(target->type, result) ||
+                !binding::fullTypeEqual(out->type, result))
+                return fail("EXT requires a connected, matching model and result.", "type");
+            return true;
+        }
         const auto plain=[](const Type &t){return t.kind==Kind::Primitive&&b::width(t.name)&&binding::fullTypeEqual(t,Type::primitive(t.name));};
         if(!plain(target->type)||(!target->connected&&target->type.name!=c->defaultTarget))return fail("The type model must be its exact plain numeric scalar, or the declared default when unwired.","type");
         const auto &source=data->type;const bool array=source.kind==Kind::Array;

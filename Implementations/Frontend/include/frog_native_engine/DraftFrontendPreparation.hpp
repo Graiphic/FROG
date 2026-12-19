@@ -4,6 +4,13 @@
 #include <functional>
 
 namespace frog::native_engine {
+// Own the exact bytes for the lifetime of an embedded request. Digest and
+// storage are inseparable. No caller-supplied digest or borrowed view survives.
+struct ImmutableFrontendInput final {
+    explicit ImmutableFrontendInput(std::string_view source);
+    const std::shared_ptr<const std::string> bytes;
+    const std::string digest;
+};
 struct DraftFrontendPreparation {
     std::shared_ptr<const FrogSourceDocument> source;
     // Exact authored root, independent of every TypeDef/Conditional/call projection.
@@ -32,4 +39,9 @@ void attributeDraftSourceDiagnostic(DocumentDiagnostic &,FrogDraftDataView,
     std::string_view bytes,std::string_view uri,
     const ConditionalDisableCompilationContext &,const DraftDependencyResolver &,
     const std::function<void()> &checkpoint = {});
+[[nodiscard]] DraftFrontendPreparation prepareDraftFrontend(
+    std::string_view bytes,std::string_view uri,
+    const ConditionalDisableCompilationContext &,const DraftDependencyResolver &,
+    const std::function<void()> &checkpoint,
+    const ImmutableFrontendInput *captured);
 }

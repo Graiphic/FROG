@@ -74,6 +74,43 @@ const std::array<FunctionLaw,6> &laws() {
                 {{"waveforms_sum_segment","frog.studio.math.calculus.time_domain_math.waveforms_sum_segment.owned.v1","Waveforms Sum Segment"},{{"signals","array<cluster<t0:timestamp,dt:f64,Y:array<f64>>>",true,"Signals"},{"error_in","cluster<status:bool,code:i32,source:string>",false,"error in (no error)"}},{{"error_out","cluster<status:bool,code:i32,source:string>",false,"error out"},{"result","array<cluster<t0:timestamp,dt:f64,Y:array<f64>>>",false,"Result"}},{{"error_in","cluster<status:bool,code:i32,source:string>","{\"status\":false,\"code\":0,\"source\":\"\"}"}},{},{}},
             },{}},
         }};
+        // A saved import selects the LabVIEW convention explicitly. The two
+        // modes share complete connector schemas, defaults and required flags.
+        const auto imported = [&](std::string_view base, CalculusVariantDescriptor descriptor) {
+            for (auto &function : result) {
+                const auto it = std::find_if(function.variants.begin(), function.variants.end(),
+                    [&](const auto &v){ return v.descriptor.operationId == base; });
+                if (it == function.variants.end()) continue;
+                auto law = *it;
+                law.descriptor = descriptor;
+                function.variants.push_back(std::move(law));
+                return;
+            }
+        };
+        imported("frog.studio.math.calculus.numeric_integration.1d.owned.v1",
+                 {"labview_1d", "frog.studio.math.calculus.numeric_integration.labview_1d.owned.v1", "LabVIEW 1d"});
+        imported("frog.studio.math.calculus.numeric_integration.2d.owned.v1",
+                 {"labview_2d", "frog.studio.math.calculus.numeric_integration.labview_2d.owned.v1", "LabVIEW 2d"});
+        imported("frog.studio.math.calculus.numeric_integration.3d.owned.v1",
+                 {"labview_3d", "frog.studio.math.calculus.numeric_integration.labview_3d.owned.v1", "LabVIEW 3d"});
+        imported("frog.studio.math.calculus.uneven_numeric_integration.owned.v1",
+                 {"labview_default", "frog.studio.math.calculus.uneven_numeric_integration.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.calculus.quadrature.formula_1d.owned.v1",
+                 {"labview_formula_1d", "frog.studio.math.calculus.quadrature.labview_formula_1d.owned.v1", "LabVIEW formula 1d"});
+        imported("frog.studio.math.calculus.quadrature.formula_2d.owned.v1",
+                 {"labview_formula_2d", "frog.studio.math.calculus.quadrature.labview_formula_2d.owned.v1", "LabVIEW formula 2d"});
+        imported("frog.studio.math.calculus.quadrature.formula_3d.owned.v1",
+                 {"labview_formula_3d", "frog.studio.math.calculus.quadrature.labview_formula_3d.owned.v1", "LabVIEW formula 3d"});
+        imported("frog.studio.math.calculus.integral_xt.owned.v1",
+                 {"labview_default", "frog.studio.math.calculus.integral_xt.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.calculus.derivative_xt.owned.v1",
+                 {"labview_default", "frog.studio.math.calculus.derivative_xt.labview_default.owned.v1", "LabVIEW"});
+        imported("frog.studio.math.calculus.quadrature.function_1d.owned.v1",
+                 {"labview_function_1d", "frog.studio.math.calculus.quadrature.labview_function_1d.owned.v1", "LabVIEW function 1D"});
+        imported("frog.studio.math.calculus.quadrature.function_2d.owned.v1",
+                 {"labview_function_2d", "frog.studio.math.calculus.quadrature.labview_function_2d.owned.v1", "LabVIEW function 2D"});
+        imported("frog.studio.math.calculus.quadrature.function_3d.owned.v1",
+                 {"labview_function_3d", "frog.studio.math.calculus.quadrature.labview_function_3d.owned.v1", "LabVIEW function 3D"});
         for(auto &function:result)for(auto &variant:function.variants) {
             for(const auto &p:variant.inputs)variant.inputIds.push_back(p.id);
             for(const auto &p:variant.outputs)variant.outputIds.push_back(p.id);

@@ -1,0 +1,939 @@
+{
+  "format": "frog.document.draft",
+  "draft_revision": 3,
+  "language": "FROG",
+  "title": "Raspberry Pi UART framed exchange",
+  "metadata": {
+    "name": "Raspberry Pi UART framed exchange",
+    "name_source": "document",
+    "program_version": "0.0.0.0",
+    "automatic_versioning": false,
+    "description": "Open Bench, configure, send a binary request, read one CR/LF-delimited message, count leftover bytes, close.",
+    "tags": [
+      "Raspberry Pi",
+      "UART"
+    ]
+  },
+  "execution_policy": {
+    "version": 2,
+    "automatic_error_handling": false,
+    "debugging_allowed": true,
+    "clear_indicators_when_called": false,
+    "execution_system": "caller",
+    "priority": "normal",
+    "reentrancy": "non_reentrant",
+    "suspend_when_called": false
+  },
+  "storage": {
+    "version": 1,
+    "array_mode": "readable"
+  },
+  "frontPanel": {
+    "widgets": [
+      {
+        "bounds": {
+          "x": 40,
+          "y": 40,
+          "width": 325,
+          "height": 150
+        },
+        "classId": "frog.widgets.array_indicator",
+        "id": "received",
+        "label": "Bytes received",
+        "props": {
+          "dimensions.allow_resize": true,
+          "dimensions.rank": 1,
+          "dimensions.shape": [
+            0
+          ],
+          "display.horizontal_scrollbar_visible": false,
+          "display.vertical_scrollbar_visible": false,
+          "element.cell_height": 32,
+          "element.cell_width": 96,
+          "element.class_id": "frog.widgets.numeric_indicator",
+          "element.gap": 0,
+          "element.icon": false,
+          "element.role": "indicator",
+          "element.template": {
+            "bounds": {
+              "height": 32,
+              "width": 96,
+              "x": 0,
+              "y": 0
+            },
+            "classId": "frog.widgets.numeric_indicator",
+            "id": "received.element",
+            "label": "Numeric Indicator",
+            "props": {
+              "data_entry.use_type_defaults": true,
+              "data_type.named_numeric_size": "UInt8",
+              "data_type.representation": "u8",
+              "label.visible": false,
+              "layout.aura_band_px": 4,
+              "representation.kind": "uint8"
+            },
+            "role": "indicator",
+            "runtime": {
+              "asset": "asset:numeric_rectangular_svg",
+              "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+              "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+              "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+              "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+            },
+            "state": {
+              "value": 0
+            },
+            "typography": {
+              "inheritanceVersion": 1
+            },
+            "valueType": "u8"
+          },
+          "element.value_type": "u8",
+          "index_display.layout.box_height": 30,
+          "index_display.layout.box_width": 54,
+          "index_display.layout.gap": 4,
+          "index_display.layout.step_width": 16,
+          "index_display.visible": true,
+          "layout.aura_band_px": 4,
+          "style.index_display.container_border_width": "1px",
+          "style.index_display.container_padding": "4px",
+          "style.index_display.step_gap": 2,
+          "style.index_display.value_gap": 4,
+          "viewport.first_indices": [
+            0
+          ],
+          "viewport.orientation": "vertical",
+          "viewport.scrollbar_gap": 6,
+          "viewport.visible_counts": [
+            4
+          ]
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:array_shell_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/array/templates/array_shell.svg",
+          "realization": "Libraries/Realizations/Default/array.default.wfrog",
+          "sourceExample": "Examples/26_array_numeric_selection_roundtrip/main.frog",
+          "wfrog": "Examples/26_array_numeric_selection_roundtrip/ui/array_panel.wfrog"
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "frog.array<u8,rank=1>"
+      },
+      {
+        "bounds": {
+          "x": 390,
+          "y": 40,
+          "width": 170,
+          "height": 32
+        },
+        "classId": "frog.widgets.numeric_indicator",
+        "id": "accepted",
+        "label": "Bytes accepted",
+        "props": {
+          "data_entry.use_type_defaults": true,
+          "data_type.named_numeric_size": "UInt32",
+          "data_type.representation": "u32",
+          "label.visible": true,
+          "layout.aura_band_px": 4,
+          "representation.kind": "uint32"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:numeric_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+          "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+          "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+        },
+        "state": {
+          "value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "u32"
+      },
+      {
+        "bounds": {
+          "x": 390,
+          "y": 90,
+          "width": 170,
+          "height": 32
+        },
+        "classId": "frog.widgets.numeric_indicator",
+        "id": "pending",
+        "label": "Bytes still buffered",
+        "props": {
+          "data_entry.use_type_defaults": true,
+          "data_type.named_numeric_size": "UInt32",
+          "data_type.representation": "u32",
+          "label.visible": true,
+          "layout.aura_band_px": 4,
+          "representation.kind": "uint32"
+        },
+        "role": "indicator",
+        "runtime": {
+          "asset": "asset:numeric_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/numeric/templates/numeric_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/numeric.default.wfrog",
+          "sourceExample": "Examples/41_numeric_placement_ide_view/main.frog",
+          "wfrog": "Examples/41_numeric_placement_ide_view/ui/numeric_ide_panel.wfrog"
+        },
+        "state": {
+          "value": 0
+        },
+        "typography": {
+          "inheritanceVersion": 1
+        },
+        "valueType": "u32"
+      },
+      {
+        "id": "has-error",
+        "role": "indicator",
+        "classId": "frog.widgets.boolean_indicator",
+        "label": "UART error",
+        "valueType": "bool",
+        "bounds": {
+          "x": 390,
+          "y": 140,
+          "width": 170,
+          "height": 32
+        },
+        "props": {
+          "layout.aura_band_px": 4,
+          "state_text.visible": false
+        },
+        "runtime": {
+          "asset": "asset:boolean_rectangular_svg",
+          "defaultSvg": "Libraries/Realizations/Default/assets/boolean/templates/boolean_rectangular.svg",
+          "realization": "Libraries/Realizations/Default/boolean.default.wfrog",
+          "sourceExample": "Examples/42_boolean_placement_ide_view/main.frog",
+          "wfrog": "Examples/42_boolean_placement_ide_view/ui/boolean_ide_panel.wfrog"
+        },
+        "state": {
+          "value": false
+        }
+      }
+    ],
+    "grid": {
+      "pitch": 8
+    }
+  },
+  "diagram": {
+    "nodes": [
+      {
+        "id": "open",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.serial.open",
+        "palette_catalog_id": "hardware.raspberry_pi.serial.open",
+        "layout": {
+          "x": 210,
+          "y": 160,
+          "width": 90,
+          "height": 90
+        },
+        "label_visible": false
+      },
+      {
+        "id": "configure",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.serial.configure",
+        "palette_catalog_id": "hardware.raspberry_pi.serial.configure",
+        "layout": {
+          "x": 425,
+          "y": 160,
+          "width": 90,
+          "height": 90
+        },
+        "label_visible": false
+      },
+      {
+        "id": "write",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.serial.write",
+        "palette_catalog_id": "hardware.raspberry_pi.serial.write",
+        "layout": {
+          "x": 640,
+          "y": 160,
+          "width": 90,
+          "height": 90
+        },
+        "label_visible": false
+      },
+      {
+        "id": "read",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.serial.read",
+        "palette_catalog_id": "hardware.raspberry_pi.serial.read",
+        "layout": {
+          "x": 855,
+          "y": 160,
+          "width": 90,
+          "height": 90
+        },
+        "label_visible": false
+      },
+      {
+        "id": "available",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.serial.available",
+        "palette_catalog_id": "hardware.raspberry_pi.serial.available",
+        "layout": {
+          "x": 1070,
+          "y": 160,
+          "width": 90,
+          "height": 90
+        },
+        "label_visible": false
+      },
+      {
+        "id": "close",
+        "kind": "primitive",
+        "type": "frog.studio.hardware.raspberry_pi.serial.close",
+        "palette_catalog_id": "hardware.raspberry_pi.serial.close",
+        "layout": {
+          "x": 1285,
+          "y": 160,
+          "width": 90,
+          "height": 90
+        },
+        "label_visible": false
+      },
+      {
+        "id": "alias",
+        "kind": "primitive",
+        "type": "frog.studio.string.constant",
+        "palette_catalog_id": "string.constant",
+        "layout": {
+          "x": 55,
+          "y": 103,
+          "width": 84,
+          "height": 24
+        },
+        "label_visible": false,
+        "value_type": "string",
+        "text": "Bench",
+        "string_constant": {
+          "limit_to_single_line": true,
+          "size_to_text": false
+        }
+      },
+      {
+        "id": "open-baud",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 54,
+          "y": 140,
+          "width": 48,
+          "height": 18
+        },
+        "label_visible": false,
+        "value_type": "u32",
+        "text": "9600"
+      },
+      {
+        "id": "configure-baud",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 119,
+          "y": 164,
+          "width": 48,
+          "height": 18
+        },
+        "label_visible": false,
+        "value_type": "u32",
+        "text": "19200"
+      },
+      {
+        "id": "data_bits",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 54,
+          "y": 188,
+          "width": 48,
+          "height": 18
+        },
+        "label_visible": false,
+        "value_type": "u32",
+        "text": "8"
+      },
+      {
+        "id": "parity",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 54,
+          "y": 212,
+          "width": 48,
+          "height": 18
+        },
+        "label_visible": false,
+        "value_type": "u32",
+        "text": "0"
+      },
+      {
+        "id": "stop_bits",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 54,
+          "y": 236,
+          "width": 48,
+          "height": 18
+        },
+        "label_visible": false,
+        "value_type": "u32",
+        "text": "1"
+      },
+      {
+        "id": "flow_control",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 54,
+          "y": 260,
+          "width": 48,
+          "height": 18
+        },
+        "label_visible": false,
+        "value_type": "u32",
+        "text": "0"
+      },
+      {
+        "id": "limit",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 685,
+          "y": 105,
+          "width": 48,
+          "height": 18
+        },
+        "label_visible": false,
+        "value_type": "u32",
+        "text": "64"
+      },
+      {
+        "id": "timeout",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_constant",
+        "palette_catalog_id": "numeric.numeric_constant",
+        "layout": {
+          "x": 550,
+          "y": 275,
+          "width": 48,
+          "height": 18
+        },
+        "label_visible": false,
+        "value_type": "u32",
+        "text": "100"
+      },
+      {
+        "id": "payload",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_array_constant",
+        "palette_catalog_id": "array.constant",
+        "layout": {
+          "x": 495,
+          "y": 315,
+          "width": 155,
+          "height": 34
+        },
+        "label_visible": false,
+        "value_type": "u8",
+        "array_constant": {
+          "rank": 1,
+          "shape": [
+            3
+          ],
+          "values": [
+            "0",
+            "165",
+            "255"
+          ],
+          "visible_counts": [
+            3
+          ],
+          "first_indices": [
+            0
+          ],
+          "one_dimensional_vertical": false,
+          "element_label_visible": false,
+          "cell_size": {
+            "width": 58,
+            "height": 20,
+            "element_gap": 0
+          }
+        }
+      },
+      {
+        "id": "delimiter",
+        "kind": "primitive",
+        "type": "frog.studio.numeric.numeric_array_constant",
+        "palette_catalog_id": "array.constant",
+        "layout": {
+          "x": 720,
+          "y": 315,
+          "width": 155,
+          "height": 34
+        },
+        "label_visible": false,
+        "value_type": "u8",
+        "array_constant": {
+          "rank": 1,
+          "shape": [
+            2
+          ],
+          "values": [
+            "13",
+            "10"
+          ],
+          "visible_counts": [
+            2
+          ],
+          "first_indices": [
+            0
+          ],
+          "one_dimensional_vertical": false,
+          "element_label_visible": false,
+          "cell_size": {
+            "width": 58,
+            "height": 20,
+            "element_gap": 0
+          }
+        }
+      },
+      {
+        "id": "is-error",
+        "kind": "primitive",
+        "type": "frog.studio.error.is_error",
+        "palette_catalog_id": "error.is_error",
+        "layout": {
+          "x": 1450,
+          "y": 190,
+          "width": 48,
+          "height": 48
+        },
+        "label_visible": false
+      },
+      {
+        "id": "received-terminal",
+        "kind": "widget_value",
+        "type": "array:u8",
+        "widget": "received",
+        "layout": {
+          "x": 1555,
+          "y": 144,
+          "width": 66,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "accepted-terminal",
+        "kind": "widget_value",
+        "type": "u32",
+        "widget": "accepted",
+        "layout": {
+          "x": 1555,
+          "y": 199,
+          "width": 66,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "pending-terminal",
+        "kind": "widget_value",
+        "type": "u32",
+        "widget": "pending",
+        "layout": {
+          "x": 1555,
+          "y": 254,
+          "width": 66,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      },
+      {
+        "id": "has-error-terminal",
+        "kind": "widget_value",
+        "type": "bool",
+        "widget": "has-error",
+        "layout": {
+          "x": 1555,
+          "y": 309,
+          "width": 66,
+          "height": 29.75
+        },
+        "label_visible": true,
+        "label_auto_size": true,
+        "label_horizontal_anchor": "left"
+      }
+    ],
+    "edges": [
+      {
+        "id": "open-port",
+        "from": {
+          "node": "open",
+          "port": "port_out"
+        },
+        "to": {
+          "node": "configure",
+          "port": "port"
+        }
+      },
+      {
+        "id": "open-error",
+        "from": {
+          "node": "open",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "configure",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "configure-port",
+        "from": {
+          "node": "configure",
+          "port": "port_out"
+        },
+        "to": {
+          "node": "write",
+          "port": "port"
+        }
+      },
+      {
+        "id": "configure-error",
+        "from": {
+          "node": "configure",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "write",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "write-port",
+        "from": {
+          "node": "write",
+          "port": "port_out"
+        },
+        "to": {
+          "node": "read",
+          "port": "port"
+        }
+      },
+      {
+        "id": "write-error",
+        "from": {
+          "node": "write",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "read",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "read-port",
+        "from": {
+          "node": "read",
+          "port": "port_out"
+        },
+        "to": {
+          "node": "available",
+          "port": "port"
+        }
+      },
+      {
+        "id": "read-error",
+        "from": {
+          "node": "read",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "available",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "available-port",
+        "from": {
+          "node": "available",
+          "port": "port_out"
+        },
+        "to": {
+          "node": "close",
+          "port": "port"
+        }
+      },
+      {
+        "id": "available-error",
+        "from": {
+          "node": "available",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "close",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "open-alias",
+        "from": {
+          "node": "alias",
+          "port": "value"
+        },
+        "to": {
+          "node": "open",
+          "port": "alias"
+        }
+      },
+      {
+        "id": "open-baud",
+        "from": {
+          "node": "open-baud",
+          "port": "value"
+        },
+        "to": {
+          "node": "open",
+          "port": "baud"
+        }
+      },
+      {
+        "id": "configure-baud",
+        "from": {
+          "node": "configure-baud",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "baud"
+        }
+      },
+      {
+        "id": "open-data_bits",
+        "from": {
+          "node": "data_bits",
+          "port": "value"
+        },
+        "to": {
+          "node": "open",
+          "port": "data_bits"
+        }
+      },
+      {
+        "id": "configure-data_bits",
+        "from": {
+          "node": "data_bits",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "data_bits"
+        }
+      },
+      {
+        "id": "open-parity",
+        "from": {
+          "node": "parity",
+          "port": "value"
+        },
+        "to": {
+          "node": "open",
+          "port": "parity"
+        }
+      },
+      {
+        "id": "configure-parity",
+        "from": {
+          "node": "parity",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "parity"
+        }
+      },
+      {
+        "id": "open-stop_bits",
+        "from": {
+          "node": "stop_bits",
+          "port": "value"
+        },
+        "to": {
+          "node": "open",
+          "port": "stop_bits"
+        }
+      },
+      {
+        "id": "configure-stop_bits",
+        "from": {
+          "node": "stop_bits",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "stop_bits"
+        }
+      },
+      {
+        "id": "open-flow_control",
+        "from": {
+          "node": "flow_control",
+          "port": "value"
+        },
+        "to": {
+          "node": "open",
+          "port": "flow_control"
+        }
+      },
+      {
+        "id": "configure-flow_control",
+        "from": {
+          "node": "flow_control",
+          "port": "value"
+        },
+        "to": {
+          "node": "configure",
+          "port": "flow_control"
+        }
+      },
+      {
+        "id": "read-limit",
+        "from": {
+          "node": "limit",
+          "port": "value"
+        },
+        "to": {
+          "node": "read",
+          "port": "limit"
+        }
+      },
+      {
+        "id": "read-timeout",
+        "from": {
+          "node": "timeout",
+          "port": "value"
+        },
+        "to": {
+          "node": "read",
+          "port": "timeout_ms"
+        }
+      },
+      {
+        "id": "write-timeout",
+        "from": {
+          "node": "timeout",
+          "port": "value"
+        },
+        "to": {
+          "node": "write",
+          "port": "timeout_ms"
+        }
+      },
+      {
+        "id": "write-data",
+        "from": {
+          "node": "payload",
+          "port": "value"
+        },
+        "to": {
+          "node": "write",
+          "port": "data"
+        }
+      },
+      {
+        "id": "read-delimiter",
+        "from": {
+          "node": "delimiter",
+          "port": "value"
+        },
+        "to": {
+          "node": "read",
+          "port": "delimiter"
+        }
+      },
+      {
+        "id": "close-error",
+        "from": {
+          "node": "close",
+          "port": "error_out"
+        },
+        "to": {
+          "node": "is-error",
+          "port": "error_in"
+        }
+      },
+      {
+        "id": "received-out",
+        "from": {
+          "node": "read",
+          "port": "data"
+        },
+        "to": {
+          "node": "received-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "accepted-out",
+        "from": {
+          "node": "write",
+          "port": "accepted_bytes"
+        },
+        "to": {
+          "node": "accepted-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "pending-out",
+        "from": {
+          "node": "available",
+          "port": "bytes_available"
+        },
+        "to": {
+          "node": "pending-terminal",
+          "port": "value"
+        }
+      },
+      {
+        "id": "has-error-out",
+        "from": {
+          "node": "is-error",
+          "port": "result"
+        },
+        "to": {
+          "node": "has-error-terminal",
+          "port": "value"
+        }
+      }
+    ]
+  },
+  "icon": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 38 38\">\n  <title>Open UART</title>\n  <rect x=\"1\" y=\"1\" width=\"36\" height=\"36\" rx=\"3\" fill=\"#34495b\" stroke=\"#718aa0\" stroke-width=\"2\"/>\n  <g fill=\"none\" stroke=\"#f4f7fa\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 25h10l4-6-4-6H7v12m14-6h10m-3-3 3 3-3 3\"/></g>\n</svg>"
+  }
+}

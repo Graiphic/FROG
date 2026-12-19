@@ -15,10 +15,16 @@
 #include "frog_native_engine/CanonicalPiGpio.hpp"
 #include "frog_native_engine/CanonicalPiStream.hpp"
 #include "frog_native_engine/CanonicalPiBoard.hpp"
+#include "frog_native_engine/CanonicalPiSerial.hpp"
+#include "frog_native_engine/CanonicalPiI2c.hpp"
+#include "frog_native_engine/CanonicalPiSpi.hpp"
+#include "frog_native_engine/CanonicalPiPwm.hpp"
+#include "frog_native_engine/CanonicalPiAdc.hpp"
+#include "frog_native_engine/CanonicalOrinGpio.hpp"
 #include "frog_native_engine/CanonicalNativeCallScalar.hpp"
 #include "frog_native_engine/CanonicalInPlaceDescriptor.hpp"
 #include "frog_native_engine/CanonicalCollectionDescriptor.hpp"
-#include "frog_native_engine/CanonicalNumericAggregate.hpp"
+#include "frog_native_engine/NumericArrayReceiver.hpp"
 #include "frog_native_engine/CanonicalVariantAnalysisNative.hpp"
 #include "frog_native_engine/CanonicalNumericFixedConstants.hpp"
 #include "frog_native_engine/CanonicalNumericArrayReduction.hpp"
@@ -86,6 +92,22 @@
 namespace frog::native_engine::structured_ir {
 namespace {
 using namespace canonical_json;
+// Case labels are decimal integers in the selector's own type.
+// Do not widen a narrow selector or accept fractions and trailing characters.
+bool validCaseInteger(const Json &value, std::string_view type) {
+    if (value.type != Json::Type::Number) return false;
+    const auto exact = [&]<class T>() {
+        T parsed{};
+        const auto *end = value.string.data() + value.string.size();
+        const auto result = std::from_chars(value.string.data(), end, parsed);
+        return result.ec == std::errc{} && result.ptr == end;
+    };
+    if (type == "u16") return exact.operator()<std::uint16_t>();
+    if (type == "i16") return exact.operator()<std::int16_t>();
+    if (type == "u8") return exact.operator()<std::uint8_t>();
+    if (type == "i8") return exact.operator()<std::int8_t>();
+    return typedScalar(value, type);
+}
 struct Failure {CanonicalIrDiagnostic diagnostic;};
 [[noreturn]] void fail(std::string code,std::string message,std::string path,bool unsupported=false) {
     throw Failure{{std::move(code),std::move(message),std::move(path),unsupported}};
@@ -132,7 +154,7 @@ struct Builder {
             std::vector<std::uint32_t> shape;
             std::vector<std::pair<std::size_t,std::uint64_t>> spellings;
             std::string error;
-            if(!document_internal::decodeComposedPackedNumericArray(literal,schema,cells,shape,spellings,remainingPackedLiteralBytes,error))
+            if(!document_internal::inspectComposedPackedNumericArray(literal,schema,cells,shape,spellings,remainingPackedLiteralBytes,error))
                 fail("IR_CONSTANT_PACKED_ARRAY",std::move(error),path);
         }else if(schema.kind==binding::TypeKind::Cluster&&schema.fieldIds.size()==schema.children.size()) {
             for(std::size_t i=0;i<schema.fieldIds.size();++i)
@@ -277,6 +299,16 @@ struct Builder {
         if(target.family=="widget_value")return target.role=="indicator"&&pid=="value";
         if(target.family=="structure") {
             if(scalarShiftRegisterReceiver(target,pid,sourceType,targetType,edge))return true;
+            if((target.kind=="case"||target.kind=="event_structure")&&edge.owner==target.sourceNodeId&&
+               pid.starts_with("tunnel:")&&numericTunnelWidening(sourceType,targetType)) {
+                const auto &raw=rawNodes.at(target.sourceNodeId);
+                const auto *boundary=raw.raw->member("boundary");
+                const auto *outputs=boundary?boundary->member("outputs"):nullptr;
+                if(outputs&&std::any_of(outputs->array.begin(),outputs->array.end(),[&](const auto &face){
+                    const auto *id=face.member("id");
+                    return id&&diagram_identity::tunnelInputId(id->string)==pid;
+                }))return true;
+            }
             // This Builder is selected only by the explicit Studio composed
             // Source profile. Public Source 0.1 retains its separate exact
             // corridor; its truncate-to-zero rule is not CoercionV1.
@@ -450,8 +482,36 @@ struct Builder {
         out.nodes.push_back(std::move(select));out.nodes.push_back(std::move(construct));
     }
     void nodes() {
+        auto *reuse=DerivationScope::current;
+        if(reuse && reuse->after.source.get()!=&source)reuse=nullptr;
+        if(reuse)reuse->after.idLimit=options.limits.maximumSourceIdBytes;
         for(const auto &[sid,raw]:rawNodes) {
             const auto &v=*raw.raw;const auto &p=raw.path;CanonicalIrNode n;
+            if(reuse && (reuse->after.visited++%16)==0)reuse->poll();
+            // The typed leaf boundary ends before edges and provider
+            // adaptation. Exact comparison includes the specialized ports,
+            // authored type, settings and identity. Structures, resources,
+            // Event evidence and packed literal budgets stay on the full path.
+            const auto *family=v.member("kind"),*operation=v.member("type");
+            const bool local=reuse && family && operation && family->string=="primitive" &&
+                (operation->string.starts_with("frog.studio.numeric.") ||
+                 operation->string.starts_with("frog.studio.boolean.") ||
+                 operation->string.starts_with("frog.studio.array.") ||
+                 operation->string.starts_with("frog.core.")) &&
+                !isEventFunction(operation->string) && !v.member(canonicalObjectReferenceAttribute) &&
+                !v.member("studio_feedback") && !v.member("native_call_configuration") &&
+                !v.member("studio_event") && !v.member("studio_in_place");
+            bool reused=false;
+            if(local && reuse->before && reuse->before->idLimit==reuse->after.idLimit) {
+                const auto &old=reuse->before->leaves;
+                if(const auto it=old.find(sid);it!=old.end() && it->second.node.regionId==raw.region &&
+                   exact(*it->second.raw,v)) {
+                    n=it->second.node;
+                    reused=true;
+                    ++reuse->after.hits;
+                }
+            }
+            if(!reused) {
             fields(v,{"id","kind","type","value","constant_profile","studio_type_schema","studio_ports","studio_authored_type","studio_configuration","studio_event","studio_in_place","studio_timed_loop","studio_sequence","studio_collection","studio_feedback","widget","value_type","layout","structure_type","boundary","structure_terminals","structure_tunnels","regions","case_profile","for_loop_count_profile","for_loop_parallel_iterations","for_loop_parallel_manual_chunks","for_loop_parallel_force_sequential","doc","tags","native_call_profile","native_call_configuration","selected_fields_version","selected_fields",canonicalObjectReferenceAttribute},p);
             n.sourceNodeId=sid;n.id=encodedId("node",sid);n.regionId=raw.region;n.family=text(v.member("kind"),p);
             if(const auto *profile=v.member("for_loop_count_profile");profile&&
@@ -659,10 +719,34 @@ struct Builder {
                     if(!canonicalNumericAggregateSignatureValid(n.kind,signature,&why,&at))
                         fail(n.kind==canonicalNumericExactAbsId?"IR_NUMERIC_EXACT_ABS_SIGNATURE":"IR_NUMERIC_CONVERSION_SIGNATURE",why,p+(at.empty()?"":"/"+at));
                 }
+                if(const auto *orin=orin_gpio::findOperation(n.kind)) {
+                    constexpr auto code="IR_ORIN_SIGNATURE";
+                    if(n.ports.size()!=orin->ports.size())
+                        fail(code,"A Jetson operation requires every declared connector and no additional connectors.",p);
+                    for(const auto &declared:orin->ports) {
+                        const auto match=[&](const auto &a){return a.id==declared.id && a.input==declared.input;};
+                        if(std::count_if(n.ports.begin(),n.ports.end(),match)!=1)
+                            fail(code,"Missing or duplicate Jetson connector.",p+"/"+std::string(declared.id));
+                        const auto &actual=*std::find_if(n.ports.begin(),n.ports.end(),match);
+                        const auto schema=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        if(!schema || !orin_gpio::matches(declared,actual.typeRef,*schema))
+                            fail(code,"A Jetson connector differs from its fixed or nominal type.",p+"/"+actual.id);
+                    }
+                }
                 const auto *stream=pi_stream::findOperation(n.kind);
                 const auto *board=pi_board::findOperation(n.kind);
-                if(const auto *hardware=board?board:stream?stream:pi_gpio::findOperation(n.kind)) {
-                    const auto *code=board?"IR_PI_BOARD_SIGNATURE":stream?"IR_PI_STREAM_SIGNATURE":"IR_PI_GPIO_SIGNATURE";
+                const auto *serial=pi_serial::findOperation(n.kind);
+                const auto *i2c=pi_i2c::findOperation(n.kind);
+                const auto *spi=pi_spi::findOperation(n.kind);
+                const auto *pwm=pi_pwm::findOperation(n.kind);
+                const auto *adc=pi_adc::findOperation(n.kind);
+                if(const auto *hardware=serial?serial:i2c?i2c:spi?spi:pwm?pwm:adc?adc:board?board:stream?stream:pi_gpio::findOperation(n.kind)) {
+                    const auto *code=serial?"IR_PI_SERIAL_SIGNATURE":
+                            i2c?"IR_PI_I2C_SIGNATURE":
+                            spi?"IR_PI_SPI_SIGNATURE":
+                            pwm?"IR_PI_PWM_SIGNATURE":
+                            adc?"IR_PI_ADC_SIGNATURE":
+                            board?"IR_PI_BOARD_SIGNATURE":stream?"IR_PI_STREAM_SIGNATURE":"IR_PI_GPIO_SIGNATURE";
                     if(n.ports.size()!=hardware->ports.size())
                         fail(code,"A Raspberry Pi operation requires every declared connector and no additional connectors.",p);
                     for(const auto &actual:n.ports) {
@@ -736,6 +820,7 @@ struct Builder {
                 }
                 if(const auto *statistics=findStatisticsFunction(n.kind)) {
                     std::vector<StatisticsTypeEvidence> evidence;
+                    const bool typedBins = n.kind=="frog.studio.math.statistics.general_histogram.labview_default.owned.v1";
                     if(isStatisticsExpressFunction(n.kind)&&std::none_of(n.ports.begin(),n.ports.end(),[](const auto &port){return !port.input&&port.id=="error_out";}))
                         fail("IR_STATISTICS_SIGNATURE","Statistics Express must retain its diagnostic output.",p+"/ports/error_out");
                     const auto inputs=statisticsInputPortIds(n.kind);
@@ -747,6 +832,14 @@ struct Builder {
                         if(std::find(ids.begin(),ids.end(),actual.id)==ids.end())
                             fail("IR_STATISTICS_PORT","STATISTICS contains an undeclared or reversed connector.",p+"/ports/"+actual.id);
                         if(actual.input) {
+                            // General Histogram consumes Enum metadata both as a scalar
+                            // and inside each bin. Its physical storage carries only U32.
+                            if(typedBins) {
+                                const auto type=checkedPortType(actual.fullTypeJson);
+                                if(!type)fail("IR_STATISTICS_TYPE","Invalid histogram input schema.",p+"/ports/"+actual.id);
+                                evidence.push_back({actual.id,*type});
+                                continue;
+                            }
                             const auto type=binding::parseType(actual.typeRef);
                             if(!type.valid())fail("IR_STATISTICS_TYPE","STATISTICS lost its complete numeric input type.",p+"/ports/"+actual.id);
                             evidence.push_back({actual.id,type.type});
@@ -754,7 +847,9 @@ struct Builder {
                     }
                     for(const auto &actual:n.ports) {
                         const auto expected=resolveStatisticsPort(n.kind,actual.id,evidence);
-                        if(!expected.resolution.accepted()||expected.resolution.type.canonical()!=actual.typeRef)
+                        const auto &resolved=expected.resolution.type;
+                        if(!expected.resolution.accepted()||
+                           (typedBins ? canonicalObjectReferencePhysicalType(resolved) : resolved).canonical()!=actual.typeRef)
                             fail("IR_STATISTICS_TYPE","STATISTICS connector differs from the shared resolved contract.",p+"/ports/"+actual.id);
                     }
                 }
@@ -852,7 +947,7 @@ struct Builder {
                         }
                     }
                     for(const auto &actual:n.ports) {
-                        const auto expected=resolvePolynomialPort(linear->catalogId,actual.id,evidence);
+                        const auto expected=resolvePolynomialPort(n.kind,actual.id,evidence);
                         if(!expected.resolution.accepted()||expected.resolution.type.canonical()!=actual.typeRef)
                             fail("IR_POLYNOMIAL_TYPE","Polynomial connector differs from the shared resolved contract.",p+"/ports/"+actual.id);
                     }
@@ -1149,10 +1244,19 @@ struct Builder {
                     CanonicalObjectReferenceDiagnostic diagnostic;
                     n.objectReference=canonicalObjectReferenceDescriptorFromAttributes(*descriptor,p+"/"+std::string(canonicalObjectReferenceAttribute)+"/configuration",&diagnostic);
                     if(!n.objectReference)fail(diagnostic.code,diagnostic.message,p,diagnostic.unsupported);
+                    if(n.objectReference->kind==CanonicalObjectReferenceKind::Invoke &&
+                       v.member("studio_configuration") && v.member("studio_configuration")->member("labview_resource_error_call_chain") &&
+                       n.objectReference->effects!=std::vector<std::string>{"restart_application"})
+                        fail("IR_LABVIEW_RESOURCE_ERROR_SOURCE","Unexpected imported error origin for this method.",p);
                     if(n.kind!=canonicalObjectReferenceOperation(n.objectReference->kind))fail("IR_OBJECT_REFERENCE_OPERATION","The configured reference service and operation disagree.",p);
                 }
             } else if(n.family=="structure")n.kind=text(v.member("structure_type"),p);
             else fail("IR_COMPOSED_FAMILY","Node family lacks an admitted composed meaning.",p,true);
+            }
+            if(local && reuse->after.leaves.size()<1024 && n.ports.size()<=32)
+                reuse->after.leaves.emplace(sid,LeafFragment{&v,n});
+            // Site maps, member order, edge types, effects and scheduling
+            // are always computed afresh against this revision.
             nodeIndex[sid]=out.nodes.size();out.nodes.push_back(std::move(n));
             if(!raw.region.empty()) {
                 const auto r=std::find_if(out.regions.begin(),out.regions.end(),[&](const auto &r){return r.id==raw.region;});r->memberNodeIds.push_back(out.nodes.back().id);
@@ -1299,8 +1403,11 @@ struct Builder {
             const bool modelConversion=scalarCoercion && bp=="data_in" && nb.family=="primitive" &&
                 (nb.authoredKind=="frog.studio.numeric.conversion.coerce_to_type" || nb.authoredKind=="numeric.conversion.coerce_to_type") &&
                 nb.kind==canonicalNumericBitReinterpretationMigrationIdentity(nb.authoredKind);
-            const auto conversion=receiver && (modelConversion || (!scalarCoercion && arrayReceiver))
-                ? canonicalNumericTreeCoercionRecipe(*typeA,*typeB) : std::nullopt;
+            std::optional<CanonicalNumericCoercionRecipe> conversion;
+            if (receiver && !scalarCoercion && nb.family=="widget_value")
+                conversion=numericArrayIndicatorRecipe(*typeA,*typeB);
+            else if (receiver && (modelConversion || (!scalarCoercion && arrayReceiver)))
+                conversion=canonicalNumericTreeCoercionRecipe(*typeA,*typeB);
             if(modelConversion && !conversion)
                 fail("IR_NUMERIC_COERCION_SIGNATURE","No explicit numeric conversion matches the wired type model.",e.path);
             const bool boxVariant=!same&&typeA&&typeB&&binding::requiresVariantBoxing(*typeA,*typeB);
@@ -1310,6 +1417,15 @@ struct Builder {
             const bool coerce=scalarCoercion||conversion.has_value()||boxVariant||loopStatus;
             const bool errorBridge=!same&&typeA&&typeB&&scalarErrorRoles(*typeA)&&scalarErrorRoles(*typeB)&&
                 binding::connect(*typeA,*typeB,binding::ConnectionPolicy::Exact).accepted();
+            if(!same&&!coerce&&!errorBridge&&nb.family=="widget_value"&&nb.role=="indicator"&&
+               typeA&&typeB&&typeA->kind==binding::TypeKind::Primitive&&typeB->kind==binding::TypeKind::Primitive&&
+               typeA->numeric()&&typeB->numeric()&&!canonicalNumericScalarCoercionSupported(*typeA,*typeB))
+                fail("IR_EDGE_TYPE","The native indicator has no scalar conversion from "+typeA->canonical()+
+                    " to "+typeB->canonical()+". Choose a supported representation.",e.path);
+            if(!same&&!coerce&&!errorBridge&&nb.family=="widget_value"&&nb.role=="indicator"&&
+                typeA&&typeB&&typeB->kind==binding::TypeKind::Array)
+                fail("IR_EDGE_TYPE","Indicator "+sink+"/"+bp+" expects "+typeB->canonical()+
+                    ", received "+typeA->canonical()+". No implicit array conversion is available.",e.path);
             if(!same&&!coerce&&!errorBridge)fail("IR_EDGE_TYPE","Connection loses its semantic type or declared representation; the receiver does not admit this conversion.",e.path);
             const auto qa=qualified(e,source,ap,false),qb=qualified(e,sink,bp,true);
             const auto clone=[&](CanonicalIrNode &n,const CanonicalIrPort &old,const std::string &id) {
@@ -1738,7 +1854,15 @@ void Builder::structures() {
                     const auto kind=text(m.member("kind"),p);Json value;
                     if(kind=="boolean_exact") {if(selector.typeRef!="bool"||!m.member("value")||m.member("value")->type!=Json::Type::Boolean)fail("IR_CASE_MATCH","Boolean match disagrees with selector.",p);value=*m.member("value");}
                     else if(kind=="string_exact") {if(selector.typeRef!="string")fail("IR_CASE_MATCH","String match disagrees with selector.",p);value=string(text(m.member("value"),p,true));}
-                    else if(kind=="integer_exact") {value=parse(text(m.member("value"),p));if(!typedScalar(value,selector.typeRef))fail("IR_CASE_MATCH","Integer match is outside the exact selector type.",p);}
+                    else if(kind=="integer_exact") {
+                        value=parse(text(m.member("value"),p));
+                        // A U16 enum also has a U16 carrier, but its labels must name declared items.
+                        const bool valid=selector.typeRef=="u16"
+                            ? nominal->kind==binding::TypeKind::Primitive && nominal->name=="u16" &&
+                              canonicalObjectReferenceOwnedDataLiteralValid(*nominal,value) && validCaseInteger(value,selector.typeRef)
+                            : validCaseInteger(value,selector.typeRef);
+                        if(!valid)fail("IR_CASE_MATCH","Integer match is outside the exact selector type.",p);
+                    }
                     else if(kind=="enum_item") {
                         if(nominal->kind!=binding::TypeKind::Enum)fail("IR_CASE_MATCH","Enum matches need the actual nominal Enum definition.",p);
                         const auto item=text(m.member("item"),p);const auto c=std::find_if(nominal->choices.begin(),nominal->choices.end(),[&](const auto &c){return c.id==item;});
@@ -1861,9 +1985,33 @@ void Builder::write() {
             attributes.object["effect"]=string("runtime_instance_state");
             attributes.object["state_access"]=string("read_consume");
         }
+        if(const auto *orin=orin_gpio::findOperation(n.kind)) {
+            attributes.object["effect"]=string("external_hardware_io");
+            attributes.object["state_access"]=string(std::string(orin_gpio::stateAccess(orin->catalogId)));
+        }
         if(pi_gpio::findOperation(n.kind)) {
             attributes.object["effect"]=string("external_hardware_io");
             attributes.object["state_access"]=string("gpio_resource_operation");
+        }
+        if(pi_serial::findOperation(n.kind)) {
+            attributes.object["effect"]=string("external_hardware_io");
+            attributes.object["state_access"]=string("serial_port_operation");
+        }
+        if(pi_i2c::findOperation(n.kind)) {
+            attributes.object["effect"]=string("external_hardware_io");
+            attributes.object["state_access"]=string("i2c_device_operation");
+        }
+        if(pi_spi::findOperation(n.kind)) {
+            attributes.object["effect"]=string("external_hardware_io");
+            attributes.object["state_access"]=string("spi_device_operation");
+        }
+        if(pi_pwm::findOperation(n.kind)) {
+            attributes.object["effect"]=string("external_hardware_io");
+            attributes.object["state_access"]=string("pwm_channel_operation");
+        }
+        if(pi_adc::findOperation(n.kind)) {
+            attributes.object["effect"]=string("external_hardware_io");
+            attributes.object["state_access"]=string("adc_stream");
         }
         if(pi_board::findOperation(n.kind)) {
             attributes.object["effect"]=string("external_hardware_io");
@@ -1997,7 +2145,9 @@ std::optional<Draft> buildComposed(const FrogSourceDocument &s,std::string_view 
         if(!composed(s)||s.envelopeStatus()!=FrogSourceEnvelopeStatus::Recognized||!s.diagnostics().empty())fail("IR_COMPOSED_SOURCE","A recognized internally consistent composed Source is required.","/");
         Builder b{s,options};b.out.documentId=documentId;b.out.unitId="unit:main";b.out.hash="sha256:"+hashing::sha256Hex(s.originalUtf8());
         {const CanonicalFrontendPhaseScope semantic(options.metrics,CanonicalFrontendPhase::Semantics);
-            b.declarations();b.index(objectAt(s.section("diagram"),"/diagram"),"/diagram");b.nodes();b.edges();b.adaptRealMathProviders();b.validateFileConfigurations();b.structures();b.validateScopes();}
+            b.declarations();b.index(objectAt(s.section("diagram"),"/diagram"),"/diagram");b.nodes();
+            auto poll=[&]{if(auto *scope=DerivationScope::current;scope&&scope->after.source.get()==&s)scope->poll();};
+            poll();b.edges();b.adaptRealMathProviders();b.validateFileConfigurations();poll();b.structures();b.validateScopes();poll();}
         {const CanonicalFrontendPhaseScope construction(options.metrics,CanonicalFrontendPhase::FirConstruction);b.write();}
         return std::move(b.out);
     } catch(const Failure &f){if(diagnostics)diagnostics->push_back(f.diagnostic);return {};}

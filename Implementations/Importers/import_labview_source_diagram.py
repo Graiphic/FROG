@@ -7,6 +7,7 @@ from dataclasses import dataclass, replace
 from pylabview import LVheap
 
 from import_labview_heap_graph import HeapTypes, empty_numeric_array_element
+from import_labview_interfaces import fixed_point_format
 
 from import_labview_profile import (
     ATTR_UID, field, heap_root, identity, items, kind, one_section, require, tag,
@@ -108,7 +109,8 @@ class Binding:
     empty_array_element: str | None = None
     padded_clear_error: bool = False
     physical_dimensions: tuple[tuple[int, int], ...] | None = None
-    padded_unnamed_numeric_zero: bool = False
+    padded_numeric_zero: bool = False
+    fixed_point_display: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -489,7 +491,8 @@ class _Reader:
         zero_items = None
         padded_scalar_zero = False
         padded_clear_error = False
-        padded_unnamed_numeric_zero = False
+        padded_numeric_zero = False
+        fixed_display = ()
         array_element = None
         if kind(item) == "bDConstDCO":
             display = field(item, "ddo", location, optional=True)
@@ -504,17 +507,31 @@ class _Reader:
                     is_clear_error = (value == bytes(10) and record_fields ==
                                       (("status", "Boolean"), ("code", "NumInt32"), ("source", "String")))
                     numeric_widths = {"NumInt32": 4, "NumFloat64": 8}
-                    is_unnamed_zero = bool(record_fields) and all(
-                        not label and field_type in numeric_widths for label, field_type in record_fields
-                    ) and value == bytes(1 + sum(numeric_widths[field_type] for _, field_type in record_fields))
+                    # A zero-valued LV20 cluster can carry one padding byte. Check
+                    # both descriptors below. Do not infer fields from the total width.
+                    unnamed = all(not label and ty in numeric_widths for label, ty in record_fields)
+                    # Field identities come from the cluster schema. NI labels may repeat.
+                    named_doubles = all(label and ty == "NumFloat64" for label, ty in record_fields)
+                    is_numeric_zero = (bool(record_fields) and (unnamed or named_doubles)
+                                       and value == bytes(1 + sum(numeric_widths[ty] for _, ty in record_fields)))
                     display_id = _number(display, "typeDesc", location)
-                    if (is_clear_error or is_unnamed_zero) and display_id and 1 <= display_id <= self.types.slice.tdCount:
+                    if (is_clear_error or is_numeric_zero) and display_id and 1 <= display_id <= self.types.slice.tdCount:
                         display_td = self.types.consolidated.getTopType(self.types.slice.indexShift + display_id - 1)
                         if (display_td is not None and display_td.fullType() == descriptor.fullType()
                                 and [child.index for child in display_td.clients]
                                 == [child.index for child in descriptor.clients]):
                             padded_clear_error = is_clear_error
-                            padded_unnamed_numeric_zero = is_unnamed_zero
+                            padded_numeric_zero = is_numeric_zero
+                if type_name == "FixedPoint" and kind(display) == "stdNum":
+                    display_id = _number(display, "typeDesc", location)
+                    if display_id and 1 <= display_id <= self.types.slice.tdCount:
+                        display_td = self.types.consolidated.getTopType(self.types.slice.indexShift + display_id - 1)
+                        fmt = fixed_point_format(descriptor)
+                        if fmt and fixed_point_format(display_td) == fmt:
+                            fixed_display = fmt
+                            # LV20 may pad a zero on the diagram by one byte.
+                            # Only the exact zero and two matching TDs qualify.
+                            padded_scalar_zero = self.major_version == 20 and not fmt[2] and value == bytes(9)
                 if self.major_version == 20 and (type_name, kind(display), value) in (
                         ("NumUInt32", "stdNum", bytes(5)), ("Boolean", "stdBool", bytes(2))):
                     display_id = _number(display, "typeDesc", location)
@@ -525,7 +542,7 @@ class _Reader:
                          type_code, type_label, enum_labels, record_fields, box,
                          self._uids(item, "termList", location),
                          _fields(item, BINDING_FIELDS, location), zero_items, padded_scalar_zero, array_element,
-                         padded_clear_error, physical_dimensions, padded_unnamed_numeric_zero)
+                         padded_clear_error, physical_dimensions, padded_numeric_zero, fixed_display)
         self.bindings[uid] = result
         return result
 

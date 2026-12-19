@@ -1,4 +1,5 @@
 #pragma once
+#include "frog_native_engine/Float80Text.hpp"
 // Inspect existing private widget/constant identities before materialization.
 // Unknown numeric data is archived by the existing recovery authority, never
 // decoded as CDB. No new state grammar, value decoder or execution path.
@@ -63,7 +64,20 @@ inline std::vector<UnavailableNumericFact> unavailableNumericFacts(const source:
         if(node&&!frame.widgetOwner){const auto declared=text(value.member("value_type"));frame.numericArrayOwner=nodeType.find("array_constant")!=nodeType.npos&&declared!="string"&&declared!="path"&&declared!="bool";}
         const auto add=[&](const Json *candidate,const std::string &where){const auto spelling=text(candidate),identity=unavailableComplexNumericIdentity(spelling);
             if(!identity.empty()&&!frame.owner.empty())facts.push_back({frame.owner,frame.embedded.empty()?where:frame.embedded,std::string(spelling),std::string(identity)});};
-        if(numericWidget){add(value.member("valueType"),part(frame.path,"valueType"));add(value.member("value_type"),part(frame.path,"value_type"));
+        // A legacy c80/cxt spelling by itself still requires recovery. Accept
+        // only an explicit scalar indicator with two valid extended components.
+        const auto extendedIndicator=[&] {
+            if(klass!="frog.widgets.numeric_indicator" || text(value.member("role"))!="indicator" ||
+               text(value.member("valueType"))!="c80" || value.member("value_type") ||
+               !frame.widgetOwner || (widgetTransport ? !frame.path.empty() : frame.path!=frame.owner)) return false;
+            const auto *props=value.member("props"), *state=value.member("state");
+            if(!props || !state || state->member("value") || state->member("fixed_point.overflow") ||
+               text(props->member("representation.kind"))!="complex_float80" ||
+               text(props->member("data_type.representation"))!="c80" ||
+               text(props->member("data_type.named_numeric_size"))!="Complex<Float80>") return false;
+            return float80::complexParts(text(state->member("initial_value"))).has_value();
+        };
+        if(numericWidget&&!extendedIndicator()){add(value.member("valueType"),part(frame.path,"valueType"));add(value.member("value_type"),part(frame.path,"value_type"));
             auto declared=text(value.member("valueType"));if(declared.empty())declared=text(value.member("value_type"));
             // An explicit supported Complex declaration remains authoritative;
             // an obsolete presentation property alone is not an opaque type.

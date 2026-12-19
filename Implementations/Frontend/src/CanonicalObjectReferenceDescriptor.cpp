@@ -8,11 +8,12 @@
 #include "frog_native_engine/OccurrenceReferenceLiteral.hpp"
 #include "frog_native_engine/CanonicalFileNative.hpp"
 #include "frog_native_engine/QueueReferenceLiteral.hpp"
+#include "frog_native_engine/CalculusNodeBinding.hpp"
 #include "frog_native_engine/NotifierReferenceLiteral.hpp"
 #include "frog_native_engine/EventReferenceLiteral.hpp"
 #include "frog_native_engine/Sha256.hpp"
 #include "frog_native_engine/ApplicationControlSourceCodec.hpp"
-#include "frog_native_engine/ApplicationControlMemberContract.hpp"
+#include "frog_native_engine/ApplicationControlSchema.hpp"
 #include "CanonicalJsonSupport.hpp"
 #include <algorithm>
 #include <charconv>
@@ -108,12 +109,15 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceDescri
             cfg->expectedClass==type.name && !cfg->valueType.known() && cfg->target.kind==ApplicationControlTargetKind::Unbound &&
             cfg->target.ownerDocumentId.empty() && cfg->target.widgetId.empty() && cfg->methodId.empty() &&
             cfg->properties.empty() && cfg->parameters.empty();
-        const bool currentProgram=cfg->kind==ApplicationControlKind::Reference &&
-            type==binding::TypeRef::reference("frog.program") && cfg->expectedClass==type.name &&
-            !cfg->valueType.known() && cfg->target.kind==ApplicationControlTargetKind::ThisFrog &&
+        // An explicit VI Server producer borrows its owner in this session.
+        // Never reinterpret a null or a front-panel default as an active host.
+        const bool currentOwner=cfg->kind==ApplicationControlKind::Reference &&
+            ((type==binding::TypeRef::reference("frog.program") && cfg->target.kind==ApplicationControlTargetKind::ThisFrog) ||
+             (type==binding::TypeRef::reference("frog.application") && cfg->target.kind==ApplicationControlTargetKind::ThisApplication)) &&
+            cfg->expectedClass==type.name && !cfg->valueType.known() &&
             cfg->target.ownerDocumentId.empty() && cfg->target.widgetId.empty() &&
             cfg->methodId.empty() && cfg->properties.empty() && cfg->parameters.empty();
-        const bool resourceNull=serverNull||(isFileReference(type)&&isNullFileReferenceValue(*cfg))||
+        const bool resourceNull=serverNull||isNullSceneReference(*cfg,type)||isNullCalculusCallback(*cfg,type)||(isFileReference(type)&&isNullFileReferenceValue(*cfg))||
             (isNullSemaphoreReferenceValue(*cfg)&&isSemaphoreReference(type))||
             (isNullRendezvousReferenceValue(*cfg)&&isRendezvousReference(type))||
             (isNullOccurrenceReferenceValue(*cfg)&&isOccurrenceReference(type))||
@@ -122,16 +126,45 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceDescri
             ((isNullQueueReferenceValue(*cfg)&&isQueueReference(type)||
               isNullNotifierReferenceValue(*cfg)&&isNotifierReference(type))&&type.children.size()==1&&
              canonicalObjectReferenceFullTypeEqual(type.children.front(),cfg->valueType));
+        // Cast compatibility also includes concrete widgets. Only an explicit
+        // generic view can transport Value as a Variant without a value schema.
+        // Metadata such as Label.Text has its own schema on nominal references.
+        const bool accessesValue=cfg->kind==ApplicationControlKind::Property &&
+            std::any_of(cfg->properties.begin(),cfg->properties.end(),[](const auto &row){
+                return row.memberId=="value" || row.memberId=="value_signaling";
+            });
+        // A class-only model (e.g. Numeric) narrows Controls[] to a family,
+        // not to a concrete widget or representation. The instance still
+        // checks the payload of the Variant against its real field schema.
+        const auto *family=binding::controlReferenceFamily(type.name);
+        const bool wiredFamily=wired.known() && cfg->target.kind==ApplicationControlTargetKind::Unbound &&
+            family && family->id==type.name && type.name==cfg->expectedClass;
         const bool genericControlView=applicationControlCastReference(type)&&type.children.empty()&&
-            !cfg->valueType.known();
+            !cfg->valueType.known()&&(!accessesValue || wiredFamily || type.name=="frog.control" ||
+                type.name=="frog.gobject" || type.name=="frog.object");
         const bool applicationTarget=type.kind==binding::TypeKind::Reference && type.name=="frog.application" &&
             cfg->expectedClass==type.name && type.children.empty() && !cfg->valueType.known();
+        const bool applicationRestart=applicationTarget && applicationControlWiredRestart(*cfg);
         const bool applicationQuit=applicationTarget && cfg->kind==ApplicationControlKind::Invoke &&
             cfg->methodId=="application.quit";
         const bool applicationKind=applicationTarget && cfg->kind==ApplicationControlKind::Property && !cfg->properties.empty() &&
             std::all_of(cfg->properties.begin(),cfg->properties.end(),[](const auto &row){
                 return row.memberId=="kind" && row.mode==ApplicationControlPropertyMode::Read;
             });
+        // Document identities have no Value channel. The nominal view is exact
+        // and never relaxes the schema required by a strict control reference.
+        using Target=ApplicationControlTargetKind;
+        const bool panel=type.name=="frog.front_panel";
+        const bool nominalDocument=type.kind==binding::TypeKind::Reference && type.name==cfg->expectedClass &&
+            type.children.empty() && !cfg->valueType.known() && cfg->target.widgetId.empty() &&
+            cfg->target.ownerDocumentId.empty() &&
+            (cfg->kind==ApplicationControlKind::Property || cfg->kind==ApplicationControlKind::Reference) &&
+            ((type.name=="frog.program" && cfg->target.kind==Target::ThisFrog) ||
+             (type.name=="frog.application" && cfg->target.kind==Target::ThisApplication) ||
+             (panel && cfg->target.kind==Target::FrontPanel) ||
+             (cfg->target.kind==Target::Unbound && (panel || type.name=="frog.program" || type.name=="frog.application" ||
+                type.name=="frog.pane" || type.name=="frog.text.label" || type.name=="frog.text.caption" ||
+                type.name=="frog.text.boolean")));
         const bool panelMethod=cfg->kind==ApplicationControlKind::Invoke && cfg->expectedClass=="frog.program" &&
             (cfg->methodId=="front_panel.open" || cfg->methodId=="front_panel.close");
         if(panelMethod) {
@@ -143,7 +176,12 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceDescri
                 !cfg->target.ownerDocumentId.empty() || !cfg->target.widgetId.empty())
                 return fail("canonical.object_reference.target_invalid","A panel method requires the owning program or an explicitly wired program reference.");
         }
-        const bool requiresValueSchema=!cast&&!resourceNull&&!genericControlView&&!applicationKind&&!applicationQuit&&!panelMethod&&!programClose&&!currentProgram;
+        // A standalone Label is a presentation object and has no terminal.
+        const bool labelObject=type.kind==binding::TypeKind::Reference && type.name=="frog.widgets.label" &&
+            cfg->expectedClass==type.name && type.children.empty() && !cfg->valueType.known() &&
+            (cfg->kind==ApplicationControlKind::Property || cfg->kind==ApplicationControlKind::Reference) &&
+            (cfg->target.kind==Target::Unbound || cfg->target.kind==Target::Widget);
+        const bool requiresValueSchema=!labelObject&&!nominalDocument&&!cast&&!resourceNull&&!genericControlView&&!applicationKind&&!applicationQuit&&!applicationRestart&&!panelMethod&&!programClose&&!currentOwner;
         if(requiresValueSchema&&(type.kind!=binding::TypeKind::Reference||!type.known()||type.children.size()!=1||!valueType(type.children.front(),false)))
             return fail("canonical.object_reference.type_unavailable","The local profile requires a complete exact scalar/String/Record value schema and a typed borrowed reference.",true);
         if(!cast&&!binding::referenceClassAssignable(type.name,cfg->expectedClass))return fail("canonical.object_reference.class_invalid","The actual reference view is not assignable to the configured expected class.");
@@ -154,11 +192,12 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceDescri
         const auto valueSchema=type.children.empty()?binding::TypeRef::primitive("variant"):type.children.front();
         if(cfg->target.kind!=ApplicationControlTargetKind::Widget&&cfg->target.kind!=ApplicationControlTargetKind::Unbound&&
            !((applicationKind||applicationQuit) && cfg->target.kind==ApplicationControlTargetKind::ThisApplication) &&
-           !(panelMethod && cfg->target.kind==ApplicationControlTargetKind::ThisFrog) && !currentProgram)
+           !(panelMethod && cfg->target.kind==ApplicationControlTargetKind::ThisFrog) && !currentOwner && !nominalDocument)
             return fail("canonical.object_reference.target_unavailable","Value and Reinitialize require an actual declared widget target or a typed input reference.",true);
         if(cfg->target.kind==ApplicationControlTargetKind::Widget&&cfg->target.widgetId.empty())
             return fail("canonical.object_reference.target_invalid","The typed reference has no actual target identity.");
         CanonicalObjectReferenceDescriptor result;result.profile=canonicalObjectReferenceProfile;
+        std::vector<binding::TypeRef> propertyTypes;
         const bool xyTarget=type.name==xy::classId;
         result.configurationSourcePointer=pointer;result.configurationJson=encode(value);
         result.configurationSha256=hashing::sha256Hex(result.configurationJson);
@@ -170,7 +209,7 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceDescri
         }
         else if(cfg->kind==ApplicationControlKind::Property) {
             result.kind=CanonicalObjectReferenceKind::Property;
-            if(cfg->properties.empty()||cfg->properties.size()>32)return fail("canonical.object_reference.configuration_invalid","Property needs a bounded nonempty list of stable rows.");
+            if(cfg->properties.empty()||cfg->properties.size()>124)return fail("canonical.object_reference.configuration_invalid","Property needs a bounded nonempty list of stable rows.");
             for(const auto &row:cfg->properties) {
                 const bool label=row.memberId=="label.text"&&row.mode==ApplicationControlPropertyMode::Read;
                 const bool controls=row.memberId=="controls"&&row.mode==ApplicationControlPropertyMode::Read&&
@@ -190,8 +229,17 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceDescri
                 const auto graph=xyTarget?xy_reference::member(row.memberId):std::nullopt;
                 const bool graphProperty=xy_reference::supported(row.memberId) && graph && graph->kind==ApplicationControlMemberKind::Property && graph->runtimeAvailable &&
                     (row.mode==ApplicationControlPropertyMode::Read?graph->readable:graph->writable);
-                if(row.memberId!="value"&&!signaling&&!label&&!graphProperty&&!colors&&!applicationKind&&!appearance&&!controls&&!imageCount)return fail("canonical.object_reference.member_unavailable","The declared class has no native executor for this property.",true);
-                const std::string effect=imageCount?"read_picture_ring_image_count":controls?"read_cluster_controls":applicationKind?"read_application_kind":colors?"boolean_colors_presentation":appearance?"widget_appearance":label?"read_declared_label":signaling?"write_value_signaling":graphProperty?"xy_presentation":row.mode==ApplicationControlPropertyMode::Read?"read_value":"write_value_silent";
+                const auto member=applicationControlMember(type.name,cfg->valueType,row.memberId);
+                const bool writing=row.mode==ApplicationControlPropertyMode::Write;
+                const auto context=type.name+" / "+row.memberId+" (row "+std::to_string(propertyTypes.size()+1)+
+                    ", "+row.id+", "+(writing?"write":"read")+", native): ";
+                if(!member || member->kind!=ApplicationControlMemberKind::Property || !member->type.known() ||
+                   !(writing?member->writable:member->readable))
+                    return fail("canonical.object_reference.member_unavailable",context+"select a property and direction supported by this class.",true);
+                if(!member->authoringAvailable && !member->runtimeAvailable && !appearance && !graphProperty && !signaling)
+                    return fail("canonical.object_reference.member_unavailable",context+member->unavailableReason+" Check the target provider.",true);
+                propertyTypes.push_back(member->type);
+                const std::string effect=imageCount?"read_picture_ring_image_count":controls?"read_cluster_controls":applicationKind?"read_application_kind":colors?"boolean_colors_presentation":appearance?"widget_appearance":label?"read_declared_label":signaling?"write_value_signaling":graphProperty?"xy_presentation":row.memberId=="value"?(writing?"write_value_silent":"read_value"):writing?"write_document_property":"read_document_property";
                 if(std::find(result.effects.begin(),result.effects.end(),effect)==result.effects.end())result.effects.push_back(effect);
                 if(signaling&&std::find(result.effects.begin(),result.effects.end(),"publish_value_change")==result.effects.end())
                     result.effects.push_back("publish_value_change");
@@ -203,12 +251,12 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceDescri
         }else {
             const auto graph=xyTarget?xy_reference::member(cfg->methodId):std::nullopt;
             const bool graphMethod=graph && graph->kind==ApplicationControlMemberKind::Method && graph->runtimeAvailable;
-            if(cfg->methodId!="reinitialize"&&!graphMethod&&!applicationQuit&&!panelMethod)return fail("canonical.object_reference.method_unavailable","The declared class has no native executor for this method.",true);
+            if(cfg->methodId!="reinitialize"&&!graphMethod&&!applicationQuit&&!applicationRestart&&!panelMethod)return fail("canonical.object_reference.method_unavailable","The declared class has no native executor for this method.",true);
             if(!graphMethod&&!applicationQuit&&!panelMethod&&!cfg->parameters.empty())return fail("canonical.object_reference.configuration_invalid","The actual Reinitialize method has no parameter bindings.");
             if(applicationQuit && std::any_of(cfg->parameters.begin(),cfg->parameters.end(),[](const auto &p){return p.id!="quit";}))
                 return fail("canonical.object_reference.configuration_invalid","Quit Application has only one Boolean parameter.");
             if(graphMethod)for(const auto &binding:cfg->parameters)if(std::none_of(graph->parameters.begin(),graph->parameters.end(),[&](const auto &parameter){return parameter.id==binding.id;}))return fail("canonical.object_reference.configuration_invalid","A Graph XY method parameter is not declared by its exact signature.");
-            result.kind=CanonicalObjectReferenceKind::Invoke;result.effects={panelMethod?cfg->methodId:applicationQuit?"quit_application":graphMethod?"xy_presentation":"reinitialize"};
+            result.kind=CanonicalObjectReferenceKind::Invoke;result.effects={panelMethod?cfg->methodId:applicationQuit?"quit_application":applicationRestart?"restart_application":graphMethod?"xy_presentation":"reinitialize"};
         }
         const auto port=[&](std::string id,const binding::TypeRef &t,bool input,bool required=false){
             result.ports.push_back({std::move(id),canonicalObjectReferencePhysicalType(t).canonical(),encode(canonicalObjectReferenceWriteType(t)),input,required,{}});};
@@ -220,16 +268,9 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceDescri
             if(cfg->kind!=ApplicationControlKind::Close)port("reference_out",cast?targetClass:type,false);
             const auto error=binding::TypeRef::cluster({"status","code","source"},{binding::TypeRef::primitive("bool"),binding::TypeRef::primitive("i32"),binding::TypeRef::primitive("string")});
             port("error_in",error,true);port("error_out",error,false);
+                std::size_t rowIndex=0;
             for(const auto &row:cfg->properties) {
-                const auto graph=xyTarget?xy_reference::member(row.memberId):std::nullopt;
-                const auto schema=row.memberId=="colors"?applicationControlBooleanColorsType():
-                    row.memberId==kPictureRingImageCountMember?binding::TypeRef::primitive("u32"):
-                    row.memberId=="controls"?binding::TypeRef::array(binding::TypeRef::reference("frog.control")):
-                    row.memberId=="interaction.visible"?binding::TypeRef::primitive("bool"):
-                    row.memberId=="interaction.disabled_state"?applicationControlEnabledStateType():
-                    row.memberId=="boolean_text.text"?binding::TypeRef::primitive("string"):
-                    graph?graph->type:(applicationKind||row.memberId=="label.text")?binding::TypeRef::primitive("string"):valueSchema;
-                port("property:"+row.id,schema,row.mode==ApplicationControlPropertyMode::Write,row.mode==ApplicationControlPropertyMode::Write);
+                port("property:"+row.id,propertyTypes.at(rowIndex++),row.mode==ApplicationControlPropertyMode::Write,row.mode==ApplicationControlPropertyMode::Write);
             }
             if(applicationQuit || panelMethod || (cfg->kind==ApplicationControlKind::Invoke && xyTarget && cfg->methodId!="reinitialize")) {
                 const auto method=panelMethod?std::optional{applicationControlPanelVisibilityMethod(cfg->methodId=="front_panel.open")}:

@@ -148,6 +148,10 @@ void intrinsic(WidgetInstance &widget) {
         widget.numericValue = item == widget.ringItems.end() ? 0.0 : double(item->value);
         widget.initialValue = isEnumWidget(widget) && item != widget.ringItems.end() ? item->id : formatNumericValue(*widget.numericValue);
     } else if (isReferenceWidget(widget)) clearReferenceWidgetValue(widget);
+    else if (isNumericWidget(widget) && widget.valueType=="c80" && widget.role=="indicator") {
+        widget.initialValue="0+0i";
+        widget.numericValue.reset();
+    }
     else if (isNumericWidget(widget)) static_cast<void>(setWidgetNumericValue(widget, 0));
     else if (isStringWidget(widget)) static_cast<void>(setWidgetStringValue(widget, {}));
     else if (isPathWidget(widget)) static_cast<void>(setWidgetPathValue(widget, {}));
