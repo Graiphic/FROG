@@ -4869,6 +4869,21 @@
                   "kind": "category",
                   "children": [
                     {
+                      "key": "examples/native/dialoguserinterface/dialog.cursor.set_cursor.interactive/",
+                      "title": "dialog.cursor.set cursor.interactive",
+                      "path": "/Examples/Native/DialogUserInterface/dialog.cursor.set_cursor.interactive/Readme.md",
+                      "kind": "category",
+                      "children": [
+                        {
+                          "key": "examples/native/dialoguserinterface/dialog.cursor.set_cursor.interactive/choose-a-pointer.frog",
+                          "title": "Choose a pointer.frog",
+                          "path": "/Examples/Native/DialogUserInterface/dialog.cursor.set_cursor.interactive/Choose%20a%20pointer.frog",
+                          "kind": "code",
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
                       "key": "examples/native/dialoguserinterface/events.user_event.register_generate_flush_cleanup/",
                       "title": "events.user event.register generate flush cleanup",
                       "path": "/Examples/Native/DialogUserInterface/events.user_event.register_generate_flush_cleanup/Readme.md",
@@ -5616,6 +5631,276 @@
                           "path": "/Examples/Native/File/file.write_xml.worked/ecrire-un-releve-xml.frog",
                           "kind": "code",
                           "children": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "key": "examples/native/hardware/",
+                  "title": "Hardware",
+                  "path": null,
+                  "kind": "category",
+                  "children": [
+                    {
+                      "key": "examples/native/hardware/raspberry-pi/",
+                      "title": "Raspberry Pi",
+                      "path": null,
+                      "kind": "category",
+                      "children": [
+                        {
+                          "key": "examples/native/hardware/raspberry-pi/board-health/",
+                          "title": "board-health",
+                          "path": "/Examples/Native/Hardware/Raspberry%20Pi/board-health/Readme.md",
+                          "kind": "category",
+                          "children": [
+                            {
+                              "key": "examples/native/hardware/raspberry-pi/board-health/raspberry-pi-board-health.frog",
+                              "title": "Raspberry Pi Board Health.frog",
+                              "path": "/Examples/Native/Hardware/Raspberry%20Pi/board-health/Raspberry%20Pi%20Board%20Health.frog",
+                              "kind": "code",
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "key": "examples/native/hardware/raspberry-pi/counter-autonomous/",
+                          "title": "counter-autonomous",
+                          "path": "/Examples/Native/Hardware/Raspberry%20Pi/counter-autonomous/Readme.md",
+                          "kind": "category",
+                          "children": [
+                            {
+                              "key": "examples/native/hardware/raspberry-pi/counter-autonomous/pi-button-and-counter.frog",
+                              "title": "Pi button and counter.frog",
+                              "path": "/Examples/Native/Hardware/Raspberry%20Pi/counter-autonomous/Pi%20button%20and%20counter.frog",
+                              "kind": "code",
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "key": "examples/native/hardware/raspberry-pi/daq-acquisition/",
+                          "title": "daq-acquisition",
+                          "path": "/Examples/Native/Hardware/Raspberry%20Pi/daq-acquisition/Readme.md",
+                          "kind": "category",
+                          "children": [
+                            {
+                              "key": "examples/native/hardware/raspberry-pi/daq-acquisition/ads1115-block-acquisition.md",
+                              "title": "ADS1115-block-acquisition",
+                              "path": "/Examples/Native/Hardware/Raspberry%20Pi/daq-acquisition/ADS1115-block-acquisition.md",
+                              "kind": "page",
+                              "children": []
+                            },
+                            {
+                              "key": "examples/native/hardware/raspberry-pi/daq-acquisition/raspberry-pi---read-blocks-from-an-ads1115.frog",
+                              "title": "Raspberry Pi — Read blocks from an ADS1115.frog",
+                              "path": "/Examples/Native/Hardware/Raspberry%20Pi/daq-acquisition/Raspberry%20Pi%20%E2%80%94%20Read%20blocks%20from%20an%20ADS1115.frog",
+                              "kind": "code",
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "key": "examples/native/hardware/raspberry-pi/daq-connected/",
+                          "title": "daq-connected",
+                          "path": "/Examples/Native/Hardware/Raspberry%20Pi/daq-connected/Readme.md",
+                          "kind": "category",
+                          "children": [
+                            {
+                              "key": "examples/native/hardware/raspberry-pi/daq-connected/raspberry-pi-daq---stream-statistics.frog",
+                              "title": "Raspberry Pi DAQ - Stream statistics.frog",
+                              "path": "/Examples/Native/Hardware/Raspberry%20Pi/daq-connected/Raspberry%20Pi%20DAQ%20-%20Stream%20statistics.frog",
+                              "kind": "code",
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "key": "examples/native/hardware/raspberry-pi/gpio-edge-counter/",
+                          "title": "gpio-edge-counter",
+                          "path": "/Examples/Native/Hardware/Raspberry%20Pi/gpio-edge-counter/Readme.md",
+                          "kind": "category",
+                          "children": [
+                            {
+                              "key": "examples/native/hardware/raspberry-pi/gpio-edge-counter/raspberry-pi-gpio---button-edge-counter.frog",
+                              "title": "Raspberry Pi GPIO - Button edge counter.frog",
+                              "path": "/Examples/Native/Hardware/Raspberry%20Pi/gpio-edge-counter/Raspberry%20Pi%20GPIO%20-%20Button%20edge%20counter.frog",
+                              "kind": "code",
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "key": "examples/native/hardware/raspberry-pi/gpio-read-back/",
+                          "title": "gpio-read-back",
+                          "path": "/Examples/Native/Hardware/Raspberry%20Pi/gpio-read-back/Readme.md",
+                          "kind": "category",
+                          "children": [
+                            {
+                              "key": "examples/native/hardware/raspberry-pi/gpio-read-back/raspberry-pi-gpio-read-back.frog",
+                              "title": "Raspberry Pi GPIO read-back.frog",
+                              "path": "/Examples/Native/Hardware/Raspberry%20Pi/gpio-read-back/Raspberry%20Pi%20GPIO%20read-back.frog",
+                              "kind": "code",
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "key": "examples/native/hardware/raspberry-pi/i2c-register/",
+                          "title": "i2c-register",
+                          "path": "/Examples/Native/Hardware/Raspberry%20Pi/i2c-register/Readme.md",
+                          "kind": "category",
+                          "children": [
+                            {
+                              "key": "examples/native/hardware/raspberry-pi/i2c-register/raspberry-pi-i2c-register-read.frog",
+                              "title": "Raspberry Pi I2C register read.frog",
+                              "path": "/Examples/Native/Hardware/Raspberry%20Pi/i2c-register/Raspberry%20Pi%20I2C%20register%20read.frog",
+                              "kind": "code",
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "key": "examples/native/hardware/raspberry-pi/i2c-temperature/",
+                          "title": "i2c-temperature",
+                          "path": "/Examples/Native/Hardware/Raspberry%20Pi/i2c-temperature/Readme.md",
+                          "kind": "category",
+                          "children": [
+                            {
+                              "key": "examples/native/hardware/raspberry-pi/i2c-temperature/tmp117-fresh-conversion.md",
+                              "title": "TMP117-fresh-conversion",
+                              "path": "/Examples/Native/Hardware/Raspberry%20Pi/i2c-temperature/TMP117-fresh-conversion.md",
+                              "kind": "page",
+                              "children": []
+                            },
+                            {
+                              "key": "examples/native/hardware/raspberry-pi/i2c-temperature/raspberry-pi---read-a-tmp117-temperature.frog",
+                              "title": "Raspberry Pi — Read a TMP117 temperature.frog",
+                              "path": "/Examples/Native/Hardware/Raspberry%20Pi/i2c-temperature/Raspberry%20Pi%20%E2%80%94%20Read%20a%20TMP117%20temperature.frog",
+                              "kind": "code",
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "key": "examples/native/hardware/raspberry-pi/io-diagnostics/",
+                          "title": "io-diagnostics",
+                          "path": "/Examples/Native/Hardware/Raspberry%20Pi/io-diagnostics/Readme.md",
+                          "kind": "category",
+                          "children": [
+                            {
+                              "key": "examples/native/hardware/raspberry-pi/io-diagnostics/raspberry-pi-gpio---i-o-diagnostics.frog",
+                              "title": "Raspberry Pi GPIO - I-O diagnostics.frog",
+                              "path": "/Examples/Native/Hardware/Raspberry%20Pi/io-diagnostics/Raspberry%20Pi%20GPIO%20-%20I-O%20diagnostics.frog",
+                              "kind": "code",
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "key": "examples/native/hardware/raspberry-pi/led-blink/",
+                          "title": "led-blink",
+                          "path": "/Examples/Native/Hardware/Raspberry%20Pi/led-blink/Readme.md",
+                          "kind": "category",
+                          "children": [
+                            {
+                              "key": "examples/native/hardware/raspberry-pi/led-blink/raspberry-pi-led-blink.frog",
+                              "title": "Raspberry Pi LED Blink.frog",
+                              "path": "/Examples/Native/Hardware/Raspberry%20Pi/led-blink/Raspberry%20Pi%20LED%20Blink.frog",
+                              "kind": "code",
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "key": "examples/native/hardware/raspberry-pi/power-cooling/",
+                          "title": "power-cooling",
+                          "path": "/Examples/Native/Hardware/Raspberry%20Pi/power-cooling/Readme.md",
+                          "kind": "category",
+                          "children": [
+                            {
+                              "key": "examples/native/hardware/raspberry-pi/power-cooling/raspberry-pi-power-and-cooling.frog",
+                              "title": "Raspberry Pi Power and Cooling.frog",
+                              "path": "/Examples/Native/Hardware/Raspberry%20Pi/power-cooling/Raspberry%20Pi%20Power%20and%20Cooling.frog",
+                              "kind": "code",
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "key": "examples/native/hardware/raspberry-pi/pwm-pulse/",
+                          "title": "pwm-pulse",
+                          "path": "/Examples/Native/Hardware/Raspberry%20Pi/pwm-pulse/Readme.md",
+                          "kind": "category",
+                          "children": [
+                            {
+                              "key": "examples/native/hardware/raspberry-pi/pwm-pulse/raspberry-pi-pwm-pulse-width.frog",
+                              "title": "Raspberry Pi PWM pulse width.frog",
+                              "path": "/Examples/Native/Hardware/Raspberry%20Pi/pwm-pulse/Raspberry%20Pi%20PWM%20pulse%20width.frog",
+                              "kind": "code",
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "key": "examples/native/hardware/raspberry-pi/spi-segments/",
+                          "title": "spi-segments",
+                          "path": "/Examples/Native/Hardware/Raspberry%20Pi/spi-segments/Readme.md",
+                          "kind": "category",
+                          "children": [
+                            {
+                              "key": "examples/native/hardware/raspberry-pi/spi-segments/raspberry-pi-spi-segmented-transfer.frog",
+                              "title": "Raspberry Pi SPI segmented transfer.frog",
+                              "path": "/Examples/Native/Hardware/Raspberry%20Pi/spi-segments/Raspberry%20Pi%20SPI%20segmented%20transfer.frog",
+                              "kind": "code",
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "key": "examples/native/hardware/raspberry-pi/stream-pc-to-pi/",
+                          "title": "stream-pc-to-pi",
+                          "path": "/Examples/Native/Hardware/Raspberry%20Pi/stream-pc-to-pi/Readme.md",
+                          "kind": "category",
+                          "children": [
+                            {
+                              "key": "examples/native/hardware/raspberry-pi/stream-pc-to-pi/raspberry-pi-stream---pause-and-resume.frog",
+                              "title": "Raspberry Pi Stream - Pause and resume.frog",
+                              "path": "/Examples/Native/Hardware/Raspberry%20Pi/stream-pc-to-pi/Raspberry%20Pi%20Stream%20-%20Pause%20and%20resume.frog",
+                              "kind": "code",
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "key": "examples/native/hardware/raspberry-pi/stream-queue/",
+                          "title": "stream-queue",
+                          "path": "/Examples/Native/Hardware/Raspberry%20Pi/stream-queue/Readme.md",
+                          "kind": "category",
+                          "children": [
+                            {
+                              "key": "examples/native/hardware/raspberry-pi/stream-queue/raspberry-pi-stream-queued-generation.frog",
+                              "title": "Raspberry Pi Stream queued generation.frog",
+                              "path": "/Examples/Native/Hardware/Raspberry%20Pi/stream-queue/Raspberry%20Pi%20Stream%20queued%20generation.frog",
+                              "kind": "code",
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "key": "examples/native/hardware/raspberry-pi/uart-frames/",
+                          "title": "uart-frames",
+                          "path": "/Examples/Native/Hardware/Raspberry%20Pi/uart-frames/Readme.md",
+                          "kind": "category",
+                          "children": [
+                            {
+                              "key": "examples/native/hardware/raspberry-pi/uart-frames/raspberry-pi-uart-framed-exchange.frog",
+                              "title": "Raspberry Pi UART framed exchange.frog",
+                              "path": "/Examples/Native/Hardware/Raspberry%20Pi/uart-frames/Raspberry%20Pi%20UART%20framed%20exchange.frog",
+                              "kind": "code",
+                              "children": []
+                            }
+                          ]
                         }
                       ]
                     }
@@ -23942,6 +24227,8 @@
     "/Examples/Native/Connectivity/native_call.upstream_error/Readme.md",
     "/Examples/Native/Connectivity/native_call.visual_order_independent/main.frog",
     "/Examples/Native/Connectivity/native_call.visual_order_independent/Readme.md",
+    "/Examples/Native/DialogUserInterface/dialog.cursor.set_cursor.interactive/Choose%20a%20pointer.frog",
+    "/Examples/Native/DialogUserInterface/dialog.cursor.set_cursor.interactive/Readme.md",
     "/Examples/Native/DialogUserInterface/events.user_event.register_generate_flush_cleanup/main.frog",
     "/Examples/Native/DialogUserInterface/events.user_event.register_generate_flush_cleanup/Readme.md",
     "/Examples/Native/Error/error.build_cluster.worked/build_cluster.frog",
@@ -24040,6 +24327,40 @@
     "/Examples/Native/File/file.volume_info.worked/Readme.md",
     "/Examples/Native/File/file.write_xml.worked/ecrire-un-releve-xml.frog",
     "/Examples/Native/File/file.write_xml.worked/Readme.md",
+    "/Examples/Native/Hardware/Raspberry%20Pi/board-health/Raspberry%20Pi%20Board%20Health.frog",
+    "/Examples/Native/Hardware/Raspberry%20Pi/board-health/Readme.md",
+    "/Examples/Native/Hardware/Raspberry%20Pi/counter-autonomous/Pi%20button%20and%20counter.frog",
+    "/Examples/Native/Hardware/Raspberry%20Pi/counter-autonomous/Readme.md",
+    "/Examples/Native/Hardware/Raspberry%20Pi/daq-acquisition/ADS1115-block-acquisition.md",
+    "/Examples/Native/Hardware/Raspberry%20Pi/daq-acquisition/Raspberry%20Pi%20%E2%80%94%20Read%20blocks%20from%20an%20ADS1115.frog",
+    "/Examples/Native/Hardware/Raspberry%20Pi/daq-acquisition/Readme.md",
+    "/Examples/Native/Hardware/Raspberry%20Pi/daq-connected/Raspberry%20Pi%20DAQ%20-%20Stream%20statistics.frog",
+    "/Examples/Native/Hardware/Raspberry%20Pi/daq-connected/Readme.md",
+    "/Examples/Native/Hardware/Raspberry%20Pi/gpio-edge-counter/Raspberry%20Pi%20GPIO%20-%20Button%20edge%20counter.frog",
+    "/Examples/Native/Hardware/Raspberry%20Pi/gpio-edge-counter/Readme.md",
+    "/Examples/Native/Hardware/Raspberry%20Pi/gpio-read-back/Raspberry%20Pi%20GPIO%20read-back.frog",
+    "/Examples/Native/Hardware/Raspberry%20Pi/gpio-read-back/Readme.md",
+    "/Examples/Native/Hardware/Raspberry%20Pi/i2c-register/Raspberry%20Pi%20I2C%20register%20read.frog",
+    "/Examples/Native/Hardware/Raspberry%20Pi/i2c-register/Readme.md",
+    "/Examples/Native/Hardware/Raspberry%20Pi/i2c-temperature/TMP117-fresh-conversion.md",
+    "/Examples/Native/Hardware/Raspberry%20Pi/i2c-temperature/Raspberry%20Pi%20%E2%80%94%20Read%20a%20TMP117%20temperature.frog",
+    "/Examples/Native/Hardware/Raspberry%20Pi/i2c-temperature/Readme.md",
+    "/Examples/Native/Hardware/Raspberry%20Pi/io-diagnostics/Raspberry%20Pi%20GPIO%20-%20I-O%20diagnostics.frog",
+    "/Examples/Native/Hardware/Raspberry%20Pi/io-diagnostics/Readme.md",
+    "/Examples/Native/Hardware/Raspberry%20Pi/led-blink/Raspberry%20Pi%20LED%20Blink.frog",
+    "/Examples/Native/Hardware/Raspberry%20Pi/led-blink/Readme.md",
+    "/Examples/Native/Hardware/Raspberry%20Pi/power-cooling/Raspberry%20Pi%20Power%20and%20Cooling.frog",
+    "/Examples/Native/Hardware/Raspberry%20Pi/power-cooling/Readme.md",
+    "/Examples/Native/Hardware/Raspberry%20Pi/pwm-pulse/Raspberry%20Pi%20PWM%20pulse%20width.frog",
+    "/Examples/Native/Hardware/Raspberry%20Pi/pwm-pulse/Readme.md",
+    "/Examples/Native/Hardware/Raspberry%20Pi/spi-segments/Raspberry%20Pi%20SPI%20segmented%20transfer.frog",
+    "/Examples/Native/Hardware/Raspberry%20Pi/spi-segments/Readme.md",
+    "/Examples/Native/Hardware/Raspberry%20Pi/stream-pc-to-pi/Raspberry%20Pi%20Stream%20-%20Pause%20and%20resume.frog",
+    "/Examples/Native/Hardware/Raspberry%20Pi/stream-pc-to-pi/Readme.md",
+    "/Examples/Native/Hardware/Raspberry%20Pi/stream-queue/Raspberry%20Pi%20Stream%20queued%20generation.frog",
+    "/Examples/Native/Hardware/Raspberry%20Pi/stream-queue/Readme.md",
+    "/Examples/Native/Hardware/Raspberry%20Pi/uart-frames/Raspberry%20Pi%20UART%20framed%20exchange.frog",
+    "/Examples/Native/Hardware/Raspberry%20Pi/uart-frames/Readme.md",
     "/Examples/Native/lib/README.md",
     "/Examples/Native/Mathematics/math.beta.complete.reference_1/main.frog",
     "/Examples/Native/Mathematics/math.beta.complete.reference_1/Readme.md",
