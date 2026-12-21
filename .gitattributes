@@ -912,3 +912,5 @@ Implementations/Frontend/include/frog_native_engine/CanonicalPiSerial.hpp -text 
 Implementations/Frontend/include/frog_native_engine/CanonicalPiSpi.hpp -text whitespace=cr-at-eol
 Implementations/Frontend/include/frog_native_engine/NumericArrayReceiver.hpp -text whitespace=cr-at-eol
 Implementations/Frontend/src/ClassSignature.hpp -text whitespace=cr-at-eol
+Examples/Native/lib/resources_structures.c -text whitespace=cr-at-eol
+Examples/Native/lib/resources_structures.h -text whitespace=cr-at-eol
