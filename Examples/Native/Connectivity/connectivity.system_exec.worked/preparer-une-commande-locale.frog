@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 79.0,
-            "y": -3.0
+            "x": 64,
+            "y": -199.375
           },
           {
-            "x": 79.0,
-            "y": -63.0
+            "x": 64,
+            "y": -63
           }
         ],
         "from": {
@@ -31,17 +31,27 @@
         "to": {
           "node": "operation",
           "port": "wait_until_completion"
-        }
+        },
+        "bends": [
+          {
+            "x": 75,
+            "y": -272.875
+          },
+          {
+            "x": 75,
+            "y": -70
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 81.0,
-            "y": 64.0
+            "x": 52,
+            "y": -126.875
           },
           {
-            "x": 81.0,
-            "y": -56.0
+            "x": 52,
+            "y": -56
           }
         ],
         "from": {
@@ -57,12 +67,12 @@
       {
         "bends": [
           {
-            "x": 82.0,
-            "y": 103.0
+            "x": 40,
+            "y": -79.875
           },
           {
-            "x": 82.0,
-            "y": -41.0
+            "x": 40,
+            "y": -41
           }
         ],
         "from": {
@@ -76,16 +86,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 85,
-            "y": 192
-          },
-          {
-            "x": 85,
-            "y": -34
-          }
-        ],
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -99,12 +99,12 @@
       {
         "bends": [
           {
-            "x": 143,
+            "x": 177.075,
             "y": -70
           },
           {
-            "x": 143,
-            "y": 30
+            "x": 177.075,
+            "y": -123.5
           }
         ],
         "from": {
@@ -120,12 +120,12 @@
       {
         "bends": [
           {
-            "x": 142,
+            "x": 183,
             "y": -56
           },
           {
-            "x": 142,
-            "y": 84
+            "x": 183,
+            "y": -78.75
           }
         ],
         "from": {
@@ -139,16 +139,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 140,
-            "y": -34
-          },
-          {
-            "x": 140,
-            "y": 138.125
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -222,8 +212,8 @@
         "layout": {
           "height": 85,
           "width": 120,
-          "x": -43,
-          "y": -45.5
+          "x": -99,
+          "y": -241.875
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -269,8 +259,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": -57.714,
-          "y": -86
+          "x": -99,
+          "y": -288.875
         },
         "locked": false,
         "palette_catalog_id": "boolean.true_constant",
@@ -305,8 +295,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": -43,
-          "y": 48.0
+          "x": -99,
+          "y": -142.875
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -351,8 +341,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": -57.714,
-          "y": 87.0
+          "x": -99,
+          "y": -95.875
         },
         "locked": false,
         "palette_catalog_id": "boolean.true_constant",
@@ -386,8 +376,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": -115,
-          "y": 177
+          "x": -45.3,
+          "y": -48.875
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -419,8 +409,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 145,
-          "y": 15
+          "x": 187,
+          "y": -138.375
         },
         "locked": false,
         "type": "string",
@@ -452,8 +442,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 145,
-          "y": 69
+          "x": 187,
+          "y": -93.625
         },
         "locked": false,
         "type": "i32",
@@ -485,8 +475,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 145,
-          "y": 123.125
+          "x": 187,
+          "y": -48.875
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -509,7 +499,7 @@
           "height": 90,
           "width": 603,
           "x": -192,
-          "y": -207
+          "y": -402.875
         },
         "locked": false,
         "text": "Edit only — Inspect a local command\nTrace echo FROG to the text, exit code and error outputs.\nCheck the wiring after saving and reopening a copy.",
@@ -518,7 +508,7 @@
     ],
     "viewport_origin": {
       "x": -265,
-      "y": -225
+      "y": -431
     },
     "wire_fragments": [],
     "zoom_percent": 100
@@ -725,10 +715,10 @@
       },
       {
         "bounds": {
-          "height": 32,
-          "width": 120,
-          "x": 256,
-          "y": 40
+          "height": 72,
+          "width": 496,
+          "x": 24,
+          "y": 362
         },
         "classId": "frog.widgets.string_indicator",
         "id": "standard_output",
@@ -762,9 +752,9 @@
       {
         "bounds": {
           "height": 32,
-          "width": 96,
-          "x": 256,
-          "y": 108
+          "width": 184,
+          "x": 554,
+          "y": 362
         },
         "classId": "frog.widgets.numeric_indicator",
         "id": "return_code",
@@ -794,10 +784,10 @@
       },
       {
         "bounds": {
-          "height": 173,
-          "width": 174,
-          "x": 256,
-          "y": 176
+          "height": 264,
+          "width": 508,
+          "x": 230,
+          "y": 42
         },
         "classId": "frog.widgets.cluster_indicator",
         "id": "error_out",
@@ -914,10 +904,10 @@
               "technical_name": "source",
               "widget": {
                 "bounds": {
-                  "height": 48,
-                  "width": 150,
-                  "x": 15,
-                  "y": 112
+                  "height": 140,
+                  "width": 478,
+                  "x": 14,
+                  "y": 110
                 },
                 "classId": "frog.widgets.string_indicator",
                 "geometry": {
@@ -932,7 +922,7 @@
                   "display.horizontal_scrollbar_visible": false,
                   "display.string.style": "normal",
                   "display.string.style_selector_visible": false,
-                  "display.vertical_scrollbar_visible": false,
+                  "display.vertical_scrollbar_visible": true,
                   "interaction.text.single_line": false,
                   "interaction.text.update_while_typing": true,
                   "interaction.text.wrap_at_word_breaks": true,
@@ -1004,7 +994,7 @@
   "metadata": {
     "author": "",
     "automatic_versioning": false,
-    "description": "Trace echo FROG to the text, exit code and error outputs.\nEdit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.",
+    "description": "Requires a host authorization for the exact command, executable and working directory. Echo FROG returns a line of text and exit code 0. No implicit shell.",
     "documentation_uri": "",
     "name": "Edit only — Inspect a local command",
     "name_source": "document",
@@ -1019,5 +1009,5 @@
     "array_mode": "automatic",
     "version": 1
   },
-  "title": "Edit only — Inspect a local command"
+  "title": "Inspect a local command"
 }

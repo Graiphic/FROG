@@ -15,12 +15,12 @@
       {
         "bends": [
           {
-            "x": 52.0,
-            "y": 256.0
+            "x": 54.04,
+            "y": 258.04
           },
           {
-            "x": 52.0,
-            "y": 213.0
+            "x": 54.04,
+            "y": 213.04
           }
         ],
         "from": {
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 61.0,
-            "y": 309.0
+            "x": 68.04,
+            "y": 322.54
           },
           {
-            "x": 61.0,
-            "y": 222.0
+            "x": 68.04,
+            "y": 223.04
           }
         ],
         "from": {
@@ -57,12 +57,12 @@
       {
         "bends": [
           {
-            "x": 61.0,
-            "y": 97.0
+            "x": 68.04,
+            "y": 81.04
           },
           {
-            "x": 61.0,
-            "y": 184.0
+            "x": 68.04,
+            "y": 183.04
           }
         ],
         "from": {
@@ -78,12 +78,12 @@
       {
         "bends": [
           {
-            "x": 52.0,
-            "y": 150.0
+            "x": 54.04,
+            "y": 142.04
           },
           {
-            "x": 52.0,
-            "y": 193.0
+            "x": 54.04,
+            "y": 193.04
           }
         ],
         "from": {
@@ -110,12 +110,12 @@
       {
         "bends": [
           {
-            "x": 142.0,
-            "y": 215.0
+            "x": 143.96,
+            "y": 216.04
           },
           {
-            "x": 142.0,
-            "y": 244.0
+            "x": 143.96,
+            "y": 232.79
           }
         ],
         "from": {
@@ -155,10 +155,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 82,
-          "y": 179
+          "height": 49.92,
+          "width": 49.92,
+          "x": 81.04,
+          "y": 178.04
         },
         "locked": false,
         "palette_catalog_id": "math.geometry.bisect_angle",
@@ -191,8 +191,8 @@
         "layout": {
           "height": 25,
           "width": 24,
-          "x": -31.0,
-          "y": 190.5
+          "x": 5.04,
+          "y": 190.54
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -228,8 +228,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": -31.0,
-          "y": 241.0
+          "x": 3.04,
+          "y": 245.54
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -264,8 +264,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": -87.71430000000001,
-          "y": 293.0
+          "x": -90.96,
+          "y": 306.54
         },
         "locked": false,
         "palette_catalog_id": "boolean.false_constant",
@@ -300,8 +300,8 @@
         "layout": {
           "height": 31,
           "width": 40,
-          "x": -45.0,
-          "y": 82.0
+          "x": -10.96,
+          "y": 68.54
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -336,8 +336,8 @@
         "layout": {
           "height": 31,
           "width": 54,
-          "x": -59.0,
-          "y": 135.0
+          "x": -24.96,
+          "y": 129.54
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -371,8 +371,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 191.0,
-          "y": 176.125
+          "x": 168.96,
+          "y": 176.165
         },
         "locked": false,
         "type": "f64",
@@ -404,8 +404,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 191.0,
-          "y": 229.0
+          "x": 168.96,
+          "y": 217.915
         },
         "locked": false,
         "type": "i32",
@@ -437,7 +437,7 @@
     ],
     "viewport_origin": {
       "x": -238,
-      "y": -40
+      "y": -52
     },
     "wire_fragments": [],
     "zoom_percent": 100

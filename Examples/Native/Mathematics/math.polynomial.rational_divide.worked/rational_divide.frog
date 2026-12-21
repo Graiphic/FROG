@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 280,
-            "y": 170
+            "x": 254.52,
+            "y": 153.52
           },
           {
-            "x": 280,
-            "y": 326
+            "x": 254.52,
+            "y": 313.52
           }
         ],
         "from": {
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 280,
-            "y": 506
+            "x": 238.52,
+            "y": 497.52
           },
           {
-            "x": 280,
-            "y": 350
+            "x": 238.52,
+            "y": 337.52
           }
         ],
         "from": {
@@ -57,12 +57,12 @@
       {
         "bends": [
           {
-            "x": 282,
-            "y": 674
+            "x": 254.52,
+            "y": 669.52
           },
           {
-            "x": 282,
-            "y": 362
+            "x": 254.52,
+            "y": 349.52
           }
         ],
         "from": {
@@ -78,12 +78,12 @@
       {
         "bends": [
           {
-            "x": 335,
-            "y": 326
+            "x": 361.48,
+            "y": 313.52
           },
           {
-            "x": 335,
-            "y": 284
+            "x": 361.48,
+            "y": 283.77
           }
         ],
         "from": {
@@ -110,12 +110,12 @@
       {
         "bends": [
           {
-            "x": 336,
-            "y": 350
+            "x": 361.48,
+            "y": 337.52
           },
           {
-            "x": 336,
-            "y": 392
+            "x": 361.48,
+            "y": 367.27
           }
         ],
         "from": {
@@ -155,10 +155,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 284,
-          "y": 320
+          "height": 72.96,
+          "width": 72.96,
+          "x": 271.52,
+          "y": 305.52
         },
         "locked": false,
         "palette_catalog_id": "math.polynomial.rational_divide",
@@ -214,8 +214,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 80,
-          "y": 160
+          "x": 7.52,
+          "y": 143.52
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -272,8 +272,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 80,
-          "y": 328
+          "x": 7.52,
+          "y": 315.52
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -329,8 +329,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 80,
-          "y": 496
+          "x": 7.52,
+          "y": 487.52
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -387,8 +387,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 80,
-          "y": 664
+          "x": 7.52,
+          "y": 659.52
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -421,8 +421,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 342,
-          "y": 269
+          "x": 402.48,
+          "y": 268.895
         },
         "locked": false,
         "type": "array:f64",
@@ -454,8 +454,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 342,
-          "y": 323.125
+          "x": 402.48,
+          "y": 310.645
         },
         "locked": false,
         "type": "array:f64",
@@ -487,8 +487,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 342,
-          "y": 377
+          "x": 402.48,
+          "y": 352.395
         },
         "locked": false,
         "type": "i32",
@@ -511,7 +511,7 @@
           "height": 64,
           "width": 684,
           "x": 38,
-          "y": 15
+          "y": -3.48
         },
         "locked": false,
         "text": "Divide Rational Polynomials\nCheck numerator_out = [3,4,1], denominator_out = [4,2], error = 0",
@@ -520,7 +520,7 @@
     ],
     "viewport_origin": {
       "x": -70,
-      "y": -3
+      "y": -33
     },
     "wire_fragments": [],
     "zoom_percent": 100

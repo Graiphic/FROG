@@ -30,6 +30,7 @@
       "first": "data",
       "additional": "data_{ordinal}",
       "minimum": 1,
+      "maximum": 64,
       "ordinal_base": 1
     }
   },

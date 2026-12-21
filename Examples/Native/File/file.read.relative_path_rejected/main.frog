@@ -13,16 +13,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 219,
-            "y": 165
-          },
-          {
-            "x": 219,
-            "y": 208
-          }
-        ],
         "from": {
           "node": "read",
           "port": "error_out"
@@ -36,12 +26,12 @@
       {
         "bends": [
           {
-            "x": 393,
-            "y": 193.7103153393907
+            "x": 417.0,
+            "y": 153.86
           },
           {
-            "x": 393,
-            "y": 161
+            "x": 417.0,
+            "y": 123.165
           }
         ],
         "from": {
@@ -74,7 +64,17 @@
         "to": {
           "node": "cancelled-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 242.0,
+            "y": 153.0
+          },
+          {
+            "x": 242.0,
+            "y": 116.29
+          }
+        ]
       }
     ],
     "nodes": [
@@ -200,8 +200,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 224,
-          "y": 184
+          "x": 256.0,
+          "y": 146.29
         },
         "locked": false,
         "palette_catalog_id": "cluster.unbundle",
@@ -233,8 +233,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 395,
-          "y": 146
+          "x": 427.0,
+          "y": 108.29
         },
         "locked": false,
         "type": "bool",
@@ -266,8 +266,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 395,
-          "y": 187.835
+          "x": 427.0,
+          "y": 150.125
         },
         "locked": false,
         "type": "i32",
@@ -299,8 +299,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 224,
-          "y": 138.125
+          "x": 252.0,
+          "y": 101.415
         },
         "locked": false,
         "type": "bool",
@@ -332,7 +332,7 @@
     ],
     "viewport_origin": {
       "x": -90,
-      "y": -37
+      "y": -49
     },
     "wire_fragments": [],
     "zoom_percent": 100

@@ -2,7 +2,7 @@
 
 [Open the diagram](main.frog)
 
-Apply the operation to each numeric value. Compare the input and result shapes.
+Reverse the sign of each input.
 
 ## Try it
 

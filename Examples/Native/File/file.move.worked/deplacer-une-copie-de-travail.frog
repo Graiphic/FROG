@@ -10,7 +10,17 @@
         "to": {
           "node": "operation",
           "port": "source"
-        }
+        },
+        "bends": [
+          {
+            "x": 21,
+            "y": 90.06
+          },
+          {
+            "x": 21,
+            "y": 188.56
+          }
+        ]
       },
       {
         "from": {
@@ -24,12 +34,12 @@
         },
         "bends": [
           {
-            "x": -21.0,
-            "y": 243.0
+            "x": 6,
+            "y": 135.81
           },
           {
-            "x": -21.0,
-            "y": 199.0
+            "x": 6,
+            "y": 198.56
           }
         ]
       },
@@ -45,12 +55,12 @@
         },
         "bends": [
           {
-            "x": -7.0,
-            "y": 284.0
+            "x": -13,
+            "y": 181.685
           },
           {
-            "x": -7.0,
-            "y": 208.0
+            "x": -13,
+            "y": 208.56
           }
         ]
       },
@@ -63,17 +73,7 @@
         "to": {
           "node": "operation",
           "port": "error_in"
-        },
-        "bends": [
-          {
-            "x": 7.0,
-            "y": 349.0
-          },
-          {
-            "x": 7.0,
-            "y": 226.0
-          }
-        ]
+        }
       },
       {
         "from": {
@@ -84,7 +84,17 @@
         "to": {
           "node": "path_out-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 120.575,
+            "y": 188.56
+          },
+          {
+            "x": 120.575,
+            "y": 182.56
+          }
+        ]
       },
       {
         "from": {
@@ -95,17 +105,7 @@
         "to": {
           "node": "error_out-terminal",
           "port": "value"
-        },
-        "bends": [
-          {
-            "x": 113.0,
-            "y": 226.0
-          },
-          {
-            "x": 113.0,
-            "y": 243.0
-          }
-        ]
+        }
       }
     ],
     "nodes": [
@@ -134,10 +134,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 36,
-          "y": 184
+          "height": 50.88,
+          "width": 50.88,
+          "x": 34.56,
+          "y": 182.56
         },
         "locked": false,
         "palette_catalog_id": "file.move",
@@ -169,8 +169,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": -132.15,
-          "y": 175.125
+          "x": -97.74,
+          "y": 75.185
         },
         "locked": false,
         "type": "path",
@@ -202,8 +202,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": -132.15,
-          "y": 228.125
+          "x": -97.74,
+          "y": 120.935
         },
         "locked": false,
         "type": "path",
@@ -236,8 +236,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": -159.0,
-          "y": 268.0
+          "x": -151.44,
+          "y": 165.685
         },
         "locked": false,
         "palette_catalog_id": "boolean.false_constant",
@@ -271,8 +271,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": -132.15,
-          "y": 334.125
+          "x": -97.74,
+          "y": 212.685
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -304,8 +304,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 177.85,
-          "y": 175.125
+          "x": 123.44,
+          "y": 167.685
         },
         "locked": false,
         "type": "path",
@@ -337,8 +337,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 177.85,
-          "y": 228.125
+          "x": 123.44,
+          "y": 212.685
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -361,7 +361,7 @@
           "height": 90,
           "width": 380,
           "x": -250,
-          "y": 53
+          "y": -38.5
         },
         "locked": false,
         "text": "Move a working copy\nMove only a disposable copy.\nUse disposable files and run a copy.",
@@ -369,8 +369,8 @@
       }
     ],
     "viewport_origin": {
-      "x": -309,
-      "y": 35
+      "x": -334,
+      "y": -66
     },
     "wire_fragments": [],
     "zoom_percent": 100

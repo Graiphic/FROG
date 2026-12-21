@@ -10,19 +10,19 @@
         "to": {
           "node": "operation",
           "port": "x"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 180,
-            "y": 167
+            "x": 261.0,
+            "y": 100.25
           },
           {
-            "x": 180,
-            "y": 141
+            "x": 261.0,
+            "y": 131.0
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "input-a-terminal",
           "port": "value"
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 263,
-            "y": 219
+            "x": 247.0,
+            "y": 183.75
           },
           {
-            "x": 263,
-            "y": 155
+            "x": 247.0,
+            "y": 154.0
           }
         ],
         "from": {
@@ -57,12 +57,12 @@
       {
         "bends": [
           {
-            "x": 268,
-            "y": 271
+            "x": 261.0,
+            "y": 225.5
           },
           {
-            "x": 268,
-            "y": 168
+            "x": 261.0,
+            "y": 165.0
           }
         ],
         "from": {
@@ -113,10 +113,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 56,
-          "width": 56,
-          "x": 270,
-          "y": 120
+          "height": 48,
+          "width": 48,
+          "x": 274.0,
+          "y": 124.0
         },
         "locked": false,
         "palette_catalog_id": "math.hypergeometric.gauss",
@@ -148,8 +148,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 42,
-          "y": 113.125
+          "x": 155.7,
+          "y": 85.375
         },
         "locked": false,
         "type": "f64",
@@ -181,8 +181,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 42,
-          "y": 152
+          "x": 155.7,
+          "y": 127.125
         },
         "locked": false,
         "type": "f64",
@@ -214,8 +214,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 42,
-          "y": 204
+          "x": 155.7,
+          "y": 168.875
         },
         "locked": false,
         "type": "f64",
@@ -247,8 +247,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 42,
-          "y": 256
+          "x": 155.7,
+          "y": 210.625
         },
         "locked": false,
         "type": "f64",
@@ -280,8 +280,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 460,
-          "y": 113.125
+          "x": 346.0,
+          "y": 116.125
         },
         "locked": false,
         "type": "f64",
@@ -313,7 +313,7 @@
     ],
     "viewport_origin": {
       "x": -108,
-      "y": -34
+      "y": -46
     },
     "wire_fragments": [],
     "zoom_percent": 100

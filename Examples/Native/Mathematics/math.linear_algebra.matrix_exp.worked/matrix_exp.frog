@@ -10,7 +10,7 @@
   "metadata": {
     "name": "Matrix Exp",
     "name_source": "document",
-    "description": "With a = 2 x 2 array, Run displays result = 2 x 2 array.\nRun the example with the saved inputs.",
+    "description": "Compute the exponential of the matrix as a whole.\nRun the example with the saved inputs.",
     "author": "",
     "automatic_versioning": false,
     "program_version": "0.0.0.0",
@@ -263,7 +263,7 @@
       {
         "id": "result-terminal",
         "kind": "widget_value",
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "result",
         "label_visible": true,
         "label_auto_size": true,
@@ -296,7 +296,7 @@
         "id": "example-explanation",
         "kind": "comment",
         "comment_auto_size": false,
-        "text": "Matrix Exp\nCheck result = {\"elements\":[1,1,0,1],\"shape\":[2,2]}",
+        "text": "Matrix Exp\nCompute the exponential of the matrix as a whole.\nCheck result = {\"elements\":[1,1,0,1],\"shape\":[2,2]}",
         "vertical_arrangement": "none",
         "font": {
           "family": "",

@@ -118,8 +118,12 @@
       {
         "bends": [
           {
-            "x": 560.0,
+            "x": 547.16,
             "y": 578.0
+          },
+          {
+            "x": 547.16,
+            "y": 353.0
           }
         ],
         "from": {
@@ -141,7 +145,17 @@
         "to": {
           "node": "read",
           "port": "path"
-        }
+        },
+        "bends": [
+          {
+            "x": 529.08,
+            "y": 311.0
+          },
+          {
+            "x": 529.08,
+            "y": 305.0
+          }
+        ]
       },
       {
         "from": {
@@ -163,7 +177,17 @@
         "to": {
           "node": "cleanup",
           "port": "path"
-        }
+        },
+        "bends": [
+          {
+            "x": 828.0,
+            "y": 305.0
+          },
+          {
+            "x": 828.0,
+            "y": 311.0
+          }
+        ]
       },
       {
         "from": {
@@ -200,7 +224,7 @@
         "bends": [
           {
             "x": 620,
-            "y": 320.0
+            "y": 316.0
           },
           {
             "x": 620,
@@ -414,10 +438,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 536,
-          "y": 305
+          "height": 55.68,
+          "width": 55.68,
+          "x": 532.16,
+          "y": 298.0
         },
         "locked": false,
         "palette_catalog_id": "file.spreadsheet_read",
@@ -635,7 +659,7 @@
           "y": 412.125
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "readings"
       },
       {

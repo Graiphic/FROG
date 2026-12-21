@@ -228,7 +228,7 @@
                               "height": 29.75,
                               "width": 66.3,
                               "x": 710,
-                              "y": 300
+                              "y": 316.125
                             },
                             "locked": false,
                             "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -405,7 +405,7 @@
         "structure_type": "while_loop",
         "type": "frog.studio.structures.while_loop",
         "while_loop_condition_normalized_x": 0.956311,
-        "while_loop_condition_normalized_y": 0.853175,
+        "while_loop_condition_normalized_y": 0.84758942,
         "while_loop_condition_visible": true,
         "while_loop_iteration_normalized_x": 0.0121359,
         "while_loop_iteration_normalized_y": 0.789683,
@@ -862,13 +862,16 @@
     "author": "",
     "automatic_versioning": false,
     "created_by": "0.0.10.780",
-    "description": "",
+    "description": "Use a Cursor enum to change the pointer over a running Front Panel.\nRun the example and choose Hand or Crosshair. Move the pointer across the panel, then press Stop.",
     "documentation_uri": "",
-    "name": "main",
+    "name": "Choose a pointer",
     "name_source": "document",
     "program_version": "0.0.0.0",
     "saved_by": "0.0.11.135",
     "tags": []
   },
-  "title": "Choose a pointer"
+  "title": "Choose a pointer",
+  "icon": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"44\" height=\"44\" viewBox=\"0 0 44 44\">\n  <title>Set Cursor</title>\n  <rect x=\"2.5\" y=\"3.8\" width=\"39\" height=\"38.2\" rx=\"4.3\" fill=\"#303842\"/>\n  <rect x=\"2.5\" y=\"2.5\" width=\"39\" height=\"39\" rx=\"4.3\" fill=\"#45515f\" stroke=\"#a4b2c2\" stroke-width=\"1.65\"/>\n  <rect x=\"9\" y=\"10\" width=\"26\" height=\"22\" rx=\"3\" fill=\"none\" stroke=\"#f4f7fb\" stroke-width=\"1.5\"/>\n  <path d=\"M10 15h24\" stroke=\"#f4f7fb\" stroke-width=\"1.5\"/>\n  <path d=\"M0 0v23l6.1-5.9 4.1 7.9 4.4-2.3-4.2-7.5H19Z\" fill=\"#86d5fa\" transform=\"translate(19 17) scale(0.7)\"/>\n</svg>"
+  }
 }

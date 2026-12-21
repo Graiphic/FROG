@@ -15,12 +15,12 @@
       {
         "bends": [
           {
-            "x": 188,
-            "y": 209
+            "x": 183.48,
+            "y": 208.52
           },
           {
-            "x": 188,
-            "y": 165.875
+            "x": 183.48,
+            "y": 178.77
           }
         ],
         "from": {
@@ -47,12 +47,12 @@
       {
         "bends": [
           {
-            "x": 188,
-            "y": 231
+            "x": 197.48,
+            "y": 230.52
           },
           {
-            "x": 188,
-            "y": 273.875
+            "x": 197.48,
+            "y": 262.27
           }
         ],
         "from": {
@@ -68,12 +68,12 @@
       {
         "bends": [
           {
-            "x": 178,
-            "y": 240
+            "x": 183.48,
+            "y": 240.52
           },
           {
-            "x": 178,
-            "y": 327.875
+            "x": 183.48,
+            "y": 304.02
           }
         ],
         "from": {
@@ -119,8 +119,8 @@
         "layout": {
           "height": 288,
           "width": 52,
-          "x": 60,
-          "y": 103
+          "x": 45.52,
+          "y": 103.52
         },
         "locked": false,
         "palette_catalog_id": "error.constant",
@@ -156,8 +156,8 @@
         "layout": {
           "height": 28,
           "width": 40,
-          "x": 66,
-          "y": 109
+          "x": 51.52,
+          "y": 109.52
         },
         "locked": false,
         "text": "false",
@@ -194,8 +194,8 @@
         "layout": {
           "height": 24,
           "width": 40,
-          "x": 66,
-          "y": 139
+          "x": 51.52,
+          "y": 139.52
         },
         "locked": false,
         "text": "0",
@@ -232,8 +232,8 @@
         "layout": {
           "height": 220,
           "width": 40,
-          "x": 66,
-          "y": 165
+          "x": 51.52,
+          "y": 165.52
         },
         "locked": false,
         "string_constant": {
@@ -276,10 +276,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 122,
-          "y": 202
+          "height": 48.96,
+          "width": 48.96,
+          "x": 121.52,
+          "y": 201.52
         },
         "locked": false,
         "palette_catalog_id": "error.display",
@@ -311,8 +311,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 196,
-          "y": 151
+          "x": 222.48,
+          "y": 163.895
         },
         "locked": false,
         "type": "bool",
@@ -344,8 +344,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 196,
-          "y": 205.125
+          "x": 222.48,
+          "y": 205.645
         },
         "locked": false,
         "type": "i32",
@@ -377,8 +377,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 196,
-          "y": 259
+          "x": 222.48,
+          "y": 247.395
         },
         "locked": false,
         "type": "string",
@@ -410,8 +410,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 196,
-          "y": 313
+          "x": 222.48,
+          "y": 289.145
         },
         "locked": false,
         "type": "string",
@@ -443,7 +443,7 @@
     ],
     "viewport_origin": {
       "x": -90,
-      "y": -69
+      "y": -81
     },
     "wire_fragments": [],
     "zoom_percent": 100

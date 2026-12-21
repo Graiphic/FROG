@@ -1,4 +1,4 @@
-# Edit only — Check out a file
+# Check out a file
 
 [Open the diagram](check_out.frog)
 
@@ -6,7 +6,7 @@ Trace the file selection and the project handle through the checkout.
 
 ## Try it
 
-Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+Use a disposable local version store and its work folder with permission for exercice.frog. Changes can modify the reserved file and local history. Check the status message and final error. Open Project and Close Project delimit the session.
 
 ## Saved controls and constants
 

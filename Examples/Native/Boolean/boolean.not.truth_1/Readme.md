@@ -2,7 +2,7 @@
 
 [Open the diagram](main.frog)
 
-Compare the indicator with the result of the operation on the supplied values.
+Invert the Boolean input.
 
 ## Try it
 

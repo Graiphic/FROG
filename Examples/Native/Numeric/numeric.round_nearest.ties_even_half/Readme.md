@@ -2,7 +2,7 @@
 
 [Open the diagram](main.frog)
 
-Apply the operation to each numeric value. Compare the input and result shapes.
+Find the nearest integer to each input.
 
 ## Try it
 

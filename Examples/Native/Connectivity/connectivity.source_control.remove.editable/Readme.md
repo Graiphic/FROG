@@ -1,4 +1,4 @@
-# Edit only — Remove a project file
+# Remove a project file
 
 [Open the diagram](remove.frog)
 
@@ -6,7 +6,7 @@ Trace the selected path through the project operation and its error output.
 
 ## Try it
 
-Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+Use a disposable local version store and its work folder with permission for exercice.frog. Changes can modify the reserved file and local history. Check the status message and final error. Open Project and Close Project delimit the session.
 
 ## Saved controls and constants
 

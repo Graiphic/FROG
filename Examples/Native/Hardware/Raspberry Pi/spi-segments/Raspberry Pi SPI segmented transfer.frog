@@ -229,10 +229,10 @@
         "type": "frog.studio.hardware.raspberry_pi.spi.open",
         "palette_catalog_id": "hardware.raspberry_pi.spi.open",
         "layout": {
-          "x": 210,
-          "y": 281,
-          "width": 100,
-          "height": 100
+          "x": 208.0,
+          "y": 385.0,
+          "width": 48,
+          "height": 48
         },
         "label_visible": false
       },
@@ -242,10 +242,10 @@
         "type": "frog.studio.hardware.raspberry_pi.spi.transfer",
         "palette_catalog_id": "hardware.raspberry_pi.spi.transfer",
         "layout": {
-          "x": 1000,
-          "y": 281,
-          "width": 100,
-          "height": 100
+          "x": 1160.0,
+          "y": 349.0,
+          "width": 88.8,
+          "height": 88.8
         },
         "label_visible": false
       },
@@ -255,10 +255,10 @@
         "type": "frog.studio.hardware.raspberry_pi.spi.close",
         "palette_catalog_id": "hardware.raspberry_pi.spi.close",
         "layout": {
-          "x": 1360,
-          "y": 281,
-          "width": 100,
-          "height": 100
+          "x": 1340.0,
+          "y": 385.0,
+          "width": 48,
+          "height": 48
         },
         "label_visible": false
       },
@@ -268,8 +268,8 @@
         "type": "frog.studio.string.constant",
         "palette_catalog_id": "string.constant",
         "layout": {
-          "x": 45,
-          "y": 296,
+          "x": 40.0,
+          "y": 396.5,
           "width": 120,
           "height": 25
         },
@@ -287,8 +287,8 @@
         "type": "frog.studio.numeric.numeric_array_constant",
         "palette_catalog_id": "array.constant",
         "layout": {
-          "x": 786,
-          "y": 233,
+          "x": 824.0,
+          "y": 350.0,
           "width": 140,
           "height": 34
         },
@@ -327,10 +327,10 @@
         "type": "frog.studio.error.is_error",
         "palette_catalog_id": "error.is_error",
         "layout": {
-          "x": 1515,
-          "y": 333,
-          "width": 46,
-          "height": 46
+          "x": 1455.0,
+          "y": 420.0,
+          "width": 48,
+          "height": 48
         },
         "label_visible": false
       },
@@ -340,8 +340,8 @@
         "type": "array:u8",
         "widget": "received",
         "layout": {
-          "x": 1152,
-          "y": 223,
+          "x": 1308.0,
+          "y": 281.0,
           "width": 87,
           "height": 30
         },
@@ -355,8 +355,8 @@
         "type": "u32",
         "widget": "completed",
         "layout": {
-          "x": 1152,
-          "y": 386,
+          "x": 1308.0,
+          "y": 506.0,
           "width": 87,
           "height": 30
         },
@@ -370,8 +370,8 @@
         "type": "bool",
         "widget": "has-error",
         "layout": {
-          "x": 1620,
-          "y": 341,
+          "x": 1547.0,
+          "y": 412.0,
           "width": 87,
           "height": 30
         },
@@ -385,10 +385,10 @@
         "type": "frog.studio.hardware.raspberry_pi.spi.configure",
         "palette_catalog_id": "hardware.raspberry_pi.spi.configure",
         "layout": {
-          "x": 505,
-          "y": 281,
-          "width": 100,
-          "height": 100
+          "x": 547.0,
+          "y": 349.0,
+          "width": 88.8,
+          "height": 88.8
         },
         "label_visible": false
       },
@@ -443,8 +443,8 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "x": 575,
-          "y": 60,
+          "x": 756.0,
+          "y": 149.5,
           "width": 332,
           "height": 142
         },
@@ -470,8 +470,8 @@
         "type": "u32",
         "widget": "applied-speed",
         "layout": {
-          "x": 690,
-          "y": 390,
+          "x": 674.0,
+          "y": 492.0,
           "width": 87,
           "height": 30
         },
@@ -485,8 +485,8 @@
         "type": "frog.studio.numeric.numeric_constant",
         "palette_catalog_id": "numeric.numeric_constant",
         "layout": {
-          "x": 341,
-          "y": 141,
+          "x": 389.0,
+          "y": 457.5,
           "width": 92,
           "height": 24
         },
@@ -501,8 +501,8 @@
         "type": "frog.studio.numeric.numeric_constant",
         "palette_catalog_id": "numeric.numeric_constant",
         "layout": {
-          "x": 341,
-          "y": 182,
+          "x": 447.0,
+          "y": 501.5,
           "width": 92,
           "height": 24
         },
@@ -517,8 +517,8 @@
         "type": "frog.studio.numeric.numeric_constant",
         "palette_catalog_id": "numeric.numeric_constant",
         "layout": {
-          "x": 341,
-          "y": 222,
+          "x": 447.0,
+          "y": 545.5,
           "width": 92,
           "height": 24
         },
@@ -533,8 +533,8 @@
         "type": "frog.studio.boolean.true_constant",
         "palette_catalog_id": "boolean.true_constant",
         "layout": {
-          "x": 341,
-          "y": 254,
+          "x": 379.0,
+          "y": 590.0,
           "width": 92,
           "height": 24
         },
@@ -575,7 +575,17 @@
         "to": {
           "node": "received-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 1299.25,
+            "y": 370.0
+          },
+          {
+            "x": 1299.25,
+            "y": 296.0
+          }
+        ]
       },
       {
         "id": "has-error-out",
@@ -597,7 +607,17 @@
         "to": {
           "node": "configure",
           "port": "device"
-        }
+        },
+        "bends": [
+          {
+            "x": 402.0,
+            "y": 391.0
+          },
+          {
+            "x": 402.0,
+            "y": 360.0
+          }
+        ]
       },
       {
         "id": "open-error",
@@ -619,7 +639,25 @@
         "to": {
           "node": "transfer",
           "port": "device"
-        }
+        },
+        "bends": [
+          {
+            "x": 647.0,
+            "y": 360.0
+          },
+          {
+            "x": 647.0,
+            "y": 328.0
+          },
+          {
+            "x": 1149.0,
+            "y": 328.0
+          },
+          {
+            "x": 1149.0,
+            "y": 360.0
+          }
+        ]
       },
       {
         "id": "configure-error",
@@ -641,7 +679,17 @@
         "to": {
           "node": "close",
           "port": "device"
-        }
+        },
+        "bends": [
+          {
+            "x": 1260.0,
+            "y": 360.0
+          },
+          {
+            "x": 1260.0,
+            "y": 391.0
+          }
+        ]
       },
       {
         "id": "transfer-error",
@@ -663,7 +711,17 @@
         "to": {
           "node": "configure",
           "port": "speed_hz"
-        }
+        },
+        "bends": [
+          {
+            "x": 489.5,
+            "y": 470.0
+          },
+          {
+            "x": 489.5,
+            "y": 373.0
+          }
+        ]
       },
       {
         "id": "mode-input",
@@ -674,7 +732,17 @@
         "to": {
           "node": "configure",
           "port": "mode"
-        }
+        },
+        "bends": [
+          {
+            "x": 504.0,
+            "y": 514.0
+          },
+          {
+            "x": 504.0,
+            "y": 387.0
+          }
+        ]
       },
       {
         "id": "bits_per_word-input",
@@ -685,7 +753,17 @@
         "to": {
           "node": "configure",
           "port": "bits_per_word"
-        }
+        },
+        "bends": [
+          {
+            "x": 513.0,
+            "y": 558.0
+          },
+          {
+            "x": 513.0,
+            "y": 400.0
+          }
+        ]
       },
       {
         "id": "lsb_first-input",
@@ -696,7 +774,17 @@
         "to": {
           "node": "configure",
           "port": "lsb_first"
-        }
+        },
+        "bends": [
+          {
+            "x": 536.0,
+            "y": 602.0
+          },
+          {
+            "x": 536.0,
+            "y": 414.0
+          }
+        ]
       },
       {
         "id": "segments-input",
@@ -707,7 +795,17 @@
         "to": {
           "node": "transfer",
           "port": "segments"
-        }
+        },
+        "bends": [
+          {
+            "x": 1126.5,
+            "y": 205.0
+          },
+          {
+            "x": 1126.5,
+            "y": 382.0
+          }
+        ]
       },
       {
         "id": "payload-input",
@@ -718,7 +816,17 @@
         "to": {
           "node": "transfer",
           "port": "data_in"
-        }
+        },
+        "bends": [
+          {
+            "x": 1115,
+            "y": 360.0
+          },
+          {
+            "x": 1115,
+            "y": 405.0
+          }
+        ]
       },
       {
         "id": "completed-out",
@@ -729,7 +837,17 @@
         "to": {
           "node": "completed-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 1260.0,
+            "y": 398.0
+          },
+          {
+            "x": 1260.0,
+            "y": 521.0
+          }
+        ]
       },
       {
         "id": "applied-speed-out",
@@ -740,11 +858,21 @@
         "to": {
           "node": "applied-speed-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 650,
+            "y": 370.0
+          },
+          {
+            "x": 650,
+            "y": 507.0
+          }
+        ]
       }
     ]
   },
   "icon": {
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 38 38\">\n  <title>Open SPI Device</title>\n  <rect x=\"1\" y=\"1\" width=\"36\" height=\"36\" rx=\"3\" fill=\"#34495b\" stroke=\"#718aa0\" stroke-width=\"2\"/>\n  <path fill=\"none\" stroke=\"#f4f7fa\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M7 25h10l4-6-4-6H7v12m14-6h10m-3-3 3 3-3 3\"/>\n</svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 38 38\">\n  <title>Open SPI Device</title>\n  <rect x=\"1\" y=\"1\" width=\"36\" height=\"36\" rx=\"3\" fill=\"#34495b\" stroke=\"#718aa0\" stroke-width=\"2\"/>\n  <path fill=\"none\" stroke=\"#f4f7fa\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M7 25h10l4-6-4-6H7v12m14-6h10m-3-3 3 3-3 3\"/>\n</svg>\n"
   }
 }

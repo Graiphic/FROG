@@ -15,12 +15,12 @@
       {
         "bends": [
           {
-            "x": -28,
-            "y": 189
+            "x": -35.0,
+            "y": 177.75
           },
           {
-            "x": -28,
-            "y": 161
+            "x": -35.0,
+            "y": 160.0
           }
         ],
         "from": {
@@ -71,10 +71,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 56,
-          "width": 56,
-          "x": -26,
-          "y": 120
+          "height": 48,
+          "width": 48,
+          "x": -22.0,
+          "y": 124.0
         },
         "locked": false,
         "palette_catalog_id": "math.special.bessel_mod_i",
@@ -106,8 +106,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": -102,
-          "y": 120.125
+          "x": -126.3,
+          "y": 121.125
         },
         "locked": false,
         "type": "f64",
@@ -139,8 +139,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": -102,
-          "y": 174
+          "x": -126.3,
+          "y": 162.875
         },
         "locked": false,
         "type": "f64",
@@ -172,8 +172,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 40,
-          "y": 120.125
+          "x": 50.0,
+          "y": 121.125
         },
         "locked": false,
         "type": "f64",
@@ -204,8 +204,8 @@
       }
     ],
     "viewport_origin": {
-      "x": -252,
-      "y": -20
+      "x": -292,
+      "y": -32
     },
     "wire_fragments": [],
     "zoom_percent": 100

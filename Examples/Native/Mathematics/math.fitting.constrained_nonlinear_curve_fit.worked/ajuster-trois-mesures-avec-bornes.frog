@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 216.0,
-            "y": 258
+            "x": 232.58,
+            "y": -8.715
           },
           {
-            "x": 216.0,
-            "y": 181.0
+            "x": 232.58,
+            "y": 179.16
           }
         ],
         "from": {
@@ -31,17 +31,27 @@
         "to": {
           "node": "operation",
           "port": "y"
-        }
+        },
+        "bends": [
+          {
+            "x": 263.16,
+            "y": -92.715
+          },
+          {
+            "x": 263.16,
+            "y": 167.16
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 227.0,
-            "y": 346
+            "x": 213.0,
+            "y": 75.285
           },
           {
-            "x": 227.0,
-            "y": 190.0
+            "x": 213.0,
+            "y": 190.16
           }
         ],
         "from": {
@@ -55,16 +65,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 249.0,
-            "y": 527
-          },
-          {
-            "x": 249.0,
-            "y": 209.0
-          }
-        ],
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -78,12 +78,12 @@
       {
         "bends": [
           {
-            "x": 238.0,
-            "y": 434
+            "x": 202.0,
+            "y": 159.285
           },
           {
-            "x": 238.0,
-            "y": 199.0
+            "x": 202.0,
+            "y": 201.16
           }
         ],
         "from": {
@@ -99,12 +99,8 @@
       {
         "bends": [
           {
-            "x": 272.6970954356847,
-            "y": 626
-          },
-          {
-            "x": 272.6970954356847,
-            "y": 214.0
+            "x": 305.16,
+            "y": 585.91
           }
         ],
         "from": {
@@ -120,12 +116,12 @@
       {
         "bends": [
           {
-            "x": 336,
-            "y": 181
+            "x": 380.0,
+            "y": 179.16
           },
           {
-            "x": 336,
-            "y": 497
+            "x": 380.0,
+            "y": 168.16
           }
         ],
         "from": {
@@ -139,16 +135,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 334,
-            "y": 209
-          },
-          {
-            "x": 334,
-            "y": 551
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -186,10 +172,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 280,
-          "y": 166
+          "height": 55.68,
+          "width": 55.68,
+          "x": 276.16,
+          "y": 162.16
         },
         "locked": false,
         "palette_catalog_id": "math.fitting.constrained_nonlinear_curve_fit",
@@ -246,8 +232,8 @@
         "layout": {
           "height": 34,
           "width": 190,
-          "x": -61.0,
-          "y": 248.0
+          "x": -3.84,
+          "y": -18.715
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -305,8 +291,8 @@
         "layout": {
           "height": 34,
           "width": 190,
-          "x": -61.0,
-          "y": 160.0
+          "x": -3.84,
+          "y": -102.715
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -364,8 +350,8 @@
         "layout": {
           "height": 34,
           "width": 190,
-          "x": -61.0,
-          "y": 336.0
+          "x": -3.84,
+          "y": 65.285
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -398,8 +384,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 68.0,
-          "y": 512.0
+          "x": 119.86,
+          "y": 198.285
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -455,8 +441,8 @@
         "layout": {
           "height": 34,
           "width": 190,
-          "x": -61.0,
-          "y": 424.0
+          "x": -3.84,
+          "y": 149.285
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -494,8 +480,8 @@
         "layout": {
           "height": 60,
           "width": 190,
-          "x": 37.0,
-          "y": 596.0
+          "x": -3.84,
+          "y": 555.91
         },
         "locked": false,
         "palette_catalog_id": "cluster.constant",
@@ -556,8 +542,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 37.0,
-          "y": 681.0
+          "x": -3.84,
+          "y": 640.91
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -619,8 +605,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 37.0,
-          "y": 766.0
+          "x": -3.84,
+          "y": 725.91
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -653,8 +639,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 338,
-          "y": 482
+          "x": 389.84,
+          "y": 153.285
         },
         "locked": false,
         "type": "array:f64",
@@ -686,8 +672,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 338,
-          "y": 536
+          "x": 389.84,
+          "y": 198.285
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -710,7 +696,7 @@
           "height": 90,
           "width": 704,
           "x": -61.0,
-          "y": -10.0
+          "y": -251.715
         },
         "locked": false,
         "text": "Edit only — Fit three points within bounds\nCompare the bounds with the line through (0, 1), (1, 3) and (2, 5).\nCheck the wiring after saving and reopening a copy.",
@@ -719,7 +705,7 @@
     ],
     "viewport_origin": {
       "x": -211,
-      "y": -28
+      "y": -282
     },
     "wire_fragments": [],
     "zoom_percent": 100

@@ -2,7 +2,6 @@
   "diagram": {
     "edges": [
       {
-        "bends": [],
         "from": {
           "node": "input-x",
           "port": "value"
@@ -16,12 +15,12 @@
       {
         "bends": [
           {
-            "x": 311.0,
-            "y": 71.0
+            "x": 342.04,
+            "y": 22.04
           },
           {
-            "x": 311.0,
-            "y": 184.0
+            "x": 342.04,
+            "y": 183.04
           }
         ],
         "from": {
@@ -37,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 315.45454545454544,
-            "y": 319.0
+            "x": 326.04,
+            "y": 368.54
           },
           {
-            "x": 315.45454545454544,
-            "y": 214.0
+            "x": 326.04,
+            "y": 214.04
           }
         ],
         "from": {
@@ -58,12 +57,12 @@
       {
         "bends": [
           {
-            "x": 327.27272727272725,
-            "y": 375.0
+            "x": 342.04,
+            "y": 461.54
           },
           {
-            "x": 327.27272727272725,
-            "y": 223.0
+            "x": 342.04,
+            "y": 224.04
           }
         ],
         "from": {
@@ -79,12 +78,12 @@
       {
         "bends": [
           {
-            "x": 444.0,
-            "y": 195.0
+            "x": 425.96,
+            "y": 194.04
           },
           {
-            "x": 444.0,
-            "y": 237.75
+            "x": 425.96,
+            "y": 224.79
           }
         ],
         "from": {
@@ -124,8 +123,8 @@
           "use_default_size": true
         },
         "label_offset": {
-          "x": 0,
-          "y": 0
+          "x": 105,
+          "y": 112
         },
         "label_size": {
           "height": 31,
@@ -134,10 +133,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 360,
-          "y": 180
+          "height": 49.92,
+          "width": 49.92,
+          "x": 359.04,
+          "y": 179.04
         },
         "locked": false,
         "palette_catalog_id": "math.fitting.power_fit_intervals",
@@ -196,8 +195,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 62.0,
-          "y": 185.0
+          "x": 95.04,
+          "y": 184.04
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -257,8 +256,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 62.0,
-          "y": 61.0
+          "x": 95.04,
+          "y": 12.04
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -291,8 +290,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 242.5,
-          "y": 304.0
+          "x": 165.04,
+          "y": 356.04
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -326,8 +325,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 242.5,
-          "y": 360.0
+          "x": 165.04,
+          "y": 449.04
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -360,8 +359,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 486.0,
-          "y": 222.75
+          "x": 466.96,
+          "y": 209.915
         },
         "locked": false,
         "type": "array:f64",
@@ -392,8 +391,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 486.0,
-          "y": 169.125
+          "x": 466.96,
+          "y": 168.165
         },
         "locked": false,
         "type": "array:f64",
@@ -416,7 +415,7 @@
           "height": 64,
           "width": 774,
           "x": 62.0,
-          "y": -35.0
+          "y": -134.96
         },
         "locked": false,
         "text": "Power Fit Intvl\nCheck lower_bound = [3,12,27,48,75,108], upper_bound = [3,12,27,48,75,108]",
@@ -425,7 +424,7 @@
     ],
     "viewport_origin": {
       "x": -88,
-      "y": -53
+      "y": -165
     },
     "wire_fragments": [],
     "zoom_percent": 100

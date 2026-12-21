@@ -34,7 +34,9 @@ std::string diagramTerminalValueType(const WidgetInstance &widget) {
         if (state == nullptr || state->elementTemplate == nullptr) break;
         element = state->elementTemplate.get();
     }
-    if (isClusterWidget(widget) || (array != nullptr && isClusterWidget(*element))) {
+    // The short array:element spelling only describes a vector. Preserve the
+    // same rank as the widget and the wire when materializing an ND terminal.
+    if (isClusterWidget(widget) || (array && (array->rank > 1 || isClusterWidget(*element)))) {
         const auto parsed = binding::widgetType(widget);
         return parsed.valid() ? parsed.type.canonical() : "unknown";
     }

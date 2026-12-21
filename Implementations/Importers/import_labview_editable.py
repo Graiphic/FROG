@@ -481,6 +481,12 @@ def _created_event_input(node, graph, types, wired, previous, source, schema):
                 and operation[1].get(output.uid) == (operation[0]["id"], "user_event"))
 
 
+UNCONFIGURED_REGISTRATION_MESSAGE = (
+    "No event or source is specified in the saved registration row. "
+    "Select and connect an event source before running."
+)
+
+
 def register_user_event(node, graph, types, wired):
     if node.kind != "eventRegNode" or len(node.terminals) != 5:
         return None
@@ -2664,8 +2670,7 @@ def project_document(source, vi, panel, panel_notes, calls, graph, output, membe
             if node.kind == "eventRegNode" and obj["studio_event_registration_rows"][0]["event_kind"] == "none":
                 notes.append({"node_uid": node.uid, "object": "Register For Events",
                               "code": "event_registration_unconfigured",
-                              "message": "No event or source is specified in the saved registration row. "
-                                         "Select and connect an event source before running."})
+                              "message": UNCONFIGURED_REGISTRATION_MESSAGE})
             diagrams[node.diagram]["nodes"].extend(helpers)
             diagrams[node.diagram]["edges"].extend(links)
         elif reference_cast := to_more_specific_class(node, graph, types, wired):

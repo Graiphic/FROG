@@ -15,12 +15,12 @@
       {
         "bends": [
           {
-            "x": 181,
-            "y": 338
+            "x": 153,
+            "y": 342.0
           },
           {
-            "x": 181,
-            "y": 182
+            "x": 153,
+            "y": 182.0
           }
         ],
         "from": {
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 184,
-            "y": 526
+            "x": 169,
+            "y": 534.0
           },
           {
-            "x": 184,
-            "y": 195
+            "x": 169,
+            "y": 195.0
           }
         ],
         "from": {
@@ -57,8 +57,8 @@
       {
         "bends": [
           {
-            "x": 205,
-            "y": 640
+            "x": 205.0,
+            "y": 698.5
           }
         ],
         "from": {
@@ -168,8 +168,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -18,
-          "y": 160
+          "x": -78,
+          "y": 160.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -226,8 +226,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -18,
-          "y": 328
+          "x": -78,
+          "y": 332.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -291,8 +291,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": -60,
-          "y": 496
+          "x": -78,
+          "y": 504.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -326,8 +326,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": 80,
-          "y": 625
+          "x": 86,
+          "y": 686.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -361,11 +361,11 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 244,
+          "x": 276,
           "y": 180.125
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "result"
       },
       {
@@ -385,7 +385,7 @@
           "height": 64,
           "width": 542,
           "x": -60,
-          "y": 15
+          "y": 13.0
         },
         "locked": false,
         "text": "dger\nCheck result = {\"elements\":[3,4,6,8],\"shape\":[2,2]}",
@@ -394,7 +394,7 @@
     ],
     "viewport_origin": {
       "x": -210,
-      "y": -3
+      "y": -17
     },
     "wire_fragments": [],
     "zoom_percent": 100

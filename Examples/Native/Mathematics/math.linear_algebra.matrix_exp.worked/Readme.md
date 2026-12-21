@@ -2,7 +2,7 @@
 
 [Open the diagram](matrix_exp.frog)
 
-With a = 2 x 2 array, Run displays result = 2 x 2 array.
+Compute the exponential of the matrix as a whole.
 
 ## Try it
 

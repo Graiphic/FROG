@@ -2,7 +2,7 @@
 
 [Open the diagram](main.frog)
 
-Apply the operation to each numeric value. Compare the input and result shapes.
+Take the square root and check the result type.
 
 ## Try it
 

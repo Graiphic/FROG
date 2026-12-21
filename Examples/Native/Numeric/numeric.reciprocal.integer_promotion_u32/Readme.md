@@ -2,7 +2,7 @@
 
 [Open the diagram](main.frog)
 
-Apply the operation to each numeric value. Compare the input and result shapes.
+Divide one by each input and inspect the result type.
 
 ## Try it
 

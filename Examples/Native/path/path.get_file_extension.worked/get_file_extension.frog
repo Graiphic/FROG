@@ -13,16 +13,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 258,
-            "y": 240.875
-          },
-          {
-            "x": 258,
-            "y": 221
-          }
-        ],
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -205,7 +195,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 21,
-          "y": 226
+          "y": 206.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",

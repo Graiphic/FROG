@@ -2,7 +2,7 @@
 
 [Open the diagram](to_u64.frog)
 
-With value = 42, Run displays result = 42.
+Convert 42 to U64. Check its type and its value.
 
 ## Try it
 

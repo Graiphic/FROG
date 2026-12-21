@@ -50,10 +50,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 56,
-          "width": 56,
-          "x": 270,
-          "y": 120
+          "height": 48,
+          "width": 48,
+          "x": 274.0,
+          "y": 124.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.reciprocal",
@@ -85,7 +85,7 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 42,
+          "x": 183.7,
           "y": 133.125
         },
         "locked": false,
@@ -118,7 +118,7 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 460,
+          "x": 346.0,
           "y": 133.125
         },
         "locked": false,
@@ -145,13 +145,13 @@
           "y": -42
         },
         "locked": false,
-        "text": "Reciprocal — integer promotion u64\nApply the operation to each numeric value.\nCheck output-result = 0.25",
+        "text": "Reciprocal — integer promotion u64\nDivide one by each input and inspect the result type.\nCheck output-result = 0.25",
         "vertical_arrangement": "none"
       }
     ],
     "viewport_origin": {
       "x": -108,
-      "y": -60
+      "y": -72
     },
     "wire_fragments": [],
     "zoom_percent": 100
@@ -270,7 +270,7 @@
   "metadata": {
     "author": "",
     "automatic_versioning": false,
-    "description": "Apply the operation to each numeric value. Compare the input and result shapes.\nRun the example with the saved inputs.\nCheck output-result = 0.25",
+    "description": "Divide one by each input and inspect the result type.\nRun the example with the saved inputs.\nCheck output-result = 0.25",
     "documentation_uri": "",
     "name": "Reciprocal — integer promotion u64",
     "name_source": "document",

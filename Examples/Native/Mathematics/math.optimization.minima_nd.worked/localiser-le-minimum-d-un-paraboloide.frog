@@ -10,17 +10,27 @@
         "to": {
           "node": "operation",
           "port": "accuracy"
-        }
+        },
+        "bends": [
+          {
+            "x": 172.6,
+            "y": 59.1
+          },
+          {
+            "x": 172.6,
+            "y": 109.6
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 205,
-            "y": 694
+            "x": 172.6,
+            "y": 688.6
           },
           {
-            "x": 205,
-            "y": 164
+            "x": 172.6,
+            "y": 180.6
           }
         ],
         "from": {
@@ -34,16 +44,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 190,
-            "y": 224
-          },
-          {
-            "x": 190,
-            "y": 150
-          }
-        ],
         "from": {
           "node": "input-start",
           "port": "value"
@@ -57,12 +57,12 @@
       {
         "bends": [
           {
-            "x": 198,
-            "y": 392
+            "x": 140.6,
+            "y": 325.6
           },
           {
-            "x": 198,
-            "y": 155
+            "x": 140.6,
+            "y": 162.6
           }
         ],
         "from": {
@@ -78,12 +78,12 @@
       {
         "bends": [
           {
-            "x": 202,
-            "y": 560
+            "x": 156.6,
+            "y": 497.6
           },
           {
-            "x": 202,
-            "y": 159
+            "x": 156.6,
+            "y": 171.6
           }
         ],
         "from": {
@@ -97,16 +97,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 261,
-            "y": 131
-          },
-          {
-            "x": 261,
-            "y": 205
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "minima"
@@ -120,12 +110,12 @@
       {
         "bends": [
           {
-            "x": 260,
-            "y": 140
+            "x": 295.4,
+            "y": 136.6
           },
           {
-            "x": 260,
-            "y": 259
+            "x": 295.4,
+            "y": 160.35
           }
         ],
         "from": {
@@ -165,10 +155,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 210,
-          "y": 121
+          "height": 88.8,
+          "width": 88.8,
+          "x": 189.6,
+          "y": 100.6
         },
         "locked": false,
         "palette_catalog_id": "math.optimization.minima_nd",
@@ -201,8 +191,8 @@
         "layout": {
           "height": 25,
           "width": 60,
-          "x": 71,
-          "y": 113.5
+          "x": 39.6,
+          "y": 46.6
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -238,8 +228,8 @@
         "layout": {
           "height": 58,
           "width": 120,
-          "x": 80,
-          "y": 665
+          "x": -20.4,
+          "y": 659.6
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -308,8 +298,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -27,
-          "y": 214
+          "x": -90.4,
+          "y": 143.6
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -366,8 +356,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -27,
-          "y": 382
+          "x": -90.4,
+          "y": 315.6
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -424,8 +414,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -27,
-          "y": 550
+          "x": -90.4,
+          "y": 487.6
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -469,11 +459,11 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 268,
-          "y": 190
+          "x": 336.4,
+          "y": 103.725
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "minima"
       },
       {
@@ -502,8 +492,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 268,
-          "y": 244
+          "x": 336.4,
+          "y": 145.475
         },
         "locked": false,
         "type": "array:f64",
@@ -526,7 +516,7 @@
           "height": 90,
           "width": 633,
           "x": -69,
-          "y": -11
+          "y": -126.4
         },
         "locked": false,
         "text": "Locate the minimum of a paraboloid\nFind the coordinates where both squared terms vanish.\nCheck minima = {\"elements\":[2,1],\"shape\":[1,2]}, costs = [0]",
@@ -535,7 +525,7 @@
     ],
     "viewport_origin": {
       "x": -177,
-      "y": -29
+      "y": -156
     },
     "wire_fragments": [],
     "zoom_percent": 100

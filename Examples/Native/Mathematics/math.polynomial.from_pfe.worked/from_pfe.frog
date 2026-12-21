@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 285.32142857142856,
-            "y": 190
+            "x": 265.16,
+            "y": 183.16
           },
           {
-            "x": 285.32142857142856,
-            "y": 340
+            "x": 265.16,
+            "y": 333.16
           }
         ],
         "from": {
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 283.5,
-            "y": 516
+            "x": 265.16,
+            "y": 517.16
           },
           {
-            "x": 283.5,
-            "y": 356
+            "x": 265.16,
+            "y": 356.16
           }
         ],
         "from": {
@@ -68,12 +68,12 @@
       {
         "bends": [
           {
-            "x": 348.5,
-            "y": 356
+            "x": 366.84,
+            "y": 356.16
           },
           {
-            "x": 348.5,
-            "y": 397.875
+            "x": 366.84,
+            "y": 380.91
           }
         ],
         "from": {
@@ -113,10 +113,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 292,
-          "y": 332
+          "height": 67.68,
+          "width": 67.68,
+          "x": 282.16,
+          "y": 322.16
         },
         "locked": false,
         "palette_catalog_id": "math.polynomial.from_pfe",
@@ -177,8 +177,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 80.0,
-          "y": 160
+          "x": 34.16,
+          "y": 153.16
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -235,8 +235,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 80,
-          "y": 338
+          "x": 34.16,
+          "y": 335.16
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -293,8 +293,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 80,
-          "y": 506
+          "x": 34.16,
+          "y": 507.16
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -327,8 +327,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 357,
-          "y": 329.125
+          "x": 407.84,
+          "y": 324.285
         },
         "locked": false,
         "type": "array:c64",
@@ -360,8 +360,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 357,
-          "y": 383
+          "x": 407.84,
+          "y": 366.035
         },
         "locked": false,
         "type": "array:c64",
@@ -384,7 +384,7 @@
           "height": 90,
           "width": 825,
           "x": 38,
-          "y": 10
+          "y": -19.84
         },
         "locked": false,
         "text": "Poly From PFE\nReconstruct the rational polynomial with simple poles -2 and -1 and residues 1.\nCheck numerator = [{\"imaginary\":0,\"real\":3},{\"imaginary\":0,\"real\":2}]",
@@ -393,7 +393,7 @@
     ],
     "viewport_origin": {
       "x": -75,
-      "y": -8
+      "y": -50
     },
     "wire_fragments": [],
     "zoom_percent": 100

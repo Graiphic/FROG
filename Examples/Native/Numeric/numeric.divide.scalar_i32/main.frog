@@ -15,12 +15,12 @@
       {
         "bends": [
           {
-            "x": 116,
-            "y": 190
+            "x": 109.0,
+            "y": 179.75
           },
           {
-            "x": 116,
-            "y": 160
+            "x": 109.0,
+            "y": 159.0
           }
         ],
         "from": {
@@ -71,10 +71,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 56,
-          "width": 56,
-          "x": 118,
-          "y": 120
+          "height": 48,
+          "width": 48,
+          "x": 122.0,
+          "y": 124.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.divide",
@@ -106,8 +106,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 41,
-          "y": 121.125
+          "x": 17.7,
+          "y": 123.125
         },
         "locked": false,
         "type": "i32",
@@ -139,8 +139,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 42,
-          "y": 175
+          "x": 17.7,
+          "y": 164.875
         },
         "locked": false,
         "type": "i32",
@@ -172,7 +172,7 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 184,
+          "x": 194.0,
           "y": 133.125
         },
         "locked": false,
@@ -199,13 +199,13 @@
           "y": -1
         },
         "locked": false,
-        "text": "Divide — scalar i32\nCheck each pair of elements after promotion to the common result type.\nCheck output-result = 3.5",
+        "text": "Divide — scalar i32\nDivide the first number by the second and check the quotient.\nCheck output-result = 3.5",
         "vertical_arrangement": "none"
       }
     ],
     "viewport_origin": {
-      "x": -109,
-      "y": -19
+      "x": -148,
+      "y": -31
     },
     "wire_fragments": [],
     "zoom_percent": 100
@@ -358,7 +358,7 @@
   "metadata": {
     "author": "",
     "automatic_versioning": false,
-    "description": "Check each pair of elements after promotion to the common result type.\nRun the example with the saved inputs.\nCheck output-result = 3.5",
+    "description": "Divide the first number by the second and check the quotient.\nRun the example with the saved inputs.\nCheck output-result = 3.5",
     "documentation_uri": "",
     "name": "Divide — scalar i32",
     "name_source": "document",

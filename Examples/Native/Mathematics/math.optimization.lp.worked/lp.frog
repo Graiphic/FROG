@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 240,
-            "y": 848
+            "x": 223.08,
+            "y": 893.08
           },
           {
-            "x": 240,
-            "y": 1073
+            "x": 223.08,
+            "y": 1072.08
           }
         ],
         "from": {
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 240,
-            "y": 1292
+            "x": 223.08,
+            "y": 1247.08
           },
           {
-            "x": 240,
-            "y": 1097
+            "x": 223.08,
+            "y": 1098.08
           }
         ],
         "from": {
@@ -68,12 +68,12 @@
       {
         "bends": [
           {
-            "x": 298,
-            "y": 1080
+            "x": 308.92,
+            "y": 1080.08
           },
           {
-            "x": 298,
-            "y": 1125
+            "x": 308.92,
+            "y": 1110.835
           }
         ],
         "from": {
@@ -113,10 +113,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 242,
-          "y": 1061
+          "height": 51.84,
+          "width": 51.84,
+          "x": 240.08,
+          "y": 1059.08
         },
         "locked": false,
         "palette_catalog_id": "math.optimization.lp",
@@ -161,7 +161,7 @@
         "label_horizontal_anchor": "center",
         "label_offset": {
           "x": 153,
-          "y": -132
+          "y": -86.0
         },
         "label_size": {
           "height": 39,
@@ -172,8 +172,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 38,
-          "y": 838
+          "x": -7.92,
+          "y": 883.08
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -228,7 +228,7 @@
         "label_horizontal_anchor": "center",
         "label_offset": {
           "x": 144,
-          "y": -137
+          "y": -91.0
         },
         "label_size": {
           "height": 39,
@@ -239,8 +239,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 38,
-          "y": 1055
+          "x": -7.92,
+          "y": 1055.16
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -287,7 +287,7 @@
         "label_horizontal_anchor": "center",
         "label_offset": {
           "x": 153,
-          "y": -132
+          "y": -86.0
         },
         "label_size": {
           "height": 39,
@@ -298,8 +298,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 38,
-          "y": 1282
+          "x": -7.92,
+          "y": 1237.08
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -332,8 +332,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 300,
-          "y": 1056.125
+          "x": 349.92,
+          "y": 1054.205
         },
         "locked": false,
         "type": "f64",
@@ -365,8 +365,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 300,
-          "y": 1110
+          "x": 349.92,
+          "y": 1095.955
         },
         "locked": false,
         "type": "array:f64",
@@ -389,7 +389,7 @@
           "height": 64,
           "width": 391,
           "x": 38,
-          "y": 644
+          "y": 736.08
         },
         "locked": false,
         "text": "LP\nCheck maximum = 10, solution = [2,2]",
@@ -398,7 +398,7 @@
     ],
     "viewport_origin": {
       "x": -112,
-      "y": 626
+      "y": 706
     },
     "wire_fragments": [],
     "zoom_percent": 100

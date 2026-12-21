@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 282.5,
-            "y": 545
+            "x": 282.0,
+            "y": 558.0
           },
           {
-            "x": 282.5,
-            "y": 229
+            "x": 282.0,
+            "y": 224.0
           }
         ],
         "from": {
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 271.5,
-            "y": 367
+            "x": 266.0,
+            "y": 376.0
           },
           {
-            "x": 271.5,
-            "y": 210
+            "x": 266.0,
+            "y": 210.0
           }
         ],
         "from": {
@@ -57,8 +57,8 @@
       {
         "bends": [
           {
-            "x": 315,
-            "y": 91.5
+            "x": 317.0,
+            "y": 93.5
           }
         ],
         "from": {
@@ -74,8 +74,8 @@
       {
         "bends": [
           {
-            "x": 331,
-            "y": 134.875
+            "x": 329.0,
+            "y": 152.25
           }
         ],
         "from": {
@@ -102,12 +102,12 @@
       {
         "bends": [
           {
-            "x": 373.5,
-            "y": 210
+            "x": 380.0,
+            "y": 210.0
           },
           {
-            "x": 373.5,
-            "y": 242.875
+            "x": 380.0,
+            "y": 235.75
           }
         ],
         "from": {
@@ -123,12 +123,12 @@
       {
         "bends": [
           {
-            "x": 363,
-            "y": 229
+            "x": 364.0,
+            "y": 224.0
           },
           {
-            "x": 363,
-            "y": 296.875
+            "x": 364.0,
+            "y": 277.5
           }
         ],
         "from": {
@@ -168,10 +168,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 64,
-          "width": 64,
-          "x": 291,
-          "y": 178
+          "height": 48,
+          "width": 48,
+          "x": 299.0,
+          "y": 186.0
         },
         "locked": false,
         "palette_catalog_id": "math.formula.xyz",
@@ -230,8 +230,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 80,
-          "y": 535
+          "x": 35.0,
+          "y": 548.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -301,8 +301,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 43,
-          "y": 179
+          "x": 35.0,
+          "y": 184.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -361,8 +361,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 39,
-          "y": 357
+          "x": 35.0,
+          "y": 366.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -396,8 +396,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": 160,
-          "y": 76
+          "x": 199.0,
+          "y": 81.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -431,8 +431,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 382,
-          "y": 120
+          "x": 421.0,
+          "y": 137.375
         },
         "locked": false,
         "type": "array:f64",
@@ -464,8 +464,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 382,
-          "y": 174.125
+          "x": 421.0,
+          "y": 179.125
         },
         "locked": false,
         "type": "array:f64",
@@ -497,8 +497,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 382,
-          "y": 228
+          "x": 421.0,
+          "y": 220.875
         },
         "locked": false,
         "type": "array:f64",
@@ -530,8 +530,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 382,
-          "y": 282
+          "x": 421.0,
+          "y": 262.625
         },
         "locked": false,
         "type": "i32",
@@ -554,7 +554,7 @@
           "height": 90,
           "width": 875,
           "x": 39,
-          "y": -74
+          "y": -92.0
         },
         "locked": false,
         "text": "Sample three parametric coordinates\nThe t1 axis varies fastest in the FROG v1 flattened grid.\nCheck output-x_values = [0,1,0,1], output-y_values = [10,10,20,20], output-error = 0",
@@ -563,7 +563,7 @@
     ],
     "viewport_origin": {
       "x": -111,
-      "y": -92
+      "y": -122
     },
     "wire_fragments": [],
     "zoom_percent": 100

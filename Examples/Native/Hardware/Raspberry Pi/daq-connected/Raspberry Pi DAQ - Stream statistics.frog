@@ -239,8 +239,8 @@
         "type": "frog.studio.numeric.numeric_constant",
         "palette_catalog_id": "numeric.numeric_constant",
         "layout": {
-          "x": 74,
-          "y": 160,
+          "x": 128.0,
+          "y": 135.95,
           "width": 44,
           "height": 16
         },
@@ -255,8 +255,8 @@
         "type": "frog.studio.numeric.numeric_constant",
         "palette_catalog_id": "numeric.numeric_constant",
         "layout": {
-          "x": 74,
-          "y": 180,
+          "x": 128.0,
+          "y": 175.95,
           "width": 44,
           "height": 16
         },
@@ -271,8 +271,8 @@
         "type": "frog.studio.numeric.numeric_constant",
         "palette_catalog_id": "numeric.numeric_constant",
         "layout": {
-          "x": 74,
-          "y": 200,
+          "x": 88.0,
+          "y": 215.95,
           "width": 44,
           "height": 16
         },
@@ -287,8 +287,8 @@
         "type": "frog.studio.numeric.numeric_constant",
         "palette_catalog_id": "numeric.numeric_constant",
         "layout": {
-          "x": 74,
-          "y": 220,
+          "x": 128.0,
+          "y": 255.95,
           "width": 44,
           "height": 16
         },
@@ -303,8 +303,8 @@
         "type": "frog.studio.numeric.numeric_constant",
         "palette_catalog_id": "numeric.numeric_constant",
         "layout": {
-          "x": 74,
-          "y": 240,
+          "x": 120.0,
+          "y": 295.95,
           "width": 44,
           "height": 16
         },
@@ -319,8 +319,8 @@
         "type": "frog.studio.numeric.numeric_constant",
         "palette_catalog_id": "numeric.numeric_constant",
         "layout": {
-          "x": 74,
-          "y": 260,
+          "x": 128.0,
+          "y": 335.95,
           "width": 44,
           "height": 16
         },
@@ -335,10 +335,10 @@
         "type": "frog.studio.hardware.raspberry_pi.stream.configure",
         "palette_catalog_id": "hardware.raspberry_pi.stream.configure",
         "layout": {
-          "x": 190,
-          "y": 132,
-          "width": 160,
-          "height": 160
+          "x": 218.0,
+          "y": 204.0,
+          "width": 91.68,
+          "height": 91.68
         },
         "label_visible": true
       },
@@ -423,10 +423,10 @@
                   "type": "frog.studio.hardware.raspberry_pi.stream.start",
                   "palette_catalog_id": "hardware.raspberry_pi.stream.start",
                   "layout": {
-                    "x": 427,
-                    "y": 191,
-                    "width": 96,
-                    "height": 96
+                    "x": 454.0,
+                    "y": 243.0,
+                    "width": 48,
+                    "height": 48
                   },
                   "label_visible": false,
                   "label": "Start Stream"
@@ -442,7 +442,17 @@
                   "to": {
                     "node": "start",
                     "port": "task"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 428.5,
+                      "y": 213.55
+                    },
+                    {
+                      "x": 428.5,
+                      "y": 249.0
+                    }
+                  ]
                 },
                 {
                   "id": "agent-wire-start-error",
@@ -464,7 +474,17 @@
                   "to": {
                     "node": "sequence",
                     "port": "tunnel:waiting-task:input"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 525.5,
+                      "y": 249.0
+                    },
+                    {
+                      "x": 525.5,
+                      "y": 214.0
+                    }
+                  ]
                 },
                 {
                   "id": "agent-wire-start-out-error",
@@ -518,10 +538,10 @@
                   "locked": false,
                   "group": "",
                   "layout": {
-                    "x": 568,
-                    "y": 237,
-                    "width": 37,
-                    "height": 19
+                    "x": 564.0,
+                    "y": 234.0,
+                    "width": 42.0,
+                    "height": 25.0
                   }
                 },
                 {
@@ -551,10 +571,10 @@
                   "locked": false,
                   "group": "",
                   "layout": {
-                    "x": 629,
-                    "y": 226,
-                    "width": 41,
-                    "height": 41
+                    "x": 625.5,
+                    "y": 222.5,
+                    "width": 48,
+                    "height": 48
                   }
                 }
               ],
@@ -610,10 +630,10 @@
                   "type": "frog.studio.hardware.raspberry_pi.stream.read",
                   "palette_catalog_id": "hardware.raspberry_pi.stream.read",
                   "layout": {
-                    "x": 722,
-                    "y": 195,
-                    "width": 59,
-                    "height": 59
+                    "x": 720.0,
+                    "y": 243.0,
+                    "width": 48,
+                    "height": 48
                   },
                   "label_visible": false,
                   "label": "Read 1"
@@ -624,10 +644,10 @@
                   "type": "frog.studio.hardware.raspberry_pi.stream.read",
                   "palette_catalog_id": "hardware.raspberry_pi.stream.read",
                   "layout": {
-                    "x": 800,
-                    "y": 195,
-                    "width": 59,
-                    "height": 59
+                    "x": 785.0,
+                    "y": 243.0,
+                    "width": 48,
+                    "height": 48
                   },
                   "label_visible": false,
                   "label": "Read 2"
@@ -638,10 +658,10 @@
                   "type": "frog.studio.hardware.raspberry_pi.stream.read",
                   "palette_catalog_id": "hardware.raspberry_pi.stream.read",
                   "layout": {
-                    "x": 878,
-                    "y": 195,
-                    "width": 59,
-                    "height": 59
+                    "x": 850.0,
+                    "y": 222.0,
+                    "width": 71.52,
+                    "height": 71.52
                   },
                   "label_visible": false,
                   "label": "Read 3"
@@ -657,7 +677,17 @@
                   "to": {
                     "node": "read-1",
                     "port": "task"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 716.5,
+                      "y": 214.0
+                    },
+                    {
+                      "x": 716.5,
+                      "y": 249.0
+                    }
+                  ]
                 },
                 {
                   "id": "agent-wire-first-error",
@@ -701,7 +731,17 @@
                   "to": {
                     "node": "read-3",
                     "port": "task"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 842.0,
+                      "y": 249.0
+                    },
+                    {
+                      "x": 842.0,
+                      "y": 231.0
+                    }
+                  ]
                 },
                 {
                   "id": "agent-wire-read-2-error_out",
@@ -723,7 +763,17 @@
                   "to": {
                     "node": "sequence",
                     "port": "tunnel:task:input"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 936.0,
+                      "y": 231.0
+                    },
+                    {
+                      "x": 936.0,
+                      "y": 169.45
+                    }
+                  ]
                 },
                 {
                   "id": "agent-wire-last-error",
@@ -745,7 +795,17 @@
                   "to": {
                     "node": "sequence",
                     "port": "tunnel:block:input"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 940,
+                      "y": 242.0
+                    },
+                    {
+                      "x": 940,
+                      "y": 233.15
+                    }
+                  ]
                 },
                 {
                   "id": "agent-wire-last-index",
@@ -756,7 +816,17 @@
                   "to": {
                     "node": "sequence",
                     "port": "tunnel:index:input"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 930,
+                      "y": 253.0
+                    },
+                    {
+                      "x": 930,
+                      "y": 262.55
+                    }
+                  ]
                 }
               ],
               "wire_fragments": [],
@@ -796,7 +866,7 @@
           },
           {
             "id": "entry-error",
-            "normalized_position": 0.68,
+            "normalized_position": 0.6816326530612244,
             "output_from_structure": false,
             "side": "left",
             "studio_sequence_frame": "start",
@@ -804,7 +874,7 @@
           },
           {
             "id": "waiting-error",
-            "normalized_position": 0.68,
+            "normalized_position": 0.6816326530612244,
             "output_from_structure": false,
             "side": "left",
             "studio_sequence_frame": "delay",
@@ -813,7 +883,7 @@
           },
           {
             "id": "reading-error",
-            "normalized_position": 0.68,
+            "normalized_position": 0.6816326530612244,
             "output_from_structure": false,
             "side": "left",
             "studio_sequence_frame": "read",
@@ -830,7 +900,7 @@
           },
           {
             "id": "error",
-            "normalized_position": 0.75,
+            "normalized_position": 0.6816326530612244,
             "output_from_structure": true,
             "side": "right",
             "studio_sequence_frame": "read",
@@ -864,10 +934,10 @@
         "type": "frog.studio.hardware.raspberry_pi.stream.stop",
         "palette_catalog_id": "hardware.raspberry_pi.stream.stop",
         "layout": {
-          "x": 1010,
-          "y": 130,
-          "width": 96,
-          "height": 96
+          "x": 1050.0,
+          "y": 243.0,
+          "width": 48,
+          "height": 48
         },
         "label_visible": true,
         "label": "Stop Stream"
@@ -878,10 +948,10 @@
         "type": "frog.studio.hardware.raspberry_pi.stream.release",
         "palette_catalog_id": "hardware.raspberry_pi.stream.release",
         "layout": {
-          "x": 1150,
-          "y": 130,
-          "width": 84,
-          "height": 84
+          "x": 1160.0,
+          "y": 243.0,
+          "width": 48,
+          "height": 48
         },
         "label_visible": true
       },
@@ -910,8 +980,8 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "x": 1180,
-          "y": 326,
+          "x": 1110.0,
+          "y": 542.15,
           "width": 48,
           "height": 48
         },
@@ -961,8 +1031,8 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "x": 1150,
-          "y": 242,
+          "x": 1180.0,
+          "y": 407.55,
           "width": 96,
           "height": 68
         },
@@ -976,8 +1046,8 @@
         "type": "frog.studio.error.is_error",
         "palette_catalog_id": "error.is_error",
         "layout": {
-          "x": 1280,
-          "y": 154,
+          "x": 1270.0,
+          "y": 278.0,
           "width": 48,
           "height": 48
         },
@@ -989,8 +1059,8 @@
         "type": "bool",
         "widget": "failed",
         "layout": {
-          "x": 1376,
-          "y": 164,
+          "x": 1362.0,
+          "y": 270.125,
           "width": 66,
           "height": 29.75
         },
@@ -1004,8 +1074,8 @@
         "type": "u64",
         "widget": "produced",
         "layout": {
-          "x": 1376,
-          "y": 230,
+          "x": 1362.0,
+          "y": 383.575,
           "width": 66,
           "height": 29.75
         },
@@ -1019,8 +1089,8 @@
         "type": "u64",
         "widget": "read",
         "layout": {
-          "x": 1376,
-          "y": 264,
+          "x": 1362.0,
+          "y": 436.575,
           "width": 66,
           "height": 29.75
         },
@@ -1034,8 +1104,8 @@
         "type": "u64",
         "widget": "overrun",
         "layout": {
-          "x": 1376,
-          "y": 298,
+          "x": 1362.0,
+          "y": 489.575,
           "width": 66,
           "height": 29.75
         },
@@ -1049,9 +1119,9 @@
         "type": "f64",
         "widget": "average",
         "layout": {
-          "x": 1376,
-          "y": 332,
-          "width": 66,
+          "x": 1362.0,
+          "y": 539.275,
+          "width": 66.3,
           "height": 29.75
         },
         "label_visible": true,
@@ -1064,8 +1134,8 @@
         "type": "u64",
         "widget": "index",
         "layout": {
-          "x": 1376,
-          "y": 366,
+          "x": 1362.0,
+          "y": 618.675,
           "width": 66,
           "height": 29.75
         },
@@ -1104,7 +1174,17 @@
         "to": {
           "node": "configure",
           "port": "direction"
-        }
+        },
+        "bends": [
+          {
+            "x": 198.0,
+            "y": 148.45
+          },
+          {
+            "x": 198.0,
+            "y": 225.0
+          }
+        ]
       },
       {
         "id": "agent-wire-configure-timing",
@@ -1115,7 +1195,17 @@
         "to": {
           "node": "configure",
           "port": "timing"
-        }
+        },
+        "bends": [
+          {
+            "x": 181.0,
+            "y": 188.45
+          },
+          {
+            "x": 181.0,
+            "y": 235.0
+          }
+        ]
       },
       {
         "id": "agent-wire-configure-block_period_ms",
@@ -1126,7 +1216,17 @@
         "to": {
           "node": "configure",
           "port": "block_period_ms"
-        }
+        },
+        "bends": [
+          {
+            "x": 163.0,
+            "y": 228.45
+          },
+          {
+            "x": 163.0,
+            "y": 245.0
+          }
+        ]
       },
       {
         "id": "agent-wire-configure-samples_per_block",
@@ -1137,7 +1237,17 @@
         "to": {
           "node": "configure",
           "port": "samples_per_block"
-        }
+        },
+        "bends": [
+          {
+            "x": 163.0,
+            "y": 268.45
+          },
+          {
+            "x": 163.0,
+            "y": 255.0
+          }
+        ]
       },
       {
         "id": "agent-wire-configure-capacity_blocks",
@@ -1148,7 +1258,17 @@
         "to": {
           "node": "configure",
           "port": "capacity_blocks"
-        }
+        },
+        "bends": [
+          {
+            "x": 181.0,
+            "y": 308.45
+          },
+          {
+            "x": 181.0,
+            "y": 265.0
+          }
+        ]
       },
       {
         "id": "agent-wire-configure-policy",
@@ -1159,7 +1279,17 @@
         "to": {
           "node": "configure",
           "port": "policy"
-        }
+        },
+        "bends": [
+          {
+            "x": 198.0,
+            "y": 348.45
+          },
+          {
+            "x": 198.0,
+            "y": 275.0
+          }
+        ]
       },
       {
         "id": "agent-wire-entry-task",
@@ -1170,7 +1300,17 @@
         "to": {
           "node": "sequence",
           "port": "tunnel:entry-task:input"
-        }
+        },
+        "bends": [
+          {
+            "x": 349.0,
+            "y": 216.0
+          },
+          {
+            "x": 349.0,
+            "y": 213.55
+          }
+        ]
       },
       {
         "id": "agent-wire-entry-error",
@@ -1192,7 +1332,17 @@
         "to": {
           "node": "stop",
           "port": "task"
-        }
+        },
+        "bends": [
+          {
+            "x": 1007.0,
+            "y": 169.45
+          },
+          {
+            "x": 1007.0,
+            "y": 249.0
+          }
+        ]
       },
       {
         "id": "agent-wire-stop-error",
@@ -1236,7 +1386,17 @@
         "to": {
           "node": "counts",
           "port": "cluster"
-        }
+        },
+        "bends": [
+          {
+            "x": 1139.5,
+            "y": 267.0
+          },
+          {
+            "x": 1139.5,
+            "y": 451.45
+          }
+        ]
       },
       {
         "id": "agent-wire-detect-error",
@@ -1269,7 +1429,17 @@
         "to": {
           "node": "index-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 976.0,
+            "y": 262.55
+          },
+          {
+            "x": 976.0,
+            "y": 633.55
+          }
+        ]
       },
       {
         "id": "agent-wire-compute-mean",
@@ -1280,7 +1450,17 @@
         "to": {
           "node": "mean",
           "port": "x"
-        }
+        },
+        "bends": [
+          {
+            "x": 1000,
+            "y": 233.15
+          },
+          {
+            "x": 1000,
+            "y": 566.15
+          }
+        ]
       },
       {
         "id": "agent-wire-display-mean",
@@ -1302,7 +1482,17 @@
         "to": {
           "node": "produced-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 1340.5,
+            "y": 422.45
+          },
+          {
+            "x": 1340.5,
+            "y": 398.45
+          }
+        ]
       },
       {
         "id": "agent-wire-read",
@@ -1324,13 +1514,23 @@
         "to": {
           "node": "overrun-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 1340.5,
+            "y": 480.45
+          },
+          {
+            "x": 1340.5,
+            "y": 504.45
+          }
+        ]
       }
     ],
     "zoom_percent": 100,
     "wire_fragments": []
   },
   "icon": {
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 38 38\">\n  <title>Configure Stream</title>\n  <rect x=\"1\" y=\"1\" width=\"36\" height=\"36\" rx=\"3\" fill=\"#34495b\" stroke=\"#718aa0\" stroke-width=\"2\"/>\n  <g fill=\"none\" stroke=\"#f4f7fa\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M7 10h24M7 19h24M7 28h24\"/><path d=\"M14 7v6m10 3v6m-12 3v6\" stroke-width=\"4\"/>\n  </g>\n</svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 38 38\">\n  <title>Configure Stream</title>\n  <rect x=\"1\" y=\"1\" width=\"36\" height=\"36\" rx=\"3\" fill=\"#34495b\" stroke=\"#718aa0\" stroke-width=\"2\"/>\n  <g fill=\"none\" stroke=\"#f4f7fa\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M7 10h24M7 19h24M7 28h24\"/><path d=\"M14 7v6m10 3v6m-12 3v6\" stroke-width=\"4\"/>\n  </g>\n</svg>\n"
   }
 }

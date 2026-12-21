@@ -2,7 +2,7 @@
 
 [Open the diagram](matrix_balance.frog)
 
-With a = 2 x 2 array, Run displays result = 2 x 2 array.
+Compare row and column magnitudes after balancing A.
 
 ## Try it
 

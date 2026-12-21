@@ -265,7 +265,7 @@
       {
         "id": "result-terminal",
         "kind": "widget_value",
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "result",
         "label_visible": true,
         "label_auto_size": true,

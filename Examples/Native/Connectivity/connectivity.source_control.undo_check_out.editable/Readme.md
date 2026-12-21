@@ -1,4 +1,4 @@
-# Edit only — Undo a checkout
+# Undo a checkout
 
 [Open the diagram](undo_check_out.frog)
 
@@ -6,7 +6,7 @@ Follow the selected file into the operation that releases its reservation.
 
 ## Try it
 
-Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+Use a disposable local version store and its work folder with permission for exercice.frog. Changes can modify the reserved file and local history. Check the status message and final error. Open Project and Close Project delimit the session.
 
 ## Saved controls and constants
 

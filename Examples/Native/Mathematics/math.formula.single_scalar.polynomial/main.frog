@@ -15,12 +15,12 @@
       {
         "bends": [
           {
-            "x": 283.0314960629921,
-            "y": 225.5
+            "x": 281.0,
+            "y": 234.5
           },
           {
-            "x": 283.0314960629921,
-            "y": 192
+            "x": 281.0,
+            "y": 192.0
           }
         ],
         "from": {
@@ -42,19 +42,19 @@
         "to": {
           "node": "output-result-terminal",
           "port": "value"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 358,
-            "y": 211
+            "x": 370.0,
+            "y": 180.0
           },
           {
-            "x": 358,
-            "y": 230.875
+            "x": 370.0,
+            "y": 161.25
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -92,10 +92,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 64,
-          "width": 64,
-          "x": 286,
-          "y": 160
+          "height": 48,
+          "width": 48,
+          "x": 294.0,
+          "y": 168.0
         },
         "locked": false,
         "palette_catalog_id": "math.formula.single_scalar",
@@ -128,8 +128,8 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": 80,
-          "y": 155
+          "x": 66.0,
+          "y": 160.0
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -175,8 +175,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": 163.0,
-          "y": 210
+          "x": 230.0,
+          "y": 222.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -210,8 +210,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 366,
-          "y": 162.125
+          "x": 380.0,
+          "y": 146.375
         },
         "locked": false,
         "type": "f64",
@@ -243,8 +243,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 366,
-          "y": 216
+          "x": 380.0,
+          "y": 191.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -276,7 +276,7 @@
     ],
     "viewport_origin": {
       "x": -129,
-      "y": -13
+      "y": -25
     },
     "wire_fragments": [],
     "zoom_percent": 100

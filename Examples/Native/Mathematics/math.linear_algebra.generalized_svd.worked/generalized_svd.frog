@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 208,
-            "y": 215
+            "x": 188.68,
+            "y": 210.68
           },
           {
-            "x": 208,
-            "y": 384
+            "x": 188.68,
+            "y": 380.68
           }
         ],
         "from": {
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 208,
-            "y": 507
+            "x": 188.68,
+            "y": 560.68
           },
           {
-            "x": 208,
-            "y": 403
+            "x": 188.68,
+            "y": 403.68
           }
         ],
         "from": {
@@ -92,10 +92,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 210,
-          "y": 374
+          "height": 56.64,
+          "width": 56.64,
+          "x": 205.68,
+          "y": 369.68
         },
         "locked": false,
         "palette_catalog_id": "math.linear_algebra.generalized_svd",
@@ -155,8 +155,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": -54,
-          "y": 185
+          "x": -42.32,
+          "y": 180.68
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -217,8 +217,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": -54,
-          "y": 363
+          "x": -42.32,
+          "y": 362.36
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -252,8 +252,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 80,
-          "y": 491
+          "x": 27.68,
+          "y": 544.68
         },
         "locked": false,
         "palette_catalog_id": "boolean.true_constant",
@@ -287,8 +287,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 268,
-          "y": 365.125
+          "x": 304.32,
+          "y": 361.805
         },
         "locked": false,
         "type": "array:f64",
@@ -311,7 +311,7 @@
           "height": 64,
           "width": 330,
           "x": -54,
-          "y": 40
+          "y": 33.68
         },
         "locked": false,
         "text": "Generalized SVD\nCheck singular_values = [0.75]",
@@ -320,7 +320,7 @@
     ],
     "viewport_origin": {
       "x": -204,
-      "y": 22
+      "y": 4
     },
     "wire_fragments": [],
     "zoom_percent": 100

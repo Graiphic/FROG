@@ -15,12 +15,12 @@
       {
         "bends": [
           {
-            "x": 324.5,
-            "y": 192
+            "x": 335.48,
+            "y": 188.52
           },
           {
-            "x": 324.5,
-            "y": 149.875
+            "x": 335.48,
+            "y": 162.77
           }
         ],
         "from": {
@@ -47,12 +47,12 @@
       {
         "bends": [
           {
-            "x": 325,
-            "y": 216
+            "x": 335.48,
+            "y": 219.52
           },
           {
-            "x": 325,
-            "y": 257.875
+            "x": 335.48,
+            "y": 246.27
           }
         ],
         "from": {
@@ -92,10 +92,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 268,
-          "y": 180
+          "height": 60.96,
+          "width": 60.96,
+          "x": 261.52,
+          "y": 173.52
         },
         "locked": false,
         "palette_catalog_id": "math.polynomial.unique",
@@ -154,8 +154,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 64,
-          "y": 182
+          "x": 47.52,
+          "y": 183.52
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -188,8 +188,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 333,
-          "y": 135
+          "x": 360.48,
+          "y": 147.895
         },
         "locked": false,
         "type": "array:f64",
@@ -221,8 +221,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 333,
-          "y": 189.125
+          "x": 360.48,
+          "y": 189.645
         },
         "locked": false,
         "type": "array:i32",
@@ -254,8 +254,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 333,
-          "y": 243
+          "x": 360.48,
+          "y": 231.395
         },
         "locked": false,
         "type": "i32",
@@ -287,7 +287,7 @@
     ],
     "viewport_origin": {
       "x": -86,
-      "y": -7
+      "y": -19
     },
     "wire_fragments": [],
     "zoom_percent": 100

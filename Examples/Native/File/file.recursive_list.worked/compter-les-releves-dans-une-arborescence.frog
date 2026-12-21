@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 149.0,
-            "y": 397
+            "x": 131.24,
+            "y": 321.115
           },
           {
-            "x": 149.0,
-            "y": 148.0
+            "x": 131.24,
+            "y": 149.24
           }
         ],
         "from": {
@@ -31,19 +31,19 @@
         "to": {
           "node": "operation",
           "port": "pattern"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 125.0,
-            "y": 210
+            "x": 163.24,
+            "y": 41.24
           },
           {
-            "x": 125.0,
-            "y": 133.0
+            "x": 163.24,
+            "y": 117.24
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "input-exclude_folders",
           "port": "value"
@@ -57,12 +57,12 @@
       {
         "bends": [
           {
-            "x": 137.0,
-            "y": 308
+            "x": 115.24,
+            "y": 229.24
           },
           {
-            "x": 137.0,
-            "y": 140.0
+            "x": 115.24,
+            "y": 139.24
           }
         ],
         "from": {
@@ -78,12 +78,12 @@
       {
         "bends": [
           {
-            "x": 161.0,
-            "y": 486
+            "x": 147.24,
+            "y": 412.99
           },
           {
-            "x": 161.0,
-            "y": 155.0
+            "x": 147.24,
+            "y": 160.24
           }
         ],
         "from": {
@@ -97,16 +97,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 173.0,
-            "y": 575
-          },
-          {
-            "x": 173.0,
-            "y": 162.0
-          }
-        ],
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -118,16 +108,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 245,
-            "y": 140
-          },
-          {
-            "x": 245,
-            "y": 348
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "count"
@@ -139,16 +119,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 244,
-            "y": 162
-          },
-          {
-            "x": 244,
-            "y": 402
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -186,10 +156,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 192,
-          "y": 120
+          "height": 71.52,
+          "width": 71.52,
+          "x": 180.24,
+          "y": 108.24
         },
         "locked": false,
         "palette_catalog_id": "file.recursive_list",
@@ -221,8 +191,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": -28.0,
-          "y": 382.0
+          "x": 7.94,
+          "y": 306.24
         },
         "locked": false,
         "type": "path",
@@ -255,8 +225,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": -81.0,
-          "y": 110.0
+          "x": -45.76,
+          "y": 25.24
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -324,8 +294,8 @@
         "layout": {
           "height": 34,
           "width": 190,
-          "x": -157.0,
-          "y": 200.0
+          "x": -115.76,
+          "y": 118.24
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -370,8 +340,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": -43.714,
-          "y": 292.0
+          "x": -45.76,
+          "y": 213.24
         },
         "locked": false,
         "palette_catalog_id": "boolean.false_constant",
@@ -406,8 +376,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": -43.714,
-          "y": 470.0
+          "x": -45.76,
+          "y": 396.99
         },
         "locked": false,
         "palette_catalog_id": "boolean.false_constant",
@@ -441,8 +411,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": -28.0,
-          "y": 560.0
+          "x": 7.94,
+          "y": 156.365
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -474,8 +444,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 250,
-          "y": 333
+          "x": 309.76,
+          "y": 124.365
         },
         "locked": false,
         "type": "i32",
@@ -507,8 +477,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 250,
-          "y": 387
+          "x": 309.76,
+          "y": 156.365
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -531,7 +501,7 @@
           "height": 90,
           "width": 431,
           "x": -157.0,
-          "y": -60.0
+          "y": -147.76
         },
         "locked": false,
         "text": "Count files recursively\nUse a test folder containing only a.tsv.\nUse the simulation runner on test files.",
@@ -540,7 +510,7 @@
     ],
     "viewport_origin": {
       "x": -307,
-      "y": -78
+      "y": -178
     },
     "wire_fragments": [],
     "zoom_percent": 100

@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 278,
-            "y": 197
+            "x": 256.0,
+            "y": 128.725
           },
           {
-            "x": 278,
-            "y": 320
+            "x": 256.0,
+            "y": 313.6
           }
         ],
         "from": {
@@ -23,16 +23,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 278,
-            "y": 438.875
-          },
-          {
-            "x": 278,
-            "y": 346
-          }
-        ],
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -52,7 +42,17 @@
         "to": {
           "node": "operation",
           "port": "initial_parameters"
-        }
+        },
+        "bends": [
+          {
+            "x": 218.0,
+            "y": 252.0
+          },
+          {
+            "x": 218.0,
+            "y": 323.6
+          }
+        ]
       },
       {
         "from": {
@@ -66,16 +66,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 343,
-            "y": 346
-          },
-          {
-            "x": 343,
-            "y": 363.875
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -113,10 +103,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 286,
-          "y": 304
+          "height": 88.8,
+          "width": 88.8,
+          "x": 265.6,
+          "y": 283.6
         },
         "locked": false,
         "palette_catalog_id": "math.optimization.global",
@@ -153,8 +143,8 @@
         "layout": {
           "height": 60,
           "width": 190,
-          "x": 80,
-          "y": 167
+          "x": 17.6,
+          "y": 98.725
         },
         "locked": false,
         "palette_catalog_id": "cluster.constant",
@@ -214,8 +204,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 80,
-          "y": 252
+          "x": 17.6,
+          "y": 183.725
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -276,8 +266,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 80,
-          "y": 337
+          "x": 17.6,
+          "y": 268.725
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -310,8 +300,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 24,
-          "y": 424
+          "x": 141.3,
+          "y": 346.725
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -372,8 +362,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 67,
-          "y": 295
+          "x": 17.6,
+          "y": 222.325
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -406,8 +396,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 351,
-          "y": 295.125
+          "x": 396.4,
+          "y": 279.725
         },
         "locked": false,
         "type": "array:f64",
@@ -439,8 +429,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 351,
-          "y": 349
+          "x": 396.4,
+          "y": 346.725
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -463,7 +453,7 @@
           "height": 90,
           "width": 643,
           "x": -53,
-          "y": 17
+          "y": -15.275
         },
         "locked": false,
         "text": "Edit only — Start a global search from two points\nCompare the starting points with the bounds on the objective.\nCheck the wiring after saving and reopening a copy.",
@@ -472,7 +462,7 @@
     ],
     "viewport_origin": {
       "x": -126,
-      "y": -1
+      "y": -45
     },
     "wire_fragments": [],
     "zoom_percent": 100

@@ -59,16 +59,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 462,
-            "y": 159
-          },
-          {
-            "x": 462,
-            "y": 177
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -283,7 +273,7 @@
           "height": 37.42,
           "width": 48,
           "x": 470,
-          "y": 158.29
+          "y": 140.29
         },
         "locked": false,
         "palette_catalog_id": "cluster.unbundle",
@@ -349,7 +339,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 595,
-          "y": 150.985
+          "y": 132.985
         },
         "locked": false,
         "type": "bool",

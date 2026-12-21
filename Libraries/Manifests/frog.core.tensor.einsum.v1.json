@@ -19,7 +19,15 @@
     "required_outputs": [
       "result"
     ],
-    "optional_outputs": []
+    "optional_outputs": [],
+    "variadic": {
+      "direction": "input",
+      "first": "data",
+      "additional": "data_{ordinal}",
+      "minimum": 1,
+      "maximum": 64,
+      "ordinal_base": 1
+    }
   },
   "defaults": {
     "operand_order": "data,data_2,...",

@@ -15,12 +15,12 @@
       {
         "bends": [
           {
-            "x": 282,
-            "y": 943
+            "x": 262.68,
+            "y": 894.68
           },
           {
-            "x": 282,
-            "y": 725
+            "x": 262.68,
+            "y": 724.68
           }
         ],
         "from": {
@@ -71,10 +71,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 284,
-          "y": 706
+          "height": 56.64,
+          "width": 56.64,
+          "x": 279.68,
+          "y": 701.68
         },
         "locked": false,
         "palette_catalog_id": "math.linear_algebra.lyapunov_equations",
@@ -126,7 +126,7 @@
         "label_horizontal_anchor": "center",
         "label_offset": {
           "x": 140,
-          "y": -137
+          "y": -91.0
         },
         "label_size": {
           "height": 39,
@@ -137,8 +137,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 80,
-          "y": 686
+          "x": 31.68,
+          "y": 682.36
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -191,7 +191,7 @@
         "label_horizontal_anchor": "center",
         "label_offset": {
           "x": 141,
-          "y": -137
+          "y": -91.0
         },
         "label_size": {
           "height": 39,
@@ -202,8 +202,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 80,
-          "y": 913
+          "x": 31.68,
+          "y": 864.68
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -236,11 +236,11 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 342,
-          "y": 703.125
+          "x": 378.32,
+          "y": 700.805
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "result"
       },
       {
@@ -260,7 +260,7 @@
           "height": 64,
           "width": 593,
           "x": 80,
-          "y": 492
+          "y": 535.68
         },
         "locked": false,
         "text": "Lyapunov Eqs\nCheck result = {\"elements\":[0.5,0,0,0.25],\"shape\":[2,2]}",
@@ -269,7 +269,7 @@
     ],
     "viewport_origin": {
       "x": -70,
-      "y": 474
+      "y": 506
     },
     "wire_fragments": [],
     "zoom_percent": 100

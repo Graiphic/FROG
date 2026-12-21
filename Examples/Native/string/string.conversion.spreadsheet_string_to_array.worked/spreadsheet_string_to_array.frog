@@ -353,7 +353,7 @@
           "y": 712.125
         },
         "locked": false,
-        "type": "array:i8",
+        "type": "array<i8,rank=2>",
         "widget": "array"
       },
       {

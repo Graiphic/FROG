@@ -32,19 +32,19 @@
         "to": {
           "node": "operation",
           "port": "variant"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 431,
-            "y": 268
+            "x": 379.0,
+            "y": 164.0
           },
           {
-            "x": 431,
-            "y": 246
+            "x": 379.0,
+            "y": 210.0
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -56,16 +56,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 489,
-            "y": 246
-          },
-          {
-            "x": 489,
-            "y": 268
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -150,7 +140,7 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 491,
+          "x": 609,
           "y": 186
         },
         "locked": false,
@@ -189,7 +179,7 @@
           "height": 60,
           "width": 190,
           "x": 80,
-          "y": 180
+          "y": 134
         },
         "locked": false,
         "palette_catalog_id": "cluster.constant",
@@ -226,7 +216,7 @@
           "height": 32,
           "width": 190,
           "x": 80,
-          "y": 265
+          "y": 219
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -265,7 +255,7 @@
           "height": 32,
           "width": 190,
           "x": 80,
-          "y": 350
+          "y": 304
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -301,7 +291,7 @@
           "height": 48,
           "width": 48,
           "x": 280,
-          "y": 186
+          "y": 140
         },
         "locked": false,
         "palette_catalog_id": "variant.to_variant",
@@ -333,8 +323,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 357,
-          "y": 253
+          "x": 255.0,
+          "y": 231.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -366,8 +356,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 491,
-          "y": 253
+          "x": 747.0,
+          "y": 231.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -423,7 +413,7 @@
           "height": 90,
           "width": 623,
           "x": -46,
-          "y": 62
+          "y": 20.0
         },
         "locked": false,
         "text": "Inspect measurement cluster fields\nCompare the field names with the stored cluster definition.\nCheck error out = no error, Items = 2",
@@ -432,7 +422,7 @@
     ],
     "viewport_origin": {
       "x": -70,
-      "y": 44
+      "y": -8
     },
     "wire_fragments": [],
     "zoom_percent": 100

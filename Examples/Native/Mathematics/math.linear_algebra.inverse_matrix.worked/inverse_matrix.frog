@@ -10,7 +10,7 @@
   "metadata": {
     "name": "Inverse Matrix",
     "name_source": "document",
-    "description": "With a = 2 x 2 array, Run displays result = 2 x 2 array.\nRun the example with the saved inputs.",
+    "description": "Multiply the inverse by A to check for the identity matrix.\nRun the example with the saved inputs.",
     "author": "",
     "automatic_versioning": false,
     "program_version": "0.0.0.0",
@@ -263,7 +263,7 @@
       {
         "id": "result-terminal",
         "kind": "widget_value",
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "result",
         "label_visible": true,
         "label_auto_size": true,
@@ -296,7 +296,7 @@
         "id": "example-explanation",
         "kind": "comment",
         "comment_auto_size": false,
-        "text": "Inverse Matrix\nCheck result = {\"elements\":[0.6,-0.7,-0.2,0.4],\"shape\":[2,2]}",
+        "text": "Inverse Matrix\nMultiply the inverse by A to check for the identity matrix.\nCheck result = {\"elements\":[0.6,-0.7,-0.2,0.4],\"shape\":[2,2]}",
         "vertical_arrangement": "none",
         "font": {
           "family": "",

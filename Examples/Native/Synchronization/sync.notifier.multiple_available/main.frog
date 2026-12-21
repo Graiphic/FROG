@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 113,
-            "y": 161
+            "x": 90.0,
+            "y": 60.0
           },
           {
-            "x": 113,
-            "y": 215
+            "x": 90.0,
+            "y": 160.0
           }
         ],
         "from": {
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 171,
-            "y": 106
+            "x": 217.0,
+            "y": 48.0
           },
           {
-            "x": 171,
-            "y": 160
+            "x": 217.0,
+            "y": 160.0
           }
         ],
         "from": {
@@ -63,19 +63,19 @@
         "to": {
           "node": "send-b",
           "port": "notification"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 171,
-            "y": 251
+            "x": 222.5,
+            "y": 288.5
           },
           {
-            "x": 171,
-            "y": 196
+            "x": 222.5,
+            "y": 178.0
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "send-a",
           "port": "error_out"
@@ -89,12 +89,12 @@
       {
         "bends": [
           {
-            "x": 316,
-            "y": 215.0
+            "x": 189.0,
+            "y": 160.0
           },
           {
-            "x": 316,
-            "y": 149.0
+            "x": 189.0,
+            "y": 62.0
           }
         ],
         "from": {
@@ -116,17 +116,27 @@
         "to": {
           "node": "sources",
           "port": "array_b"
-        }
+        },
+        "bends": [
+          {
+            "x": 308.0,
+            "y": 160.0
+          },
+          {
+            "x": 308.0,
+            "y": 73.0
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 316,
-            "y": 215.0
+            "x": 189.0,
+            "y": 160.0
           },
           {
-            "x": 316,
-            "y": 171.0
+            "x": 189.0,
+            "y": 84.0
           }
         ],
         "from": {
@@ -142,12 +152,12 @@
       {
         "bends": [
           {
-            "x": 444,
-            "y": 167
+            "x": 489.0,
+            "y": 80.0
           },
           {
-            "x": 444,
-            "y": 160
+            "x": 489.0,
+            "y": 160.0
           }
         ],
         "from": {
@@ -174,11 +184,11 @@
       {
         "bends": [
           {
-            "x": 447.0,
-            "y": 212.0
+            "x": 505,
+            "y": 230.0
           },
           {
-            "x": 447.0,
+            "x": 505,
             "y": 184.0
           }
         ],
@@ -204,40 +214,40 @@
         },
         "bends": [
           {
-            "x": 233,
-            "y": 215
+            "x": 199,
+            "y": 160.0
           },
           {
-            "x": 233,
-            "y": 272
+            "x": 199,
+            "y": -20
           },
           {
-            "x": 489,
-            "y": 272
+            "x": 808,
+            "y": -20
           },
           {
-            "x": 489,
-            "y": 215
+            "x": 808,
+            "y": 160.0
           }
         ]
       },
       {
         "bends": [
           {
-            "x": 343,
-            "y": 160
+            "x": 339,
+            "y": 160.0
           },
           {
-            "x": 343,
-            "y": 55
+            "x": 339,
+            "y": -5
           },
           {
-            "x": 771,
-            "y": 55
+            "x": 947,
+            "y": -5
           },
           {
-            "x": 771,
-            "y": 160
+            "x": 947,
+            "y": 160.0
           }
         ],
         "from": {
@@ -251,16 +261,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 502,
-            "y": 196
-          },
-          {
-            "x": 502,
-            "y": 251
-          }
-        ],
         "from": {
           "node": "wait",
           "port": "error_out"
@@ -272,16 +272,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 792,
-            "y": 251
-          },
-          {
-            "x": 792,
-            "y": 196
-          }
-        ],
         "from": {
           "node": "release-a",
           "port": "error_out"
@@ -295,12 +285,12 @@
       {
         "bends": [
           {
-            "x": 502,
-            "y": 172
+            "x": 628,
+            "y": 172.0
           },
           {
-            "x": 502,
-            "y": 131
+            "x": 628,
+            "y": 276.875
           }
         ],
         "from": {
@@ -322,7 +312,17 @@
         "to": {
           "node": "timed_out-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 606,
+            "y": 184.0
+          },
+          {
+            "x": 606,
+            "y": 330.0
+          }
+        ]
       },
       {
         "from": {
@@ -349,12 +349,12 @@
       {
         "bends": [
           {
-            "x": 910,
-            "y": 196
+            "x": 1077,
+            "y": 196.0
           },
           {
-            "x": 910,
-            "y": 229
+            "x": 1077,
+            "y": 234.165
           }
         ],
         "from": {
@@ -396,8 +396,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 60,
-          "y": 155
+          "x": 14.0,
+          "y": 54.0
         },
         "locked": false,
         "palette_catalog_id": "synchronization.notifier.obtain",
@@ -430,8 +430,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 118,
-          "y": 100
+          "x": 138.0,
+          "y": 42.0
         },
         "locked": false,
         "palette_catalog_id": "synchronization.notifier.obtain",
@@ -464,8 +464,8 @@
         "layout": {
           "height": 25,
           "width": 32,
-          "x": 60,
-          "y": 220.5
+          "x": 32.0,
+          "y": 165.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -501,8 +501,8 @@
         "layout": {
           "height": 25,
           "width": 32,
-          "x": 118,
-          "y": 165.5
+          "x": 180.0,
+          "y": 276.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -539,7 +539,7 @@
           "height": 48,
           "width": 48,
           "x": 118,
-          "y": 209
+          "y": 154.0
         },
         "locked": false,
         "palette_catalog_id": "synchronization.notifier.send",
@@ -608,8 +608,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 391,
-          "y": 143
+          "x": 396.0,
+          "y": 56.0
         },
         "locked": false,
         "palette_catalog_id": "array.build",
@@ -642,7 +642,7 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 449,
+          "x": 534.0,
           "y": 154
         },
         "locked": false,
@@ -676,8 +676,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": 391,
-          "y": 199.5
+          "x": 456.0,
+          "y": 218.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -712,8 +712,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 507,
-          "y": 209
+          "x": 862.0,
+          "y": 154.0
         },
         "locked": false,
         "palette_catalog_id": "synchronization.notifier.release",
@@ -746,7 +746,7 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 799,
+          "x": 976.0,
           "y": 154
         },
         "locked": false,
@@ -779,8 +779,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 507,
-          "y": 116
+          "x": 643,
+          "y": 262
         },
         "locked": false,
         "type": "array:f64",
@@ -812,8 +812,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 507,
-          "y": 169.125
+          "x": 643,
+          "y": 315.125
         },
         "locked": false,
         "type": "bool",
@@ -847,7 +847,7 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 857,
+          "x": 1025,
           "y": 177.29
         },
         "locked": false,
@@ -880,8 +880,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 915,
-          "y": 169.98499999999999
+          "x": 1083,
+          "y": 169.985
         },
         "locked": false,
         "type": "bool",
@@ -913,7 +913,7 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 915,
+          "x": 1083,
           "y": 219.29
         },
         "locked": false,
@@ -937,7 +937,7 @@
           "height": 90,
           "width": 734,
           "x": 58,
-          "y": -64
+          "y": -246
         },
         "locked": false,
         "text": "Wait for multiple notifications\nA and B send 10 and 20.\nCheck notifications = [10,20], timed_out = false, error_status = false",

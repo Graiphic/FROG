@@ -74,6 +74,32 @@ std::vector<CanonicalDraftMigrationDiagnostic> appendCanonicalDraftWidgetResolut
     }
     return diagnostics;
 }
+// An unwired register has a lossless draft representation even before its first type witness.
+// Keep execution blocked, but do not require file recovery for this ordinary editing state.
+static bool isBlankShiftRegister(const DiagramNode &node, const DiagramCaseStructureTunnel &tunnel,
+                                 FrogDraftDataView document) {
+    if (tunnel.shiftRegisterPairId.empty() || tunnel.valueType != "unknown" ||
+        (node.type != "frog.studio.structures.while_loop" && node.type != "frog.studio.structures.for_loop" &&
+         node.type != "frog.studio.structures.timed_loop")) return false;
+    unsigned reads = 0, writes = 0;
+    for (const auto &part : node.caseStructureTunnels) {
+        if (part.shiftRegisterPairId != tunnel.shiftRegisterPairId) continue;
+        if (part.valueType != "unknown" || part.shiftRegisterHistoryIndex || part.conditional ||
+            part.mode != DiagramTunnelMode::LastValue || part.side != (part.outputFromStructure ? "right" : "left"))
+            return false;
+        const auto input = binding::tunnelInputId(part.id);
+        const auto output = binding::tunnelOutputId(part.id);
+        const auto touches = [&](const auto &end) {
+            return end.nodeId == node.id && (end.portId == input || end.portId == output);
+        };
+        for (const auto &edge : document.diagramEdges)
+            if (touches(edge.from) || touches(edge.to)) return false;
+        if (part.outputFromStructure) ++writes;
+        else ++reads;
+    }
+    return reads == 1 && writes == 1;
+}
+
 std::vector<CanonicalDraftMigrationDiagnostic> appendCanonicalDraftComposedPorts(
     FrogDraftDataView document,CanonicalDraftResolvedTypes &result) {
     std::vector<CanonicalDraftMigrationDiagnostic> diagnostics;
@@ -89,6 +115,19 @@ std::vector<CanonicalDraftMigrationDiagnostic> appendCanonicalDraftComposedPorts
     };
     auto widgetDiagnostics=appendCanonicalDraftWidgetResolutions(document,result);
     diagnostics.insert(diagnostics.end(),std::make_move_iterator(widgetDiagnostics.begin()),std::make_move_iterator(widgetDiagnostics.end()));
+    // Both statistics share one stash type. An invalid expression is an
+    // editable diagram error, not an incompatible document on reopen.
+    std::set<std::string> invalidStash;
+    const auto unresolvedStatistics=[&](const std::string &id,const std::string &port,const auto &resolution) {
+        if(port!="mean" && port!="inv_stddev")return false;
+        const auto it=nodes.find(id);
+        if(it==nodes.end() || it->second->type!="frog.core.tensor.layer-normalization.v1")return false;
+        if(resolution.status!=binding::ResolutionStatus::Incompatible)return false;
+        if(invalidStash.insert(id).second)
+            diagnostics.push_back({"migration.tensor_binary_signature_invalid",id+":stash_type",
+                resolution.message,true,DocumentDiagnosticDomain::Semantics});
+        return true;
+    };
     const auto append=[&](const std::string &id,const std::string &port,bool input,const binding::TypeRef &schema,
         const std::string &sourceNode=std::string{},const std::string &sourcePort=std::string{},const std::string &eventRegion=std::string{}) {
         if(!schema.known())return;
@@ -105,6 +144,7 @@ std::vector<CanonicalDraftMigrationDiagnostic> appendCanonicalDraftComposedPorts
         const auto source=resolver.resolveSource(edge);
         const auto target=resolver.resolveInRegion(edge.to,edge.diagramOwnerStructureId,edge.diagramOwnerRegionId);
         if(!source.resolution.accepted()||!source.resolution.type.known()) {
+            if(unresolvedStatistics(edge.from.nodeId,edge.from.portId,source.resolution))continue;
             diagnostic(edge.from.nodeId,edge.from.portId,"The actual source connector is unresolved: "+source.resolution.message);continue;
         }
         if(!target.resolution.accepted()||!target.resolution.type.known()) {
@@ -125,7 +165,12 @@ std::vector<CanonicalDraftMigrationDiagnostic> appendCanonicalDraftComposedPorts
         if(schemas.contains({node.id,port,input,{}}))return;
         const auto resolved=resolver.resolveInRegion({node.id,port},node.diagramOwnerStructureId,node.diagramOwnerRegionId);
         if(resolved.resolution.accepted()&&resolved.resolution.type.known())append(node.id,port,input,resolved.resolution.type);
-        else if(declared.known())append(node.id,port,input,declared);
+        else if(!input && node.type=="frog.core.tensor.layer-normalization.v1" &&
+                (port=="mean" || port=="inv_stddev")) {
+            // These outputs depend on the input rank and a static stash type.
+            // A palette preview (array<f32>) is not a fallback signature.
+            unresolvedStatistics(node.id,port,resolved.resolution);
+        } else if(declared.known())append(node.id,port,input,declared);
     };
     for(const auto &node:projected) {
         if(!node.constantOwnerNodeId.empty()) {
@@ -182,7 +227,14 @@ std::vector<CanonicalDraftMigrationDiagnostic> appendCanonicalDraftComposedPorts
             for(const auto &tunnel:node.caseStructureTunnels) {
                 const auto actual=resolver.tunnel(node,tunnel);
                 if(!actual.resolution.accepted()||!actual.resolution.type.known()) {
-                    diagnostic(node.id,tunnel.id,"The authored structure boundary has no complete inferred type.");continue;
+                    if (isBlankShiftRegister(node, tunnel, document)) {
+                        diagnostics.push_back({"migration.composed_port_resolution_invalid",node.id+":"+tunnel.id,
+                            "Wire the shift register to determine its data type before execution.",true,
+                            DocumentDiagnosticDomain::Semantics});
+                    } else {
+                        diagnostic(node.id,tunnel.id,"The authored structure boundary has no complete inferred type.");
+                    }
+                    continue;
                 }
                 addEndpoint(node,binding::tunnelInputId(tunnel.id),true,actual.resolution.type);
                 const auto projected=diagramTunnelOutputType(node,tunnel,actual.resolution.type);
@@ -260,7 +312,9 @@ std::vector<CanonicalDraftMigrationDiagnostic> appendCanonicalDraftComposedPorts
         // actual ports once, rather than adding the STR fallback to the FIR.
         if(const auto *fn=findConnectivityFunction(node.type);fn &&
             (fn->catalogId=="connectivity.registry.read_value_simple" ||
-             fn->catalogId=="connectivity.registry.write_value_simple")) {
+             fn->catalogId=="connectivity.registry.write_value_simple" ||
+            fn->catalogId=="connectivity.input_device.acquire_input_data" ||
+            fn->catalogId=="connectivity.input_device.close_input_device")) {
             std::vector<ConnectivityTypeEvidence> evidence;
             for(const auto &edge:document.diagramEdges)if(edge.to.nodeId==node.id) {
                 const auto source=resolver.resolveSource(edge);

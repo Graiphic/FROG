@@ -10,19 +10,19 @@
         "to": {
           "node": "operation",
           "port": "include_divider_line"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 343,
-            "y": 250
+            "x": 317.0,
+            "y": 166.125
           },
           {
-            "x": 343,
-            "y": 212
+            "x": 317.0,
+            "y": 196.0
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -107,8 +107,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 215.286,
-          "y": 180
+          "x": 187.286,
+          "y": 150.125
         },
         "locked": false,
         "palette_catalog_id": "boolean.false_constant",
@@ -143,7 +143,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 152,
-          "y": 235
+          "y": 197.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -199,7 +199,7 @@
           "height": 90,
           "width": 714,
           "x": 75,
-          "y": 59
+          "y": 36.125
         },
         "locked": false,
         "text": "Generate Error Report\nGenerate a readable report for an incoming cluster without an error.\nCheck error_report = \"Success\"",
@@ -208,7 +208,7 @@
     ],
     "viewport_origin": {
       "x": 2,
-      "y": 41
+      "y": 6
     },
     "wire_fragments": [],
     "zoom_percent": 100

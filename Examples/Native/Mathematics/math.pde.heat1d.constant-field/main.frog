@@ -15,12 +15,12 @@
       {
         "bends": [
           {
-            "x": 554,
-            "y": 1093
+            "x": 524,
+            "y": 1207.0
           },
           {
-            "x": 554,
-            "y": 950
+            "x": 524,
+            "y": 951.0
           }
         ],
         "from": {
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 551.1651376146789,
-            "y": 1018
+            "x": 499,
+            "y": 1087.0
           },
           {
-            "x": 551.1651376146789,
-            "y": 941
+            "x": 499,
+            "y": 941.0
           }
         ],
         "from": {
@@ -57,12 +57,12 @@
       {
         "bends": [
           {
-            "x": 758,
-            "y": 1311
+            "x": 804.16,
+            "y": 1308.0
           },
           {
-            "x": 758,
-            "y": 958
+            "x": 804.16,
+            "y": 963.0
           }
         ],
         "from": {
@@ -78,12 +78,12 @@
       {
         "bends": [
           {
-            "x": 755,
-            "y": 1177
+            "x": 783.08,
+            "y": 1177.0
           },
           {
-            "x": 755,
-            "y": 940
+            "x": 783.08,
+            "y": 942.0
           }
         ],
         "from": {
@@ -99,12 +99,12 @@
       {
         "bends": [
           {
-            "x": 962,
-            "y": 1311
+            "x": 1068.16,
+            "y": 1308.0
           },
           {
-            "x": 962,
-            "y": 958
+            "x": 1068.16,
+            "y": 963.0
           }
         ],
         "from": {
@@ -120,12 +120,12 @@
       {
         "bends": [
           {
-            "x": 959,
-            "y": 1177
+            "x": 1047.08,
+            "y": 1177.0
           },
           {
-            "x": 959,
-            "y": 940
+            "x": 1047.08,
+            "y": 942.0
           }
         ],
         "from": {
@@ -141,12 +141,12 @@
       {
         "bends": [
           {
-            "x": 1166,
-            "y": 1177
+            "x": 1311.08,
+            "y": 1177.0
           },
           {
-            "x": 1166,
-            "y": 940
+            "x": 1311.08,
+            "y": 942.0
           }
         ],
         "from": {
@@ -239,12 +239,12 @@
       {
         "bends": [
           {
-            "x": 1282,
-            "y": 941
+            "x": 1490,
+            "y": 942.0
           },
           {
-            "x": 1282,
-            "y": 1132
+            "x": 1490,
+            "y": 1131.875
           }
         ],
         "from": {
@@ -295,10 +295,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 1226,
-          "y": 925
+          "height": 50.88,
+          "width": 50.88,
+          "x": 1404.56,
+          "y": 925.0
         },
         "locked": false,
         "palette_catalog_id": "math.pde.solve.heat1d",
@@ -363,10 +363,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 556,
-          "y": 925
+          "height": 49.92,
+          "width": 49.92,
+          "x": 555.04,
+          "y": 925.0
         },
         "locked": false,
         "palette_catalog_id": "math.pde.define_domain.heat1d",
@@ -397,10 +397,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 760,
-          "y": 925
+          "height": 55.68,
+          "width": 55.68,
+          "x": 816.16,
+          "y": 924.0
         },
         "locked": false,
         "palette_catalog_id": "math.pde.define_boundary.heat1d.numeric",
@@ -431,10 +431,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 964,
-          "y": 925
+          "height": 55.68,
+          "width": 55.68,
+          "x": 1080.16,
+          "y": 924.0
         },
         "locked": false,
         "palette_catalog_id": "math.pde.define_boundary.heat1d.numeric",
@@ -465,10 +465,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 1168,
-          "y": 925
+          "height": 55.68,
+          "width": 55.68,
+          "x": 1344.16,
+          "y": 924.0
         },
         "locked": false,
         "palette_catalog_id": "math.pde.define_initial.heat1d.numeric",
@@ -499,10 +499,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 1284,
-          "y": 925
+          "height": 50.88,
+          "width": 50.88,
+          "x": 1573.56,
+          "y": 925.0
         },
         "locked": false,
         "palette_catalog_id": "math.pde.render.heat1d",
@@ -609,8 +609,8 @@
         "layout": {
           "height": 60,
           "width": 190,
-          "x": 356,
-          "y": 1063
+          "x": 286.0,
+          "y": 1177.0
         },
         "locked": false,
         "palette_catalog_id": "cluster.constant",
@@ -646,8 +646,8 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": 96,
-          "y": 1788
+          "x": 26.0,
+          "y": 1902.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -685,8 +685,8 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": 96,
-          "y": 1873
+          "x": 26.0,
+          "y": 1987.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -724,8 +724,8 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": 96,
-          "y": 1958
+          "x": 26.0,
+          "y": 2072.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -764,8 +764,8 @@
         "layout": {
           "height": 60,
           "width": 190,
-          "x": 356.0,
-          "y": 988
+          "x": 286.0,
+          "y": 1057.0
         },
         "locked": false,
         "palette_catalog_id": "cluster.constant",
@@ -801,8 +801,8 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": 96.0,
-          "y": 1903
+          "x": 26.0,
+          "y": 1972.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -840,8 +840,8 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": 96.0,
-          "y": 1988
+          "x": 26.0,
+          "y": 2057.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -879,8 +879,8 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": 96.0,
-          "y": 2073
+          "x": 26.0,
+          "y": 2142.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -915,7 +915,7 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": 640,
+          "x": 628,
           "y": 1296
         },
         "locked": false,
@@ -1012,7 +1012,7 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": 858,
+          "x": 906,
           "y": 1296
         },
         "locked": false,
@@ -1074,7 +1074,7 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 760,
+          "x": 820,
           "y": 1167
         },
         "locked": false,
@@ -1135,7 +1135,7 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 964,
+          "x": 1084,
           "y": 1167
         },
         "locked": false,
@@ -1169,11 +1169,11 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 1284,
+          "x": 1578,
           "y": 1117
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "temperature"
       },
       {
@@ -1202,11 +1202,11 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 1482,
-          "y": 926.125
+          "x": 1773,
+          "y": 927.125
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "rendered-temperature"
       },
       {

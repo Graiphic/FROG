@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 278.4017857142857,
-            "y": 168
+            "x": 277.0,
+            "y": 170.0
           },
           {
-            "x": 278.4017857142857,
-            "y": 270
+            "x": 277.0,
+            "y": 276.0
           }
         ],
         "from": {
@@ -25,12 +25,12 @@
       {
         "bends": [
           {
-            "x": 277.5,
-            "y": 444
+            "x": 277.0,
+            "y": 450.0
           },
           {
-            "x": 277.5,
-            "y": 302
+            "x": 277.0,
+            "y": 300.0
           }
         ],
         "from": {
@@ -63,19 +63,19 @@
         "to": {
           "node": "output-y_values-terminal",
           "port": "value"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 359,
-            "y": 317
+            "x": 390.0,
+            "y": 282.0
           },
           {
-            "x": 359,
-            "y": 332.875
+            "x": 390.0,
+            "y": 266.25
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -113,10 +113,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 64,
-          "width": 64,
-          "x": 286,
-          "y": 262
+          "height": 48,
+          "width": 48,
+          "x": 294.0,
+          "y": 270.0
         },
         "locked": false,
         "palette_catalog_id": "math.formula.multi_array",
@@ -149,8 +149,8 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": 85.0,
-          "y": 152
+          "x": 46.0,
+          "y": 154.0
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -221,8 +221,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": -13,
-          "y": 434
+          "x": 46.0,
+          "y": 440.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -299,8 +299,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": -13.0,
-          "y": 256
+          "x": 46.0,
+          "y": 258.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -333,8 +333,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 367,
-          "y": 264.125
+          "x": 400.0,
+          "y": 251.375
         },
         "locked": false,
         "type": "array:f64",
@@ -366,8 +366,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 367,
-          "y": 318
+          "x": 400.0,
+          "y": 296.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -390,7 +390,7 @@
           "height": 64,
           "width": 461,
           "x": -55,
-          "y": 28
+          "y": 7.0
         },
         "locked": false,
         "text": "Evaluate named variables over three columns\nCheck output-y_values = [14,25,36]",
@@ -399,7 +399,7 @@
     ],
     "viewport_origin": {
       "x": -168,
-      "y": 10
+      "y": -23
     },
     "wire_fragments": [],
     "zoom_percent": 100

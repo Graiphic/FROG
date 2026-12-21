@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 207.5,
-            "y": 170
+            "x": 195.64,
+            "y": 166.64
           },
           {
-            "x": 207.5,
-            "y": 328
+            "x": 195.64,
+            "y": 327.64
           }
         ],
         "from": {
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 208,
-            "y": 472
+            "x": 195.64,
+            "y": 529.64
           },
           {
-            "x": 208,
-            "y": 347
+            "x": 195.64,
+            "y": 349.64
           }
         ],
         "from": {
@@ -68,12 +68,12 @@
       {
         "bends": [
           {
-            "x": 272,
-            "y": 328
+            "x": 284.36,
+            "y": 327.64
           },
           {
-            "x": 272,
-            "y": 372.875
+            "x": 284.36,
+            "y": 358.39
           }
         ],
         "from": {
@@ -113,10 +113,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 216,
-          "y": 309
+          "height": 54.72,
+          "width": 54.72,
+          "x": 212.64,
+          "y": 305.64
         },
         "locked": false,
         "palette_catalog_id": "math.optimization.simplex_nd",
@@ -172,8 +172,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -27,
-          "y": 160
+          "x": -35.36,
+          "y": 156.64
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -230,8 +230,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -27,
-          "y": 328
+          "x": -35.36,
+          "y": 328.64
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -276,8 +276,8 @@
         "layout": {
           "height": 58,
           "width": 120,
-          "x": 80,
-          "y": 443
+          "x": 34.64,
+          "y": 500.64
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -322,8 +322,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 281,
-          "y": 304.125
+          "x": 325.36,
+          "y": 301.765
         },
         "locked": false,
         "type": "array:f64",
@@ -355,8 +355,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 281,
-          "y": 358
+          "x": 325.36,
+          "y": 343.515
         },
         "locked": false,
         "type": "f64",
@@ -379,7 +379,7 @@
           "height": 64,
           "width": 350,
           "x": -69,
-          "y": 36
+          "y": 9.64
         },
         "locked": false,
         "text": "Downhill Simplex nD\nCheck minimum = [1,-2], cost = 3",
@@ -388,7 +388,7 @@
     ],
     "viewport_origin": {
       "x": -177,
-      "y": 18
+      "y": -20
     },
     "wire_fragments": [],
     "zoom_percent": 100

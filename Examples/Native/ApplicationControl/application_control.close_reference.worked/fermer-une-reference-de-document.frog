@@ -13,16 +13,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 124,
-            "y": 253
-          },
-          {
-            "x": 124,
-            "y": 224
-          }
-        ],
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -73,7 +63,7 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 126,
+          "x": 205,
           "y": 188
         },
         "locked": false,
@@ -126,9 +116,9 @@
         "label_visible": false,
         "layout": {
           "height": 39,
-          "width": 104,
+          "width": 138,
           "x": -27,
-          "y": 185.0
+          "y": 180
         },
         "locked": false,
         "palette_catalog_id": "application_control.reference",
@@ -180,8 +170,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 50,
-          "y": 238
+          "x": 125,
+          "y": 209.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -213,7 +203,7 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 184,
+          "x": 265,
           "y": 209.125
         },
         "locked": false,

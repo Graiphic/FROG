@@ -2,7 +2,7 @@
 
 [Open the diagram](to_sgl.frog)
 
-With value = 42, Run displays result = 42.
+Convert 42 to SGL. Check its type and its value.
 
 ## Try it
 

@@ -27,7 +27,17 @@
         "to": {
           "node": "result-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 456,
+            "y": 204.08
+          },
+          {
+            "x": 456,
+            "y": 180.08
+          }
+        ]
       },
       {
         "from": {
@@ -38,7 +48,17 @@
         "to": {
           "node": "error-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 432.92,
+            "y": 215.08
+          },
+          {
+            "x": 432.92,
+            "y": 245.83
+          }
+        ]
       }
     ],
     "nodes": [
@@ -67,10 +87,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 360,
-          "y": 180
+          "height": 63.84,
+          "width": 63.84,
+          "x": 352.08,
+          "y": 172.08
         },
         "locked": false,
         "palette_catalog_id": "math.polynomial.primitive",
@@ -126,8 +146,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 80,
-          "y": 194
+          "x": 120.08,
+          "y": 194.08
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -160,8 +180,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 700,
-          "y": 189.125
+          "x": 518.92,
+          "y": 165.205
         },
         "locked": false,
         "type": "array:f64",
@@ -193,8 +213,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 700,
-          "y": 240
+          "x": 473.92,
+          "y": 230.955
         },
         "locked": false,
         "type": "i32",
@@ -217,7 +237,7 @@
           "height": 64,
           "width": 360,
           "x": 80,
-          "y": 0
+          "y": 25.08
         },
         "locked": false,
         "text": "Indef. Integral\nCheck result = [0,2,3], error = 0",
@@ -226,7 +246,7 @@
     ],
     "viewport_origin": {
       "x": -70,
-      "y": -18
+      "y": -5
     },
     "wire_fragments": [],
     "zoom_percent": 100

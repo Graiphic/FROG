@@ -10,7 +10,17 @@
         "to": {
           "node": "measure",
           "port": "variant"
-        }
+        },
+        "bends": [
+          {
+            "x": 412.0,
+            "y": 204.0
+          },
+          {
+            "x": 412.0,
+            "y": 118.0
+          }
+        ]
       },
       {
         "from": {
@@ -32,19 +42,19 @@
         "to": {
           "node": "operation",
           "port": "variant"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 298,
-            "y": 262
+            "x": 246.0,
+            "y": 158.0
           },
           {
-            "x": 298,
-            "y": 240
+            "x": 246.0,
+            "y": 204.0
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -56,16 +66,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 356,
-            "y": 240
-          },
-          {
-            "x": 356,
-            "y": 280
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -85,7 +85,17 @@
         "to": {
           "node": "name-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 593.075,
+            "y": 130.0
+          },
+          {
+            "x": 593.075,
+            "y": 116.0
+          }
+        ]
       }
     ],
     "nodes": [
@@ -150,8 +160,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 358,
-          "y": 198
+          "x": 476,
+          "y": 112
         },
         "locked": false,
         "palette_catalog_id": "variant.data_type_analysis.get_type_info",
@@ -185,7 +195,7 @@
           "height": 25,
           "width": 46,
           "x": 80,
-          "y": 191.5
+          "y": 145.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -222,7 +232,7 @@
           "height": 48,
           "width": 48,
           "x": 147,
-          "y": 180
+          "y": 134
         },
         "locked": false,
         "palette_catalog_id": "variant.to_variant",
@@ -254,8 +264,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 224,
-          "y": 247
+          "x": 122.0,
+          "y": 225.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -287,8 +297,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 358,
-          "y": 265
+          "x": 614.0,
+          "y": 225.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -320,8 +330,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 525,
-          "y": 201.125
+          "x": 630,
+          "y": 101.125
         },
         "locked": false,
         "type": "string",
@@ -344,7 +354,7 @@
           "height": 90,
           "width": 613,
           "x": -60,
-          "y": 62
+          "y": 20.0
         },
         "locked": false,
         "text": "Remove a measurement type definition\nCompare the type before and after removing the definition.\nCheck error out = no error, name = \"f64\"",
@@ -353,7 +363,7 @@
     ],
     "viewport_origin": {
       "x": -78,
-      "y": 44
+      "y": -8
     },
     "wire_fragments": [],
     "zoom_percent": 100

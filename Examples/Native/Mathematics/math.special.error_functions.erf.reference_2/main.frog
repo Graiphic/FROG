@@ -50,10 +50,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 56,
-          "width": 56,
-          "x": 270,
-          "y": 120
+          "height": 48,
+          "width": 48,
+          "x": 274.0,
+          "y": 124.0
         },
         "locked": false,
         "palette_catalog_id": "math.special.error_functions.erf",
@@ -85,8 +85,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 42,
-          "y": 120.125
+          "x": 183.7,
+          "y": 121.125
         },
         "locked": false,
         "type": "f64",
@@ -118,8 +118,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 460,
-          "y": 120.125
+          "x": 346.0,
+          "y": 121.125
         },
         "locked": false,
         "type": "f64",
@@ -151,7 +151,7 @@
     ],
     "viewport_origin": {
       "x": -108,
-      "y": -60
+      "y": -72
     },
     "wire_fragments": [],
     "zoom_percent": 100

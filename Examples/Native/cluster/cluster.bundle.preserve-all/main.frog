@@ -130,7 +130,7 @@
           "height": 48,
           "width": 48,
           "x": 335,
-          "y": 300.19
+          "y": 280.19
         },
         "locked": false,
         "palette_catalog_id": "cluster.bundle",
@@ -164,7 +164,7 @@
           "height": 31,
           "width": 232,
           "x": 80,
-          "y": 261.19
+          "y": 241.19
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -200,7 +200,7 @@
           "height": 32,
           "width": 120,
           "x": 80,
-          "y": 302.9
+          "y": 282.9
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -247,7 +247,7 @@
           "height": 32,
           "width": 120,
           "x": 80,
-          "y": 365.19
+          "y": 345.19
         },
         "locked": false,
         "palette_catalog_id": "boolean.true_constant",

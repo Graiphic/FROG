@@ -15,12 +15,12 @@
       {
         "bends": [
           {
-            "x": 116,
-            "y": 190
+            "x": 109.0,
+            "y": 179.75
           },
           {
-            "x": 116,
-            "y": 160
+            "x": 109.0,
+            "y": 159.0
           }
         ],
         "from": {
@@ -71,10 +71,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 56,
-          "width": 56,
-          "x": 118,
-          "y": 120
+          "height": 48,
+          "width": 48,
+          "x": 122.0,
+          "y": 124.0
         },
         "locked": false,
         "palette_catalog_id": "comparison.equal",
@@ -106,8 +106,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 42,
-          "y": 121.125
+          "x": 17.7,
+          "y": 123.125
         },
         "locked": false,
         "type": "u64",
@@ -139,8 +139,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 42,
-          "y": 175
+          "x": 17.7,
+          "y": 164.875
         },
         "locked": false,
         "type": "u64",
@@ -172,7 +172,7 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 184,
+          "x": 194.0,
           "y": 133.125
         },
         "locked": false,
@@ -204,8 +204,8 @@
       }
     ],
     "viewport_origin": {
-      "x": -108,
-      "y": -19
+      "x": -148,
+      "y": -31
     },
     "wire_fragments": [],
     "zoom_percent": 100

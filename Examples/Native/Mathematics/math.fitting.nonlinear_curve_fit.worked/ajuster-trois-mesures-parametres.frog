@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 166.0,
-            "y": 258
+            "x": 171.58,
+            "y": -8.715
           },
           {
-            "x": 166.0,
-            "y": 181.0
+            "x": 171.58,
+            "y": 179.16
           }
         ],
         "from": {
@@ -31,17 +31,27 @@
         "to": {
           "node": "operation",
           "port": "y"
-        }
+        },
+        "bends": [
+          {
+            "x": 202.16,
+            "y": -92.715
+          },
+          {
+            "x": 202.16,
+            "y": 167.16
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 177.0,
-            "y": 346
+            "x": 152.0,
+            "y": 75.285
           },
           {
-            "x": 177.0,
-            "y": 190.0
+            "x": 152.0,
+            "y": 190.16
           }
         ],
         "from": {
@@ -55,16 +65,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 199.0,
-            "y": 527
-          },
-          {
-            "x": 199.0,
-            "y": 209.0
-          }
-        ],
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -78,12 +78,12 @@
       {
         "bends": [
           {
-            "x": 188.0,
-            "y": 434
+            "x": 141.0,
+            "y": 159.285
           },
           {
-            "x": 188.0,
-            "y": 199.0
+            "x": 141.0,
+            "y": 201.16
           }
         ],
         "from": {
@@ -99,12 +99,12 @@
       {
         "bends": [
           {
-            "x": 272,
-            "y": 181
+            "x": 319.0,
+            "y": 179.16
           },
           {
-            "x": 272,
-            "y": 497
+            "x": 319.0,
+            "y": 168.16
           }
         ],
         "from": {
@@ -118,16 +118,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 270,
-            "y": 209
-          },
-          {
-            "x": 270,
-            "y": 551
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -165,10 +155,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 219,
-          "y": 166
+          "height": 55.68,
+          "width": 55.68,
+          "x": 215.16,
+          "y": 162.16
         },
         "locked": false,
         "palette_catalog_id": "math.fitting.nonlinear_curve_fit",
@@ -225,8 +215,8 @@
         "layout": {
           "height": 34,
           "width": 190,
-          "x": -111.0,
-          "y": 248.0
+          "x": -64.84,
+          "y": -18.715
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -284,8 +274,8 @@
         "layout": {
           "height": 34,
           "width": 190,
-          "x": -111.0,
-          "y": 160.0
+          "x": -64.84,
+          "y": -102.715
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -343,8 +333,8 @@
         "layout": {
           "height": 34,
           "width": 190,
-          "x": -111.0,
-          "y": 336.0
+          "x": -64.84,
+          "y": 65.285
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -377,8 +367,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 18.0,
-          "y": 512.0
+          "x": 58.86,
+          "y": 198.285
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -434,8 +424,8 @@
         "layout": {
           "height": 34,
           "width": 190,
-          "x": -111.0,
-          "y": 424.0
+          "x": -64.84,
+          "y": 149.285
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -468,8 +458,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 277,
-          "y": 482
+          "x": 328.84,
+          "y": 153.285
         },
         "locked": false,
         "type": "array:f64",
@@ -501,8 +491,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 277,
-          "y": 536
+          "x": 328.84,
+          "y": 198.285
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -525,7 +515,7 @@
           "height": 90,
           "width": 704,
           "x": -111.0,
-          "y": -10.0
+          "y": -251.715
         },
         "locked": false,
         "text": "Edit only — Fit two line parameters\nUse the three points to identify the intercept and slope of a + bx.\nCheck the wiring after saving and reopening a copy.",
@@ -534,7 +524,7 @@
     ],
     "viewport_origin": {
       "x": -261,
-      "y": -28
+      "y": -282
     },
     "wire_fragments": [],
     "zoom_percent": 100

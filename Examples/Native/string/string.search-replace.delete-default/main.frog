@@ -15,11 +15,11 @@
       {
         "bends": [
           {
-            "x": 204.0,
+            "x": 205,
             "y": 256.0
           },
           {
-            "x": 204.0,
+            "x": 205,
             "y": 228.0
           }
         ],
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 263,
-            "y": 215
+            "x": 270.0,
+            "y": 215.0
           },
           {
-            "x": 263,
-            "y": 185
+            "x": 270.0,
+            "y": 88.875
           }
         ],
         "from": {
@@ -63,17 +63,27 @@
         "to": {
           "node": "count-result-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 281.0,
+            "y": 239.0
+          },
+          {
+            "x": 281.0,
+            "y": 143.0
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 266,
-            "y": 250
+            "x": 300.075,
+            "y": 250.0
           },
           {
-            "x": 266,
-            "y": 293
+            "x": 300.075,
+            "y": 196.875
           }
         ],
         "from": {
@@ -87,16 +97,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 263,
-            "y": 261
-          },
-          {
-            "x": 263,
-            "y": 368
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -110,12 +110,12 @@
       {
         "bends": [
           {
-            "x": 462,
-            "y": 344.1838588989845
+            "x": 423.075,
+            "y": 249.86
           },
           {
-            "x": 462,
-            "y": 314
+            "x": 423.075,
+            "y": 228.165
           }
         ],
         "from": {
@@ -137,7 +137,17 @@
         "to": {
           "node": "error-code-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 423.075,
+            "y": 261.0
+          },
+          {
+            "x": 423.075,
+            "y": 282.165
+          }
+        ]
       }
     ],
     "nodes": [
@@ -295,8 +305,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 268,
-          "y": 170
+          "x": 310,
+          "y": 74
         },
         "locked": false,
         "type": "string",
@@ -328,8 +338,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 268,
-          "y": 224.125
+          "x": 310,
+          "y": 128.125
         },
         "locked": false,
         "type": "i32",
@@ -361,8 +371,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 268,
-          "y": 278
+          "x": 310,
+          "y": 182
         },
         "locked": false,
         "type": "i32",
@@ -396,8 +406,8 @@
         "layout": {
           "height": 37.42,
           "width": 32,
-          "x": 268,
-          "y": 328
+          "x": 310,
+          "y": 242.29
         },
         "locked": false,
         "palette_catalog_id": "cluster.unbundle",
@@ -429,8 +439,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 464,
-          "y": 299
+          "x": 457,
+          "y": 213.29
         },
         "locked": false,
         "type": "bool",
@@ -462,8 +472,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 464,
-          "y": 353
+          "x": 457,
+          "y": 267.29
         },
         "locked": false,
         "type": "i32",
@@ -486,7 +496,7 @@
           "height": 90,
           "width": 825,
           "x": -69,
-          "y": 48
+          "y": -40.0
         },
         "locked": false,
         "text": "Search And Replace String — delete-default\nCheck the replacement count and the byte offset in the result.\nCheck text-result = \" red\", count-result = 1, offset-result = 0, error-code = 0",
@@ -495,7 +505,7 @@
     ],
     "viewport_origin": {
       "x": -87,
-      "y": 30
+      "y": -68
     },
     "wire_fragments": [],
     "zoom_percent": 100

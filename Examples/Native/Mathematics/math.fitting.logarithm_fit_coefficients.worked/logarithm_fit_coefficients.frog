@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 180,
-            "y": 392
+            "x": 153,
+            "y": 396.0
           },
           {
-            "x": 180,
-            "y": 235
+            "x": 153,
+            "y": 235.0
           }
         ],
         "from": {
@@ -36,8 +36,8 @@
       {
         "bends": [
           {
-            "x": 201,
-            "y": 126
+            "x": 201.0,
+            "y": 123.5
           }
         ],
         "from": {
@@ -53,12 +53,12 @@
       {
         "bends": [
           {
-            "x": 184,
-            "y": 516
+            "x": 169,
+            "y": 570.5
           },
           {
-            "x": 184,
-            "y": 254
+            "x": 169,
+            "y": 254.0
           }
         ],
         "from": {
@@ -85,12 +85,12 @@
       {
         "bends": [
           {
-            "x": 240,
-            "y": 235
+            "x": 251,
+            "y": 235.0
           },
           {
-            "x": 240,
-            "y": 279
+            "x": 251,
+            "y": 266.75
           }
         ],
         "from": {
@@ -193,8 +193,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -18,
-          "y": 382
+          "x": -78,
+          "y": 386.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -255,8 +255,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -18,
-          "y": 214
+          "x": -78,
+          "y": 214.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -290,8 +290,8 @@
         "layout": {
           "height": 31,
           "width": 40,
-          "x": 80,
-          "y": 111
+          "x": 72,
+          "y": 111.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -326,8 +326,8 @@
         "layout": {
           "height": 31,
           "width": 77,
-          "x": 80,
-          "y": 501
+          "x": 35,
+          "y": 558.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -361,7 +361,7 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 244,
+          "x": 292,
           "y": 210.125
         },
         "locked": false,
@@ -394,8 +394,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 244,
-          "y": 264
+          "x": 292,
+          "y": 251.875
         },
         "locked": false,
         "type": "f64",
@@ -418,7 +418,7 @@
           "height": 90,
           "width": 673,
           "x": -60,
-          "y": -11
+          "y": -62.0
         },
         "locked": false,
         "text": "Log Fit Coef\nRecover amplitude 2 and scale 3 from six samples of 2 log10(3x).\nCheck amplitude = 2, scale = 3",
@@ -427,7 +427,7 @@
     ],
     "viewport_origin": {
       "x": -168,
-      "y": -29
+      "y": -92
     },
     "wire_fragments": [],
     "zoom_percent": 100

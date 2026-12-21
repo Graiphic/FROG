@@ -177,7 +177,7 @@
           "y": 177.125
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "covariance"
       },
       {

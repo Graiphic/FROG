@@ -15,12 +15,12 @@
       {
         "bends": [
           {
-            "x": 278.5,
-            "y": 269
+            "x": 278.0,
+            "y": 274.0
           },
           {
-            "x": 278.5,
-            "y": 192
+            "x": 278.0,
+            "y": 192.0
           }
         ],
         "from": {
@@ -42,19 +42,19 @@
         "to": {
           "node": "output-y_values-terminal",
           "port": "value"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 360,
-            "y": 211
+            "x": 391.0,
+            "y": 180.0
           },
           {
-            "x": 360,
-            "y": 230.875
+            "x": 391.0,
+            "y": 161.25
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -92,10 +92,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 64,
-          "width": 64,
-          "x": 287,
-          "y": 160
+          "height": 48,
+          "width": 48,
+          "x": 295.0,
+          "y": 168.0
         },
         "locked": false,
         "palette_catalog_id": "math.formula.single_array",
@@ -128,8 +128,8 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": 80,
-          "y": 155
+          "x": 47.0,
+          "y": 160.0
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -201,8 +201,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": -18,
-          "y": 259
+          "x": 47.0,
+          "y": 264.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -235,8 +235,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 368,
-          "y": 162.125
+          "x": 401.0,
+          "y": 146.375
         },
         "locked": false,
         "type": "array:f64",
@@ -268,8 +268,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 368,
-          "y": 216
+          "x": 401.0,
+          "y": 191.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -292,7 +292,7 @@
           "height": 64,
           "width": 370,
           "x": -55,
-          "y": 31
+          "y": 13.0
         },
         "locked": false,
         "text": "Evaluate a formula at three points\nCheck output-y_values = [5,1,10]",
@@ -301,7 +301,7 @@
     ],
     "viewport_origin": {
       "x": -168,
-      "y": 13
+      "y": -17
     },
     "wire_fragments": [],
     "zoom_percent": 100

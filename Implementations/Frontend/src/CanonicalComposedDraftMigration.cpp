@@ -2635,7 +2635,14 @@ struct Adapter {
                     }
                 }
                 if (base.catalogId.starts_with("connectivity.input_device."))
-                    base.family = ConnectivityReferenceFamily::InputDevice;
+                    {
+                base.family = ConnectivityReferenceFamily::InputDevice;
+                if ((base.catalogId=="connectivity.input_device.acquire_input_data" ||
+                     base.catalogId=="connectivity.input_device.close_input_device") &&
+                    (configuration->instanceId=="keyboard" || configuration->instanceId=="mouse" ||
+                     configuration->instanceId=="joystick"))
+                    base.instanceId=configuration->instanceId;
+            }
                 if (base.catalogId.starts_with("connectivity.registry.")) {
                     base.family = ConnectivityReferenceFamily::Registry;
                     if ((base.catalogId=="connectivity.registry.read_value_simple" ||

@@ -2,7 +2,7 @@
 
 [Open the diagram](main.frog)
 
-Apply the operation to each numeric value. Compare the input and result shapes.
+Round up, including for negative inputs.
 
 ## Try it
 

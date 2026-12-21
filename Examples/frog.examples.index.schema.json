@@ -42,6 +42,7 @@
         "summary": {"$ref": "#/$defs/text"},
         "description": {"$ref": "#/$defs/text"},
         "family": {"$ref": "#/$defs/text"},
+        "category": {"$ref": "#/$defs/text"},
         "path": {"$ref": "#/$defs/path"},
         "profile": {"enum": ["studio-draft", "source-0.1"]},
         "mode": {"enum": ["execution", "expected-diagnostic", "expected-abort", "persistence", "interactive"]},

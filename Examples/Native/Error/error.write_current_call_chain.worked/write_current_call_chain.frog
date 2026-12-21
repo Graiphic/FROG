@@ -10,19 +10,19 @@
         "to": {
           "node": "operation",
           "port": "number_of_elements_to_remove"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 305,
-            "y": 250
+            "x": 279.0,
+            "y": 169.125
           },
           {
-            "x": 305,
-            "y": 212
+            "x": 279.0,
+            "y": 196.0
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -107,8 +107,8 @@
         "layout": {
           "height": 25,
           "width": 24,
-          "x": 272,
-          "y": 183.5
+          "x": 245.0,
+          "y": 156.625
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -143,8 +143,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 209,
-          "y": 235
+          "x": 199.0,
+          "y": 197.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -176,7 +176,7 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 365,
+          "x": 397.0,
           "y": 197.125
         },
         "locked": false,
@@ -200,7 +200,7 @@
           "height": 90,
           "width": 825,
           "x": 132,
-          "y": 59
+          "y": 43.125
         },
         "locked": false,
         "text": "Write Current Call Chain\nWrite the current call chain to a clean Error Cluster with zero frames removed.\nCheck error_out = no error",
@@ -209,7 +209,7 @@
     ],
     "viewport_origin": {
       "x": 59,
-      "y": 41
+      "y": 13
     },
     "wire_fragments": [],
     "zoom_percent": 100

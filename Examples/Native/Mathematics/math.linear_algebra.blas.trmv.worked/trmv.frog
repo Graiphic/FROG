@@ -15,12 +15,12 @@
       {
         "bends": [
           {
-            "x": 240,
-            "y": 888
+            "x": 224.04,
+            "y": 842.04
           },
           {
-            "x": 240,
-            "y": 692
+            "x": 224.04,
+            "y": 692.04
           }
         ],
         "from": {
@@ -71,10 +71,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 242,
-          "y": 674
+          "height": 49.92,
+          "width": 49.92,
+          "x": 241.04,
+          "y": 673.04
         },
         "locked": false,
         "palette_catalog_id": "math.linear_algebra.blas.trmv",
@@ -126,7 +126,7 @@
         "label_horizontal_anchor": "center",
         "label_offset": {
           "x": 140,
-          "y": -137
+          "y": -91.0
         },
         "label_size": {
           "height": 39,
@@ -137,8 +137,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 38,
-          "y": 651
+          "x": -6.96,
+          "y": 650.08
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -184,7 +184,7 @@
         "label_horizontal_anchor": "center",
         "label_offset": {
           "x": 153,
-          "y": -132
+          "y": -86.0
         },
         "label_size": {
           "height": 39,
@@ -195,8 +195,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 38,
-          "y": 878
+          "x": -6.96,
+          "y": 832.04
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -229,8 +229,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 300,
-          "y": 677.125
+          "x": 332.96,
+          "y": 677.165
         },
         "locked": false,
         "type": "array:f64",
@@ -253,7 +253,7 @@
           "height": 64,
           "width": 272,
           "x": 38,
-          "y": 457
+          "y": 503.04
         },
         "locked": false,
         "text": "trmv\nCheck result = [4,9]",
@@ -262,7 +262,7 @@
     ],
     "viewport_origin": {
       "x": -112,
-      "y": 439
+      "y": 473
     },
     "wire_fragments": [],
     "zoom_percent": 100

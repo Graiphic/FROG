@@ -659,7 +659,7 @@
           "y": 1366
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "values"
       },
       {

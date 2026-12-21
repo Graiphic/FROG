@@ -2,16 +2,6 @@
   "diagram": {
     "edges": [
       {
-        "bends": [
-          {
-            "x": 39,
-            "y": 244
-          },
-          {
-            "x": 39,
-            "y": 198
-          }
-        ],
         "from": {
           "node": "input-start",
           "port": "value"
@@ -25,12 +15,12 @@
       {
         "bends": [
           {
-            "x": 81,
-            "y": 298
+            "x": 44.24,
+            "y": 257.24
           },
           {
-            "x": 81,
-            "y": 206
+            "x": 44.24,
+            "y": 206.24
           }
         ],
         "from": {
@@ -46,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 87,
-            "y": 352
+            "x": 58.24,
+            "y": 318.24
           },
           {
-            "x": 87,
-            "y": 214
+            "x": 58.24,
+            "y": 216.24
           }
         ],
         "from": {
@@ -73,17 +63,27 @@
         "to": {
           "node": "operation",
           "port": "points"
-        }
+        },
+        "bends": [
+          {
+            "x": 72.24,
+            "y": 141.24
+          },
+          {
+            "x": 72.24,
+            "y": 186.24
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 89,
-            "y": 406
+            "x": 72.24,
+            "y": 382.74
           },
           {
-            "x": 89,
-            "y": 222
+            "x": 72.24,
+            "y": 226.24
           }
         ],
         "from": {
@@ -134,10 +134,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 91,
-          "y": 182
+          "height": 59.52,
+          "width": 59.52,
+          "x": 85.24,
+          "y": 176.24
         },
         "locked": false,
         "palette_catalog_id": "math.optimization.chebyshev",
@@ -170,8 +170,8 @@
         "layout": {
           "height": 31,
           "width": 35,
-          "x": -48,
-          "y": 229
+          "x": -15.76,
+          "y": 183.74
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -206,8 +206,8 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": -48,
-          "y": 283
+          "x": -5.76,
+          "y": 244.74
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -242,8 +242,8 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": -48,
-          "y": 337
+          "x": -5.76,
+          "y": 305.74
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -278,8 +278,8 @@
         "layout": {
           "height": 25,
           "width": 24,
-          "x": -48,
-          "y": 177.5
+          "x": -4.76,
+          "y": 128.74
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -315,8 +315,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": -39,
-          "y": 390
+          "x": -100.76,
+          "y": 366.74
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -361,8 +361,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 149,
-          "y": 177.125
+          "x": 168.76,
+          "y": 173.365
         },
         "locked": false,
         "type": "array:f64",
@@ -385,7 +385,7 @@
           "height": 64,
           "width": 350,
           "x": -188,
-          "y": 79
+          "y": 30.74
         },
         "locked": false,
         "text": "Chebyshev Approx\nCheck coefficients = [0.5,0,0.5]",
@@ -393,8 +393,8 @@
       }
     ],
     "viewport_origin": {
-      "x": -206,
-      "y": 61
+      "x": -218,
+      "y": 1
     },
     "wire_fragments": [],
     "zoom_percent": 100

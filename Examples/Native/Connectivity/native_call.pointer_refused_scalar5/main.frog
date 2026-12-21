@@ -15,12 +15,12 @@
       {
         "bends": [
           {
-            "x": 280,
-            "y": 208
+            "x": 302.0,
+            "y": 221.0
           },
           {
-            "x": 280,
-            "y": 231
+            "x": 302.0,
+            "y": 258.165
           }
         ],
         "from": {
@@ -42,19 +42,19 @@
         "to": {
           "node": "returned-terminal",
           "port": "value"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 280,
-            "y": 160
+            "x": 302.0,
+            "y": 192.0
           },
           {
-            "x": 280,
-            "y": 129
+            "x": 302.0,
+            "y": 213.165
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "call",
           "port": "error_out"
@@ -79,12 +79,12 @@
       {
         "bends": [
           {
-            "x": 390,
-            "y": 129
+            "x": 471.0,
+            "y": 163.0
           },
           {
-            "x": 390,
-            "y": 162
+            "x": 471.0,
+            "y": 201.165
           }
         ],
         "from": {
@@ -304,8 +304,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 284,
-          "y": 216
+          "x": 312.0,
+          "y": 243.29
         },
         "locked": false,
         "type": "i16",
@@ -337,8 +337,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 284,
-          "y": 169
+          "x": 312.0,
+          "y": 198.29
         },
         "locked": false,
         "type": "i64",
@@ -372,8 +372,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 284,
-          "y": 105
+          "x": 316.0,
+          "y": 144.29
         },
         "locked": false,
         "palette_catalog_id": "cluster.unbundle",
@@ -405,8 +405,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 449,
-          "y": 97.695
+          "x": 481.0,
+          "y": 136.985
         },
         "locked": false,
         "type": "bool",
@@ -438,8 +438,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 449,
-          "y": 147
+          "x": 481.0,
+          "y": 186.29
         },
         "locked": false,
         "type": "i32",
@@ -471,7 +471,7 @@
     ],
     "viewport_origin": {
       "x": -90,
-      "y": -40
+      "y": -52
     },
     "wire_fragments": [],
     "zoom_percent": 100
@@ -496,9 +496,9 @@
       {
         "bounds": {
           "height": 32,
-          "width": 96,
-          "x": 30,
-          "y": 30
+          "width": 304,
+          "x": 32,
+          "y": 46
         },
         "classId": "frog.widgets.numeric_indicator",
         "id": "mirror_0",
@@ -529,9 +529,9 @@
       {
         "bounds": {
           "height": 32,
-          "width": 96,
-          "x": 30,
-          "y": 100
+          "width": 304,
+          "x": 32,
+          "y": 136
         },
         "classId": "frog.widgets.numeric_indicator",
         "id": "returned",
@@ -562,9 +562,9 @@
       {
         "bounds": {
           "height": 46.2,
-          "width": 46.2,
-          "x": 30,
-          "y": 170
+          "width": 48,
+          "x": 404,
+          "y": 46
         },
         "classId": "frog.widgets.boolean_indicator",
         "id": "error_status",
@@ -594,9 +594,9 @@
       {
         "bounds": {
           "height": 32,
-          "width": 96,
-          "x": 30,
-          "y": 240
+          "width": 188,
+          "x": 404,
+          "y": 136
         },
         "classId": "frog.widgets.numeric_indicator",
         "id": "error_code",

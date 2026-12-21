@@ -10,19 +10,19 @@
         "to": {
           "node": "operation",
           "port": "bounds"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 279,
-            "y": 368.875
+            "x": 218.0,
+            "y": 283.245
           },
           {
-            "x": 279,
-            "y": 327
+            "x": 218.0,
+            "y": 301.12
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 278.5,
-            "y": 170
+            "x": 249.12,
+            "y": 109.12
           },
           {
-            "x": 278.5,
-            "y": 300
+            "x": 249.12,
+            "y": 292.12
           }
         ],
         "from": {
@@ -66,16 +66,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 344,
-            "y": 327
-          },
-          {
-            "x": 344,
-            "y": 349.875
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -113,10 +103,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 287,
-          "y": 285
+          "height": 89.76,
+          "width": 89.76,
+          "x": 266.12,
+          "y": 264.12
         },
         "locked": false,
         "palette_catalog_id": "math.optimization.constrained",
@@ -153,8 +143,8 @@
         "layout": {
           "height": 60,
           "width": 190,
-          "x": 87.0,
-          "y": 275
+          "x": 18.12,
+          "y": 253.245
         },
         "locked": false,
         "palette_catalog_id": "cluster.constant",
@@ -214,8 +204,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 87.0,
-          "y": 360
+          "x": 18.12,
+          "y": 338.245
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -276,8 +266,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 87.0,
-          "y": 445
+          "x": 18.12,
+          "y": 423.245
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -310,8 +300,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 24,
-          "y": 354
+          "x": 141.82,
+          "y": 328.245
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -366,8 +356,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -11,
-          "y": 160
+          "x": 18.12,
+          "y": 99.12
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -400,8 +390,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 352,
-          "y": 281.125
+          "x": 397.88,
+          "y": 269.245
         },
         "locked": false,
         "type": "array:f64",
@@ -433,8 +423,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 352,
-          "y": 335
+          "x": 397.88,
+          "y": 328.245
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -457,7 +447,7 @@
           "height": 90,
           "width": 754,
           "x": -53,
-          "y": 10
+          "y": -73.88
         },
         "locked": false,
         "text": "Edit only — Bound an optimization problem from 0 to 4\nCheck the initial point and both bounds at the objective function input.\nCheck the wiring after saving and reopening a copy.",
@@ -466,7 +456,7 @@
     ],
     "viewport_origin": {
       "x": -161,
-      "y": -8
+      "y": -104
     },
     "wire_fragments": [],
     "zoom_percent": 100

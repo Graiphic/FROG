@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 180,
-            "y": 402
+            "x": 146.52,
+            "y": 401.52
           },
           {
-            "x": 180,
-            "y": 253
+            "x": 146.52,
+            "y": 251.52
           }
         ],
         "from": {
@@ -25,12 +25,12 @@
       {
         "bends": [
           {
-            "x": 184,
-            "y": 570
+            "x": 162.52,
+            "y": 573.52
           },
           {
-            "x": 184,
-            "y": 263
+            "x": 162.52,
+            "y": 262.52
           }
         ],
         "from": {
@@ -57,8 +57,8 @@
       {
         "bends": [
           {
-            "x": 205,
-            "y": 126
+            "x": 203.52,
+            "y": 119.02
           }
         ],
         "from": {
@@ -74,8 +74,8 @@
       {
         "bends": [
           {
-            "x": 217,
-            "y": 694
+            "x": 218.52,
+            "y": 748.02
           }
         ],
         "from": {
@@ -91,12 +91,12 @@
       {
         "bends": [
           {
-            "x": 239,
-            "y": 244
+            "x": 257.48,
+            "y": 239.52
           },
           {
-            "x": 239,
-            "y": 199
+            "x": 257.48,
+            "y": 209.77
           }
         ],
         "from": {
@@ -112,12 +112,12 @@
       {
         "bends": [
           {
-            "x": 242,
-            "y": 272
+            "x": 273.48,
+            "y": 274.52
           },
           {
-            "x": 242,
-            "y": 307
+            "x": 273.48,
+            "y": 293.27
           }
         ],
         "from": {
@@ -133,12 +133,12 @@
       {
         "bends": [
           {
-            "x": 239,
-            "y": 281
+            "x": 257.48,
+            "y": 286.52
           },
           {
-            "x": 239,
-            "y": 361
+            "x": 257.48,
+            "y": 335.02
           }
         ],
         "from": {
@@ -189,10 +189,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 186,
-          "y": 238
+          "height": 60.96,
+          "width": 60.96,
+          "x": 179.52,
+          "y": 231.52
         },
         "locked": false,
         "palette_catalog_id": "math.interpolation.interpolate_2d",
@@ -248,8 +248,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -18,
-          "y": 392
+          "x": -84.48,
+          "y": 391.52
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -306,8 +306,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -18,
-          "y": 560
+          "x": -84.48,
+          "y": 563.52
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -371,8 +371,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": -60,
-          "y": 214
+          "x": -84.48,
+          "y": 209.04
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -406,8 +406,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": 80,
-          "y": 111
+          "x": 79.52,
+          "y": 106.52
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -442,8 +442,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": 80,
-          "y": 679
+          "x": 79.52,
+          "y": 735.52
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -477,11 +477,11 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 244,
-          "y": 184
+          "x": 314.48,
+          "y": 194.895
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "zi"
       },
       {
@@ -510,11 +510,11 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 244,
-          "y": 292
+          "x": 314.48,
+          "y": 278.395
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "xi_used"
       },
       {
@@ -543,11 +543,11 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 244,
-          "y": 346
+          "x": 314.48,
+          "y": 320.145
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "yi_used"
       },
       {
@@ -576,8 +576,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 244,
-          "y": 238.125
+          "x": 314.48,
+          "y": 236.645
         },
         "locked": false,
         "type": "i32",
@@ -600,7 +600,7 @@
           "height": 64,
           "width": 774,
           "x": -60,
-          "y": 15
+          "y": -40.48
         },
         "locked": false,
         "text": "Interpolate 2D\nCheck zi = {\"elements\":[1,3,5,21,23,25,41,43,45],\"shape\":[3,3]}, error = 0",
@@ -609,7 +609,7 @@
     ],
     "viewport_origin": {
       "x": -210,
-      "y": -3
+      "y": -70
     },
     "wire_fragments": [],
     "zoom_percent": 100

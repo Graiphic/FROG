@@ -290,10 +290,10 @@
         "type": "frog.studio.hardware.raspberry_pi.i2c.open",
         "palette_catalog_id": "hardware.raspberry_pi.i2c.open",
         "layout": {
-          "x": 240,
-          "y": 182,
-          "width": 90,
-          "height": 90
+          "x": 259.08,
+          "y": 400.0,
+          "width": 51.84,
+          "height": 51.84
         },
         "label_visible": false
       },
@@ -303,10 +303,10 @@
         "type": "frog.studio.hardware.raspberry_pi.i2c.close",
         "palette_catalog_id": "hardware.raspberry_pi.i2c.close",
         "layout": {
-          "x": 3405,
-          "y": 277,
-          "width": 90,
-          "height": 90
+          "x": 3426.0,
+          "y": 404.0,
+          "width": 48,
+          "height": 48
         },
         "label_visible": false
       },
@@ -317,7 +317,7 @@
         "palette_catalog_id": "string.constant",
         "layout": {
           "x": 40,
-          "y": 182,
+          "y": 380.92,
           "width": 128,
           "height": 24
         },
@@ -336,7 +336,7 @@
         "palette_catalog_id": "numeric.numeric_constant",
         "layout": {
           "x": 115,
-          "y": 214,
+          "y": 413.5,
           "width": 55,
           "height": 20
         },
@@ -351,7 +351,7 @@
         "palette_catalog_id": "boolean.false_constant",
         "layout": {
           "x": 130,
-          "y": 244,
+          "y": 442.92,
           "width": 36,
           "height": 24
         },
@@ -365,7 +365,7 @@
         "palette_catalog_id": "error.is_error",
         "layout": {
           "x": 3550,
-          "y": 393,
+          "y": 439.0,
           "width": 48,
           "height": 48
         },
@@ -378,7 +378,7 @@
         "widget": "has-error",
         "layout": {
           "x": 3670,
-          "y": 402,
+          "y": 508,
           "width": 66,
           "height": 29.75
         },
@@ -393,7 +393,7 @@
         "widget": "device-id",
         "layout": {
           "x": 3430,
-          "y": 586,
+          "y": 586.125,
           "width": 66.3,
           "height": 29.75
         },
@@ -408,7 +408,7 @@
         "widget": "configuration",
         "layout": {
           "x": 3430,
-          "y": 681,
+          "y": 681.125,
           "width": 66.3,
           "height": 29.75
         },
@@ -423,7 +423,7 @@
         "widget": "raw-code",
         "layout": {
           "x": 3430,
-          "y": 778,
+          "y": 776.125,
           "width": 66.3,
           "height": 29.75
         },
@@ -437,10 +437,10 @@
         "type": "frog.studio.structures.select",
         "palette_catalog_id": "structures.select",
         "layout": {
-          "x": 3935,
-          "y": 877,
-          "width": 48,
-          "height": 48
+          "x": 3930.2,
+          "y": 875.0,
+          "width": 57.6,
+          "height": 57.6
         },
         "label_visible": false
       },
@@ -466,7 +466,7 @@
         "widget": "temperature-c",
         "layout": {
           "x": 4055,
-          "y": 885,
+          "y": 888.125,
           "width": 66.3,
           "height": 29.75
         },
@@ -584,10 +584,10 @@
                   "type": "frog.studio.hardware.raspberry_pi.i2c.transfer",
                   "palette_catalog_id": "hardware.raspberry_pi.i2c.transfer",
                   "layout": {
-                    "x": 812,
-                    "y": 348,
-                    "width": 90,
-                    "height": 90
+                    "x": 812.6,
+                    "y": 368.0,
+                    "width": 88.8,
+                    "height": 88.8
                   },
                   "label_visible": false
                 },
@@ -645,7 +645,7 @@
                   "label_vertical_arrangement": "none",
                   "label_visible": true,
                   "layout": {
-                    "x": 502,
+                    "x": 452,
                     "y": 209,
                     "width": 320,
                     "height": 104
@@ -982,8 +982,8 @@
                   "type": "frog.studio.numeric.numeric_constant",
                   "palette_catalog_id": "numeric.numeric_constant",
                   "layout": {
-                    "x": 1367,
-                    "y": 917,
+                    "x": 1368,
+                    "y": 918.5,
                     "width": 61,
                     "height": 22
                   },
@@ -997,10 +997,10 @@
                   "type": "frog.studio.structures.select",
                   "palette_catalog_id": "structures.select",
                   "layout": {
-                    "x": 1597,
-                    "y": 887,
-                    "width": 48,
-                    "height": 48
+                    "x": 1592.2,
+                    "y": 882.2,
+                    "width": 57.6,
+                    "height": 57.6
                   },
                   "label_visible": false
                 },
@@ -1011,7 +1011,7 @@
                   "palette_catalog_id": "numeric.numeric_constant",
                   "layout": {
                     "x": 1522,
-                    "y": 879,
+                    "y": 881.7,
                     "width": 61,
                     "height": 22
                   },
@@ -1067,7 +1067,7 @@
                   "palette_catalog_id": "numeric.multiply",
                   "layout": {
                     "x": 1911,
-                    "y": 993,
+                    "y": 995.0,
                     "width": 48,
                     "height": 48
                   },
@@ -1079,8 +1079,8 @@
                   "type": "frog.studio.numeric.numeric_constant",
                   "palette_catalog_id": "numeric.numeric_constant",
                   "layout": {
-                    "x": 1825,
-                    "y": 1058,
+                    "x": 1737,
+                    "y": 1076.5,
                     "width": 61,
                     "height": 22
                   },
@@ -1136,7 +1136,7 @@
                   "palette_catalog_id": "comparison.equal",
                   "layout": {
                     "x": 1867,
-                    "y": 614,
+                    "y": 613.0,
                     "width": 48,
                     "height": 48
                   },
@@ -1233,7 +1233,7 @@
                   "palette_catalog_id": "comparison.equal",
                   "layout": {
                     "x": 1992,
-                    "y": 716,
+                    "y": 715.0,
                     "width": 48,
                     "height": 48
                   },
@@ -1317,7 +1317,7 @@
                   "palette_catalog_id": "comparison.equal",
                   "layout": {
                     "x": 1992,
-                    "y": 811,
+                    "y": 810.0,
                     "width": 48,
                     "height": 48
                   },
@@ -1357,8 +1357,8 @@
                   "type": "frog.studio.numeric.numeric_constant",
                   "palette_catalog_id": "numeric.numeric_constant",
                   "layout": {
-                    "x": 1904,
-                    "y": 920,
+                    "x": 1913,
+                    "y": 908.5,
                     "width": 61,
                     "height": 22
                   },
@@ -1373,7 +1373,7 @@
                   "palette_catalog_id": "boolean.not",
                   "layout": {
                     "x": 1172,
-                    "y": 413,
+                    "y": 477,
                     "width": 48,
                     "height": 48
                   },
@@ -1438,7 +1438,7 @@
                   "palette_catalog_id": "error.is_error",
                   "layout": {
                     "x": 1007,
-                    "y": 411,
+                    "y": 494,
                     "width": 48,
                     "height": 48
                   },
@@ -1555,7 +1555,7 @@
                   "palette_catalog_id": "numeric.numeric_constant",
                   "layout": {
                     "x": 1858,
-                    "y": 1138,
+                    "y": 1136.5,
                     "width": 57,
                     "height": 22
                   },
@@ -1597,10 +1597,10 @@
                   "type": "frog.studio.structures.select",
                   "palette_catalog_id": "structures.select",
                   "layout": {
-                    "x": 2939,
-                    "y": 1024,
-                    "width": 48,
-                    "height": 48
+                    "x": 2934.2,
+                    "y": 1019.2,
+                    "width": 57.6,
+                    "height": 57.6
                   },
                   "label_visible": false
                 },
@@ -1662,7 +1662,7 @@
                   "group": "",
                   "layout": {
                     "x": 3075,
-                    "y": 1024,
+                    "y": 1023.2,
                     "width": 48,
                     "height": 48
                   }
@@ -1678,7 +1678,17 @@
                   "to": {
                     "node": "transfer",
                     "port": "messages"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 795,
+                      "y": 247.5
+                    },
+                    {
+                      "x": 795,
+                      "y": 401.0
+                    }
+                  ]
                 },
                 {
                   "id": "register-input",
@@ -1689,7 +1699,17 @@
                   "to": {
                     "node": "transfer",
                     "port": "data_in"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 791.3,
+                      "y": 461.0
+                    },
+                    {
+                      "x": 791.3,
+                      "y": 424.0
+                    }
+                  ]
                 },
                 {
                   "id": "transfer-data_out-to-device-id-high-array",
@@ -1700,7 +1720,17 @@
                   "to": {
                     "node": "device-id-high",
                     "port": "array"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 976.8,
+                      "y": 389.0
+                    },
+                    {
+                      "x": 976.8,
+                      "y": 588.0
+                    }
+                  ]
                 },
                 {
                   "id": "byte-index-0-value-to-device-id-high-index",
@@ -1711,7 +1741,17 @@
                   "to": {
                     "node": "device-id-high",
                     "port": "index"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1018.5,
+                      "y": 619.5
+                    },
+                    {
+                      "x": 1018.5,
+                      "y": 612.0
+                    }
+                  ]
                 },
                 {
                   "id": "device-id-high-element-to-device-id-hi",
@@ -1722,7 +1762,17 @@
                   "to": {
                     "node": "device-id",
                     "port": "hi"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1147.0,
+                      "y": 604.0
+                    },
+                    {
+                      "x": 1147.0,
+                      "y": 633.0
+                    }
+                  ]
                 },
                 {
                   "id": "transfer-data_out-to-device-id-low-array",
@@ -1733,7 +1783,17 @@
                   "to": {
                     "node": "device-id-low",
                     "port": "array"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 912.6,
+                      "y": 389.0
+                    },
+                    {
+                      "x": 912.6,
+                      "y": 672.0
+                    }
+                  ]
                 },
                 {
                   "id": "byte-index-1-value-to-device-id-low-index",
@@ -1744,7 +1804,17 @@
                   "to": {
                     "node": "device-id-low",
                     "port": "index"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1018.5,
+                      "y": 703.5
+                    },
+                    {
+                      "x": 1018.5,
+                      "y": 696.0
+                    }
+                  ]
                 },
                 {
                   "id": "device-id-low-element-to-device-id-lo",
@@ -1755,7 +1825,17 @@
                   "to": {
                     "node": "device-id",
                     "port": "lo"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1147.0,
+                      "y": 688.0
+                    },
+                    {
+                      "x": 1147.0,
+                      "y": 656.0
+                    }
+                  ]
                 },
                 {
                   "id": "transfer-data_out-to-configuration-high-array",
@@ -1766,7 +1846,17 @@
                   "to": {
                     "node": "configuration-high",
                     "port": "array"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 912.6,
+                      "y": 389.0
+                    },
+                    {
+                      "x": 912.6,
+                      "y": 765.0
+                    }
+                  ]
                 },
                 {
                   "id": "byte-index-2-value-to-configuration-high-index",
@@ -1777,7 +1867,17 @@
                   "to": {
                     "node": "configuration-high",
                     "port": "index"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1018.5,
+                      "y": 796.5
+                    },
+                    {
+                      "x": 1018.5,
+                      "y": 789.0
+                    }
+                  ]
                 },
                 {
                   "id": "configuration-high-element-to-configuration-hi",
@@ -1788,7 +1888,17 @@
                   "to": {
                     "node": "configuration",
                     "port": "hi"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1147.0,
+                      "y": 781.0
+                    },
+                    {
+                      "x": 1147.0,
+                      "y": 810.0
+                    }
+                  ]
                 },
                 {
                   "id": "transfer-data_out-to-configuration-low-array",
@@ -1799,7 +1909,17 @@
                   "to": {
                     "node": "configuration-low",
                     "port": "array"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 912.6,
+                      "y": 389.0
+                    },
+                    {
+                      "x": 912.6,
+                      "y": 849.0
+                    }
+                  ]
                 },
                 {
                   "id": "byte-index-3-value-to-configuration-low-index",
@@ -1810,7 +1930,17 @@
                   "to": {
                     "node": "configuration-low",
                     "port": "index"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1018.5,
+                      "y": 880.5
+                    },
+                    {
+                      "x": 1018.5,
+                      "y": 873.0
+                    }
+                  ]
                 },
                 {
                   "id": "configuration-low-element-to-configuration-lo",
@@ -1821,7 +1951,17 @@
                   "to": {
                     "node": "configuration",
                     "port": "lo"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1147.0,
+                      "y": 865.0
+                    },
+                    {
+                      "x": 1147.0,
+                      "y": 833.0
+                    }
+                  ]
                 },
                 {
                   "id": "transfer-data_out-to-temperature-word-high-array",
@@ -1832,7 +1972,17 @@
                   "to": {
                     "node": "temperature-word-high",
                     "port": "array"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 912.6,
+                      "y": 389.0
+                    },
+                    {
+                      "x": 912.6,
+                      "y": 942.0
+                    }
+                  ]
                 },
                 {
                   "id": "byte-index-4-value-to-temperature-word-high-index",
@@ -1843,7 +1993,17 @@
                   "to": {
                     "node": "temperature-word-high",
                     "port": "index"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1018.5,
+                      "y": 973.5
+                    },
+                    {
+                      "x": 1018.5,
+                      "y": 966.0
+                    }
+                  ]
                 },
                 {
                   "id": "temperature-word-high-element-to-temperature-word-hi",
@@ -1854,7 +2014,17 @@
                   "to": {
                     "node": "temperature-word",
                     "port": "hi"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1147.0,
+                      "y": 958.0
+                    },
+                    {
+                      "x": 1147.0,
+                      "y": 987.0
+                    }
+                  ]
                 },
                 {
                   "id": "transfer-data_out-to-temperature-word-low-array",
@@ -1865,7 +2035,17 @@
                   "to": {
                     "node": "temperature-word-low",
                     "port": "array"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 912.6,
+                      "y": 389.0
+                    },
+                    {
+                      "x": 912.6,
+                      "y": 1026.0
+                    }
+                  ]
                 },
                 {
                   "id": "byte-index-5-value-to-temperature-word-low-index",
@@ -1876,7 +2056,17 @@
                   "to": {
                     "node": "temperature-word-low",
                     "port": "index"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1018.5,
+                      "y": 1057.5
+                    },
+                    {
+                      "x": 1018.5,
+                      "y": 1050.0
+                    }
+                  ]
                 },
                 {
                   "id": "temperature-word-low-element-to-temperature-word-lo",
@@ -1887,7 +2077,17 @@
                   "to": {
                     "node": "temperature-word",
                     "port": "lo"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1147.0,
+                      "y": 1042.0
+                    },
+                    {
+                      "x": 1147.0,
+                      "y": 1010.0
+                    }
+                  ]
                 },
                 {
                   "id": "device-id-result-to-device-id-as-u32-value",
@@ -1931,7 +2131,17 @@
                   "to": {
                     "node": "negative",
                     "port": "x"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1343.0,
+                      "y": 998.0
+                    },
+                    {
+                      "x": 1343.0,
+                      "y": 910.0
+                    }
+                  ]
                 },
                 {
                   "id": "sign-bit-value-to-negative-y",
@@ -1953,7 +2163,17 @@
                   "to": {
                     "node": "offset",
                     "port": "select"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1506.5,
+                      "y": 920.0
+                    },
+                    {
+                      "x": 1506.5,
+                      "y": 912.2
+                    }
+                  ]
                 },
                 {
                   "id": "negative-offset-value-to-offset-true",
@@ -1975,7 +2195,17 @@
                   "to": {
                     "node": "offset",
                     "port": "false"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1566.1,
+                      "y": 950.5
+                    },
+                    {
+                      "x": 1566.1,
+                      "y": 928.2
+                    }
+                  ]
                 },
                 {
                   "id": "word-as-i32-result-to-signed-code-a",
@@ -1986,7 +2216,17 @@
                   "to": {
                     "node": "signed-code",
                     "port": "a"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1520.0,
+                      "y": 998.0
+                    },
+                    {
+                      "x": 1520.0,
+                      "y": 990.0
+                    }
+                  ]
                 },
                 {
                   "id": "offset-result-to-signed-code-b",
@@ -1997,7 +2237,17 @@
                   "to": {
                     "node": "signed-code",
                     "port": "b"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1674.35,
+                      "y": 910.2
+                    },
+                    {
+                      "x": 1674.35,
+                      "y": 1011.0
+                    }
+                  ]
                 },
                 {
                   "id": "signed-code-result-to-code-as-dbl-value",
@@ -2008,7 +2258,17 @@
                   "to": {
                     "node": "code-as-dbl",
                     "port": "value"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1758.5,
+                      "y": 1000.0
+                    },
+                    {
+                      "x": 1758.5,
+                      "y": 1009.0
+                    }
+                  ]
                 },
                 {
                   "id": "code-as-dbl-result-to-scale-a",
@@ -2030,7 +2290,17 @@
                   "to": {
                     "node": "scale",
                     "port": "b"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1891,
+                      "y": 1089
+                    },
+                    {
+                      "x": 1891,
+                      "y": 1030.0
+                    }
+                  ]
                 },
                 {
                   "id": "device-id-result-to-id-as-i32-value",
@@ -2041,7 +2311,25 @@
                   "to": {
                     "node": "id-as-i32",
                     "port": "value"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1257.0,
+                      "y": 644.0
+                    },
+                    {
+                      "x": 1257.0,
+                      "y": 676.0
+                    },
+                    {
+                      "x": 1453.0,
+                      "y": 676.0
+                    },
+                    {
+                      "x": 1453.0,
+                      "y": 638.0
+                    }
+                  ]
                 },
                 {
                   "id": "id-as-i32-result-to-device-id-low-12-bits-x",
@@ -2052,7 +2340,17 @@
                   "to": {
                     "node": "device-id-low-12-bits",
                     "port": "x"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1580.0,
+                      "y": 638.0
+                    },
+                    {
+                      "x": 1580.0,
+                      "y": 627.0
+                    }
+                  ]
                 },
                 {
                   "id": "device-id-low-12-bits-divisor-value-to-device-id-low-12-bits-y",
@@ -2063,7 +2361,17 @@
                   "to": {
                     "node": "device-id-low-12-bits",
                     "port": "y"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1620.5,
+                      "y": 660.5
+                    },
+                    {
+                      "x": 1620.5,
+                      "y": 650.0
+                    }
+                  ]
                 },
                 {
                   "id": "device-id-low-12-bits-quotient-to-is-tmp117-x",
@@ -2085,7 +2393,17 @@
                   "to": {
                     "node": "is-tmp117",
                     "port": "y"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1839.5,
+                      "y": 660.5
+                    },
+                    {
+                      "x": 1839.5,
+                      "y": 648.0
+                    }
+                  ]
                 },
                 {
                   "id": "configuration-result-to-configuration-as-i32-value",
@@ -2096,7 +2414,25 @@
                   "to": {
                     "node": "configuration-as-i32",
                     "port": "value"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1257.0,
+                      "y": 821.0
+                    },
+                    {
+                      "x": 1257.0,
+                      "y": 853.0
+                    },
+                    {
+                      "x": 1453.0,
+                      "y": 853.0
+                    },
+                    {
+                      "x": 1453.0,
+                      "y": 811.0
+                    }
+                  ]
                 },
                 {
                   "id": "configuration-as-i32-result-to-data-ready-upper-bits-x",
@@ -2107,7 +2443,17 @@
                   "to": {
                     "node": "data-ready-upper-bits",
                     "port": "x"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1525.0,
+                      "y": 811.0
+                    },
+                    {
+                      "x": 1525.0,
+                      "y": 729.0
+                    }
+                  ]
                 },
                 {
                   "id": "data-ready-upper-bits-divisor-value-to-data-ready-upper-bits-y",
@@ -2118,7 +2464,17 @@
                   "to": {
                     "node": "data-ready-upper-bits",
                     "port": "y"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1608.5,
+                      "y": 762.5
+                    },
+                    {
+                      "x": 1608.5,
+                      "y": 752.0
+                    }
+                  ]
                 },
                 {
                   "id": "data-ready-upper-bits-remainder-to-data-ready-bit-x",
@@ -2129,7 +2485,17 @@
                   "to": {
                     "node": "data-ready-bit",
                     "port": "x"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1695.0,
+                      "y": 752.0
+                    },
+                    {
+                      "x": 1695.0,
+                      "y": 729.0
+                    }
+                  ]
                 },
                 {
                   "id": "data-ready-bit-divisor-value-to-data-ready-bit-y",
@@ -2140,7 +2506,17 @@
                   "to": {
                     "node": "data-ready-bit",
                     "port": "y"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1779.5,
+                      "y": 762.5
+                    },
+                    {
+                      "x": 1779.5,
+                      "y": 752.0
+                    }
+                  ]
                 },
                 {
                   "id": "data-ready-bit-quotient-to-data-ready-x",
@@ -2162,7 +2538,17 @@
                   "to": {
                     "node": "data-ready",
                     "port": "y"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1960.0,
+                      "y": 762.5
+                    },
+                    {
+                      "x": 1960.0,
+                      "y": 750.0
+                    }
+                  ]
                 },
                 {
                   "id": "configuration-as-i32-result-to-continuous-mode-upper-bits-x",
@@ -2173,7 +2559,17 @@
                   "to": {
                     "node": "continuous-mode-upper-bits",
                     "port": "x"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1525.0,
+                      "y": 811.0
+                    },
+                    {
+                      "x": 1525.0,
+                      "y": 824.0
+                    }
+                  ]
                 },
                 {
                   "id": "continuous-mode-upper-bits-divisor-value-to-continuous-mode-upper-bits-y",
@@ -2184,7 +2580,17 @@
                   "to": {
                     "node": "continuous-mode-upper-bits",
                     "port": "y"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1608.5,
+                      "y": 857.5
+                    },
+                    {
+                      "x": 1608.5,
+                      "y": 847.0
+                    }
+                  ]
                 },
                 {
                   "id": "continuous-mode-upper-bits-remainder-to-continuous-mode-bit-x",
@@ -2195,7 +2601,17 @@
                   "to": {
                     "node": "continuous-mode-bit",
                     "port": "x"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1695.0,
+                      "y": 847.0
+                    },
+                    {
+                      "x": 1695.0,
+                      "y": 824.0
+                    }
+                  ]
                 },
                 {
                   "id": "continuous-mode-bit-divisor-value-to-continuous-mode-bit-y",
@@ -2206,7 +2622,17 @@
                   "to": {
                     "node": "continuous-mode-bit",
                     "port": "y"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1779.5,
+                      "y": 857.5
+                    },
+                    {
+                      "x": 1779.5,
+                      "y": 847.0
+                    }
+                  ]
                 },
                 {
                   "id": "continuous-mode-bit-quotient-to-continuous-mode-x",
@@ -2228,7 +2654,17 @@
                   "to": {
                     "node": "continuous-mode",
                     "port": "y"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1960.0,
+                      "y": 857.5
+                    },
+                    {
+                      "x": 1960.0,
+                      "y": 845.0
+                    }
+                  ]
                 },
                 {
                   "id": "signed-code-result-to-has-conversion-x",
@@ -2239,7 +2675,17 @@
                   "to": {
                     "node": "has-conversion",
                     "port": "x"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1758.5,
+                      "y": 1000.0
+                    },
+                    {
+                      "x": 1758.5,
+                      "y": 900.0
+                    }
+                  ]
                 },
                 {
                   "id": "has-conversion-reference-value-to-has-conversion-y",
@@ -2261,7 +2707,17 @@
                   "to": {
                     "node": "correct-device",
                     "port": "a"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1672.0,
+                      "y": 501.0
+                    },
+                    {
+                      "x": 1672.0,
+                      "y": 606.0
+                    }
+                  ]
                 },
                 {
                   "id": "is-tmp117-result-to-correct-device-b",
@@ -2272,7 +2728,17 @@
                   "to": {
                     "node": "correct-device",
                     "port": "b"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2017.75,
+                      "y": 637.0
+                    },
+                    {
+                      "x": 2017.75,
+                      "y": 618.0
+                    }
+                  ]
                 },
                 {
                   "id": "data-ready-result-to-fresh-continuous-conversion-a",
@@ -2283,7 +2749,17 @@
                   "to": {
                     "node": "fresh-continuous-conversion",
                     "port": "a"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2080.25,
+                      "y": 739.0
+                    },
+                    {
+                      "x": 2080.25,
+                      "y": 759.0
+                    }
+                  ]
                 },
                 {
                   "id": "continuous-mode-result-to-fresh-continuous-conversion-b",
@@ -2294,7 +2770,17 @@
                   "to": {
                     "node": "fresh-continuous-conversion",
                     "port": "b"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2080.25,
+                      "y": 834.0
+                    },
+                    {
+                      "x": 2080.25,
+                      "y": 771.0
+                    }
+                  ]
                 },
                 {
                   "id": "correct-device-result-to-accepted-status-a",
@@ -2305,7 +2791,17 @@
                   "to": {
                     "node": "accepted-status",
                     "port": "a"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2203.0,
+                      "y": 612.0
+                    },
+                    {
+                      "x": 2203.0,
+                      "y": 693.0
+                    }
+                  ]
                 },
                 {
                   "id": "fresh-continuous-conversion-result-to-accepted-status-b",
@@ -2316,7 +2812,17 @@
                   "to": {
                     "node": "accepted-status",
                     "port": "b"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2203.0,
+                      "y": 765.0
+                    },
+                    {
+                      "x": 2203.0,
+                      "y": 705.0
+                    }
+                  ]
                 },
                 {
                   "id": "accepted-status-result-to-valid-a",
@@ -2327,7 +2833,17 @@
                   "to": {
                     "node": "valid",
                     "port": "a"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2317.0,
+                      "y": 699.0
+                    },
+                    {
+                      "x": 2317.0,
+                      "y": 816.0
+                    }
+                  ]
                 },
                 {
                   "id": "has-conversion-result-to-valid-b",
@@ -2338,7 +2854,17 @@
                   "to": {
                     "node": "valid",
                     "port": "b"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2190.25,
+                      "y": 910.0
+                    },
+                    {
+                      "x": 2190.25,
+                      "y": 828.0
+                    }
+                  ]
                 },
                 {
                   "id": "transfer.error_out--transfer-status.error_in",
@@ -2349,7 +2875,17 @@
                   "to": {
                     "node": "transfer-status",
                     "port": "error_in"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 953,
+                      "y": 446.0
+                    },
+                    {
+                      "x": 953,
+                      "y": 501.0
+                    }
+                  ]
                 },
                 {
                   "id": "transfer-status.result--i2c-succeeded.in",
@@ -2371,7 +2907,17 @@
                   "to": {
                     "node": "hardware-eligible",
                     "port": "a"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2203.0,
+                      "y": 612.0
+                    },
+                    {
+                      "x": 2203.0,
+                      "y": 562.0
+                    }
+                  ]
                 },
                 {
                   "id": "continuous-mode.result--hardware-eligible.b",
@@ -2382,7 +2928,17 @@
                   "to": {
                     "node": "hardware-eligible",
                     "port": "b"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2055.5,
+                      "y": 834.0
+                    },
+                    {
+                      "x": 2055.5,
+                      "y": 574.0
+                    }
+                  ]
                 },
                 {
                   "id": "poll-elapsed.time_has_elapsed--deadline-open.in",
@@ -2393,7 +2949,17 @@
                   "to": {
                     "node": "deadline-open",
                     "port": "in"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2218.0,
+                      "y": 1128.0
+                    },
+                    {
+                      "x": 2218.0,
+                      "y": 1140.0
+                    }
+                  ]
                 },
                 {
                   "id": "valid.result--accepted.a",
@@ -2404,7 +2970,17 @@
                   "to": {
                     "node": "accepted",
                     "port": "a"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2444.5,
+                      "y": 822.0
+                    },
+                    {
+                      "x": 2444.5,
+                      "y": 909.0
+                    }
+                  ]
                 },
                 {
                   "id": "deadline-open.result--accepted.b",
@@ -2415,7 +2991,17 @@
                   "to": {
                     "node": "accepted",
                     "port": "b"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2397.0,
+                      "y": 1140.0
+                    },
+                    {
+                      "x": 2397.0,
+                      "y": 921.0
+                    }
+                  ]
                 },
                 {
                   "id": "accepted.result--need-sample.in",
@@ -2426,7 +3012,17 @@
                   "to": {
                     "node": "need-sample",
                     "port": "in"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2569.5,
+                      "y": 915.0
+                    },
+                    {
+                      "x": 2569.5,
+                      "y": 1003.0
+                    }
+                  ]
                 },
                 {
                   "id": "hardware-eligible.result--no-sample-yet.a",
@@ -2437,7 +3033,17 @@
                   "to": {
                     "node": "no-sample-yet",
                     "port": "a"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2706.0,
+                      "y": 568.0
+                    },
+                    {
+                      "x": 2706.0,
+                      "y": 1017.0
+                    }
+                  ]
                 },
                 {
                   "id": "need-sample.result--no-sample-yet.b",
@@ -2448,7 +3054,17 @@
                   "to": {
                     "node": "no-sample-yet",
                     "port": "b"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2682.0,
+                      "y": 1003.0
+                    },
+                    {
+                      "x": 2682.0,
+                      "y": 1029.0
+                    }
+                  ]
                 },
                 {
                   "id": "no-sample-yet.result--retry.a",
@@ -2459,7 +3075,17 @@
                   "to": {
                     "node": "retry",
                     "port": "a"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2790.5,
+                      "y": 1023.0
+                    },
+                    {
+                      "x": 2790.5,
+                      "y": 1066.0
+                    }
+                  ]
                 },
                 {
                   "id": "deadline-open.result--retry.b",
@@ -2470,7 +3096,17 @@
                   "to": {
                     "node": "retry",
                     "port": "b"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2562.0,
+                      "y": 1140.0
+                    },
+                    {
+                      "x": 2562.0,
+                      "y": 1078.0
+                    }
+                  ]
                 },
                 {
                   "id": "retry.result--finished.in",
@@ -2481,7 +3117,17 @@
                   "to": {
                     "node": "finished",
                     "port": "in"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2874.5,
+                      "y": 1072.0
+                    },
+                    {
+                      "x": 2874.5,
+                      "y": 1198.0
+                    }
+                  ]
                 },
                 {
                   "id": "first-attempt.value--reset-clock.y",
@@ -2503,7 +3149,17 @@
                   "to": {
                     "node": "poll-elapsed",
                     "port": "time_target"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2091.0,
+                      "y": 1115.5
+                    },
+                    {
+                      "x": 2091.0,
+                      "y": 1128.0
+                    }
+                  ]
                 },
                 {
                   "id": "reset-clock.result--poll-elapsed.reset",
@@ -2514,7 +3170,17 @@
                   "to": {
                     "node": "poll-elapsed",
                     "port": "reset"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2062.25,
+                      "y": 1138.0
+                    },
+                    {
+                      "x": 2062.25,
+                      "y": 1146.0
+                    }
+                  ]
                 },
                 {
                   "id": "delay-between-attempts.value--delay.true",
@@ -2525,7 +3191,17 @@
                   "to": {
                     "node": "delay",
                     "port": "true"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2901.6,
+                      "y": 993.5
+                    },
+                    {
+                      "x": 2901.6,
+                      "y": 1031.2
+                    }
+                  ]
                 },
                 {
                   "id": "no-delay.value--delay.false",
@@ -2536,7 +3212,17 @@
                   "to": {
                     "node": "delay",
                     "port": "false"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2927.2,
+                      "y": 1130.5
+                    },
+                    {
+                      "x": 2927.2,
+                      "y": 1065.2
+                    }
+                  ]
                 },
                 {
                   "id": "retry.result--delay.select",
@@ -2547,7 +3233,17 @@
                   "to": {
                     "node": "delay",
                     "port": "select"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2874.5,
+                      "y": 1072.0
+                    },
+                    {
+                      "x": 2874.5,
+                      "y": 1049.2
+                    }
+                  ]
                 },
                 {
                   "id": "delay.result--observe.milliseconds_to_wait",
@@ -2569,7 +3265,17 @@
                   "to": {
                     "node": "transfer",
                     "port": "device"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 438.0,
+                      "y": 315.0
+                    },
+                    {
+                      "x": 438.0,
+                      "y": 379.0
+                    }
+                  ]
                 },
                 {
                   "id": "poll.tunnel:initial-error:output--transfer.error_in",
@@ -2591,7 +3297,17 @@
                   "to": {
                     "node": "poll",
                     "port": "tunnel:final-device:input"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2087.3,
+                      "y": 379.0
+                    },
+                    {
+                      "x": 2087.3,
+                      "y": 315.0
+                    }
+                  ]
                 },
                 {
                   "id": "transfer.error_out--poll.tunnel:final-error:input",
@@ -2613,7 +3329,25 @@
                   "to": {
                     "node": "poll",
                     "port": "tunnel:device-id:input"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1352.0,
+                      "y": 644.0
+                    },
+                    {
+                      "x": 1352.0,
+                      "y": 521.0
+                    },
+                    {
+                      "x": 3267.0,
+                      "y": 521.0
+                    },
+                    {
+                      "x": 3267.0,
+                      "y": 601.0
+                    }
+                  ]
                 },
                 {
                   "id": "configuration-as-u32.result--poll.tunnel:configuration:input",
@@ -2624,7 +3358,25 @@
                   "to": {
                     "node": "poll",
                     "port": "tunnel:configuration:input"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1363.0,
+                      "y": 821.0
+                    },
+                    {
+                      "x": 1363.0,
+                      "y": 511.0
+                    },
+                    {
+                      "x": 3256.0,
+                      "y": 511.0
+                    },
+                    {
+                      "x": 3256.0,
+                      "y": 696.0
+                    }
+                  ]
                 },
                 {
                   "id": "code-as-dbl.result--poll.tunnel:raw-code:input",
@@ -2635,7 +3387,17 @@
                   "to": {
                     "node": "poll",
                     "port": "tunnel:raw-code:input"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1873.0,
+                      "y": 1009.0
+                    },
+                    {
+                      "x": 1873.0,
+                      "y": 791.0
+                    }
+                  ]
                 },
                 {
                   "id": "scale.result--poll.tunnel:celsius:input",
@@ -2646,7 +3408,17 @@
                   "to": {
                     "node": "poll",
                     "port": "tunnel:celsius:input"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2216.4,
+                      "y": 1019.0
+                    },
+                    {
+                      "x": 2216.4,
+                      "y": 887.0
+                    }
+                  ]
                 },
                 {
                   "id": "accepted.result--poll.tunnel:accepted:input",
@@ -2657,7 +3429,17 @@
                   "to": {
                     "node": "poll",
                     "port": "tunnel:accepted:input"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2906.0,
+                      "y": 915.0
+                    },
+                    {
+                      "x": 2906.0,
+                      "y": 970.0
+                    }
+                  ]
                 },
                 {
                   "id": "observe.millisecond_timer_value--poll.tunnel:observed-tick:input",
@@ -2668,7 +3450,17 @@
                   "to": {
                     "node": "poll",
                     "port": "tunnel:observed-tick:input"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 3201.0,
+                      "y": 1047.2
+                    },
+                    {
+                      "x": 3201.0,
+                      "y": 1041.0
+                    }
+                  ]
                 },
                 {
                   "id": "no-sample-yet.result--poll.tunnel:no-fresh-temperature:input",
@@ -2679,7 +3471,17 @@
                   "to": {
                     "node": "poll",
                     "port": "tunnel:no-fresh-temperature:input"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 2884.0,
+                      "y": 1023.0
+                    },
+                    {
+                      "x": 2884.0,
+                      "y": 1125.0
+                    }
+                  ]
                 },
                 {
                   "id": "poll.iteration--reset-clock.x",
@@ -2690,7 +3492,17 @@
                   "to": {
                     "node": "reset-clock",
                     "port": "x"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1703.0,
+                      "y": 1074.0
+                    },
+                    {
+                      "x": 1703.0,
+                      "y": 1128.0
+                    }
+                  ]
                 },
                 {
                   "id": "finished.result--poll.condition",
@@ -2701,7 +3513,17 @@
                   "to": {
                     "node": "poll",
                     "port": "condition"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 3040.0,
+                      "y": 1198.0
+                    },
+                    {
+                      "x": 3040.0,
+                      "y": 1219.0
+                    }
+                  ]
                 }
               ],
               "wire_fragments": [],
@@ -2870,10 +3692,10 @@
         "type": "frog.studio.structures.select",
         "palette_catalog_id": "structures.select",
         "layout": {
-          "x": 3935,
-          "y": 1054,
-          "width": 48,
-          "height": 48
+          "x": 3930.2,
+          "y": 1049.2,
+          "width": 57.6,
+          "height": 57.6
         },
         "label_visible": false
       },
@@ -2899,7 +3721,7 @@
         "widget": "observed-tick",
         "layout": {
           "x": 4055,
-          "y": 1063,
+          "y": 1062.32,
           "width": 66.3,
           "height": 29.75
         },
@@ -2933,7 +3755,17 @@
         "to": {
           "node": "open",
           "port": "alias"
-        }
+        },
+        "bends": [
+          {
+            "x": 182.04,
+            "y": 393.42
+          },
+          {
+            "x": 182.04,
+            "y": 416.0
+          }
+        ]
       },
       {
         "id": "address-input",
@@ -2955,7 +3787,17 @@
         "to": {
           "node": "open",
           "port": "ten_bit"
-        }
+        },
+        "bends": [
+          {
+            "x": 204.04,
+            "y": 454.92
+          },
+          {
+            "x": 204.04,
+            "y": 436.0
+          }
+        ]
       },
       {
         "id": "close-error",
@@ -2977,7 +3819,17 @@
         "to": {
           "node": "has-error-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 3650.0,
+            "y": 446.0
+          },
+          {
+            "x": 3650.0,
+            "y": 522.875
+          }
+        ]
       },
       {
         "id": "invalid-temperature-value-to-validated-temperature-false",
@@ -2988,7 +3840,17 @@
         "to": {
           "node": "validated-temperature",
           "port": "false"
-        }
+        },
+        "bends": [
+          {
+            "x": 3898.1,
+            "y": 925.5
+          },
+          {
+            "x": 3898.1,
+            "y": 921.0
+          }
+        ]
       },
       {
         "id": "validated-temperature-result-to-temperature-c-terminal-value",
@@ -3010,7 +3872,17 @@
         "to": {
           "node": "poll",
           "port": "tunnel:device:input"
-        }
+        },
+        "bends": [
+          {
+            "x": 356.54,
+            "y": 407.0
+          },
+          {
+            "x": 356.54,
+            "y": 315.0
+          }
+        ]
       },
       {
         "id": "open.error_out--poll.tunnel:initial-error:input",
@@ -3032,7 +3904,17 @@
         "to": {
           "node": "close",
           "port": "device"
-        }
+        },
+        "bends": [
+          {
+            "x": 3362.0,
+            "y": 315.0
+          },
+          {
+            "x": 3362.0,
+            "y": 410.0
+          }
+        ]
       },
       {
         "id": "poll.tunnel:final-error:output--close.error_in",
@@ -3087,7 +3969,17 @@
         "to": {
           "node": "poll",
           "port": "count"
-        }
+        },
+        "bends": [
+          {
+            "x": 372.0,
+            "y": 134.5
+          },
+          {
+            "x": 372.0,
+            "y": 173.0
+          }
+        ]
       },
       {
         "id": "is-error.result--close-succeeded.in",
@@ -3098,7 +3990,17 @@
         "to": {
           "node": "close-succeeded",
           "port": "in"
-        }
+        },
+        "bends": [
+          {
+            "x": 3631.0,
+            "y": 446.0
+          },
+          {
+            "x": 3631.0,
+            "y": 479.0
+          }
+        ]
       },
       {
         "id": "poll.tunnel:accepted:output--publish.a",
@@ -3109,7 +4011,17 @@
         "to": {
           "node": "publish",
           "port": "a"
-        }
+        },
+        "bends": [
+          {
+            "x": 3534.5,
+            "y": 970.0
+          },
+          {
+            "x": 3534.5,
+            "y": 986.0
+          }
+        ]
       },
       {
         "id": "close-succeeded.result--publish.b",
@@ -3120,7 +4032,17 @@
         "to": {
           "node": "publish",
           "port": "b"
-        }
+        },
+        "bends": [
+          {
+            "x": 3740.0,
+            "y": 479.0
+          },
+          {
+            "x": 3740.0,
+            "y": 998.0
+          }
+        ]
       },
       {
         "id": "poll.tunnel:celsius:output--validated-temperature.true",
@@ -3142,7 +4064,17 @@
         "to": {
           "node": "validated-temperature",
           "port": "select"
-        }
+        },
+        "bends": [
+          {
+            "x": 3823.0,
+            "y": 992.0
+          },
+          {
+            "x": 3823.0,
+            "y": 905.0
+          }
+        ]
       },
       {
         "id": "publish.result--sample-valid-terminal.value",
@@ -3153,7 +4085,17 @@
         "to": {
           "node": "sample-valid-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 3823.0,
+            "y": 992.0
+          },
+          {
+            "x": 3823.0,
+            "y": 1003.875
+          }
+        ]
       },
       {
         "id": "invalid-tick.value--select-tick.false",
@@ -3164,7 +4106,17 @@
         "to": {
           "node": "select-tick",
           "port": "false"
-        }
+        },
+        "bends": [
+          {
+            "x": 3891.6,
+            "y": 1106.5
+          },
+          {
+            "x": 3891.6,
+            "y": 1095.2
+          }
+        ]
       },
       {
         "id": "poll.tunnel:observed-tick:output--select-tick.true",
@@ -3175,7 +4127,17 @@
         "to": {
           "node": "select-tick",
           "port": "true"
-        }
+        },
+        "bends": [
+          {
+            "x": 3614.1,
+            "y": 1041.0
+          },
+          {
+            "x": 3614.1,
+            "y": 1061.2
+          }
+        ]
       },
       {
         "id": "publish.result--select-tick.select",
@@ -3186,7 +4148,17 @@
         "to": {
           "node": "select-tick",
           "port": "select"
-        }
+        },
+        "bends": [
+          {
+            "x": 3823.0,
+            "y": 992.0
+          },
+          {
+            "x": 3823.0,
+            "y": 1079.2
+          }
+        ]
       },
       {
         "id": "select-tick.result--observed-tick-terminal.value",
@@ -3208,11 +4180,21 @@
         "to": {
           "node": "timed-out-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 3690.075,
+            "y": 1125.0
+          },
+          {
+            "x": 3690.075,
+            "y": 1142.875
+          }
+        ]
       }
     ]
   },
   "icon": {
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 38 38\">\n  <title>Open I2C Device</title>\n  <rect x=\"1\" y=\"1\" width=\"36\" height=\"36\" rx=\"3\" fill=\"#34495b\" stroke=\"#718aa0\" stroke-width=\"2\"/>\n  <path fill=\"none\" stroke=\"#f4f7fa\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M7 25h10l4-6-4-6H7v12m14-6h10m-3-3 3 3-3 3\"/>\n</svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 38 38\">\n  <title>Open I2C Device</title>\n  <rect x=\"1\" y=\"1\" width=\"36\" height=\"36\" rx=\"3\" fill=\"#34495b\" stroke=\"#718aa0\" stroke-width=\"2\"/>\n  <path fill=\"none\" stroke=\"#f4f7fa\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M7 25h10l4-6-4-6H7v12m14-6h10m-3-3 3 3-3 3\"/>\n</svg>\n"
   }
 }

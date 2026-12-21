@@ -269,7 +269,7 @@
           "y": 114
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "x"
       },
       {
@@ -302,7 +302,7 @@
           "y": 168.125
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "y"
       },
       {

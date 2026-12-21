@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 182.63768115942028,
-            "y": 17
+            "x": 154.2,
+            "y": 66.2
           },
           {
-            "x": 182.63768115942028,
-            "y": -52
+            "x": 154.2,
+            "y": -55.8
           }
         ],
         "from": {
@@ -23,16 +23,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 186,
-            "y": 80.875
-          },
-          {
-            "x": 186,
-            "y": -28
-          }
-        ],
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -46,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 196.07251908396947,
-            "y": -127
+            "x": 170.2,
+            "y": -191.8
           },
           {
-            "x": 196.07251908396947,
-            "y": -64
+            "x": 170.2,
+            "y": -76.8
           }
         ],
         "from": {
@@ -87,16 +77,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 261,
-            "y": -28
-          },
-          {
-            "x": 261,
-            "y": -10.125
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -134,10 +114,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 204,
-          "y": -70
+          "height": 81.6,
+          "width": 81.6,
+          "x": 187.2,
+          "y": -86.8
         },
         "locked": false,
         "palette_catalog_id": "math.optimization.qp.ip",
@@ -174,8 +154,8 @@
         "layout": {
           "height": 60,
           "width": 190,
-          "x": -12.0,
-          "y": -13
+          "x": -76.8,
+          "y": 36.2
         },
         "locked": false,
         "palette_catalog_id": "cluster.constant",
@@ -235,8 +215,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": -12.0,
-          "y": 72
+          "x": -76.8,
+          "y": 121.2
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -297,8 +277,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": -12.0,
-          "y": 157
+          "x": -76.8,
+          "y": 206.2
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -331,8 +311,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": -81,
-          "y": 66
+          "x": 46.9,
+          "y": -29.675
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -376,7 +356,7 @@
         "label_horizontal_anchor": "center",
         "label_offset": {
           "x": 153,
-          "y": -87
+          "y": -52
         },
         "label_size": {
           "height": 39,
@@ -387,8 +367,8 @@
         "layout": {
           "height": 34,
           "width": 190,
-          "x": -110.0,
-          "y": -137
+          "x": -76.8,
+          "y": -201.8
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -426,8 +406,8 @@
         "layout": {
           "height": 60,
           "width": 190,
-          "x": -12,
-          "y": -88
+          "x": -76.8,
+          "y": -95.8
         },
         "locked": false,
         "palette_catalog_id": "cluster.constant",
@@ -490,8 +470,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": -12,
-          "y": -3
+          "x": -76.8,
+          "y": -10.8
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -552,8 +532,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": -12,
-          "y": 82
+          "x": -76.8,
+          "y": 74.2
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -586,8 +566,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 269,
-          "y": -78.875
+          "x": 310.8,
+          "y": -91.675
         },
         "locked": false,
         "type": "array:f64",
@@ -619,8 +599,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 269,
-          "y": -25
+          "x": 310.8,
+          "y": -29.675
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -643,7 +623,7 @@
           "height": 90,
           "width": 815,
           "x": -158,
-          "y": -344
+          "y": -374.8
         },
         "locked": false,
         "text": "Minimize a quadratic by interior points\nComplete the square in x² − 4x and compare the minimum with the solver output.\nCheck Minimum = [2], error out = no error",
@@ -652,7 +632,7 @@
     ],
     "viewport_origin": {
       "x": -266,
-      "y": -362
+      "y": -405
     },
     "wire_fragments": [],
     "zoom_percent": 100

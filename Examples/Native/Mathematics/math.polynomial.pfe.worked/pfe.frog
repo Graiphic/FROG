@@ -15,12 +15,12 @@
       {
         "bends": [
           {
-            "x": 282.5,
-            "y": 338
+            "x": 267.52,
+            "y": 337.52
           },
           {
-            "x": 282.5,
-            "y": 179
+            "x": 267.52,
+            "y": 177.52
           }
         ],
         "from": {
@@ -47,12 +47,12 @@
       {
         "bends": [
           {
-            "x": 347.5,
-            "y": 184
+            "x": 362.48,
+            "y": 184.52
           },
           {
-            "x": 347.5,
-            "y": 229.875
+            "x": 362.48,
+            "y": 215.27
           }
         ],
         "from": {
@@ -92,10 +92,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 291,
-          "y": 160
+          "height": 60.96,
+          "width": 60.96,
+          "x": 284.52,
+          "y": 153.52
         },
         "locked": false,
         "palette_catalog_id": "math.polynomial.pfe",
@@ -151,8 +151,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 80,
-          "y": 160
+          "x": 36.52,
+          "y": 155.52
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -210,8 +210,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 80,
-          "y": 328
+          "x": 36.52,
+          "y": 327.52
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -244,8 +244,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 356,
-          "y": 161.125
+          "x": 403.48,
+          "y": 158.645
         },
         "locked": false,
         "type": "array:c64",
@@ -277,8 +277,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 356,
-          "y": 215
+          "x": 403.48,
+          "y": 200.395
         },
         "locked": false,
         "type": "array:i32",
@@ -301,7 +301,7 @@
           "height": 90,
           "width": 784,
           "x": 38,
-          "y": 10
+          "y": -19.48
         },
         "locked": false,
         "text": "PFE\nExpand (3+2x)/(2+3x+x²) into partial fractions.\nCheck poles = [{\"imaginary\":0.0,\"real\":-2.0},{\"imaginary\":0.0,\"real\":-1.0}]",
@@ -310,7 +310,7 @@
     ],
     "viewport_origin": {
       "x": -70,
-      "y": -8
+      "y": -49
     },
     "wire_fragments": [],
     "zoom_percent": 100

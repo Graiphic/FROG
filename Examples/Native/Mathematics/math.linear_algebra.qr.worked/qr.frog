@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 209.81395348837208,
-            "y": 215
+            "x": 196.68,
+            "y": 161.68
           },
           {
-            "x": 209.81395348837208,
-            "y": 317
+            "x": 196.68,
+            "y": 314.68
           }
         ],
         "from": {
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 213.37944664031622,
-            "y": 383.5
+            "x": 196.68,
+            "y": 419.18
           },
           {
-            "x": 213.37944664031622,
-            "y": 341
+            "x": 196.68,
+            "y": 343.68
           }
         ],
         "from": {
@@ -68,12 +68,12 @@
       {
         "bends": [
           {
-            "x": 275,
-            "y": 324
+            "x": 287.32,
+            "y": 323.68
           },
           {
-            "x": 275,
-            "y": 368.875
+            "x": 287.32,
+            "y": 353.43
           }
         ],
         "from": {
@@ -113,10 +113,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 218,
-          "y": 305
+          "height": 56.64,
+          "width": 56.64,
+          "x": 213.68,
+          "y": 300.68
         },
         "locked": false,
         "palette_catalog_id": "math.linear_algebra.qr",
@@ -179,8 +179,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": -53.0,
-          "y": 185
+          "x": -34.32,
+          "y": 131.68
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -214,8 +214,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 80,
-          "y": 313
+          "x": 35.68,
+          "y": 313.68
         },
         "locked": false,
         "palette_catalog_id": "boolean.false_constant",
@@ -250,8 +250,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": 127.5,
-          "y": 368
+          "x": 129.68,
+          "y": 406.68
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -285,11 +285,11 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 284,
-          "y": 300.125
+          "x": 328.32,
+          "y": 296.805
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "q"
       },
       {
@@ -318,11 +318,11 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 284,
-          "y": 354
+          "x": 328.32,
+          "y": 338.555
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "r"
       },
       {
@@ -342,7 +342,7 @@
           "height": 90,
           "width": 542,
           "x": -60,
-          "y": 35
+          "y": -41.32
         },
         "locked": false,
         "text": "QR\nFactor a positive diagonal matrix without pivoting.\nCheck q = {\"elements\":[1,0,0,1],\"shape\":[2,2]}",
@@ -351,7 +351,7 @@
     ],
     "viewport_origin": {
       "x": -210,
-      "y": 17
+      "y": -71
     },
     "wire_fragments": [],
     "zoom_percent": 100

@@ -2,7 +2,7 @@
 
 [Open the diagram](pseudoinverse.frog)
 
-With a = 2 x 2 array, Run displays result = 2 x 2 array.
+Check the pseudoinverse B by comparing A times B times A with A.
 
 ## Try it
 

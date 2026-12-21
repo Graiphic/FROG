@@ -326,7 +326,7 @@
           "y": 390.125
         },
         "locked": false,
-        "type": "array:c64",
+        "type": "array<c64,rank=2>",
         "widget": "result"
       },
       {

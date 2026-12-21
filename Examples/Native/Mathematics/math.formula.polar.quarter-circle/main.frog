@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 278,
-            "y": 337
+            "x": 275.0,
+            "y": 317.5
           },
           {
-            "x": 278,
-            "y": 221
+            "x": 275.0,
+            "y": 215.0
           }
         ],
         "from": {
@@ -23,16 +23,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 248,
-            "y": 229
-          },
-          {
-            "x": 248,
-            "y": 190
-          }
-        ],
         "from": {
           "node": "input-start",
           "port": "value"
@@ -46,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 258,
-            "y": 283
+            "x": 261.0,
+            "y": 253.0
           },
           {
-            "x": 258,
-            "y": 206
+            "x": 261.0,
+            "y": 204.0
           }
         ],
         "from": {
@@ -73,7 +63,17 @@
         "to": {
           "node": "operation",
           "port": "points"
-        }
+        },
+        "bends": [
+          {
+            "x": 275.0,
+            "y": 137.0
+          },
+          {
+            "x": 275.0,
+            "y": 181.0
+          }
+        ]
       },
       {
         "from": {
@@ -89,12 +89,12 @@
       {
         "bends": [
           {
-            "x": 352,
-            "y": 190
+            "x": 363.0,
+            "y": 192.0
           },
           {
-            "x": 352,
-            "y": 229
+            "x": 363.0,
+            "y": 222.75
           }
         ],
         "from": {
@@ -110,12 +110,12 @@
       {
         "bends": [
           {
-            "x": 351,
-            "y": 221
+            "x": 349.0,
+            "y": 215.0
           },
           {
-            "x": 351,
-            "y": 283
+            "x": 349.0,
+            "y": 264.5
           }
         ],
         "from": {
@@ -155,10 +155,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 64,
-          "width": 64,
-          "x": 280,
-          "y": 166
+          "height": 48,
+          "width": 48,
+          "x": 288.0,
+          "y": 174.0
         },
         "locked": false,
         "palette_catalog_id": "math.formula.polar",
@@ -191,8 +191,8 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": 80,
-          "y": 321
+          "x": 46.0,
+          "y": 301.5
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -238,8 +238,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": 51,
-          "y": 214
+          "x": 210.0,
+          "y": 179.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -274,8 +274,8 @@
         "layout": {
           "height": 31,
           "width": 86,
-          "x": 45,
-          "y": 268
+          "x": 150.0,
+          "y": 240.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -310,8 +310,8 @@
         "layout": {
           "height": 25,
           "width": 24,
-          "x": 66,
-          "y": 162.5
+          "x": 212.0,
+          "y": 124.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -346,8 +346,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 354,
-          "y": 160.125
+          "x": 388.0,
+          "y": 166.125
         },
         "locked": false,
         "type": "array:f64",
@@ -379,8 +379,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 354,
-          "y": 214
+          "x": 388.0,
+          "y": 207.875
         },
         "locked": false,
         "type": "array:f64",
@@ -412,8 +412,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 354,
-          "y": 268
+          "x": 388.0,
+          "y": 249.625
         },
         "locked": false,
         "type": "i32",
@@ -436,7 +436,7 @@
           "height": 90,
           "width": 764,
           "x": -55,
-          "y": 38
+          "y": 0.5
         },
         "locked": false,
         "text": "Sample a polar quarter circle\nRadius 2 over angles [0,pi/4,pi/2] gives x=[2,sqrt(2),0],y=[0,sqrt(2),2].\nCheck output-x_values = [2,1.4142135623730951,0], output-error = 0",
@@ -445,7 +445,7 @@
     ],
     "viewport_origin": {
       "x": -105,
-      "y": 20
+      "y": -30
     },
     "wire_fragments": [],
     "zoom_percent": 100

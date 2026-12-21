@@ -254,7 +254,7 @@
         "palette_catalog_id": "error.is_error",
         "layout": {
           "x": 148,
-          "y": 100,
+          "y": 87.0,
           "width": 48,
           "height": 48
         },
@@ -310,7 +310,7 @@
         "palette_catalog_id": "error.is_error",
         "layout": {
           "x": 148,
-          "y": 236,
+          "y": 223.0,
           "width": 48,
           "height": 48
         },
@@ -366,7 +366,7 @@
         "palette_catalog_id": "error.is_error",
         "layout": {
           "x": 148,
-          "y": 372,
+          "y": 359.0,
           "width": 48,
           "height": 48
         },
@@ -420,7 +420,17 @@
         "to": {
           "node": "supply-error-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 238.075,
+            "y": 94.0
+          },
+          {
+            "x": 238.075,
+            "y": 124.0
+          }
+        ]
       },
       {
         "id": "soc-temperature_c-to-soc-value-terminal",
@@ -453,7 +463,17 @@
         "to": {
           "node": "soc-error-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 238.075,
+            "y": 230.0
+          },
+          {
+            "x": 238.075,
+            "y": 260.0
+          }
+        ]
       },
       {
         "id": "pmic-temperature_c-to-pmic-value-terminal",
@@ -486,11 +506,21 @@
         "to": {
           "node": "pmic-error-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 238.075,
+            "y": 366.0
+          },
+          {
+            "x": 238.075,
+            "y": 396.0
+          }
+        ]
       }
     ]
   },
   "icon": {
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\">\n  <title>Read Supply Voltage</title>\n  <rect x=\"1\" y=\"1\" width=\"46\" height=\"46\" rx=\"5\" fill=\"#30343b\" stroke=\"#aab4c0\" stroke-width=\"2\"/>\n  <g fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\">\n    <path d=\"M12 8h24a3 3 0 0 1 3 3v26a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3zM16 5v3m8-3v3m8-3v3M16 40v3m8-3v3m8-3v3\" stroke=\"#84c9d9\"/>\n    <path d=\"M17 16l7 16 7-16\" stroke=\"#f8fafc\" stroke-width=\"2.3\"/>\n  </g>\n</svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\">\n  <title>Read Supply Voltage</title>\n  <rect x=\"1\" y=\"1\" width=\"46\" height=\"46\" rx=\"5\" fill=\"#30343b\" stroke=\"#aab4c0\" stroke-width=\"2\"/>\n  <g fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\">\n    <path d=\"M12 8h24a3 3 0 0 1 3 3v26a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3zM16 5v3m8-3v3m8-3v3M16 40v3m8-3v3m8-3v3\" stroke=\"#84c9d9\"/>\n    <path d=\"M17 16l7 16 7-16\" stroke=\"#f8fafc\" stroke-width=\"2.3\"/>\n  </g>\n</svg>\n"
   }
 }

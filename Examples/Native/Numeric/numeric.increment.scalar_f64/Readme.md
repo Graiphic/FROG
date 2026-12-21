@@ -2,7 +2,7 @@
 
 [Open the diagram](main.frog)
 
-Numeric or enum x -> same structure/representation x+1; NI also has timestamp and waveform overloads.
+Add one and check the result in the original type.
 
 ## Try it
 

@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 278,
-            "y": 307
+            "x": 275.0,
+            "y": 320.5
           },
           {
-            "x": 278,
-            "y": 230
+            "x": 275.0,
+            "y": 224.0
           }
         ],
         "from": {
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 268,
-            "y": 253
+            "x": 261.0,
+            "y": 256.0
           },
           {
-            "x": 268,
-            "y": 215
+            "x": 261.0,
+            "y": 213.0
           }
         ],
         "from": {
@@ -57,8 +57,8 @@
       {
         "bends": [
           {
-            "x": 304,
-            "y": 91
+            "x": 306.0,
+            "y": 79.0
           }
         ],
         "from": {
@@ -74,12 +74,12 @@
       {
         "bends": [
           {
-            "x": 278,
-            "y": 145
+            "x": 275.0,
+            "y": 140.0
           },
           {
-            "x": 278,
-            "y": 184
+            "x": 275.0,
+            "y": 190.0
           }
         ],
         "from": {
@@ -95,12 +95,12 @@
       {
         "bends": [
           {
-            "x": 352,
-            "y": 184
+            "x": 349.0,
+            "y": 190.0
           },
           {
-            "x": 352,
-            "y": 145
+            "x": 349.0,
+            "y": 159.25
           }
         ],
         "from": {
@@ -127,12 +127,12 @@
       {
         "bends": [
           {
-            "x": 352,
-            "y": 230
+            "x": 349.0,
+            "y": 224.0
           },
           {
-            "x": 352,
-            "y": 253
+            "x": 349.0,
+            "y": 242.75
           }
         ],
         "from": {
@@ -172,10 +172,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 64,
-          "width": 64,
-          "x": 280,
-          "y": 175
+          "height": 48,
+          "width": 48,
+          "x": 288.0,
+          "y": 183.0
         },
         "locked": false,
         "palette_catalog_id": "math.formula.y_optimal",
@@ -208,8 +208,8 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": 80,
-          "y": 291
+          "x": 46.0,
+          "y": 304.5
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -255,8 +255,8 @@
         "layout": {
           "height": 25,
           "width": 24,
-          "x": 51,
-          "y": 186.5
+          "x": 212.0,
+          "y": 188.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -292,8 +292,8 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": 45,
-          "y": 238
+          "x": 211.0,
+          "y": 243.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -328,8 +328,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": 66,
-          "y": 76
+          "x": 210.0,
+          "y": 66.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -364,8 +364,8 @@
         "layout": {
           "height": 31,
           "width": 72,
-          "x": 75,
-          "y": 130
+          "x": 164.0,
+          "y": 127.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -399,8 +399,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 354,
-          "y": 130
+          "x": 374.0,
+          "y": 144.375
         },
         "locked": false,
         "type": "array:f64",
@@ -432,8 +432,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 354,
-          "y": 184.125
+          "x": 374.0,
+          "y": 186.125
         },
         "locked": false,
         "type": "array:f64",
@@ -465,8 +465,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 354,
-          "y": 238
+          "x": 374.0,
+          "y": 227.875
         },
         "locked": false,
         "type": "i32",
@@ -498,7 +498,7 @@
     ],
     "viewport_origin": {
       "x": -105,
-      "y": -64
+      "y": -76
     },
     "wire_fragments": [],
     "zoom_percent": 100

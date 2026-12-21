@@ -166,10 +166,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 204,
-          "y": 170
+          "height": 49.92,
+          "width": 49.92,
+          "x": 203.04,
+          "y": 169.0
         },
         "locked": false,
         "palette_catalog_id": "math.statistics.probability.continuous_random",
@@ -237,7 +237,7 @@
           "height": 32,
           "width": 120,
           "x": -26,
-          "y": 159
+          "y": 158.0
         },
         "locked": false,
         "palette_catalog_id": "boolean.true_constant",

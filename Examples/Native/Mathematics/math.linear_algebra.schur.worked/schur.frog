@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 203,
-            "y": 215
+            "x": 180.6,
+            "y": 161.6
           },
           {
-            "x": 203,
-            "y": 317
+            "x": 180.6,
+            "y": 309.6
           }
         ],
         "from": {
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 207.09958506224066,
-            "y": 383.5
+            "x": 180.6,
+            "y": 419.1
           },
           {
-            "x": 207.09958506224066,
-            "y": 341
+            "x": 180.6,
+            "y": 348.6
           }
         ],
         "from": {
@@ -68,12 +68,12 @@
       {
         "bends": [
           {
-            "x": 269,
-            "y": 324
+            "x": 291.4,
+            "y": 321.6
           },
           {
-            "x": 269,
-            "y": 370.875
+            "x": 291.4,
+            "y": 351.35
           }
         ],
         "from": {
@@ -113,10 +113,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 212,
-          "y": 305
+          "height": 76.8,
+          "width": 76.8,
+          "x": 197.6,
+          "y": 290.6
         },
         "locked": false,
         "palette_catalog_id": "math.linear_algebra.schur",
@@ -179,8 +179,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": -60,
-          "y": 185
+          "x": -50.4,
+          "y": 131.6
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -214,8 +214,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 74,
-          "y": 313
+          "x": 19.6,
+          "y": 313.6
         },
         "locked": false,
         "palette_catalog_id": "boolean.true_constant",
@@ -250,8 +250,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": 121.5,
-          "y": 368
+          "x": 113.6,
+          "y": 406.6
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -285,11 +285,11 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 278,
-          "y": 302.125
+          "x": 332.4,
+          "y": 294.725
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "result"
       },
       {
@@ -318,11 +318,11 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 278,
-          "y": 356
+          "x": 332.4,
+          "y": 336.475
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "vectors"
       },
       {
@@ -342,7 +342,7 @@
           "height": 90,
           "width": 542,
           "x": -60,
-          "y": 35
+          "y": -41.4
         },
         "locked": false,
         "text": "Schur\nA real diagonal matrix is already in Schur form.\nCheck result = {\"elements\":[2,0,0,3],\"shape\":[2,2]}",
@@ -351,7 +351,7 @@
     ],
     "viewport_origin": {
       "x": -210,
-      "y": 17
+      "y": -71
     },
     "wire_fragments": [],
     "zoom_percent": 100

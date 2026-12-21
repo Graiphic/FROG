@@ -10,19 +10,19 @@
         "to": {
           "node": "operation",
           "port": "signals"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 175,
-            "y": 316
+            "x": 157.5,
+            "y": 96.125
           },
           {
-            "x": 175,
-            "y": 216
+            "x": 157.5,
+            "y": 192.0
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -137,8 +137,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -27,
-          "y": 182
+          "x": -55.0,
+          "y": 86.125
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -172,7 +172,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 50,
-          "y": 301
+          "y": 201.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -228,7 +228,7 @@
           "height": 90,
           "width": 815,
           "x": -27,
-          "y": -38
+          "y": -121.875
         },
         "locked": false,
         "text": "Statistics\nCompute the arithmetic mean of [2,6,1] with the default express configuration.\nCheck mean = 3.0",
@@ -237,7 +237,7 @@
     ],
     "viewport_origin": {
       "x": -177,
-      "y": -56
+      "y": -152
     },
     "wire_fragments": [],
     "zoom_percent": 100

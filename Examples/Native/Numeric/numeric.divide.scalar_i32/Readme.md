@@ -2,7 +2,7 @@
 
 [Open the diagram](main.frog)
 
-Check each pair of elements after promotion to the common result type.
+Divide the first number by the second and check the quotient.
 
 ## Try it
 

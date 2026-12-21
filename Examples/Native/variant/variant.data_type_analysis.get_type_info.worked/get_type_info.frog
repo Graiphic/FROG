@@ -21,19 +21,19 @@
         "to": {
           "node": "operation",
           "port": "variant"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 298,
-            "y": 278
+            "x": 246.0,
+            "y": 174.0
           },
           {
-            "x": 298,
-            "y": 256
+            "x": 246.0,
+            "y": 220.0
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -47,12 +47,12 @@
       {
         "bends": [
           {
-            "x": 356,
-            "y": 232
+            "x": 360.0,
+            "y": 232.0
           },
           {
-            "x": 356,
-            "y": 190
+            "x": 360.0,
+            "y": 166.0
           }
         ],
         "from": {
@@ -74,19 +74,19 @@
         "to": {
           "node": "type_definition-terminal",
           "port": "value"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 356,
-            "y": 256
+            "x": 371.0,
+            "y": 244.0
           },
           {
-            "x": 356,
-            "y": 298
+            "x": 371.0,
+            "y": 211.125
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -161,7 +161,7 @@
           "height": 25,
           "width": 46,
           "x": 80,
-          "y": 207.5
+          "y": 161.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -198,7 +198,7 @@
           "height": 48,
           "width": 48,
           "x": 147,
-          "y": 196
+          "y": 150
         },
         "locked": false,
         "palette_catalog_id": "variant.to_variant",
@@ -230,8 +230,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 224,
-          "y": 263
+          "x": 192.0,
+          "y": 241.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -263,8 +263,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 358,
-          "y": 175
+          "x": 386.0,
+          "y": 151.125
         },
         "locked": false,
         "type": "string",
@@ -296,8 +296,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 358,
-          "y": 229.125
+          "x": 386.0,
+          "y": 196.25
         },
         "locked": false,
         "type": "bool",
@@ -329,8 +329,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 358,
-          "y": 283
+          "x": 390.0,
+          "y": 241.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -353,7 +353,7 @@
           "height": 90,
           "width": 684,
           "x": -60,
-          "y": 53
+          "y": 36.0
         },
         "locked": false,
         "text": "Get Type Information\nInspect a double value of 12.5.\nCheck name = \"f64\", type_definition = false, error_out = no error",
@@ -362,7 +362,7 @@
     ],
     "viewport_origin": {
       "x": -78,
-      "y": 35
+      "y": 8
     },
     "wire_fragments": [],
     "zoom_percent": 100

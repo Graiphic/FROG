@@ -10,7 +10,17 @@
         "to": {
           "node": "operation",
           "port": "x"
-        }
+        },
+        "bends": [
+          {
+            "x": 235,
+            "y": 590.0
+          },
+          {
+            "x": 235,
+            "y": 769.0
+          }
+        ]
       },
       {
         "from": {
@@ -21,17 +31,7 @@
         "to": {
           "node": "operation",
           "port": "a"
-        },
-        "bends": [
-          {
-            "x": 191.96,
-            "y": 1006.0
-          },
-          {
-            "x": 191.96,
-            "y": 782.0
-          }
-        ]
+        }
       },
       {
         "from": {
@@ -45,12 +45,8 @@
         },
         "bends": [
           {
-            "x": 202.26,
-            "y": 1174.5
-          },
-          {
-            "x": 202.26,
-            "y": 810.0
+            "x": 271.0,
+            "y": 988.5
           }
         ]
       },
@@ -66,11 +62,11 @@
         },
         "bends": [
           {
-            "x": 196.5,
-            "y": 1120.5
+            "x": 235,
+            "y": 946.5
           },
           {
-            "x": 196.5,
+            "x": 235,
             "y": 806.0
           }
         ]
@@ -161,7 +157,7 @@
         "label_horizontal_anchor": "center",
         "label_offset": {
           "x": 153,
-          "y": -132
+          "y": -86.0
         },
         "label_size": {
           "height": 39,
@@ -172,8 +168,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -60,
-          "y": 759
+          "x": 4,
+          "y": 580.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -226,7 +222,7 @@
         "label_horizontal_anchor": "center",
         "label_offset": {
           "x": 140,
-          "y": -137
+          "y": -91.0
         },
         "label_size": {
           "height": 39,
@@ -237,8 +233,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": -60,
-          "y": 976
+          "x": 4,
+          "y": 752.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -272,8 +268,8 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": 154,
-          "y": 1159
+          "x": 169,
+          "y": 976.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -308,8 +304,8 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": 154,
-          "y": 1105
+          "x": 169,
+          "y": 934.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -343,11 +339,11 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 341,
+          "x": 342,
           "y": 767.125
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "result"
       },
       {
@@ -367,7 +363,7 @@
           "height": 90,
           "width": 633,
           "x": -62,
-          "y": 539
+          "y": 407.0
         },
         "locked": false,
         "text": "dsyr\nAdd the outer product of [0, 3] with itself to the identity.\nCheck result = {\"elements\":[1,0,0,10],\"shape\":[2,2]}",
@@ -376,7 +372,7 @@
     ],
     "viewport_origin": {
       "x": -210,
-      "y": 521
+      "y": 377
     },
     "wire_fragments": [],
     "zoom_percent": 100

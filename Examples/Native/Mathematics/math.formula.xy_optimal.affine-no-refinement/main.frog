@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 160,
-            "y": 928
+            "x": 153.0,
+            "y": 996.5
           },
           {
-            "x": 160,
-            "y": 758
+            "x": 153.0,
+            "y": 752.0
           }
         ],
         "from": {
@@ -31,17 +31,27 @@
         "to": {
           "node": "operation",
           "port": "start"
-        }
+        },
+        "bends": [
+          {
+            "x": 121.0,
+            "y": 810.0
+          },
+          {
+            "x": 121.0,
+            "y": 729.0
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 155,
-            "y": 781
+            "x": 137.0,
+            "y": 896.0
           },
           {
-            "x": 155,
-            "y": 743
+            "x": 137.0,
+            "y": 741.0
           }
         ],
         "from": {
@@ -57,8 +67,8 @@
       {
         "bends": [
           {
-            "x": 186,
-            "y": 619
+            "x": 188.0,
+            "y": 626.0
           }
         ],
         "from": {
@@ -72,16 +82,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 160,
-            "y": 673
-          },
-          {
-            "x": 160,
-            "y": 712
-          }
-        ],
         "from": {
           "node": "input-epsilon",
           "port": "value"
@@ -95,12 +95,12 @@
       {
         "bends": [
           {
-            "x": 234,
-            "y": 712
+            "x": 235.0,
+            "y": 718.0
           },
           {
-            "x": 234,
-            "y": 673
+            "x": 235.0,
+            "y": 687.25
           }
         ],
         "from": {
@@ -127,12 +127,12 @@
       {
         "bends": [
           {
-            "x": 234,
-            "y": 758
+            "x": 235.0,
+            "y": 752.0
           },
           {
-            "x": 234,
-            "y": 781
+            "x": 235.0,
+            "y": 770.75
           }
         ],
         "from": {
@@ -172,10 +172,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 64,
-          "width": 64,
-          "x": 162,
-          "y": 703
+          "height": 48,
+          "width": 48,
+          "x": 170.0,
+          "y": 711.0
         },
         "locked": false,
         "palette_catalog_id": "math.formula.xy_optimal",
@@ -222,7 +222,7 @@
         "label_horizontal_anchor": "center",
         "label_offset": {
           "x": 153,
-          "y": -137
+          "y": -91.0
         },
         "label_size": {
           "height": 39,
@@ -233,8 +233,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": -50,
-          "y": 918
+          "x": -110.0,
+          "y": 986.5
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -279,8 +279,8 @@
         "layout": {
           "height": 25,
           "width": 24,
-          "x": 56,
-          "y": 714.5
+          "x": 56.0,
+          "y": 797.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -316,8 +316,8 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": 50,
-          "y": 766
+          "x": 55.0,
+          "y": 883.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -352,8 +352,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": 71,
-          "y": 604
+          "x": 54.0,
+          "y": 613.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -388,8 +388,8 @@
         "layout": {
           "height": 31,
           "width": 72,
-          "x": 80,
-          "y": 658
+          "x": 8.0,
+          "y": 705.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -423,8 +423,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 236,
-          "y": 658
+          "x": 276.0,
+          "y": 672.375
         },
         "locked": false,
         "type": "array:f64",
@@ -456,8 +456,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 236,
-          "y": 712.125
+          "x": 276.0,
+          "y": 714.125
         },
         "locked": false,
         "type": "array:f64",
@@ -489,8 +489,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 236,
-          "y": 766
+          "x": 276.0,
+          "y": 755.875
         },
         "locked": false,
         "type": "i32",
@@ -513,7 +513,7 @@
           "height": 90,
           "width": 795,
           "x": -50,
-          "y": 482
+          "y": 440.5
         },
         "locked": false,
         "text": "Adaptive coordinates preserve a straight line\nFor [2*t,t+1], every intermediate point lies exactly on the chord.\nCheck output-x_values = [0,2,4], output-y_values = [1,2,3], output-error = 0",
@@ -522,7 +522,7 @@
     ],
     "viewport_origin": {
       "x": -200,
-      "y": 464
+      "y": 410
     },
     "wire_fragments": [],
     "zoom_percent": 100

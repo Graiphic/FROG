@@ -901,8 +901,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/manifests/function-bindings/studio.function-bindings.v2.inc",
       "path": "manifests/function-bindings/studio.function-bindings.v2.inc",
-      "sha256": "3792d4978248d25f770ec119cd984bef73bb93728e54ed031ab8c36559677544",
-      "bytes": 8337431,
+      "sha256": "66c31bfaddfc78e0cd6be80e56bd7faada8e514675d43d57089f77fef5d0499b",
+      "bytes": 8337479,
       "ownership": "snapshot"
     },
     {
@@ -1357,8 +1357,8 @@
       "path": "snapshot/generated/ConnectivityCatalog.generated.inc",
       "upstream": "FROG-STUDIO/native-portable-engine/manifests/connectivity/catalog.generated.inc",
       "ownership": "snapshot",
-      "sha256": "9f66c443aec9a4c9e62568b9e35e0368f419ec531aad53ae8094e99e6e048fdd",
-      "bytes": 145744
+      "sha256": "711816232ef8515b55dffb7080e0382010756ecace7dfc0c1d9d9bde41f00526",
+      "bytes": 145641
     },
     {
       "path": "src/ApplicationControlSchema.cpp",

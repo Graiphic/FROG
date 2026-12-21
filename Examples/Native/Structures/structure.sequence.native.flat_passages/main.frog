@@ -169,10 +169,10 @@
                   "label_vertical_arrangement": "none",
                   "label_visible": false,
                   "layout": {
-                    "height": 40.8,
-                    "width": 40.8,
-                    "x": 639.6,
-                    "y": 219.0
+                    "height": 48,
+                    "width": 48,
+                    "x": 636.0,
+                    "y": 216.0
                   },
                   "locked": false,
                   "palette_catalog_id": "numeric.increment",

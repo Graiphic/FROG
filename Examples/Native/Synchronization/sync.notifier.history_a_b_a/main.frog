@@ -24,12 +24,12 @@
         },
         "bends": [
           {
-            "x": 123.0,
-            "y": 306.15
+            "x": 134.0,
+            "y": 205.65
           },
           {
-            "x": 123.0,
-            "y": 262.15
+            "x": 134.0,
+            "y": 149.0
           }
         ]
       },
@@ -42,7 +42,17 @@
         "to": {
           "node": "send-a",
           "port": "notifier"
-        }
+        },
+        "bends": [
+          {
+            "x": 219.0,
+            "y": 23.0
+          },
+          {
+            "x": 219.0,
+            "y": 131.0
+          }
+        ]
       },
       {
         "from": {
@@ -53,7 +63,17 @@
         "to": {
           "node": "send-a",
           "port": "notification"
-        }
+        },
+        "bends": [
+          {
+            "x": 230.0,
+            "y": 66.0
+          },
+          {
+            "x": 230.0,
+            "y": 149.0
+          }
+        ]
       },
       {
         "from": {
@@ -64,17 +84,7 @@
         "to": {
           "node": "send-a",
           "port": "error_in"
-        },
-        "bends": [
-          {
-            "x": 212,
-            "y": 280.15
-          },
-          {
-            "x": 212,
-            "y": 167.0
-          }
-        ]
+        }
       },
       {
         "from": {
@@ -88,11 +98,11 @@
         },
         "bends": [
           {
-            "x": 315,
+            "x": 318.0,
             "y": 131.0
           },
           {
-            "x": 315,
+            "x": 318.0,
             "y": 166.0
           }
         ]
@@ -109,11 +119,11 @@
         },
         "bends": [
           {
-            "x": 331,
-            "y": 244.15
+            "x": 206.0,
+            "y": 131.0
           },
           {
-            "x": 331,
+            "x": 206.0,
             "y": 177.0
           }
         ]
@@ -130,11 +140,11 @@
         },
         "bends": [
           {
-            "x": 315,
+            "x": 318.0,
             "y": 131.0
           },
           {
-            "x": 315,
+            "x": 318.0,
             "y": 188.0
           }
         ]
@@ -162,11 +172,11 @@
         },
         "bends": [
           {
-            "x": 405,
+            "x": 406.0,
             "y": 184.0
           },
           {
-            "x": 405,
+            "x": 406.0,
             "y": 417.15
           }
         ]
@@ -204,12 +214,20 @@
         },
         "bends": [
           {
-            "x": 298,
-            "y": 244.15
+            "x": 206.0,
+            "y": 131.0
           },
           {
-            "x": 298,
-            "y": 571.0
+            "x": 206.0,
+            "y": -15
+          },
+          {
+            "x": 1124,
+            "y": -15
+          },
+          {
+            "x": 1124,
+            "y": 432.15
           }
         ]
       },
@@ -233,17 +251,7 @@
         "to": {
           "node": "release-b",
           "port": "error_in"
-        },
-        "bends": [
-          {
-            "x": 1115,
-            "y": 468.15
-          },
-          {
-            "x": 1115,
-            "y": 607.0
-          }
-        ]
+        }
       },
       {
         "from": {
@@ -302,11 +310,11 @@
         "bends": [
           {
             "x": 1310,
-            "y": 607.0
+            "y": 468.15
           },
           {
             "x": 1310,
-            "y": 652.875
+            "y": 514.025
           }
         ]
       }
@@ -340,7 +348,7 @@
           "height": 48,
           "width": 48,
           "x": 60,
-          "y": 125
+          "y": 17
         },
         "locked": false,
         "palette_catalog_id": "synchronization.notifier.obtain",
@@ -374,7 +382,7 @@
           "height": 48,
           "width": 48,
           "x": 60,
-          "y": 238.15
+          "y": 125.0
         },
         "locked": false,
         "palette_catalog_id": "synchronization.notifier.obtain",
@@ -407,8 +415,8 @@
         "layout": {
           "height": 25,
           "width": 32,
-          "x": 137,
-          "y": 136.5
+          "x": 157,
+          "y": 53.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -445,7 +453,7 @@
           "height": 31,
           "width": 40,
           "x": 60,
-          "y": 293.65
+          "y": 193.65
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -481,7 +489,7 @@
           "height": 48,
           "width": 48,
           "x": 146,
-          "y": 238.15
+          "y": 125.0
         },
         "locked": false,
         "palette_catalog_id": "synchronization.notifier.send",
@@ -626,7 +634,17 @@
                   "to": {
                     "node": "wait",
                     "port": "notifier"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 527.75,
+                      "y": 417.15
+                    },
+                    {
+                      "x": 527.75,
+                      "y": 432.15
+                    }
+                  ]
                 },
                 {
                   "from": {
@@ -642,11 +660,11 @@
                 {
                   "bends": [
                     {
-                      "x": 654,
-                      "y": 408.1375
+                      "x": 658.75,
+                      "y": 444.15
                     },
                     {
-                      "x": 654,
+                      "x": 658.75,
                       "y": 352.15
                     }
                   ],
@@ -669,7 +687,17 @@
                   "to": {
                     "node": "loop",
                     "port": "tunnel:timeouts:input"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 683.0,
+                      "y": 456.15
+                    },
+                    {
+                      "x": 683.0,
+                      "y": 406.15
+                    }
+                  ]
                 },
                 {
                   "from": {
@@ -712,7 +740,7 @@
                     "height": 48,
                     "width": 48,
                     "x": 574.5,
-                    "y": 390.1375
+                    "y": 426.15
                   },
                   "locked": false,
                   "palette_catalog_id": "synchronization.notifier.wait_history",
@@ -746,7 +774,7 @@
                     "height": 25,
                     "width": 24,
                     "x": 528.5,
-                    "y": 407.6375
+                    "y": 443.65
                   },
                   "locked": false,
                   "palette_catalog_id": "numeric.numeric_constant",
@@ -919,7 +947,7 @@
           "height": 48,
           "width": 48,
           "x": 1163,
-          "y": 565
+          "y": 426.15
         },
         "locked": false,
         "palette_catalog_id": "synchronization.notifier.release",
@@ -1020,7 +1048,7 @@
           "height": 37.42,
           "width": 48,
           "x": 1254,
-          "y": 588.29
+          "y": 449.44
         },
         "locked": false,
         "palette_catalog_id": "cluster.unbundle",
@@ -1053,7 +1081,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 1325,
-          "y": 580.985
+          "y": 442.135
         },
         "locked": false,
         "type": "bool",
@@ -1086,7 +1114,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 1325,
-          "y": 638
+          "y": 499.15
         },
         "locked": false,
         "type": "i32",
@@ -1109,7 +1137,7 @@
           "height": 90,
           "width": 815,
           "x": 56,
-          "y": -10
+          "y": -165
         },
         "locked": false,
         "text": "Avoid replaying an old notification\nVisit A, B and A again.\nCheck samples = [10,20,0], timeouts = [false,false,true], error_status = false",

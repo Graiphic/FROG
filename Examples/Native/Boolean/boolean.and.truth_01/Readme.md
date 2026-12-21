@@ -2,7 +2,7 @@
 
 [Open the diagram](main.frog)
 
-Compare the indicator with the result of the operation on the supplied values.
+Both inputs must be true.
 
 ## Try it
 

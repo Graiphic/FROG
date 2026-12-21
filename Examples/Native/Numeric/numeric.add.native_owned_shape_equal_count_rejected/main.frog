@@ -100,7 +100,7 @@
           "y": 139.125
         },
         "locked": false,
-        "type": "array:i32",
+        "type": "array<i32,rank=2>",
         "widget": "input-a"
       },
       {
@@ -133,7 +133,7 @@
           "y": 160.125
         },
         "locked": false,
-        "type": "array:i32",
+        "type": "array<i32,rank=2>",
         "widget": "input-b"
       },
       {
@@ -166,7 +166,7 @@
           "y": 149.125
         },
         "locked": false,
-        "type": "array:i32",
+        "type": "array<i32,rank=2>",
         "widget": "output-result"
       },
       {

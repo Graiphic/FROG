@@ -65,7 +65,17 @@
         "to": {
           "node": "status",
           "port": "rendezvous"
-        }
+        },
+        "bends": [
+          {
+            "x": 730.54,
+            "y": 256.0
+          },
+          {
+            "x": 730.54,
+            "y": 253.0
+          }
+        ]
       },
       {
         "from": {
@@ -112,11 +122,11 @@
         "bends": [
           {
             "x": 893,
-            "y": 283.0
+            "y": 282.0
           },
           {
             "x": 893,
-            "y": 406
+            "y": 406.0
           }
         ]
       },
@@ -133,11 +143,11 @@
         "bends": [
           {
             "x": 909,
-            "y": 274.0
+            "y": 272.0
           },
           {
             "x": 909,
-            "y": 340
+            "y": 340.0
           }
         ]
       },
@@ -171,7 +181,17 @@
         "to": {
           "node": "destroy",
           "port": "rendezvous"
-        }
+        },
+        "bends": [
+          {
+            "x": 967.54,
+            "y": 253.0
+          },
+          {
+            "x": 967.54,
+            "y": 256.0
+          }
+        ]
       },
       {
         "from": {
@@ -393,10 +413,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 825,
-          "y": 250
+          "height": 51.84,
+          "width": 51.84,
+          "x": 823.08,
+          "y": 246.0
         },
         "locked": false,
         "palette_catalog_id": "synchronization.rendezvous.status",

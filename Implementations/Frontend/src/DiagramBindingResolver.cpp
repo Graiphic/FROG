@@ -2372,8 +2372,20 @@ std::optional<FunctionPortDirection> TypeResolver::direction(const DiagramEdgeEn
         if(std::find(names.begin(),names.end(),endpoint.portId)!=names.end())return FunctionPortDirection::Input;
         return std::nullopt;
     }
-    if(findConnectivityFunction(node.type)) {
-        for(const auto &p:connectivityNodePorts(node))if(p.id==endpoint.portId)
+    if(const auto *function=findConnectivityFunction(node.type)) {
+        // The reference and error pins are fixed. Only resolve a device for
+        // instance-specific pins to avoid recursing through a feedback edge.
+        std::vector<ConnectivityTypeEvidence> evidence;
+        if(function->catalogId=="connectivity.input_device.acquire_input_data" &&
+           endpoint.portId!="device_id" && endpoint.portId!="device_id_out" &&
+           endpoint.portId!="error_in" && endpoint.portId!="error_out") {
+            for(const auto *edge:incomingEdges(node.id))if(edge->to.portId=="device_id") {
+                const auto source=resolveSource(*edge);
+                if(source.resolution.accepted())evidence.push_back({"device_id",source.resolution.type});
+                break;
+            }
+        }
+        for(const auto &p:connectivityNodePorts(node,evidence))if(p.id==endpoint.portId)
             return p.output?FunctionPortDirection::Output:FunctionPortDirection::Input;
         return std::nullopt;
     }

@@ -2,7 +2,7 @@
 
 [Open the diagram](cholesky.frog)
 
-With a = 2 x 2 array, Run displays result = 2 x 2 array.
+Inspect the triangular factor of the positive definite matrix.
 
 ## Try it
 

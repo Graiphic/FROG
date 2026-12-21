@@ -2,7 +2,7 @@
 
 [Open the diagram](inverse_matrix.frog)
 
-With a = 2 x 2 array, Run displays result = 2 x 2 array.
+Multiply the inverse by A to check for the identity matrix.
 
 ## Try it
 

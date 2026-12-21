@@ -2,7 +2,7 @@
 
 [Open the diagram](to_u16.frog)
 
-With value = 42, Run displays result = 42.
+Convert 42 to U16. Check its type and its value.
 
 ## Try it
 

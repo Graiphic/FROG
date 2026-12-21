@@ -15,11 +15,11 @@
       {
         "bends": [
           {
-            "x": -27,
+            "x": -41.0,
             "y": 192
           },
           {
-            "x": -27,
+            "x": -41.0,
             "y": 150
           }
         ],
@@ -71,10 +71,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 56,
-          "width": 56,
-          "x": -25,
-          "y": 120
+          "height": 48,
+          "width": 48,
+          "x": -21.0,
+          "y": 124.0
         },
         "locked": false,
         "palette_catalog_id": "boolean.nor",
@@ -106,8 +106,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": -102,
-          "y": 123.125
+          "x": -142,
+          "y": 127.125
         },
         "locked": false,
         "type": "bool",
@@ -139,7 +139,7 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": -101,
+          "x": -141,
           "y": 177
         },
         "locked": false,
@@ -172,8 +172,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 41,
-          "y": 129.125
+          "x": 55,
+          "y": 133.125
         },
         "locked": false,
         "type": "bool",
@@ -199,7 +199,7 @@
           "y": 1
         },
         "locked": false,
-        "text": "NOR — truth 10\nCompare the indicator with the result of the operation on the supplied values.\nCheck output-result = false",
+        "text": "NOR — truth 10\nThe result is true only when both inputs are false.\nCheck output-result = false",
         "vertical_arrangement": "none"
       }
     ],
@@ -355,7 +355,7 @@
   "metadata": {
     "author": "",
     "automatic_versioning": false,
-    "description": "Compare the indicator with the result of the operation on the supplied values.\nRun the example with the saved inputs.\nCheck output-result = false",
+    "description": "The result is true only when both inputs are false.\nRun the example with the saved inputs.\nCheck output-result = false",
     "documentation_uri": "",
     "name": "NOR — truth 10",
     "name_source": "document",

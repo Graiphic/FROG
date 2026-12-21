@@ -222,7 +222,7 @@
         "label_auto_size": true,
         "label_vertical_arrangement": "none",
         "label_offset": {
-          "x": -124,
+          "x": 0,
           "y": 0
         },
         "label_size": {
@@ -239,8 +239,8 @@
         "locked": false,
         "group": "",
         "layout": {
-          "x": 121.85,
-          "y": 180.125,
+          "x": 104.0,
+          "y": 222.0,
           "width": 66.3,
           "height": 29.75
         },
@@ -302,7 +302,13 @@
         "to": {
           "node": "result-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 137.15,
+            "y": 195
+          }
+        ]
       }
     ],
     "wire_fragments": []

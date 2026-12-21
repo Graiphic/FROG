@@ -249,7 +249,7 @@
           "y": 155.125
         },
         "locked": false,
-        "type": "array:i32",
+        "type": "array<i32,rank=2>",
         "widget": "triangles"
       },
       {

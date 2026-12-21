@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 240,
-            "y": 898
+            "x": 221.64,
+            "y": 849.64
           },
           {
-            "x": 240,
-            "y": 671
+            "x": 221.64,
+            "y": 669.64
           }
         ],
         "from": {
@@ -71,10 +71,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 242,
-          "y": 657
+          "height": 54.72,
+          "width": 54.72,
+          "x": 238.64,
+          "y": 653.64
         },
         "locked": false,
         "palette_catalog_id": "math.fitting.general_linear_fit",
@@ -134,7 +134,7 @@
         "label_horizontal_anchor": "center",
         "label_offset": {
           "x": 141,
-          "y": -137
+          "y": -91.0
         },
         "label_size": {
           "height": 39,
@@ -145,8 +145,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 38,
-          "y": 868
+          "x": -9.36,
+          "y": 819.64
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -196,7 +196,7 @@
         "label_horizontal_anchor": "center",
         "label_offset": {
           "x": 153,
-          "y": -132
+          "y": -86.0
         },
         "label_size": {
           "height": 39,
@@ -207,8 +207,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 38,
-          "y": 651
+          "x": -9.36,
+          "y": 647.64
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -241,8 +241,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 300,
-          "y": 656.125
+          "x": 335.36,
+          "y": 654.765
         },
         "locked": false,
         "type": "array:f64",
@@ -265,7 +265,7 @@
           "height": 64,
           "width": 290,
           "x": 38,
-          "y": 457
+          "y": 500.64
         },
         "locked": false,
         "text": "Gen. Linear Fit\nCheck coefficients = [1,2]",
@@ -274,7 +274,7 @@
     ],
     "viewport_origin": {
       "x": -112,
-      "y": 439
+      "y": 471
     },
     "wire_fragments": [],
     "zoom_percent": 100

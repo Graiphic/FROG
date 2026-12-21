@@ -2,7 +2,7 @@
 
 [Open the diagram](main.frog)
 
-Compare the indicator with the result of the operation on the supplied values.
+Only true followed by false gives a false result.
 
 ## Try it
 

@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 116,
-            "y": 95
+            "x": 109.0,
+            "y": 108.25
           },
           {
-            "x": 116,
-            "y": 136
+            "x": 109.0,
+            "y": 139.0
           }
         ],
         "from": {
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 116,
-            "y": 203
+            "x": 109.0,
+            "y": 191.75
           },
           {
-            "x": 116,
-            "y": 163
+            "x": 109.0,
+            "y": 162.0
           }
         ],
         "from": {
@@ -92,10 +92,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 56,
-          "width": 56,
-          "x": 118,
-          "y": 128
+          "height": 48,
+          "width": 48,
+          "x": 122.0,
+          "y": 132.0
         },
         "locked": false,
         "palette_catalog_id": "math.beta.regularized_lower",
@@ -127,8 +127,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 41,
-          "y": 80
+          "x": 17.7,
+          "y": 93.375
         },
         "locked": false,
         "type": "f64",
@@ -160,8 +160,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 41,
-          "y": 134.125
+          "x": 17.7,
+          "y": 135.125
         },
         "locked": false,
         "type": "f64",
@@ -193,8 +193,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 42,
-          "y": 188
+          "x": 17.7,
+          "y": 176.875
         },
         "locked": false,
         "type": "f64",
@@ -226,8 +226,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 184,
-          "y": 121.125
+          "x": 194.0,
+          "y": 124.125
         },
         "locked": false,
         "type": "f64",
@@ -258,8 +258,8 @@
       }
     ],
     "viewport_origin": {
-      "x": -109,
-      "y": -34
+      "x": -148,
+      "y": -46
     },
     "wire_fragments": [],
     "zoom_percent": 100

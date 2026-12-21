@@ -27,7 +27,7 @@ inline std::vector<UnavailableNumericFact> unavailableNumericFacts(const source:
             if(!unavailableComplexNumericIdentity(bytes.substr(i,3)).empty()||!unavailableComplexNumericIdentity(bytes.substr(i,16)).empty())return true;
         return false;
     };
-    struct Frame {const Json *value;std::string path,owner,embedded;bool widgetOwner=false,numericArrayOwner=false;};
+    struct Frame {const Json *value;std::string path,owner,embedded;bool widgetOwner=false,numericArrayOwner=false;const Json *defaultOwner=nullptr;};
     std::vector<Frame> pending;
     if(widgetTransport)pending.push_back({&root,{},"/",{},true,false});
     // A Numeric-looking vendor JSON object or string elsewhere in metadata
@@ -66,10 +66,15 @@ inline std::vector<UnavailableNumericFact> unavailableNumericFacts(const source:
             if(!identity.empty()&&!frame.owner.empty())facts.push_back({frame.owner,frame.embedded.empty()?where:frame.embedded,std::string(spelling),std::string(identity)});};
         // A legacy c80/cxt spelling by itself still requires recovery. Accept
         // only an explicit scalar indicator with two valid extended components.
+        const bool atRoot=frame.widgetOwner&&(widgetTransport ? frame.path.empty() : frame.path==frame.owner);
+        // Studio snapshots the scalar widget as direct JSON in props.data.default.
+        // Require the original indicator's identity AND validate this snapshot independently.
+        const bool ownDefault=frame.defaultOwner && !id.empty() && id==text(frame.defaultOwner->member("id")) &&
+                              !frame.embedded.empty() && frame.path==frame.embedded;
         const auto extendedIndicator=[&] {
             if(klass!="frog.widgets.numeric_indicator" || text(value.member("role"))!="indicator" ||
                text(value.member("valueType"))!="c80" || value.member("value_type") ||
-               !frame.widgetOwner || (widgetTransport ? !frame.path.empty() : frame.path!=frame.owner)) return false;
+               (!atRoot && !ownDefault)) return false;
             const auto *props=value.member("props"), *state=value.member("state");
             if(!props || !state || state->member("value") || state->member("fixed_point.overflow") ||
                text(props->member("representation.kind"))!="complex_float80" ||
@@ -77,7 +82,8 @@ inline std::vector<UnavailableNumericFact> unavailableNumericFacts(const source:
                text(props->member("data_type.named_numeric_size"))!="Complex<Float80>") return false;
             return float80::complexParts(text(state->member("initial_value"))).has_value();
         };
-        if(numericWidget&&!extendedIndicator()){add(value.member("valueType"),part(frame.path,"valueType"));add(value.member("value_type"),part(frame.path,"value_type"));
+        const bool supportedExtended=numericWidget&&extendedIndicator();
+        if(numericWidget&&!supportedExtended){add(value.member("valueType"),part(frame.path,"valueType"));add(value.member("value_type"),part(frame.path,"value_type"));
             auto declared=text(value.member("valueType"));if(declared.empty())declared=text(value.member("value_type"));
             // An explicit supported Complex declaration remains authoritative;
             // an obsolete presentation property alone is not an opaque type.
@@ -86,7 +92,8 @@ inline std::vector<UnavailableNumericFact> unavailableNumericFacts(const source:
         if(numericConstant)add(value.member("value_type"),part(frame.path,"value_type"));
         for(const auto &[key,child]:value.object){
             const auto where=part(frame.path,key);
-            if(child.type!=Json::Type::String){if(child.type==Json::Type::Object||child.type==Json::Type::Array)pending.push_back({&child,where,frame.owner,frame.embedded,frame.widgetOwner,frame.numericArrayOwner});continue;}
+            if(child.type!=Json::Type::String){if(child.type==Json::Type::Object||child.type==Json::Type::Array)pending.push_back({&child,where,frame.owner,frame.embedded,frame.widgetOwner,frame.numericArrayOwner,
+                atRoot && supportedExtended && key=="props" ? &value : nullptr});continue;}
             // Only existing widget-owned default/cell transport strings are
             // nested JSON. Ordinary String/comment/source text is never scanned.
             const bool encoded=key=="data.default"||((key=="value"||key=="widget")&&text(value.member("kind"))=="widget");
@@ -94,7 +101,8 @@ inline std::vector<UnavailableNumericFact> unavailableNumericFacts(const source:
             if(child.string.size()>64U*1024U*1024U-bytes)throw std::runtime_error("Unavailable Numeric embedded evidence exceeds its document budget.");
             bytes+=child.string.size();auto parsed=source::internal::parseAuthoringJsonCandidate(child.string);if(!parsed)continue;
             decoded.push_back(std::make_unique<Json>(std::move(*parsed)));
-            pending.push_back({decoded.back().get(),where,frame.owner,frame.embedded.empty()?where:frame.embedded,frame.widgetOwner,frame.numericArrayOwner});
+            pending.push_back({decoded.back().get(),where,frame.owner,frame.embedded.empty()?where:frame.embedded,frame.widgetOwner,frame.numericArrayOwner,
+                key=="data.default" && frame.embedded.empty() ? frame.defaultOwner : nullptr});
         }
     }
     return facts;

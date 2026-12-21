@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 81,
-            "y": -42.125
+            "x": 77.0,
+            "y": -102.75
           },
           {
-            "x": 81,
-            "y": 0
+            "x": 77.0,
+            "y": 0.0
           }
         ],
         "from": {
@@ -31,16 +31,26 @@
         "to": {
           "node": "operation",
           "port": "type"
-        }
+        },
+        "bends": [
+          {
+            "x": 66.0,
+            "y": -56.875
+          },
+          {
+            "x": 66.0,
+            "y": 12.0
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 68.0,
-            "y": 52.0
+            "x": 46.925,
+            "y": -9.875
           },
           {
-            "x": 68.0,
+            "x": 46.925,
             "y": 24.0
           }
         ],
@@ -55,16 +65,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 71,
-            "y": 119.875
-          },
-          {
-            "x": 71,
-            "y": 36
-          }
-        ],
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -84,19 +84,19 @@
         "to": {
           "node": "path_out-terminal",
           "port": "value"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 145,
-            "y": 36
+            "x": 172.075,
+            "y": 0.0
           },
           {
-            "x": 145,
-            "y": 53.875
+            "x": 172.075,
+            "y": -9.0
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -169,8 +169,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": -39,
-          "y": -57
+          "x": -29.3,
+          "y": -117.625
         },
         "locked": false,
         "type": "path",
@@ -203,8 +203,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": -57,
-          "y": -4
+          "x": -83,
+          "y": -72.875
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -250,8 +250,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": -57,
-          "y": 36.0
+          "x": -83,
+          "y": -25.875
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -296,8 +296,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": -129,
-          "y": 105
+          "x": -29.3,
+          "y": 21.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -329,8 +329,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 153,
-          "y": -14.875
+          "x": 175,
+          "y": -23.875
         },
         "locked": false,
         "type": "path",
@@ -362,8 +362,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 153,
-          "y": 39
+          "x": 175,
+          "y": 21.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -386,7 +386,7 @@
           "height": 90,
           "width": 542,
           "x": -206,
-          "y": -179
+          "y": -231.875
         },
         "locked": false,
         "text": "Edit only — Set type and creator metadata\nInspect the sample path and the two metadata codes.\nCheck the wiring after saving and reopening a copy.",
@@ -395,7 +395,7 @@
     ],
     "viewport_origin": {
       "x": -279,
-      "y": -197
+      "y": -260
     },
     "wire_fragments": [],
     "zoom_percent": 100

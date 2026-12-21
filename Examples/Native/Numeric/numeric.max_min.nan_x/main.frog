@@ -94,10 +94,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 56,
-          "width": 56,
-          "x": 286,
-          "y": 119
+          "height": 48,
+          "width": 48,
+          "x": 290.0,
+          "y": 121.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.max_min",
@@ -229,7 +229,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 358,
-          "y": 145.125
+          "y": 142.125
         },
         "locked": false,
         "type": "f64",

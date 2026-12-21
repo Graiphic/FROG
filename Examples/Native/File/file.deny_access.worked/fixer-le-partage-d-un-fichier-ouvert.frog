@@ -10,7 +10,17 @@
         "to": {
           "node": "operation",
           "port": "file_ref"
-        }
+        },
+        "bends": [
+          {
+            "x": 242.28,
+            "y": 219.0
+          },
+          {
+            "x": 242.28,
+            "y": 230.0
+          }
+        ]
       },
       {
         "from": {
@@ -65,7 +75,17 @@
         "to": {
           "node": "open",
           "port": "path"
-        }
+        },
+        "bends": [
+          {
+            "x": 121.0,
+            "y": 177.0
+          },
+          {
+            "x": 121.0,
+            "y": 228.0
+          }
+        ]
       },
       {
         "from": {
@@ -76,7 +96,17 @@
         "to": {
           "node": "open",
           "port": "access"
-        }
+        },
+        "bends": [
+          {
+            "x": 98.0,
+            "y": 221.125
+          },
+          {
+            "x": 98.0,
+            "y": 238.0
+          }
+        ]
       },
       {
         "from": {
@@ -129,7 +159,7 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 273.0,
+          "x": 273,
           "y": 224
         },
         "locked": false,
@@ -161,10 +191,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 156,
-          "y": 224
+          "height": 62.88,
+          "width": 62.88,
+          "x": 148.56,
+          "y": 211.0
         },
         "locked": false,
         "palette_catalog_id": "file.open",
@@ -266,8 +296,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 80,
-          "y": 175
+          "x": 45.0,
+          "y": 162.125
         },
         "locked": false,
         "type": "path",
@@ -301,7 +331,7 @@
           "height": 25,
           "width": 24,
           "x": 64,
-          "y": 231.5
+          "y": 208.625
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -337,7 +367,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 1,
-          "y": 283
+          "y": 251.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -369,7 +399,7 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 448,
+          "x": 480.0,
           "y": 251.125
         },
         "locked": false,
@@ -393,7 +423,7 @@
           "height": 90,
           "width": 734,
           "x": -76,
-          "y": 53
+          "y": 48.125
         },
         "locked": false,
         "text": "Set sharing for an open file\nTrace the read-only handle through the sharing operation and close it.\nUse the simulation runner on test files.",
@@ -402,7 +432,7 @@
     ],
     "viewport_origin": {
       "x": -149,
-      "y": 35
+      "y": 18
     },
     "wire_fragments": [],
     "zoom_percent": 100

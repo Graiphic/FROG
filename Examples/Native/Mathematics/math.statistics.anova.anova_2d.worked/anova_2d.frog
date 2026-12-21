@@ -10,17 +10,7 @@
         "to": {
           "node": "operation",
           "port": "x"
-        },
-        "bends": [
-          {
-            "x": 100.0,
-            "y": 716.0
-          },
-          {
-            "x": 100.0,
-            "y": 692.0
-          }
-        ]
+        }
       },
       {
         "from": {
@@ -34,12 +24,12 @@
         },
         "bends": [
           {
-            "x": 142.0,
-            "y": 1044.0
+            "x": 150.6,
+            "y": 1113.1
           },
           {
-            "x": 142.0,
-            "y": 716.0
+            "x": 150.6,
+            "y": 720.6
           }
         ]
       },
@@ -55,12 +45,12 @@
         },
         "bends": [
           {
-            "x": 114.0,
-            "y": 824.0
+            "x": 122.6,
+            "y": 828.6
           },
           {
-            "x": 114.0,
-            "y": 700.0
+            "x": 122.6,
+            "y": 698.6
           }
         ]
       },
@@ -76,12 +66,12 @@
         },
         "bends": [
           {
-            "x": 128.0,
-            "y": 932.0
+            "x": 136.6,
+            "y": 969.6
           },
           {
-            "x": 128.0,
-            "y": 708.0
+            "x": 136.6,
+            "y": 709.6
           }
         ]
       },
@@ -94,7 +84,17 @@
         "to": {
           "node": "operation",
           "port": "levels_a"
-        }
+        },
+        "bends": [
+          {
+            "x": 164.6,
+            "y": 624.1
+          },
+          {
+            "x": 164.6,
+            "y": 676.6
+          }
+        ]
       },
       {
         "from": {
@@ -108,12 +108,12 @@
         },
         "bends": [
           {
-            "x": 156.0,
-            "y": 1076.0
+            "x": 164.6,
+            "y": 1155.1
           },
           {
-            "x": 156.0,
-            "y": 724.0
+            "x": 164.6,
+            "y": 731.6
           }
         ]
       },
@@ -140,12 +140,12 @@
         },
         "bends": [
           {
-            "x": 264.0,
-            "y": 704.0
+            "x": 255.4,
+            "y": 704.6
           },
           {
-            "x": 264.0,
-            "y": 747.0
+            "x": 255.4,
+            "y": 733.35
           }
         ]
       }
@@ -176,10 +176,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 186,
-          "y": 680
+          "height": 64.8,
+          "width": 64.8,
+          "x": 177.6,
+          "y": 671.6
         },
         "locked": false,
         "palette_catalog_id": "math.statistics.anova.anova_2d",
@@ -241,8 +241,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -171.0,
-          "y": 706.0
+          "x": -92.4,
+          "y": 677.6
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -276,8 +276,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": 9.5,
-          "y": 1031.5
+          "x": 71.6,
+          "y": 1100.6
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -341,8 +341,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -171.0,
-          "y": 814.0
+          "x": -92.4,
+          "y": 818.6
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -405,8 +405,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -171.0,
-          "y": 922.0
+          "x": -92.4,
+          "y": 959.6
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -440,8 +440,8 @@
         "layout": {
           "height": 25,
           "width": 24,
-          "x": 9.5,
-          "y": 671.5
+          "x": 73.6,
+          "y": 611.6
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -477,8 +477,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": 9.5,
-          "y": 1063.5
+          "x": 71.6,
+          "y": 1142.6
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -512,8 +512,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 328.85,
-          "y": 679.125
+          "x": 280.4,
+          "y": 676.725
         },
         "locked": false,
         "type": "f64",
@@ -545,8 +545,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 328.85,
-          "y": 732.125
+          "x": 280.4,
+          "y": 718.475
         },
         "locked": false,
         "type": "f64",
@@ -569,7 +569,7 @@
           "height": 64,
           "width": 643,
           "x": -171.0,
-          "y": 544
+          "y": 513.6
         },
         "locked": false,
         "text": "2D ANOVA\nCheck sig_a = 0.1161165235168156, sig_b = 0.01613008990009255",
@@ -578,7 +578,7 @@
     ],
     "viewport_origin": {
       "x": -321,
-      "y": 526
+      "y": 484
     },
     "wire_fragments": [],
     "zoom_percent": 100

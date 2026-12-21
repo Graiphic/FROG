@@ -10,19 +10,19 @@
         "to": {
           "node": "operation",
           "port": "a"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 181,
-            "y": 348
+            "x": 168.04,
+            "y": 39.04
           },
           {
-            "x": 181,
-            "y": 201
+            "x": 168.04,
+            "y": 189.04
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "input-x",
           "port": "value"
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 184,
-            "y": 516
+            "x": 168.04,
+            "y": 373.04
           },
           {
-            "x": 184,
-            "y": 213
+            "x": 168.04,
+            "y": 213.04
           }
         ],
         "from": {
@@ -57,8 +57,8 @@
       {
         "bends": [
           {
-            "x": 205,
-            "y": 640
+            "x": 205.04,
+            "y": 547.54
           }
         ],
         "from": {
@@ -74,8 +74,8 @@
       {
         "bends": [
           {
-            "x": 217,
-            "y": 694
+            "x": 217.04,
+            "y": 639.54
           }
         ],
         "from": {
@@ -126,10 +126,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 186,
-          "y": 183
+          "height": 49.92,
+          "width": 49.92,
+          "x": 185.04,
+          "y": 182.04
         },
         "locked": false,
         "palette_catalog_id": "math.linear_algebra.blas.gemv",
@@ -192,8 +192,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": -18.0,
-          "y": 160
+          "x": -62.96,
+          "y": 9.04
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -250,8 +250,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -18,
-          "y": 338
+          "x": -62.96,
+          "y": 191.04
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -308,8 +308,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -18,
-          "y": 506
+          "x": -62.96,
+          "y": 363.04
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -343,8 +343,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": 80,
-          "y": 625
+          "x": 101.04,
+          "y": 535.04
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -379,8 +379,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": 80,
-          "y": 679
+          "x": 101.04,
+          "y": 627.04
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -414,8 +414,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 244,
-          "y": 198.125
+          "x": 276.96,
+          "y": 198.165
         },
         "locked": false,
         "type": "array:f64",
@@ -438,7 +438,7 @@
           "height": 64,
           "width": 272,
           "x": -60,
-          "y": 15
+          "y": -137.96
         },
         "locked": false,
         "text": "gemv\nCheck result = [5,11]",
@@ -447,7 +447,7 @@
     ],
     "viewport_origin": {
       "x": -210,
-      "y": -3
+      "y": -168
     },
     "wire_fragments": [],
     "zoom_percent": 100

@@ -1,4 +1,4 @@
-# Edit only — Inspect a local command
+# Inspect a local command
 
 [Open the diagram](preparer-une-commande-locale.frog)
 
@@ -6,7 +6,7 @@ Trace echo FROG to the text, exit code and error outputs.
 
 ## Try it
 
-Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+Requires a host authorization for the exact command, executable and working directory. Echo FROG returns a line of text and exit code 0. No implicit shell.
 
 ## Saved controls and constants
 

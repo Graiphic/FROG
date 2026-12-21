@@ -149,7 +149,7 @@
           "y": 88
         },
         "locked": false,
-        "text": "To U8\nCheck result = 42",
+        "text": "To U8\nConvert 42 to U8. Check its type and its value.\nCheck result = 42",
         "vertical_arrangement": "none"
       }
     ],
@@ -239,7 +239,7 @@
   "metadata": {
     "author": "",
     "automatic_versioning": false,
-    "description": "With value = 42, Run displays result = 42.\nRun the example with the saved inputs.",
+    "description": "Convert 42 to U8. Check its type and its value.\nRun the example with the saved inputs.",
     "documentation_uri": "",
     "name": "To U8",
     "name_source": "document",

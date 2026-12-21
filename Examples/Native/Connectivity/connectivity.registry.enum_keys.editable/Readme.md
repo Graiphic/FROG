@@ -1,26 +1,30 @@
-# Edit only — List registry subkeys
+# List registry subkeys
 
 [Open the diagram](enum_keys.frog)
 
-Follow the key reference to the list of child names.
+Énumérer les sous-clés. La clé temporaire reste isolée du registre Windows.
 
 ## Try it
 
-Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+Run with the supplied inputs on Windows. The private memory hive is discarded when the session ends. Expect a clear error cluster.
 
 ## Saved controls and constants
 
 - `` error in `` (`` cluster:bool|i32|string ``) = `` {"status":false,"code":0,"source":""} ``
-- `` open_key-subkey `` (`` string ``) = `` "Software\\ExerciceFROG" ``
+- `` create_key-seed-subkey `` (`` string ``) = `` "memory://ExerciceFROG\\Essai" ``
+- `` open_key-subkey `` (`` string ``) = `` "memory://ExerciceFROG" ``
 
 ## What to check
 
-Compare the reopened drawing with the original. Check each connection and the saved data types.
+- `` error out `` [`` outgoing ``] (`` cluster<"status":bool,"code":i32,"source":string> ``) = `` {"status":false,"code":0,"source":""} ``  
+  Exact match
+- `` Sous-clés `` [`` reading ``] (`` array<string> ``) = `` ["Essai"] ``  
+  Exact match
 
 ## Reference
 
 - Example `` connectivity.registry.enum_keys.editable ``
 - Profile `` studio-draft ``
-- Mode `` persistence ``
-- Backends editor only
-- Palette `` connectivity.registry.enum_keys ``, `` connectivity.registry.open_key ``, `` connectivity.registry.query_key_info ``, `` connectivity.registry.close_key ``
+- Mode `` execution ``
+- Backends `` native-fast ``, `` native-debug ``
+- Palette `` connectivity.registry.enum_keys ``, `` connectivity.registry.create_key ``, `` connectivity.registry.close_key ``, `` connectivity.registry.open_key ``, `` connectivity.registry.query_key_info ``

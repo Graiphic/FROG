@@ -10,7 +10,17 @@
         "to": {
           "node": "cast",
           "port": "reference_in"
-        }
+        },
+        "bends": [
+          {
+            "x": 285.0,
+            "y": 78.125
+          },
+          {
+            "x": 285.0,
+            "y": 111
+          }
+        ]
       },
       {
         "id": "class-model",
@@ -21,7 +31,17 @@
         "to": {
           "node": "cast",
           "port": "target_class"
-        }
+        },
+        "bends": [
+          {
+            "x": 347.0,
+            "y": 24.125
+          },
+          {
+            "x": 347.0,
+            "y": 95
+          }
+        ]
       },
       {
         "id": "specialized-reference",
@@ -32,7 +52,17 @@
         "to": {
           "node": "read",
           "port": "reference_in"
-        }
+        },
+        "bends": [
+          {
+            "x": 461.0,
+            "y": 111
+          },
+          {
+            "x": 461.0,
+            "y": 118.0
+          }
+        ]
       },
       {
         "id": "read-value",
@@ -43,7 +73,17 @@
         "to": {
           "node": "result-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 605.0,
+            "y": 151.0
+          },
+          {
+            "x": 605.0,
+            "y": 172.0
+          }
+        ]
       },
       {
         "id": "error-in-to-cast",
@@ -108,7 +148,7 @@
           "height": 39,
           "width": 95,
           "x": 115,
-          "y": 103
+          "y": 58.125
         },
         "locked": false,
         "palette_catalog_id": "application_control.reference",
@@ -162,7 +202,7 @@
           "height": 39,
           "width": 95,
           "x": 115,
-          "y": 48
+          "y": 4.125
         },
         "locked": false,
         "palette_catalog_id": "application_control.reference",
@@ -214,7 +254,7 @@
         "label_visible": false,
         "layout": {
           "x": 360,
-          "y": 94,
+          "y": 87,
           "width": 56,
           "height": 54
         },
@@ -329,7 +369,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 615,
-          "y": 136.125
+          "y": 157.125
         },
         "locked": false,
         "type": "bool",
@@ -362,7 +402,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 115,
-          "y": 172
+          "y": 112.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -427,7 +467,7 @@
     ],
     "viewport_origin": {
       "x": 0,
-      "y": -121
+      "y": -139
     },
     "wire_fragments": [],
     "zoom_percent": 100

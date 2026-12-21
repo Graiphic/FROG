@@ -53,6 +53,62 @@ void registryChoices(binding::TypeRef &type) {
     if(type.name=="labview.enum.32f3f9705f6921189a265594") fill({"String", "Binary", "DWORD"});
     if(type.name=="labview.enum.16ab255880cb074b2fe574d2") fill({"Unknown", "REG_CREATED_NEW_KEY", "REG_OPENED_EXISTING_KEY"});
 }
+// Physical US scan positions (E0 occupies bit 7). The enum is dense so
+// that the index, constant value and indicator label survive serialization.
+void inputDeviceChoices(binding::TypeRef &type) {
+    if(type.kind==binding::TypeKind::Array && type.children.size()==1)
+        return inputDeviceChoices(type.children.front());
+    if(type.kind!=binding::TypeKind::Enum || !type.choices.empty())return;
+    auto append=[&](std::string label) {
+        const auto value=static_cast<std::uint32_t>(type.choices.size());
+        binding::ChoiceItemMetadata c;
+        c.id="choice-"+std::to_string(value);
+        c.value=value;c.label=std::move(label);c.visible=true;
+        type.choices.push_back(std::move(c));
+    };
+    if(type.name=="connectivity.input_device.key_mode"){
+        type.choiceKind=binding::ChoiceKind::Enum;
+        append("Relative");append("Absolute");
+    }else if(type.name=="connectivity.input_device.keys_pressed"){
+        static const char *const names[256]={
+            nullptr, "ESCAPE", "1", "2", "3", "4", "5", "6",
+            "7", "8", "9", "0", "MINUS", "EQUALS", "BACK", "TAB",
+            "Q", "W", "E", "R", "T", "Y", "U", "I",
+            "O", "P", "LBRACKET", "RBRACKET", "RETURN", "LCONTROL", "A", "S",
+            "D", "F", "G", "H", "J", "K", "L", "SEMICOLON",
+            "APOSTROPHE", "GRAVE", "LSHIFT", "BACKSLASH", "Z", "X", "C", "V",
+            "B", "N", "M", "COMMA", "PERIOD", "SLASH", "RSHIFT", "MULTIPLY",
+            "LALT", "SPACE", "CAPSLOCK", "F1", "F2", "F3", "F4", "F5",
+            "F6", "F7", "F8", "F9", "F10", "NUMLOCK", "SCROLL", "NUMPAD_7",
+            "NUMPAD_8", "NUMPAD_9", "SUBTRACT", "NUMPAD_4", "NUMPAD_5", "NUMPAD_6", "ADD", "NUMPAD_1",
+            "NUMPAD_2", "NUMPAD_3", "NUMPAD_0", "DECIMAL", nullptr, nullptr, "OEM_102", "F11",
+            "F12", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+            nullptr, nullptr, nullptr, nullptr, "F13", "F14", "F15", "F16",
+            "F17", "F18", "F19", "F20", "F21", "F22", "F23", nullptr,
+            nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "F24", nullptr,
+            nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+            nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+            nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+            nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+            nullptr, nullptr, nullptr, nullptr, "NUMPAD_ENTER", "RCONTROL", nullptr, nullptr,
+            nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+            nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+            nullptr, nullptr, nullptr, nullptr, nullptr, "DIVIDE", nullptr, "SYSRQ",
+            "RALT", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+            nullptr, nullptr, nullptr, nullptr, nullptr, "PAUSE", nullptr, "HOME",
+            "UP", "PRIOR", nullptr, "LEFT", nullptr, "RIGHT", nullptr, "END",
+            "DOWN", "NEXT", "INSERT", "DELETE", nullptr, nullptr, nullptr, nullptr,
+            nullptr, nullptr, nullptr, "LWIN", "RWIN", "APPS", nullptr, nullptr,
+            nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+            nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+            nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+            nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr
+        };
+        type.choiceKind=binding::ChoiceKind::Enum;
+        type.choices.reserve(256);
+        for(auto name:names)append(name?name:"Scan "+std::to_string(type.choices.size()));
+    }
+}
 const binding::TypeRef *evidenceType(std::span<const ConnectivityTypeEvidence> evidence,std::string_view id) {
     for(const auto &item:evidence)if(item.portId==id)return &item.valueType;
     return nullptr;
@@ -73,6 +129,15 @@ bool targetShape(const binding::TypeRef &type,std::string_view shape) {
 const ConnectivityInstanceMetadata *connectivitySelectedInstance(
     const ConnectivityFunctionMetadata &function,const DiagramNode &node,
     std::span<const ConnectivityTypeEvidence> evidence) {
+    // A previous manual instance is a fallback only for unwired devices.
+    // Other connected ports must still validate against the chosen instance.
+    if(!missingInstance(function,node) && function.catalogId.starts_with("connectivity.input_device.")){
+        if(const auto *ref=evidenceType(evidence,"device_id");ref && ref->known())
+            for(const auto &instance:function.instances)for(const auto &port:instance.ports)
+                if(!port.output && port.id=="device_id" &&
+                   binding::connect(*ref,binding::parseType(port.type).type,binding::ConnectionPolicy::Exact).accepted())
+                    return &instance;
+    }
     if(const auto *selected=selectedInstance(function,node))return selected;
     if(missingInstance(function,node) || evidence.empty() ||
         (function.configuration!="polymorphic" && function.configuration!="type_input"))return nullptr;
@@ -85,6 +150,7 @@ const ConnectivityInstanceMetadata *connectivitySelectedInstance(
             if(port==instance.ports.end()){compatible=false;break;}
             auto parsed=binding::parseType(port->type);
             if(parsed.valid() && function.catalogId.starts_with("connectivity.registry."))registryChoices(parsed.type);
+        if(parsed.valid() && function.catalogId.starts_with("connectivity.input_device."))inputDeviceChoices(parsed.type);
             if(!parsed.valid() || !parsed.type.known())continue;
             if(!item.valueType.known()){compatible=false;break;}
             matched=true;
@@ -163,6 +229,7 @@ std::vector<ConnectivityConfiguredPort> connectivityNodePorts(
     auto append=[&](const ConnectivityPortMetadata &p,bool output){
         auto parsed=binding::parseType(p.type);
         if(parsed.valid() && function->catalogId.starts_with("connectivity.registry."))registryChoices(parsed.type);
+        if(parsed.valid() && function->catalogId.starts_with("connectivity.input_device."))inputDeviceChoices(parsed.type);
         // The SCC declaration owns the enum domain and carrier. The connected
         // source owns the identities and localized names of its ordered choices.
         if (parsed.valid() && !output &&

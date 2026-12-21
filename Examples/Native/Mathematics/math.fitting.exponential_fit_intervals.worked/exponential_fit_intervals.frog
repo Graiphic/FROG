@@ -2,7 +2,6 @@
   "diagram": {
     "edges": [
       {
-        "bends": [],
         "from": {
           "node": "input-x",
           "port": "value"
@@ -16,12 +15,12 @@
       {
         "bends": [
           {
-            "x": 323.0,
-            "y": 81.0
+            "x": 342.04,
+            "y": 22.04
           },
           {
-            "x": 323.0,
-            "y": 184.0
+            "x": 342.04,
+            "y": 183.04
           }
         ],
         "from": {
@@ -37,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 327.0680628272251,
-            "y": 309.0
+            "x": 326.04,
+            "y": 368.54
           },
           {
-            "x": 327.0680628272251,
-            "y": 214.0
+            "x": 326.04,
+            "y": 214.04
           }
         ],
         "from": {
@@ -58,12 +57,12 @@
       {
         "bends": [
           {
-            "x": 339.30434782608694,
-            "y": 359.0
+            "x": 342.04,
+            "y": 461.54
           },
           {
-            "x": 339.30434782608694,
-            "y": 223.0
+            "x": 342.04,
+            "y": 224.04
           }
         ],
         "from": {
@@ -79,12 +78,12 @@
       {
         "bends": [
           {
-            "x": 436.0,
-            "y": 195.0
+            "x": 425.96,
+            "y": 194.04
           },
           {
-            "x": 436.0,
-            "y": 234.0
+            "x": 425.96,
+            "y": 224.79
           }
         ],
         "from": {
@@ -134,10 +133,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 360,
-          "y": 180
+          "height": 49.92,
+          "width": 49.92,
+          "x": 359.04,
+          "y": 179.04
         },
         "locked": false,
         "palette_catalog_id": "math.fitting.exponential_fit_intervals",
@@ -196,8 +195,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 82.0,
-          "y": 185.0
+          "x": 95.04,
+          "y": 184.04
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -257,8 +256,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 82.0,
-          "y": 71.0
+          "x": 95.04,
+          "y": 12.04
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -291,8 +290,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 262.5,
-          "y": 294.0
+          "x": 165.04,
+          "y": 356.04
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -326,8 +325,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 253.0,
-          "y": 344.0
+          "x": 165.04,
+          "y": 449.04
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -360,8 +359,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 474.0,
-          "y": 219.0
+          "x": 466.96,
+          "y": 209.915
         },
         "locked": false,
         "type": "array:f64",
@@ -392,8 +391,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 474.0,
-          "y": 169.125
+          "x": 466.96,
+          "y": 168.165
         },
         "locked": false,
         "type": "array:f64",
@@ -416,7 +415,7 @@
           "height": 64,
           "width": 512,
           "x": 80,
-          "y": -25.0
+          "y": -134.96
         },
         "locked": false,
         "text": "Exp Fit Intvl\nCompare the result with the values in Readme.md.",
@@ -425,7 +424,7 @@
     ],
     "viewport_origin": {
       "x": -68,
-      "y": -43
+      "y": -165
     },
     "wire_fragments": [],
     "zoom_percent": 100

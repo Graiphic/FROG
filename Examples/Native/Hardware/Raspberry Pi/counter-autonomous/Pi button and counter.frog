@@ -94,7 +94,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 32,
-          "y": 288
+          "y": 286.805
         },
         "locked": false,
         "type": "u32",
@@ -193,7 +193,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 692,
-          "y": 264
+          "y": 268.805
         },
         "locked": false,
         "type": "u32",
@@ -257,10 +257,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 56,
-          "width": 56,
-          "x": 216,
-          "y": 80
+          "height": 48,
+          "width": 48,
+          "x": 220.0,
+          "y": 84.0
         },
         "locked": false,
         "palette_catalog_id": "boolean.and",
@@ -291,10 +291,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 56,
-          "width": 56,
-          "x": 216,
-          "y": 208
+          "height": 48,
+          "width": 48,
+          "x": 220.0,
+          "y": 212.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.increment",
@@ -325,10 +325,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48.96,
-          "width": 48.96,
-          "x": 464,
-          "y": 260
+          "height": 57.6,
+          "width": 57.6,
+          "x": 459.68,
+          "y": 255.68
         },
         "locked": false,
         "palette_catalog_id": "structures.select",
@@ -345,7 +345,17 @@
         "to": {
           "node": "gate",
           "port": "b"
-        }
+        },
+        "bends": [
+          {
+            "x": 146.075,
+            "y": 158.875
+          },
+          {
+            "x": 146.075,
+            "y": 114.0
+          }
+        ]
       },
       {
         "id": "w-2",
@@ -356,7 +366,17 @@
         "to": {
           "node": "gate",
           "port": "a"
-        }
+        },
+        "bends": [
+          {
+            "x": 146.075,
+            "y": 78.875
+          },
+          {
+            "x": 146.075,
+            "y": 102.0
+          }
+        ]
       },
       {
         "id": "w-3",
@@ -367,7 +387,17 @@
         "to": {
           "node": "term-led",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 362.84,
+            "y": 108.0
+          },
+          {
+            "x": 362.84,
+            "y": 78.875
+          }
+        ]
       },
       {
         "id": "w-4",
@@ -378,7 +408,17 @@
         "to": {
           "node": "choose",
           "port": "select"
-        }
+        },
+        "bends": [
+          {
+            "x": 362.84,
+            "y": 108.0
+          },
+          {
+            "x": 362.84,
+            "y": 285.68
+          }
+        ]
       },
       {
         "id": "w-5",
@@ -389,7 +429,17 @@
         "to": {
           "node": "next",
           "port": "in"
-        }
+        },
+        "bends": [
+          {
+            "x": 144.575,
+            "y": 301.68
+          },
+          {
+            "x": 144.575,
+            "y": 236.0
+          }
+        ]
       },
       {
         "id": "w-6",
@@ -400,7 +450,17 @@
         "to": {
           "node": "choose",
           "port": "true"
-        }
+        },
+        "bends": [
+          {
+            "x": 271.5,
+            "y": 236.0
+          },
+          {
+            "x": 271.5,
+            "y": 267.68
+          }
+        ]
       },
       {
         "id": "w-7",
@@ -725,6 +785,6 @@
   },
   "title": "Pi button and counter",
   "icon": {
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" role=\"img\" aria-labelledby=\"title\" data-frog-visual-standard=\"logic-gate-40x24\">\n  <title id=\"title\">ET</title>\n  <g shape-rendering=\"geometricPrecision\">\n    <path d=\"M6.5 12H21c10.3 0 18.5 5 18.5 12S31.3 36 21 36H6.5V12Z\" fill=\"#4B5563\" stroke=\"#AAB4C0\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n    <path d=\"M15.8 28.8l5.2-9.6 5.2 9.6\" fill=\"none\" stroke=\"#F8FAFC\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  </g>\n</svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" role=\"img\" aria-labelledby=\"title\" data-frog-visual-standard=\"logic-gate-40x24\">\n  <title id=\"title\">ET</title>\n  <g shape-rendering=\"geometricPrecision\">\n    <path d=\"M6.5 12H21c10.3 0 18.5 5 18.5 12S31.3 36 21 36H6.5V12Z\" fill=\"#4B5563\" stroke=\"#AAB4C0\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n    <path d=\"M15.8 28.8l5.2-9.6 5.2 9.6\" fill=\"none\" stroke=\"#F8FAFC\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  </g>\n</svg>\n"
   }
 }

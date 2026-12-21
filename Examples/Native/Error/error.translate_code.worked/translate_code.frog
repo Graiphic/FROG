@@ -10,7 +10,17 @@
         "to": {
           "node": "operation",
           "port": "original_codes"
-        }
+        },
+        "bends": [
+          {
+            "x": 195.64,
+            "y": -86.235
+          },
+          {
+            "x": 195.64,
+            "y": 167.64
+          }
+        ]
       },
       {
         "from": {
@@ -24,12 +34,12 @@
         },
         "bends": [
           {
-            "x": 154.0,
-            "y": 279.0
+            "x": 183.32,
+            "y": 33.765
           },
           {
-            "x": 154.0,
-            "y": 179.0
+            "x": 183.32,
+            "y": 178.64
           }
         ]
       },
@@ -45,12 +55,12 @@
         },
         "bends": [
           {
-            "x": 168.0,
-            "y": 393.0
+            "x": 165.0,
+            "y": 154.765
           },
           {
-            "x": 168.0,
-            "y": 189.0
+            "x": 165.0,
+            "y": 189.64
           }
         ]
       },
@@ -63,17 +73,7 @@
         "to": {
           "node": "operation",
           "port": "error_in"
-        },
-        "bends": [
-          {
-            "x": 182.0,
-            "y": 515.0
-          },
-          {
-            "x": 182.0,
-            "y": 198.0
-          }
-        ]
+        }
       },
       {
         "from": {
@@ -113,10 +113,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 210,
-          "y": 160
+          "height": 54.72,
+          "width": 54.72,
+          "x": 206.64,
+          "y": 156.64
         },
         "locked": false,
         "palette_catalog_id": "error.translate_code",
@@ -172,8 +172,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -117.0,
-          "y": 160
+          "x": -35.36,
+          "y": -96.235
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -230,8 +230,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -117.0,
-          "y": 269.0
+          "x": -35.36,
+          "y": 23.765
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -265,8 +265,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 16.0,
-          "y": 377.0
+          "x": 34.64,
+          "y": 138.765
         },
         "locked": false,
         "palette_catalog_id": "boolean.false_constant",
@@ -300,8 +300,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 42.85,
-          "y": 500.125
+          "x": 88.34,
+          "y": 185.765
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -333,8 +333,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 336.85,
-          "y": 183.125
+          "x": 304.36,
+          "y": 185.765
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -357,7 +357,7 @@
           "height": 90,
           "width": 512,
           "x": -117.0,
-          "y": -11
+          "y": -215.235
         },
         "locked": false,
         "text": "Translate Error Code\nTranslate sensor error code 41 to 101.\nCompare the result with the values in Readme.md.",
@@ -366,7 +366,7 @@
     ],
     "viewport_origin": {
       "x": -267,
-      "y": -29
+      "y": -245
     },
     "wire_fragments": [],
     "zoom_percent": 100

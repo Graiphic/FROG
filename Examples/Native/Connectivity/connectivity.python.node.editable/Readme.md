@@ -1,4 +1,4 @@
-# Edit only — Call a Python function
+# Call a Python function
 
 [Open the diagram](node.frog)
 
@@ -6,7 +6,7 @@ Trace the session through the call with input 21 and the closing node.
 
 ## Try it
 
-Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+Requires an explicitly registered Python worker and a trusted manifest for exercice.py. Use double_value(x) returning 2*x for I32. Expect 42 for 21. Close the session after the call.
 
 ## Saved controls and constants
 

@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 383,
-            "y": 335
+            "x": 374.5,
+            "y": 265.0
           },
           {
-            "x": 383,
-            "y": 150
+            "x": 374.5,
+            "y": 300.0
           }
         ],
         "from": {
@@ -31,27 +31,17 @@
         "to": {
           "node": "operation",
           "port": "error_in"
-        },
-        "bends": [
-          {
-            "x": 395,
-            "y": 371
-          },
-          {
-            "x": 395,
-            "y": 162
-          }
-        ]
+        }
       },
       {
         "bends": [
           {
-            "x": 455,
-            "y": 150
+            "x": 871.0,
+            "y": 300.0
           },
           {
-            "x": 455,
-            "y": 265
+            "x": 871.0,
+            "y": 276.0
           }
         ],
         "from": {
@@ -65,16 +55,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 453,
-            "y": 162
-          },
-          {
-            "x": 453,
-            "y": 301
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -88,12 +68,12 @@
       {
         "bends": [
           {
-            "x": 370,
-            "y": 218
+            "x": 455.0,
+            "y": 146.0
           },
           {
-            "x": 370,
-            "y": 138
+            "x": 455.0,
+            "y": 288.0
           }
         ],
         "from": {
@@ -115,17 +95,27 @@
         "to": {
           "node": "operation",
           "port": "byte_order"
-        }
+        },
+        "bends": [
+          {
+            "x": 488.0,
+            "y": 24.5
+          },
+          {
+            "x": 488.0,
+            "y": 276.0
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 150,
-            "y": 295
+            "x": 100.075,
+            "y": 223.0
           },
           {
-            "x": 150,
-            "y": 342
+            "x": 100.075,
+            "y": 274.0
           }
         ],
         "from": {
@@ -147,19 +137,19 @@
         "to": {
           "node": "open",
           "port": "access"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 111,
-            "y": 403
+            "x": 119.0,
+            "y": 111.125
           },
           {
-            "x": 111,
-            "y": 371
+            "x": 119.0,
+            "y": 284.0
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -184,12 +174,12 @@
       {
         "bends": [
           {
-            "x": 458,
-            "y": 126
+            "x": 671.075,
+            "y": 276.0
           },
           {
-            "x": 458,
-            "y": 170
+            "x": 671.075,
+            "y": 156.875
           }
         ],
         "from": {
@@ -205,12 +195,12 @@
       {
         "bends": [
           {
-            "x": 457,
-            "y": 138
+            "x": 733.0,
+            "y": 288.0
           },
           {
-            "x": 457,
-            "y": 224
+            "x": 733.0,
+            "y": 222.875
           }
         ],
         "from": {
@@ -252,8 +242,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 402,
-          "y": 120
+          "x": 525.0,
+          "y": 270.0
         },
         "locked": false,
         "palette_catalog_id": "file.binary_read_preallocated",
@@ -284,10 +274,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 156,
-          "y": 329
+          "height": 62.88,
+          "width": 62.88,
+          "x": 161.0,
+          "y": 257.0
         },
         "locked": false,
         "palette_catalog_id": "file.open",
@@ -320,8 +310,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 460,
-          "y": 259
+          "x": 883.0,
+          "y": 270.0
         },
         "locked": false,
         "palette_catalog_id": "file.close",
@@ -378,8 +368,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 162,
-          "y": 208
+          "x": 249.0,
+          "y": 136.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -413,8 +403,8 @@
         "layout": {
           "height": 25,
           "width": 24,
-          "x": 342.5,
-          "y": 113.5
+          "x": 438.0,
+          "y": 12.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -449,8 +439,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 80,
-          "y": 280
+          "x": 5,
+          "y": 208.125
         },
         "locked": false,
         "type": "path",
@@ -484,7 +474,7 @@
           "height": 25,
           "width": 24,
           "x": 64,
-          "y": 336.5
+          "y": 98.625
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -520,7 +510,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 1,
-          "y": 388
+          "y": 297.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -552,8 +542,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 635,
-          "y": 286.125
+          "x": 993.0,
+          "y": 297.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -585,8 +575,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 460,
-          "y": 155
+          "x": 737.0,
+          "y": 142.0
         },
         "locked": false,
         "type": "i32",
@@ -618,8 +608,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 460,
-          "y": 209
+          "x": 737.0,
+          "y": 208.0
         },
         "locked": false,
         "type": "array:u8",
@@ -642,7 +632,7 @@
           "height": 90,
           "width": 522,
           "x": -78,
-          "y": -11
+          "y": -112.0
         },
         "locked": false,
         "text": "Read three bytes into a buffer\nUse a copy containing the three ASCII digits 123.\nUse the simulation runner on test files.",
@@ -651,7 +641,7 @@
     ],
     "viewport_origin": {
       "x": -149,
-      "y": -29
+      "y": -140
     },
     "wire_fragments": [],
     "zoom_percent": 100

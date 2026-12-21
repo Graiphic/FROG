@@ -3,53 +3,32 @@
     "edges": [
       {
         "from": {
-          "node": "open_key",
+          "node": "create_key-seed",
           "port": "error_out"
         },
         "id": "wire-0",
         "to": {
-          "node": "query_key_info",
+          "node": "write_value_simple-seed",
           "port": "error_in"
         }
       },
       {
         "from": {
-          "node": "query_key_info",
+          "node": "write_value_simple-seed",
           "port": "error_out"
         },
         "id": "wire-1",
         "to": {
-          "node": "enum_values_simple",
+          "node": "close_key-seed",
           "port": "error_in"
         }
       },
       {
         "from": {
-          "node": "enum_values_simple",
+          "node": "close_key-seed",
           "port": "error_out"
         },
         "id": "wire-2",
-        "to": {
-          "node": "close_key",
-          "port": "error_in"
-        }
-      },
-      {
-        "bends": [
-          {
-            "x": 208,
-            "y": 214
-          },
-          {
-            "x": 208,
-            "y": 173
-          }
-        ],
-        "from": {
-          "node": "incoming-terminal",
-          "port": "value"
-        },
-        "id": "wire-3",
         "to": {
           "node": "open_key",
           "port": "error_in"
@@ -57,10 +36,54 @@
       },
       {
         "from": {
-          "node": "close_key",
+          "node": "open_key",
+          "port": "error_out"
+        },
+        "id": "wire-3",
+        "to": {
+          "node": "query_key_info",
+          "port": "error_in"
+        }
+      },
+      {
+        "from": {
+          "node": "query_key_info",
           "port": "error_out"
         },
         "id": "wire-4",
+        "to": {
+          "node": "enum_values_simple",
+          "port": "error_in"
+        }
+      },
+      {
+        "from": {
+          "node": "enum_values_simple",
+          "port": "error_out"
+        },
+        "id": "wire-5",
+        "to": {
+          "node": "close_key",
+          "port": "error_in"
+        }
+      },
+      {
+        "from": {
+          "node": "incoming-terminal",
+          "port": "value"
+        },
+        "id": "wire-6",
+        "to": {
+          "node": "create_key-seed",
+          "port": "error_in"
+        }
+      },
+      {
+        "from": {
+          "node": "close_key",
+          "port": "error_out"
+        },
+        "id": "wire-7",
         "to": {
           "node": "outgoing-terminal",
           "port": "value"
@@ -71,49 +94,29 @@
           "node": "open_key",
           "port": "refnum_out"
         },
-        "id": "wire-5",
+        "id": "wire-8",
         "to": {
           "node": "query_key_info",
           "port": "refnum"
         }
       },
       {
-        "bends": [
-          {
-            "x": 321,
-            "y": 137
-          },
-          {
-            "x": 321,
-            "y": 144
-          }
-        ],
         "from": {
           "node": "query_key_info",
           "port": "refnum_out"
         },
-        "id": "wire-6",
+        "id": "wire-9",
         "to": {
           "node": "enum_values_simple",
           "port": "refnum"
         }
       },
       {
-        "bends": [
-          {
-            "x": 379,
-            "y": 144
-          },
-          {
-            "x": 379,
-            "y": 137
-          }
-        ],
         "from": {
           "node": "enum_values_simple",
           "port": "refnum_out"
         },
-        "id": "wire-7",
+        "id": "wire-10",
         "to": {
           "node": "close_key",
           "port": "refnum"
@@ -121,52 +124,87 @@
       },
       {
         "from": {
+          "node": "create_key-seed-subkey",
+          "port": "value"
+        },
+        "id": "wire-11",
+        "to": {
+          "node": "create_key-seed",
+          "port": "subkey"
+        }
+      },
+      {
+        "from": {
+          "node": "create_key-seed",
+          "port": "refnum_out"
+        },
+        "id": "wire-12",
+        "to": {
+          "node": "write_value_simple-seed",
+          "port": "refnum"
+        }
+      },
+      {
+        "from": {
+          "node": "write_value_simple-seed",
+          "port": "refnum_out"
+        },
+        "id": "wire-13",
+        "to": {
+          "node": "close_key-seed",
+          "port": "refnum"
+        }
+      },
+      {
+        "from": {
+          "node": "write_value_simple-seed-value",
+          "port": "value"
+        },
+        "id": "wire-14",
+        "to": {
+          "node": "write_value_simple-seed",
+          "port": "value"
+        }
+      },
+      {
+        "from": {
+          "node": "write_value_simple-seed-string_binary_data",
+          "port": "value"
+        },
+        "id": "wire-15",
+        "to": {
+          "node": "write_value_simple-seed",
+          "port": "string_binary_data"
+        }
+      },
+      {
+        "from": {
           "node": "open_key-subkey",
           "port": "value"
         },
-        "id": "wire-8",
+        "id": "wire-16",
         "to": {
           "node": "open_key",
           "port": "subkey"
         }
       },
       {
-        "bends": [
-          {
-            "x": 321,
-            "y": 155
-          },
-          {
-            "x": 321,
-            "y": 151
-          }
-        ],
         "from": {
           "node": "query_key_info",
           "port": "value_info"
         },
-        "id": "wire-9",
+        "id": "wire-17",
         "to": {
           "node": "enum_values_simple",
           "port": "value_info"
         }
       },
       {
-        "bends": [
-          {
-            "x": 379,
-            "y": 151
-          },
-          {
-            "x": 379,
-            "y": 213
-          }
-        ],
         "from": {
           "node": "enum_values_simple",
           "port": "values"
         },
-        "id": "wire-10",
+        "id": "wire-18",
         "to": {
           "node": "reading-terminal",
           "port": "value"
@@ -174,6 +212,225 @@
       }
     ],
     "nodes": [
+      {
+        "group": "",
+        "hidden": false,
+        "id": "create_key-seed",
+        "kind": "primitive",
+        "label": "Create Registry Key.vi",
+        "label_auto_size": true,
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_offset": {
+          "x": 0,
+          "y": 0
+        },
+        "label_size": {
+          "height": 31,
+          "width": 24
+        },
+        "label_vertical_arrangement": "none",
+        "label_visible": true,
+        "layout": {
+          "height": 48,
+          "width": 48,
+          "x": 345,
+          "y": 242
+        },
+        "locked": false,
+        "palette_catalog_id": "connectivity.registry.create_key",
+        "studio_connectivity": {
+          "assembly_identity": "",
+          "callbacks": [],
+          "catalog_id": "connectivity.registry.create_key",
+          "document_identity": "",
+          "document_path": "",
+          "document_ports": [],
+          "family": "registry",
+          "function_name": "",
+          "has_return_value": false,
+          "instance_id": "",
+          "kind": "polymorphic",
+          "member_id": "",
+          "member_label": "",
+          "metadata_source": "",
+          "metadata_state": "unconfigured",
+          "module_path": "",
+          "next_identity": 1,
+          "parameters": [],
+          "profile": "frog.studio.connectivity@1",
+          "properties": [],
+          "qualified_type_id": "",
+          "reference_class_id": "",
+          "return_type": {
+            "canonical": "unknown",
+            "children": [],
+            "choice_kind": "none",
+            "choices": [],
+            "field_names": []
+          },
+          "strict_reference": false,
+          "target_type": {
+            "canonical": "unknown",
+            "children": [],
+            "choice_kind": "none",
+            "choices": [],
+            "field_names": []
+          },
+          "unresolved_reason": "Select a type or provide the metadata needed by this node."
+        },
+        "type": "frog.studio.connectivity.registry.create_key"
+      },
+      {
+        "group": "",
+        "hidden": false,
+        "id": "write_value_simple-seed",
+        "kind": "primitive",
+        "label": "Write Registry Value Simple.vi",
+        "label_auto_size": true,
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_offset": {
+          "x": 0,
+          "y": 0
+        },
+        "label_size": {
+          "height": 31,
+          "width": 24
+        },
+        "label_vertical_arrangement": "none",
+        "label_visible": true,
+        "layout": {
+          "height": 48,
+          "width": 48,
+          "x": 548.6666666666666,
+          "y": 242
+        },
+        "locked": false,
+        "palette_catalog_id": "connectivity.registry.write_value_simple",
+        "studio_connectivity": {
+          "assembly_identity": "",
+          "callbacks": [],
+          "catalog_id": "connectivity.registry.write_value_simple",
+          "document_identity": "",
+          "document_path": "",
+          "document_ports": [],
+          "family": "registry",
+          "function_name": "",
+          "has_return_value": false,
+          "instance_id": "",
+          "kind": "polymorphic",
+          "member_id": "",
+          "member_label": "",
+          "metadata_source": "",
+          "metadata_state": "unconfigured",
+          "module_path": "",
+          "next_identity": 1,
+          "parameters": [],
+          "profile": "frog.studio.connectivity@1",
+          "properties": [],
+          "qualified_type_id": "",
+          "reference_class_id": "",
+          "return_type": {
+            "canonical": "unknown",
+            "children": [],
+            "choice_kind": "none",
+            "choices": [],
+            "field_names": []
+          },
+          "strict_reference": false,
+          "target_type": {
+            "canonical": "unknown",
+            "children": [],
+            "choice_kind": "none",
+            "choices": [],
+            "field_names": []
+          },
+          "unresolved_reason": "Select a type or provide the metadata needed by this node."
+        },
+        "type": "frog.studio.connectivity.registry.write_value_simple"
+      },
+      {
+        "group": "",
+        "hidden": false,
+        "id": "close_key-seed",
+        "kind": "primitive",
+        "label": "Close Registry Key.vi",
+        "label_auto_size": true,
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_offset": {
+          "x": 0,
+          "y": 0
+        },
+        "label_size": {
+          "height": 31,
+          "width": 24
+        },
+        "label_vertical_arrangement": "none",
+        "label_visible": true,
+        "layout": {
+          "height": 48,
+          "width": 48,
+          "x": 752.3333333333333,
+          "y": 242
+        },
+        "locked": false,
+        "palette_catalog_id": "connectivity.registry.close_key",
+        "studio_connectivity": {
+          "assembly_identity": "",
+          "callbacks": [],
+          "catalog_id": "connectivity.registry.close_key",
+          "document_identity": "",
+          "document_path": "",
+          "document_ports": [],
+          "family": "registry",
+          "function_name": "",
+          "has_return_value": false,
+          "instance_id": "",
+          "kind": "polymorphic",
+          "member_id": "",
+          "member_label": "",
+          "metadata_source": "",
+          "metadata_state": "unconfigured",
+          "module_path": "",
+          "next_identity": 1,
+          "parameters": [],
+          "profile": "frog.studio.connectivity@1",
+          "properties": [],
+          "qualified_type_id": "",
+          "reference_class_id": "",
+          "return_type": {
+            "canonical": "unknown",
+            "children": [],
+            "choice_kind": "none",
+            "choices": [],
+            "field_names": []
+          },
+          "strict_reference": false,
+          "target_type": {
+            "canonical": "unknown",
+            "children": [],
+            "choice_kind": "none",
+            "choices": [],
+            "field_names": []
+          },
+          "unresolved_reason": "Select a type or provide the metadata needed by this node."
+        },
+        "type": "frog.studio.connectivity.registry.close_key"
+      },
       {
         "group": "",
         "hidden": false,
@@ -201,8 +458,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 210,
-          "y": 131
+          "x": 956.0,
+          "y": 242
         },
         "locked": false,
         "palette_catalog_id": "connectivity.registry.open_key",
@@ -275,8 +532,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 268,
-          "y": 131
+          "x": 1159.6666666666665,
+          "y": 242
         },
         "locked": false,
         "palette_catalog_id": "connectivity.registry.query_key_info",
@@ -349,8 +606,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 326,
-          "y": 131
+          "x": 1363.3333333333333,
+          "y": 242
         },
         "locked": false,
         "palette_catalog_id": "connectivity.registry.enum_values_simple",
@@ -423,8 +680,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 384,
-          "y": 131
+          "x": 1567,
+          "y": 242
         },
         "locked": false,
         "palette_catalog_id": "connectivity.registry.close_key",
@@ -496,8 +753,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 8,
-          "y": 199
+          "x": 38,
+          "y": 275
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -529,12 +786,150 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 628,
-          "y": 158.125
+          "x": 1709,
+          "y": 275
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
         "widget": "outgoing"
+      },
+      {
+        "group": "",
+        "hidden": false,
+        "id": "create_key-seed-subkey",
+        "kind": "primitive",
+        "label": "String Constant",
+        "label_auto_size": true,
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_offset": {
+          "x": 0,
+          "y": 0
+        },
+        "label_size": {
+          "height": 31,
+          "width": 24
+        },
+        "label_vertical_arrangement": "none",
+        "label_visible": true,
+        "layout": {
+          "height": 32,
+          "width": 196,
+          "x": 125,
+          "y": 175
+        },
+        "locked": false,
+        "palette_catalog_id": "string.constant",
+        "string_constant": {
+          "display_style": "normal",
+          "display_style_visible": false,
+          "horizontal_scrollbar_visible": false,
+          "limit_to_single_line": false,
+          "size_to_text": false,
+          "text_alignment": "left",
+          "update_while_typing": false,
+          "vertical_scrollbar_visible": false,
+          "wrap_at_word_breaks": true
+        },
+        "text": "memory://ExerciceFROG",
+        "type": "frog.studio.string.constant",
+        "value_type": "string"
+      },
+      {
+        "group": "",
+        "hidden": false,
+        "id": "write_value_simple-seed-value",
+        "kind": "primitive",
+        "label": "String Constant",
+        "label_auto_size": true,
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_offset": {
+          "x": 0,
+          "y": 0
+        },
+        "label_size": {
+          "height": 31,
+          "width": 24
+        },
+        "label_vertical_arrangement": "none",
+        "label_visible": true,
+        "layout": {
+          "height": 32,
+          "width": 124,
+          "x": 452,
+          "y": 175
+        },
+        "locked": false,
+        "palette_catalog_id": "string.constant",
+        "string_constant": {
+          "display_style": "normal",
+          "display_style_visible": false,
+          "horizontal_scrollbar_visible": false,
+          "limit_to_single_line": false,
+          "size_to_text": false,
+          "text_alignment": "left",
+          "update_while_typing": false,
+          "vertical_scrollbar_visible": false,
+          "wrap_at_word_breaks": true
+        },
+        "text": "Unité",
+        "type": "frog.studio.string.constant",
+        "value_type": "string"
+      },
+      {
+        "group": "",
+        "hidden": false,
+        "id": "write_value_simple-seed-string_binary_data",
+        "kind": "primitive",
+        "label": "String Constant",
+        "label_auto_size": true,
+        "label_font": {
+          "family": "",
+          "point_size": 15,
+          "style": "plain",
+          "use_default_size": true
+        },
+        "label_offset": {
+          "x": 0,
+          "y": 0
+        },
+        "label_size": {
+          "height": 31,
+          "width": 24
+        },
+        "label_vertical_arrangement": "none",
+        "label_visible": true,
+        "layout": {
+          "height": 32,
+          "width": 196,
+          "x": 452,
+          "y": 121
+        },
+        "locked": false,
+        "palette_catalog_id": "string.constant",
+        "string_constant": {
+          "display_style": "normal",
+          "display_style_visible": false,
+          "horizontal_scrollbar_visible": false,
+          "limit_to_single_line": false,
+          "size_to_text": false,
+          "text_alignment": "left",
+          "update_while_typing": false,
+          "vertical_scrollbar_visible": false,
+          "wrap_at_word_breaks": true
+        },
+        "text": "mV",
+        "type": "frog.studio.string.constant",
+        "value_type": "string"
       },
       {
         "group": "",
@@ -561,10 +956,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 58,
-          "width": 120,
-          "x": 80,
-          "y": 122
+          "height": 32,
+          "width": 196,
+          "x": 921,
+          "y": 175
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -579,7 +974,7 @@
           "vertical_scrollbar_visible": false,
           "wrap_at_word_breaks": true
         },
-        "text": "Software\\ExerciceFROG",
+        "text": "memory://ExerciceFROG",
         "type": "frog.studio.string.constant",
         "value_type": "string"
       },
@@ -609,15 +1004,15 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 384,
-          "y": 198
+          "x": 1709,
+          "y": 378
         },
         "locked": false,
         "type": "array:string",
         "widget": "reading"
       },
       {
-        "comment_auto_size": false,
+        "comment_auto_size": true,
         "font": {
           "family": "",
           "geometry_initialized": false,
@@ -630,19 +1025,19 @@
         "id": "example-explanation",
         "kind": "comment",
         "layout": {
-          "height": 90,
-          "width": 542,
-          "x": -69,
-          "y": 4
+          "height": 103,
+          "width": 820,
+          "x": 35,
+          "y": -52
         },
         "locked": false,
-        "text": "Edit only — List registry values\nLocate the names associated with the selected key.\nCheck the wiring after saving and reopening a copy.",
+        "text": "Énumérer les valeurs\nÉnumérer les valeurs. La clé temporaire reste isolée du registre Windows.\nEntrées -> opération -> indicateurs. Résultat attendu : outgoing (cluster<\"status\":bool,\"code\":i32,\"source\":string>) = {\"status\":false,\"code\":0,\"source\":\"\"}\nreading (array<string>) = [\"Unité\"]\n",
         "vertical_arrangement": "none"
       }
     ],
     "viewport_origin": {
-      "x": -142,
-      "y": -14
+      "x": -18,
+      "y": -80
     },
     "wire_fragments": [],
     "zoom_percent": 100
@@ -668,7 +1063,7 @@
         "bounds": {
           "height": 173,
           "width": 174,
-          "x": 36,
+          "x": 24,
           "y": 40
         },
         "classId": "frog.widgets.cluster_control",
@@ -849,10 +1244,10 @@
       },
       {
         "bounds": {
-          "height": 173,
-          "width": 174,
-          "x": 250,
-          "y": 40
+          "height": 264,
+          "width": 508,
+          "x": 230,
+          "y": 42
         },
         "classId": "frog.widgets.cluster_indicator",
         "id": "outgoing",
@@ -969,10 +1364,10 @@
               "technical_name": "source",
               "widget": {
                 "bounds": {
-                  "height": 48,
-                  "width": 150,
-                  "x": 15,
-                  "y": 112
+                  "height": 140,
+                  "width": 478,
+                  "x": 14,
+                  "y": 110
                 },
                 "classId": "frog.widgets.string_indicator",
                 "geometry": {
@@ -987,7 +1382,7 @@
                   "display.horizontal_scrollbar_visible": false,
                   "display.string.style": "normal",
                   "display.string.style_selector_visible": false,
-                  "display.vertical_scrollbar_visible": false,
+                  "display.vertical_scrollbar_visible": true,
                   "interaction.text.single_line": false,
                   "interaction.text.update_while_typing": true,
                   "interaction.text.wrap_at_word_breaks": true,
@@ -1034,12 +1429,12 @@
         "bounds": {
           "height": 112,
           "width": 182,
-          "x": 250,
-          "y": 253
+          "x": 24,
+          "y": 362
         },
         "classId": "frog.widgets.array_indicator",
         "id": "reading",
-        "label": "Value names",
+        "label": "Noms des valeurs",
         "props": {
           "dimensions.allow_resize": true,
           "dimensions.rank": 1,
@@ -1153,15 +1548,16 @@
   "metadata": {
     "author": "",
     "automatic_versioning": false,
-    "description": "Locate the names associated with the selected key.\nEdit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.",
+    "description": "La ruche privée est créée dans la session. Vérifier le code nul après Close Key. Aucune donnée ne subsiste à la fin de la session.",
     "documentation_uri": "",
-    "name": "Edit only — List registry values",
+    "name": "Énumérer les valeurs",
     "name_source": "document",
     "program_version": "0.0.0.0",
     "tags": [
       "connectivity",
       "registry",
-      "editor-only",
+      "registre",
+      "memory",
       "example"
     ]
   },
@@ -1169,5 +1565,5 @@
     "array_mode": "automatic",
     "version": 1
   },
-  "title": "Edit only — List registry values"
+  "title": "List registry values"
 }

@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 211.02586206896552,
-            "y": 186.5
+            "x": 204.0,
+            "y": 102.125
           },
           {
-            "x": 211.02586206896552,
-            "y": 229
+            "x": 204.0,
+            "y": 229.0
           }
         ],
         "from": {
@@ -31,19 +31,19 @@
         "to": {
           "node": "operation",
           "port": "prepend_size"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 208,
-            "y": 293.875
+            "x": 182.0,
+            "y": 145.125
           },
           {
-            "x": 208,
-            "y": 263
+            "x": 182.0,
+            "y": 240.0
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -63,19 +63,19 @@
         "to": {
           "node": "data_bytes-terminal",
           "port": "value"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 273,
-            "y": 263
+            "x": 299.075,
+            "y": 229.0
           },
           {
-            "x": 273,
-            "y": 282.875
+            "x": 299.075,
+            "y": 218.125
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -150,7 +150,7 @@
           "height": 31,
           "width": 54,
           "x": 119.0,
-          "y": 171
+          "y": 90.125
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -185,8 +185,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 80,
-          "y": 224
+          "x": 58.0,
+          "y": 129.125
         },
         "locked": false,
         "palette_catalog_id": "boolean.false_constant",
@@ -221,7 +221,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 17,
-          "y": 279
+          "y": 248.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -253,8 +253,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 281,
-          "y": 214.125
+          "x": 302.0,
+          "y": 203.25
         },
         "locked": false,
         "type": "array:u8",
@@ -286,8 +286,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 281,
-          "y": 268
+          "x": 306.0,
+          "y": 248.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -310,7 +310,7 @@
           "height": 90,
           "width": 492,
           "x": -60,
-          "y": 21
+          "y": -59
         },
         "locked": false,
         "text": "Flatten To Byte Array\nFlatten the U16 value 258 in big-endian order.\nCheck data_bytes = [1,2], error_out = no error",
@@ -319,7 +319,7 @@
     ],
     "viewport_origin": {
       "x": -133,
-      "y": 3
+      "y": -87
     },
     "wire_fragments": [],
     "zoom_percent": 100

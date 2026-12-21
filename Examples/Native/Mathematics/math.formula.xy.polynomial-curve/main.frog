@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 161,
-            "y": 904
+            "x": 154.0,
+            "y": 858.5
           },
           {
-            "x": 161,
-            "y": 695
+            "x": 154.0,
+            "y": 689.0
           }
         ],
         "from": {
@@ -23,16 +23,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 156,
-            "y": 703
-          },
-          {
-            "x": 156,
-            "y": 664
-          }
-        ],
         "from": {
           "node": "input-start",
           "port": "value"
@@ -46,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 160,
-            "y": 757
+            "x": 138.0,
+            "y": 758.0
           },
           {
-            "x": 160,
-            "y": 680
+            "x": 138.0,
+            "y": 678.0
           }
         ],
         "from": {
@@ -73,7 +63,17 @@
         "to": {
           "node": "operation",
           "port": "points"
-        }
+        },
+        "bends": [
+          {
+            "x": 154.0,
+            "y": 580.0
+          },
+          {
+            "x": 154.0,
+            "y": 655.0
+          }
+        ]
       },
       {
         "from": {
@@ -89,12 +89,12 @@
       {
         "bends": [
           {
-            "x": 235,
-            "y": 664
+            "x": 252.0,
+            "y": 666.0
           },
           {
-            "x": 235,
-            "y": 703
+            "x": 252.0,
+            "y": 696.75
           }
         ],
         "from": {
@@ -110,12 +110,12 @@
       {
         "bends": [
           {
-            "x": 234,
-            "y": 695
+            "x": 236.0,
+            "y": 689.0
           },
           {
-            "x": 234,
-            "y": 757
+            "x": 236.0,
+            "y": 738.5
           }
         ],
         "from": {
@@ -155,10 +155,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 64,
-          "width": 64,
-          "x": 163,
-          "y": 640
+          "height": 48,
+          "width": 48,
+          "x": 171.0,
+          "y": 648.0
         },
         "locked": false,
         "palette_catalog_id": "math.formula.xy",
@@ -205,7 +205,7 @@
         "label_horizontal_anchor": "center",
         "label_offset": {
           "x": 153,
-          "y": -137
+          "y": -91.0
         },
         "label_size": {
           "height": 39,
@@ -216,8 +216,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": -41,
-          "y": 894
+          "x": -93.0,
+          "y": 848.5
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -262,8 +262,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": 65,
-          "y": 688
+          "x": 71.0,
+          "y": 653.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -298,8 +298,8 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": 59,
-          "y": 742
+          "x": 72.0,
+          "y": 745.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -334,8 +334,8 @@
         "layout": {
           "height": 25,
           "width": 24,
-          "x": 80,
-          "y": 636.5
+          "x": 73.0,
+          "y": 567.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -370,8 +370,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 237,
-          "y": 634.125
+          "x": 293.0,
+          "y": 640.125
         },
         "locked": false,
         "type": "array:f64",
@@ -403,8 +403,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 237,
-          "y": 688
+          "x": 293.0,
+          "y": 681.875
         },
         "locked": false,
         "type": "array:f64",
@@ -436,8 +436,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 237,
-          "y": 742
+          "x": 293.0,
+          "y": 723.625
         },
         "locked": false,
         "type": "i32",
@@ -460,7 +460,7 @@
           "height": 90,
           "width": 795,
           "x": -41,
-          "y": 512
+          "y": 394.5
         },
         "locked": false,
         "text": "Sample two coordinates of a curve\nThe parameter t is sampled at [0,1,2].\nCheck output-x_values = [0,2,4], output-y_values = [0,1,4], output-error = 0",
@@ -469,7 +469,7 @@
     ],
     "viewport_origin": {
       "x": -191,
-      "y": 494
+      "y": 364
     },
     "wire_fragments": [],
     "zoom_percent": 100

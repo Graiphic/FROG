@@ -10,17 +10,27 @@
         "to": {
           "node": "operation",
           "port": "path"
-        }
+        },
+        "bends": [
+          {
+            "x": 23.12,
+            "y": -547.63
+          },
+          {
+            "x": 23.12,
+            "y": -267.88
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 53.0,
-            "y": -157.0
+            "x": 11.12,
+            "y": -434.755
           },
           {
-            "x": 53.0,
-            "y": -257.0
+            "x": 11.12,
+            "y": -257.88
           }
         ],
         "from": {
@@ -36,12 +46,12 @@
       {
         "bends": [
           {
-            "x": 55.0,
-            "y": -48.0
+            "x": 4.12,
+            "y": -320.755
           },
           {
-            "x": 55.0,
-            "y": -248.0
+            "x": 4.12,
+            "y": -247.88
           }
         ],
         "from": {
@@ -57,12 +67,12 @@
       {
         "bends": [
           {
-            "x": 56.0,
-            "y": -7.0
+            "x": -0.88,
+            "y": -273.755
           },
           {
-            "x": 56.0,
-            "y": -239.0
+            "x": -0.88,
+            "y": -237.88
           }
         ],
         "from": {
@@ -76,16 +86,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 59,
-            "y": 77
-          },
-          {
-            "x": 59,
-            "y": -230
-          }
-        ],
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -99,12 +99,12 @@
       {
         "bends": [
           {
-            "x": 117,
-            "y": -257
+            "x": 147.075,
+            "y": -257.88
           },
           {
-            "x": 117,
-            "y": -40
+            "x": 147.075,
+            "y": -272.63
           }
         ],
         "from": {
@@ -118,16 +118,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 114,
-            "y": -230
-          },
-          {
-            "x": 114,
-            "y": 14
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -165,10 +155,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 61,
-          "y": -272
+          "height": 53.76,
+          "width": 53.76,
+          "x": 58.12,
+          "y": -274.88
         },
         "locked": false,
         "palette_catalog_id": "file.write_xml",
@@ -200,8 +190,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": -51,
-          "y": -280.875
+          "x": -74.18,
+          "y": -562.505
         },
         "locked": false,
         "type": "path",
@@ -234,8 +224,8 @@
         "layout": {
           "height": 166,
           "width": 120,
-          "x": -69,
-          "y": -240.0
+          "x": -127.88,
+          "y": -517.755
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -281,8 +271,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": -69,
-          "y": -64.0
+          "x": -127.88,
+          "y": -336.755
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -328,8 +318,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": -83.714,
-          "y": -23.0
+          "x": -127.88,
+          "y": -289.755
         },
         "locked": false,
         "palette_catalog_id": "boolean.true_constant",
@@ -363,8 +353,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": -141,
-          "y": 62
+          "x": -74.18,
+          "y": -242.755
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -396,8 +386,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 119,
-          "y": -55
+          "x": 149.88,
+          "y": -287.505
         },
         "locked": false,
         "type": "string",
@@ -429,8 +419,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 119,
-          "y": -1
+          "x": 149.88,
+          "y": -242.755
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -453,7 +443,7 @@
           "height": 90,
           "width": 684,
           "x": -218,
-          "y": -403
+          "y": -676.505
         },
         "locked": false,
         "text": "Write an XML measurement\nChoose a new .xml path and inspect the measurement written to it.\nUse the simulation runner on test files.",
@@ -462,7 +452,7 @@
     ],
     "viewport_origin": {
       "x": -291,
-      "y": -421
+      "y": -705
     },
     "wire_fragments": [],
     "zoom_percent": 100

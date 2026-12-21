@@ -65,7 +65,17 @@
         "to": {
           "node": "reinitialize",
           "port": "reference_in"
-        }
+        },
+        "bends": [
+          {
+            "x": 531.5,
+            "y": 122.0
+          },
+          {
+            "x": 531.5,
+            "y": 124.0
+          }
+        ]
       },
       {
         "from": {
@@ -87,7 +97,17 @@
         "to": {
           "node": "read",
           "port": "reference_in"
-        }
+        },
+        "bends": [
+          {
+            "x": 723.5,
+            "y": 124.0
+          },
+          {
+            "x": 723.5,
+            "y": 122.0
+          }
+        ]
       },
       {
         "from": {
@@ -244,7 +264,7 @@
           "height": 15.14,
           "width": 48,
           "x": 319.6,
-          "y": 87.17
+          "y": 115.43
         },
         "locked": false,
         "palette_catalog_id": "cluster.bundle",
@@ -287,7 +307,7 @@
           "height": 15.14,
           "width": 48,
           "x": 377.6,
-          "y": 87.17
+          "y": 115.43
         },
         "locked": false,
         "palette_catalog_id": "cluster.unbundle",
@@ -469,7 +489,7 @@
           "height": 58.19,
           "width": 166,
           "x": 546,
-          "y": 112
+          "y": 114.0
         },
         "locked": false,
         "palette_catalog_id": "application_control.invoke_node",

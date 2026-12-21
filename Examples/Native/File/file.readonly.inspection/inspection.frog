@@ -10,17 +10,27 @@
         "to": {
           "node": "open",
           "port": "access"
-        }
+        },
+        "bends": [
+          {
+            "x": 102.0,
+            "y": 254.5
+          },
+          {
+            "x": 102.0,
+            "y": 256.0
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 150,
-            "y": 189
+            "x": 132.075,
+            "y": 191.875
           },
           {
-            "x": 150,
-            "y": 236
+            "x": 132.075,
+            "y": 246.0
           }
         ],
         "from": {
@@ -36,12 +46,12 @@
       {
         "bends": [
           {
-            "x": 326,
-            "y": 134
+            "x": 352.5,
+            "y": 211.5
           },
           {
-            "x": 326,
-            "y": 176
+            "x": 352.5,
+            "y": 260.0
           }
         ],
         "from": {
@@ -66,12 +76,12 @@
         },
         "bends": [
           {
-            "x": 321,
-            "y": 335.5
+            "x": 352.5,
+            "y": 371.5
           },
           {
-            "x": 321,
-            "y": 188.0
+            "x": 352.5,
+            "y": 272.0
           }
         ]
       },
@@ -87,24 +97,24 @@
         },
         "bends": [
           {
-            "x": 222,
-            "y": 229.0
+            "x": 307.0,
+            "y": 237.0
           },
           {
-            "x": 222,
-            "y": 164.0
+            "x": 307.0,
+            "y": 248.0
           }
         ]
       },
       {
         "bends": [
           {
-            "x": 385,
-            "y": 164
+            "x": 459.0,
+            "y": 248.0
           },
           {
-            "x": 385,
-            "y": 182
+            "x": 459.0,
+            "y": 266.0
           }
         ],
         "from": {
@@ -126,17 +136,27 @@
         "to": {
           "node": "close",
           "port": "file_ref"
-        }
+        },
+        "bends": [
+          {
+            "x": 591.0,
+            "y": 266.0
+          },
+          {
+            "x": 591.0,
+            "y": 248.0
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 551,
-            "y": 182
+            "x": 663.0,
+            "y": 248.0
           },
           {
-            "x": 551,
-            "y": 200
+            "x": 663.0,
+            "y": 266.0
           }
         ],
         "from": {
@@ -152,20 +172,20 @@
       {
         "bends": [
           {
-            "x": 551,
-            "y": 182
+            "x": 663.0,
+            "y": 248.0
           },
           {
-            "x": 551,
-            "y": 174
+            "x": 663.0,
+            "y": 234.0
           },
           {
-            "x": 663,
-            "y": 174
+            "x": 946.0,
+            "y": 234.0
           },
           {
-            "x": 663,
-            "y": 182
+            "x": 946.0,
+            "y": 274.0
           }
         ],
         "from": {
@@ -181,12 +201,12 @@
       {
         "bends": [
           {
-            "x": 661,
-            "y": 182
+            "x": 873.5,
+            "y": 248.0
           },
           {
-            "x": 661,
-            "y": 272
+            "x": 873.5,
+            "y": 355.0
           }
         ],
         "from": {
@@ -200,16 +220,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 103,
-            "y": 297
-          },
-          {
-            "x": 103,
-            "y": 265
-          }
-        ],
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -229,17 +239,7 @@
         "to": {
           "node": "seek",
           "port": "error_in"
-        },
-        "bends": [
-          {
-            "x": 249,
-            "y": 265.0
-          },
-          {
-            "x": 249,
-            "y": 200.0
-          }
-        ]
+        }
       },
       {
         "from": {
@@ -253,16 +253,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 443,
-            "y": 200
-          },
-          {
-            "x": 443,
-            "y": 218
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -298,12 +288,12 @@
       {
         "bends": [
           {
-            "x": 443,
-            "y": 164
+            "x": 585.575,
+            "y": 248.0
           },
           {
-            "x": 443,
-            "y": 141
+            "x": 585.575,
+            "y": 162.0
           }
         ],
         "from": {
@@ -328,16 +318,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 718,
-            "y": 182
-          },
-          {
-            "x": 718,
-            "y": 164
-          }
-        ],
         "from": {
           "node": "info",
           "port": "is_directory"
@@ -388,8 +368,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 390,
-          "y": 158
+          "x": 491.0,
+          "y": 242.0
         },
         "locked": false,
         "palette_catalog_id": "file.get_position",
@@ -421,8 +401,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 80,
-          "y": 174
+          "x": 58.0,
+          "y": 177.0
         },
         "locked": false,
         "type": "path",
@@ -454,8 +434,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": -15,
-          "y": 282
+          "x": 41.0,
+          "y": 269.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -486,10 +466,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 156,
-          "y": 223
+          "height": 62.88,
+          "width": 62.88,
+          "x": 172.0,
+          "y": 229.0
         },
         "locked": false,
         "palette_catalog_id": "file.open",
@@ -522,8 +502,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 332,
-          "y": 158
+          "x": 379.0,
+          "y": 242.0
         },
         "locked": false,
         "palette_catalog_id": "file.set_position",
@@ -556,8 +536,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 448,
-          "y": 176
+          "x": 603.0,
+          "y": 242.0
         },
         "locked": false,
         "palette_catalog_id": "file.close",
@@ -590,8 +570,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 607,
-          "y": 176
+          "x": 769.0,
+          "y": 242.0
         },
         "locked": false,
         "palette_catalog_id": "file.get_size",
@@ -622,10 +602,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 665,
-          "y": 176
+          "height": 74.88,
+          "width": 74.88,
+          "x": 957.0,
+          "y": 218.0
         },
         "locked": false,
         "palette_catalog_id": "file.info",
@@ -658,8 +638,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 665,
-          "y": 248
+          "x": 927.0,
+          "y": 331.0
         },
         "locked": false,
         "palette_catalog_id": "comparison.greater_zero",
@@ -692,8 +672,8 @@
         "layout": {
           "height": 25,
           "width": 24,
-          "x": 48,
-          "y": 230.5
+          "x": 77.0,
+          "y": 242.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -729,8 +709,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": 296,
-          "y": 119
+          "x": 313.0,
+          "y": 199.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -765,8 +745,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": 272,
-          "y": 320
+          "x": 313.0,
+          "y": 359.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -800,8 +780,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 448,
-          "y": 126
+          "x": 600.0,
+          "y": 147.125
         },
         "locked": false,
         "type": "i64",
@@ -833,8 +813,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 723,
-          "y": 257.125
+          "x": 1084.0,
+          "y": 340.125
         },
         "locked": false,
         "type": "bool",
@@ -866,8 +846,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 723,
-          "y": 149
+          "x": 1084.0,
+          "y": 212.125
         },
         "locked": false,
         "type": "bool",
@@ -899,8 +879,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 723,
-          "y": 203.125
+          "x": 1084.0,
+          "y": 269.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",

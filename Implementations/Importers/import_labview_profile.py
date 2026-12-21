@@ -534,6 +534,21 @@ def _project_dataflow(vi, source, source_sha256, companions=None):
         if requirement is not None:
             code, message = requirement
             raise ProfileRefusal(code, message, f"BDHb/uid:{identity(item, 'BDHb/nodeList')}")
+    if operations == ["eventRegNode"]:
+        from import_labview_editable import (BindingTypes, UNCONFIGURED_REGISTRATION_MESSAGE,
+                                             decode_source_diagram, register_user_event)
+
+        # Inspect the saved row with the same type and wiring checks as the editor.
+        # A configured or unsupported row keeps the normal profile refusal.
+        uid = identity(operators[0], "BDHb/nodeList")
+        graph = decode_source_diagram(vi)
+        node = graph.nodes.get(uid)
+        if node is not None and node.diagram == graph.root and not graph.issues:
+            wired = {term for signal in graph.signals.values() for term in signal.endpoints}
+            registration = register_user_event(node, graph, BindingTypes(vi), wired)
+            if registration and registration[0]["studio_event_registration_rows"][0]["event_kind"] == "none":
+                raise ProfileRefusal("event_registration_unconfigured", UNCONFIGURED_REGISTRATION_MESSAGE,
+                                     f"BDHb/uid:{uid}")
     require(len(physical) <= 2 and sum(kind(item) == "sRN" for item in physical) == 1
             and all(kind(item) in ("sRN", "prim") for item in physical),
             "diagram_topology", "Expected a standalone root with at most one scalar primitive.", "BDHb/nodeList")

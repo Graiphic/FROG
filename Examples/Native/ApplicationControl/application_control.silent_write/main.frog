@@ -20,7 +20,7 @@
           },
           {
             "x": 318,
-            "y": 107.57
+            "y": 123
           }
         ],
         "from": {
@@ -232,7 +232,7 @@
           "height": 15.14,
           "width": 48,
           "x": 319.6,
-          "y": 87.17
+          "y": 115.43
         },
         "locked": false,
         "palette_catalog_id": "cluster.bundle",
@@ -275,7 +275,7 @@
           "height": 15.14,
           "width": 48,
           "x": 377.6,
-          "y": 87.17
+          "y": 115.43
         },
         "locked": false,
         "palette_catalog_id": "cluster.unbundle",

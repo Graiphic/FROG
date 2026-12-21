@@ -591,8 +591,6 @@ struct Projection {
                    "Static call expansion exceeds the node, connection, widget or invocation budget.",callsite);
     }
     void rejectLocalOwner(const FrogDraftData &doc,const Frozen &source,const std::string &callsite) {
-        const auto &uri=source.source.source.canonicalUri;
-        const bool savedSource=uri.starts_with("file:/") || std::filesystem::u8path(uri).is_absolute();
         if(doc.properties.executionPolicy!=FrogExecutionPolicy{}||doc.properties.executionPolicy!=input.rootDocument->properties.executionPolicy)
             refuse("subfrog.projection.execution_policy_unavailable",source.source.source.canonicalUri,"/execution_policy",
                 "This callee execution policy needs an explicit invocation contract; it is not replaced by the parent policy.",callsite,true);
@@ -654,10 +652,9 @@ struct Projection {
                 cursorSources.contains(node.id) && !otherUses.contains(node.id);
             if((control&&!throughReference&&!referenceConstant&&!sameApplication&&!cursorOwner)||t=="frog.studio.structures.event_structure"||
                 t=="frog.studio.error.build_cluster"||t=="frog.studio.error.translate_code"||t=="frog.studio.error.write_current_call_chain"||
-                // Only a frozen, file-backed dependency may supply Current FROG Path.
-                // Its identity follows the projected node into native admission.
-                (t=="frog.studio.path.current_frog_path" && !savedSource) || t=="frog.studio.path.default_directory"||
-                t=="frog.studio.path.temporary_directory"||t=="frog.studio.path.application_directory"||
+                // The four context constants have no local effect. Current FROG
+                // retains the frozen caller mapping. APP, DEF and TMP use the
+                // root execution, host and process, respectively.
                 t=="frog.studio.path.get_component_directory"||t=="frog.studio.path.get_system_directory"||t=="frog.studio.path.generate_temporary_file")
                 refuse("subfrog.projection.owner_context_unavailable",source.source.source.canonicalUri,at(source,node),
                     "This operation needs the callee's local document/effect authority, which is not replaced by the parent's owner.",callsite,true);

@@ -179,10 +179,10 @@
                   "label_vertical_arrangement": "none",
                   "label_visible": false,
                   "layout": {
-                    "height": 40.8,
-                    "width": 40.8,
-                    "x": 575,
-                    "y": 119
+                    "height": 48,
+                    "width": 48,
+                    "x": 571.4,
+                    "y": 116.0
                   },
                   "locked": false,
                   "palette_catalog_id": "numeric.increment",
@@ -302,10 +302,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 40.8,
-          "width": 40.8,
-          "x": 365,
-          "y": 230
+          "height": 48,
+          "width": 48,
+          "x": 361.4,
+          "y": 226.4
         },
         "locked": false,
         "palette_catalog_id": "numeric.increment",

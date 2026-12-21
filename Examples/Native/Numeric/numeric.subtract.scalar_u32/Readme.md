@@ -2,7 +2,7 @@
 
 [Open the diagram](main.frog)
 
-Check each pair of elements after promotion to the common result type.
+Subtract the second input from the first.
 
 ## Try it
 

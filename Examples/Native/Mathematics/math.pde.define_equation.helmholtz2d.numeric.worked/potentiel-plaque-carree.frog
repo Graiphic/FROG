@@ -10,7 +10,17 @@
         "to": {
           "node": "domain",
           "port": "pde_in"
-        }
+        },
+        "bends": [
+          {
+            "x": 396.6,
+            "y": 217.16
+          },
+          {
+            "x": 396.6,
+            "y": 221.16
+          }
+        ]
       },
       {
         "from": {
@@ -32,7 +42,17 @@
         "to": {
           "node": "left",
           "port": "pde_in"
-        }
+        },
+        "bends": [
+          {
+            "x": 664.04,
+            "y": 221.16
+          },
+          {
+            "x": 664.04,
+            "y": 217.16
+          }
+        ]
       },
       {
         "from": {
@@ -98,17 +118,7 @@
         "to": {
           "node": "top",
           "port": "pde_in"
-        },
-        "bends": [
-          {
-            "x": 1166,
-            "y": 220.0
-          },
-          {
-            "x": 1166,
-            "y": 320.0
-          }
-        ]
+        }
       },
       {
         "from": {
@@ -119,17 +129,7 @@
         "to": {
           "node": "top",
           "port": "error_in"
-        },
-        "bends": [
-          {
-            "x": 1150,
-            "y": 256
-          },
-          {
-            "x": 1150,
-            "y": 356
-          }
-        ]
+        }
       },
       {
         "from": {
@@ -140,7 +140,17 @@
         "to": {
           "node": "solve",
           "port": "pde_in"
-        }
+        },
+        "bends": [
+          {
+            "x": 1609.36,
+            "y": 217.16
+          },
+          {
+            "x": 1609.36,
+            "y": 220.16
+          }
+        ]
       },
       {
         "from": {
@@ -184,7 +194,17 @@
         "to": {
           "node": "top",
           "port": "boundary_condition"
-        }
+        },
+        "bends": [
+          {
+            "x": 1528.16,
+            "y": 329.56
+          },
+          {
+            "x": 1528.16,
+            "y": 228.16
+          }
+        ]
       },
       {
         "from": {
@@ -200,12 +220,12 @@
       {
         "bends": [
           {
-            "x": 131.0,
-            "y": 340.0
+            "x": 76.16,
+            "y": 176.785
           },
           {
-            "x": 131.0,
-            "y": 239.0
+            "x": 76.16,
+            "y": 239.16
           }
         ],
         "from": {
@@ -221,12 +241,12 @@
       {
         "bends": [
           {
-            "x": 132.0,
-            "y": 386.0
+            "x": 64.16,
+            "y": 216.785
           },
           {
-            "x": 132.0,
-            "y": 248.0
+            "x": 64.16,
+            "y": 249.16
           }
         ],
         "from": {
@@ -248,19 +268,19 @@
         "to": {
           "node": "operation",
           "port": "source"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 136.0,
-            "y": 436.0
+            "x": 88.08,
+            "y": 69.285
           },
           {
-            "x": 136.0,
-            "y": 256.0
+            "x": 88.08,
+            "y": 228.16
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -283,12 +303,12 @@
         },
         "bends": [
           {
-            "x": 356,
+            "x": 495.04,
             "y": 307.0
           },
           {
-            "x": 356,
-            "y": 230.0
+            "x": 495.04,
+            "y": 231.16
           }
         ]
       },
@@ -304,24 +324,24 @@
         },
         "bends": [
           {
-            "x": 381,
+            "x": 507.04,
             "y": 382.0
           },
           {
-            "x": 381,
-            "y": 239.0
+            "x": 507.04,
+            "y": 241.16
           }
         ]
       },
       {
         "bends": [
           {
-            "x": 621,
-            "y": 411
+            "x": 788.16,
+            "y": 408.5
           },
           {
-            "x": 621,
-            "y": 247
+            "x": 788.16,
+            "y": 249.16
           }
         ],
         "from": {
@@ -337,12 +357,12 @@
       {
         "bends": [
           {
-            "x": 618,
-            "y": 291
+            "x": 717.0,
+            "y": 291.0
           },
           {
-            "x": 618,
-            "y": 229
+            "x": 717.0,
+            "y": 228.16
           }
         ],
         "from": {
@@ -358,12 +378,12 @@
       {
         "bends": [
           {
-            "x": 825,
-            "y": 411
+            "x": 1179.16,
+            "y": 408.5
           },
           {
-            "x": 825,
-            "y": 247
+            "x": 1179.16,
+            "y": 249.16
           }
         ],
         "from": {
@@ -379,12 +399,12 @@
       {
         "bends": [
           {
-            "x": 822,
-            "y": 291
+            "x": 1096.08,
+            "y": 291.0
           },
           {
-            "x": 822,
-            "y": 229
+            "x": 1096.08,
+            "y": 228.16
           }
         ],
         "from": {
@@ -400,12 +420,12 @@
       {
         "bends": [
           {
-            "x": 1085,
-            "y": 286.5
+            "x": 1433.0,
+            "y": 283.5
           },
           {
-            "x": 1085,
-            "y": 247
+            "x": 1433.0,
+            "y": 249.16
           }
         ],
         "from": {
@@ -421,12 +441,12 @@
       {
         "bends": [
           {
-            "x": 1026,
-            "y": 329
+            "x": 1445.16,
+            "y": 329.56
           },
           {
-            "x": 1026,
-            "y": 229
+            "x": 1445.16,
+            "y": 228.16
           }
         ],
         "from": {
@@ -448,7 +468,25 @@
         "to": {
           "node": "top",
           "port": "position"
-        }
+        },
+        "bends": [
+          {
+            "x": 1424.0,
+            "y": 171.16
+          },
+          {
+            "x": 1424.0,
+            "y": 194.16
+          },
+          {
+            "x": 1539.16,
+            "y": 194.16
+          },
+          {
+            "x": 1539.16,
+            "y": 249.16
+          }
+        ]
       },
       {
         "from": {
@@ -459,19 +497,19 @@
         "to": {
           "node": "pde_plot-terminal",
           "port": "value"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 1356,
-            "y": 356
+            "x": 1781.355,
+            "y": 231.16
           },
           {
-            "x": 1356,
-            "y": 384.125
+            "x": 1781.355,
+            "y": 213.72
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "render",
           "port": "error_out"
@@ -509,10 +547,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 139,
-          "y": 214.0
+          "height": 55.68,
+          "width": 55.68,
+          "x": 135.16,
+          "y": 210.16
         },
         "locked": false,
         "palette_catalog_id": "math.pde.define_equation.helmholtz2d.numeric",
@@ -543,10 +581,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 419,
-          "y": 214
+          "height": 49.92,
+          "width": 49.92,
+          "x": 602.04,
+          "y": 215.16
         },
         "locked": false,
         "palette_catalog_id": "math.pde.define_domain.helmholtz2d.rectangle",
@@ -577,10 +615,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 623,
-          "y": 214
+          "height": 55.68,
+          "width": 55.68,
+          "x": 895.16,
+          "y": 210.16
         },
         "locked": false,
         "palette_catalog_id": "math.pde.define_boundary.helmholtz2d.rectangle.numeric",
@@ -611,10 +649,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 827,
-          "y": 214
+          "height": 55.68,
+          "width": 55.68,
+          "x": 1191.16,
+          "y": 210.16
         },
         "locked": false,
         "palette_catalog_id": "math.pde.define_boundary.helmholtz2d.rectangle.numeric",
@@ -645,10 +683,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 1093,
-          "y": 214
+          "height": 55.68,
+          "width": 55.68,
+          "x": 1457.16,
+          "y": 210.16
         },
         "locked": false,
         "palette_catalog_id": "math.pde.define_boundary.helmholtz2d.rectangle.numeric",
@@ -679,10 +717,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 1187,
-          "y": 314
+          "height": 55.68,
+          "width": 55.68,
+          "x": 1551.16,
+          "y": 210.16
         },
         "locked": false,
         "palette_catalog_id": "math.pde.define_boundary.helmholtz2d.rectangle.numeric",
@@ -713,10 +751,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 1245,
-          "y": 314
+          "height": 50.88,
+          "width": 50.88,
+          "x": 1611.56,
+          "y": 214.16
         },
         "locked": false,
         "palette_catalog_id": "math.pde.solve.helmholtz2d.rectangle",
@@ -747,10 +785,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 1303,
-          "y": 314
+          "height": 50.88,
+          "width": 50.88,
+          "x": 1669.56,
+          "y": 214.16
         },
         "locked": false,
         "palette_catalog_id": "math.pde.render.helmholtz2d.rectangle",
@@ -783,8 +821,8 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": -65,
-          "y": 325.0
+          "x": -153,
+          "y": 164.285
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -819,8 +857,8 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": -65,
-          "y": 371.0
+          "x": -153,
+          "y": 204.285
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -890,8 +928,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": -65,
-          "y": 200.0
+          "x": -153,
+          "y": 39.445
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -924,8 +962,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 12,
-          "y": 421.0
+          "x": -76,
+          "y": 244.285
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -999,7 +1037,7 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": 141,
+          "x": 233,
           "y": 279
         },
         "locked": false,
@@ -1038,7 +1076,7 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": 141,
+          "x": 233,
           "y": 279
         },
         "locked": false,
@@ -1077,7 +1115,7 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": 141,
+          "x": 233,
           "y": 279
         },
         "locked": false,
@@ -1154,7 +1192,7 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": 141,
+          "x": 233,
           "y": 354
         },
         "locked": false,
@@ -1193,7 +1231,7 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": 141,
+          "x": 233,
           "y": 354
         },
         "locked": false,
@@ -1232,7 +1270,7 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": 141,
+          "x": 233,
           "y": 354
         },
         "locked": false,
@@ -1268,7 +1306,7 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": 419,
+          "x": 511,
           "y": 396
         },
         "locked": false,
@@ -1328,7 +1366,7 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 419,
+          "x": 511,
           "y": 281
         },
         "locked": false,
@@ -1363,7 +1401,7 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": 623,
+          "x": 807,
           "y": 396
         },
         "locked": false,
@@ -1423,7 +1461,7 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 623,
+          "x": 807,
           "y": 281
         },
         "locked": false,
@@ -1458,7 +1496,7 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": 1040,
+          "x": 1408,
           "y": 271
         },
         "locked": false,
@@ -1518,8 +1556,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 827,
-          "y": 319
+          "x": 1195,
+          "y": 319.56
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -1553,8 +1591,8 @@
         "layout": {
           "height": 25,
           "width": 24,
-          "x": 1031,
-          "y": 334.5
+          "x": 1399,
+          "y": 158.66
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -1589,11 +1627,11 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 1361,
-          "y": 315.125
+          "x": 1810,
+          "y": 198.845
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "pde_plot"
       },
       {
@@ -1622,8 +1660,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 1361,
-          "y": 369.125
+          "x": 1810,
+          "y": 244.285
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -1646,7 +1684,7 @@
           "height": 90,
           "width": 704,
           "x": -67,
-          "y": -25
+          "y": -78.715
         },
         "locked": false,
         "text": "Compute the potential on a square plate\nInspect the center of the 3 × 3 grid between boundaries at 0 and 2.\nCheck Grid values = {\"elements\":[0,1,2,0,1,2,0,1,2],\"shape\":[3,3]}",
@@ -1655,7 +1693,7 @@
     ],
     "viewport_origin": {
       "x": -215,
-      "y": -43
+      "y": -107
     },
     "wire_fragments": [],
     "zoom_percent": 100

@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 69.8121546961326,
-            "y": -26
+            "x": 63.24,
+            "y": 30.24
           },
           {
-            "x": 69.8121546961326,
-            "y": 187
+            "x": 63.24,
+            "y": 183.24
           }
         ],
         "from": {
@@ -31,17 +31,27 @@
         "to": {
           "node": "operation",
           "port": "formula"
-        }
+        },
+        "bends": [
+          {
+            "x": 63.24,
+            "y": 277.74
+          },
+          {
+            "x": 63.24,
+            "y": 223.24
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 55,
-            "y": 35
+            "x": 49.24,
+            "y": 91.24
           },
           {
-            "x": 55,
-            "y": 195
+            "x": 49.24,
+            "y": 193.24
           }
         ],
         "from": {
@@ -57,12 +67,12 @@
       {
         "bends": [
           {
-            "x": 44,
-            "y": 96
+            "x": 35.24,
+            "y": 152.24
           },
           {
-            "x": 44,
-            "y": 203
+            "x": 35.24,
+            "y": 203.24
           }
         ],
         "from": {
@@ -76,16 +86,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 33,
-            "y": 157
-          },
-          {
-            "x": 33,
-            "y": 211
-          }
-        ],
         "from": {
           "node": "input-c",
           "port": "value"
@@ -97,16 +97,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 134,
-            "y": 189
-          },
-          {
-            "x": 134,
-            "y": 235
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "minimum"
@@ -120,12 +110,12 @@
       {
         "bends": [
           {
-            "x": 132,
-            "y": 198
+            "x": 148.76,
+            "y": 197.24
           },
           {
-            "x": 132,
-            "y": 289
+            "x": 148.76,
+            "y": 226.99
           }
         ],
         "from": {
@@ -165,10 +155,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 82,
-          "y": 179
+          "height": 59.52,
+          "width": 59.52,
+          "x": 76.24,
+          "y": 173.24
         },
         "locked": false,
         "palette_catalog_id": "math.optimization.golden",
@@ -201,8 +191,8 @@
         "layout": {
           "height": 31,
           "width": 77,
-          "x": -90.5,
-          "y": -41
+          "x": -66.76,
+          "y": 17.74
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -237,8 +227,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": -120.5,
-          "y": 203
+          "x": -109.76,
+          "y": 261.74
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -284,8 +274,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": -74,
-          "y": 20
+          "x": -15.76,
+          "y": 78.74
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -320,8 +310,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": -73,
-          "y": 81
+          "x": -15.76,
+          "y": 139.74
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -356,8 +346,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": -74,
-          "y": 142
+          "x": -15.76,
+          "y": 200.74
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -391,8 +381,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 140,
-          "y": 220
+          "x": 173.76,
+          "y": 170.365
         },
         "locked": false,
         "type": "f64",
@@ -424,8 +414,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 140,
-          "y": 274
+          "x": 173.76,
+          "y": 212.115
         },
         "locked": false,
         "type": "f64",
@@ -448,7 +438,7 @@
           "height": 90,
           "width": 653,
           "x": -317,
-          "y": -163
+          "y": -106.26
         },
         "locked": false,
         "text": "Edit only — Find a minimum by golden-section search\nCompare the minimum of the quadratic with the search interval.\nCheck the wiring after saving and reopening a copy.",
@@ -456,8 +446,8 @@
       }
     ],
     "viewport_origin": {
-      "x": -335,
-      "y": -181
+      "x": -347,
+      "y": -136
     },
     "wire_fragments": [],
     "zoom_percent": 100

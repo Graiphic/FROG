@@ -30,7 +30,7 @@
           },
           {
             "x": 308,
-            "y": 367
+            "y": 372.0
           }
         ],
         "from": {
@@ -62,7 +62,7 @@
           },
           {
             "x": 328,
-            "y": 306
+            "y": 311.0
           }
         ],
         "from": {
@@ -108,24 +108,24 @@
         },
         "bends": [
           {
-            "x": 348,
+            "x": 384.0,
             "y": 223.0
           },
           {
-            "x": 348,
-            "y": 245
+            "x": 384.0,
+            "y": 260.29
           }
         ]
       },
       {
         "bends": [
           {
-            "x": 364,
+            "x": 384.0,
             "y": 194.0
           },
           {
-            "x": 364,
-            "y": 184
+            "x": 384.0,
+            "y": 215.29
           }
         ],
         "from": {
@@ -139,16 +139,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 316,
-            "y": 165
-          },
-          {
-            "x": 316,
-            "y": 120
-          }
-        ],
         "from": {
           "node": "call",
           "port": "error_out"
@@ -162,12 +152,12 @@
       {
         "bends": [
           {
-            "x": 488,
-            "y": 108.57
+            "x": 552.0,
+            "y": 153.86
           },
           {
-            "x": 488,
-            "y": 83
+            "x": 552.0,
+            "y": 128.29
           }
         ],
         "from": {
@@ -183,12 +173,12 @@
       {
         "bends": [
           {
-            "x": 488,
-            "y": 119.70999999999998
+            "x": 552.0,
+            "y": 165.0
           },
           {
-            "x": 488,
-            "y": 139
+            "x": 552.0,
+            "y": 184.29
           }
         ],
         "from": {
@@ -503,7 +493,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 393.85,
-          "y": 352.125
+          "y": 357.125
         },
         "locked": false,
         "type": "i32",
@@ -573,7 +563,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 393.85,
-          "y": 291.125
+          "y": 296.125
         },
         "locked": false,
         "type": "i32",
@@ -643,7 +633,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 393.85,
-          "y": 230.125
+          "y": 245.415
         },
         "locked": false,
         "type": "i32",
@@ -676,7 +666,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 393.85,
-          "y": 169.125
+          "y": 200.415
         },
         "locked": false,
         "type": "i32",
@@ -711,7 +701,7 @@
           "height": 37.42,
           "width": 48,
           "x": 395,
-          "y": 101
+          "y": 146.29
         },
         "locked": false,
         "palette_catalog_id": "cluster.unbundle",
@@ -744,7 +734,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 561.85,
-          "y": 68.125
+          "y": 113.415
         },
         "locked": false,
         "type": "bool",
@@ -777,7 +767,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 561.85,
-          "y": 124.125
+          "y": 169.415
         },
         "locked": false,
         "type": "i32",
@@ -809,7 +799,7 @@
     ],
     "viewport_origin": {
       "x": -90,
-      "y": -100
+      "y": -112
     },
     "wire_fragments": [],
     "zoom_percent": 100
@@ -834,9 +824,9 @@
       {
         "bounds": {
           "height": 32,
-          "width": 96,
-          "x": 30,
-          "y": 30
+          "width": 304,
+          "x": 32,
+          "y": 46
         },
         "classId": "frog.widgets.numeric_indicator",
         "id": "mirror_0",
@@ -867,9 +857,9 @@
       {
         "bounds": {
           "height": 32,
-          "width": 96,
-          "x": 30,
-          "y": 100
+          "width": 304,
+          "x": 32,
+          "y": 136
         },
         "classId": "frog.widgets.numeric_indicator",
         "id": "mirror_1",
@@ -900,9 +890,9 @@
       {
         "bounds": {
           "height": 32,
-          "width": 96,
-          "x": 30,
-          "y": 170
+          "width": 304,
+          "x": 32,
+          "y": 226
         },
         "classId": "frog.widgets.numeric_indicator",
         "id": "mirror_2",
@@ -933,9 +923,9 @@
       {
         "bounds": {
           "height": 32,
-          "width": 96,
-          "x": 30,
-          "y": 240
+          "width": 304,
+          "x": 32,
+          "y": 316
         },
         "classId": "frog.widgets.numeric_indicator",
         "id": "returned",
@@ -966,9 +956,9 @@
       {
         "bounds": {
           "height": 46.2,
-          "width": 46.2,
-          "x": 30,
-          "y": 310
+          "width": 48,
+          "x": 404,
+          "y": 46
         },
         "classId": "frog.widgets.boolean_indicator",
         "id": "error_status",
@@ -998,9 +988,9 @@
       {
         "bounds": {
           "height": 32,
-          "width": 96,
-          "x": 30,
-          "y": 380
+          "width": 188,
+          "x": 404,
+          "y": 136
         },
         "classId": "frog.widgets.numeric_indicator",
         "id": "error_code",

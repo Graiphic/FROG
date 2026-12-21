@@ -10,16 +10,26 @@
         "to": {
           "node": "operation",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 210.0,
+            "y": 136.125
+          },
+          {
+            "x": 210.0,
+            "y": 187.0
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 332.0,
-            "y": 226.0
+            "x": 114.0,
+            "y": 178.625
           },
           {
-            "x": 332.0,
+            "x": 114.0,
             "y": 198.0
           }
         ],
@@ -34,16 +44,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 342,
-            "y": 344.875
-          },
-          {
-            "x": 342,
-            "y": 221
-          }
-        ],
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -63,7 +63,17 @@
         "to": {
           "node": "result-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 465.0,
+            "y": 187.0
+          },
+          {
+            "x": 465.0,
+            "y": 176.0
+          }
+        ]
       },
       {
         "from": {
@@ -140,7 +150,7 @@
           "height": 32,
           "width": 120,
           "x": 80,
-          "y": 171
+          "y": 120.125
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -187,7 +197,7 @@
           "height": 31,
           "width": 26,
           "x": 80,
-          "y": 213.5
+          "y": 166.625
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -222,7 +232,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 50,
-          "y": 330
+          "y": 206.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -255,7 +265,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 700,
-          "y": 172.125
+          "y": 161.125
         },
         "locked": false,
         "type": "i32",
@@ -311,7 +321,7 @@
           "height": 64,
           "width": 421,
           "x": -24,
-          "y": 47
+          "y": 32.125
         },
         "locked": false,
         "text": "Unflatten From JSON\nCheck result = -3, error_out = no error",
@@ -320,7 +330,7 @@
     ],
     "viewport_origin": {
       "x": -100,
-      "y": 29
+      "y": 2
     },
     "wire_fragments": [],
     "zoom_percent": 100

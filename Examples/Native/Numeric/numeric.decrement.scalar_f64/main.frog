@@ -50,10 +50,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 56,
-          "width": 56,
-          "x": 270,
-          "y": 120
+          "height": 48,
+          "width": 48,
+          "x": 274.0,
+          "y": 124.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.decrement",
@@ -85,7 +85,7 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 42,
+          "x": 183.7,
           "y": 133.125
         },
         "locked": false,
@@ -118,7 +118,7 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 460,
+          "x": 346.0,
           "y": 133.125
         },
         "locked": false,
@@ -145,13 +145,13 @@
           "y": -16
         },
         "locked": false,
-        "text": "Decrement — scalar f64\nCheck output-result = 2",
+        "text": "Decrement — scalar f64\nSubtract one and check the result in the original type.\nCheck output-result = 2",
         "vertical_arrangement": "none"
       }
     ],
     "viewport_origin": {
       "x": -108,
-      "y": -34
+      "y": -46
     },
     "wire_fragments": [],
     "zoom_percent": 100
@@ -270,7 +270,7 @@
   "metadata": {
     "author": "",
     "automatic_versioning": false,
-    "description": "Numeric or enum x -> same structure/representation x-1; NI also has timestamp and waveform overloads.\nRun the example with the saved inputs.\nCheck output-result = 2",
+    "description": "Subtract one and check the result in the original type.\nRun the example with the saved inputs.\nCheck output-result = 2",
     "documentation_uri": "",
     "name": "Decrement — scalar f64",
     "name_source": "document",

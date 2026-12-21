@@ -134,10 +134,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 56,
-          "width": 56,
-          "x": 196,
-          "y": 110
+          "height": 48,
+          "width": 48,
+          "x": 200.0,
+          "y": 115.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.max_min",

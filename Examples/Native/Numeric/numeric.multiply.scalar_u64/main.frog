@@ -15,11 +15,11 @@
       {
         "bends": [
           {
-            "x": 116,
+            "x": 102.0,
             "y": 188
           },
           {
-            "x": 116,
+            "x": 102.0,
             "y": 155
           }
         ],
@@ -71,10 +71,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 56,
-          "width": 56,
-          "x": 118,
-          "y": 120
+          "height": 48,
+          "width": 48,
+          "x": 122.0,
+          "y": 124.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.multiply",
@@ -106,8 +106,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 41,
-          "y": 119.125
+          "x": 1,
+          "y": 123.125
         },
         "locked": false,
         "type": "u64",
@@ -139,7 +139,7 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 42,
+          "x": 2,
           "y": 173
         },
         "locked": false,
@@ -172,8 +172,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 184,
-          "y": 129.125
+          "x": 198,
+          "y": 133.125
         },
         "locked": false,
         "type": "u64",
@@ -199,7 +199,7 @@
           "y": -3
         },
         "locked": false,
-        "text": "Multiply — scalar u64\nCheck each pair of elements after promotion to the common result type.\nCheck output-result = 12",
+        "text": "Multiply — scalar u64\nMultiply the two numbers and check the product.\nCheck output-result = 12",
         "vertical_arrangement": "none"
       }
     ],
@@ -358,7 +358,7 @@
   "metadata": {
     "author": "",
     "automatic_versioning": false,
-    "description": "Check each pair of elements after promotion to the common result type.\nRun the example with the saved inputs.\nCheck output-result = 12",
+    "description": "Multiply the two numbers and check the product.\nRun the example with the saved inputs.\nCheck output-result = 12",
     "documentation_uri": "",
     "name": "Multiply — scalar u64",
     "name_source": "document",

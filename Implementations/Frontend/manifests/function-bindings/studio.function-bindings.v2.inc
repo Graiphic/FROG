@@ -54853,7 +54853,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk8(std
         contract.overload.implicitCoercion = false;
         contract.overload.description = "Contract ordered numeric tensors according to an Einstein summation equation.";
         contract.variadicity.enabled = false;
-        contract.variadicity.description = "Fixed named tensor and geometry connectors.";
+        contract.variadicity.description = "The authored terminal count supplies ordered data inputs. The equation input remains fixed.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;

@@ -10,19 +10,19 @@
         "to": {
           "node": "operation",
           "port": "call_chain"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 175,
-            "y": 294
+            "x": 158.5,
+            "y": 66.125
           },
           {
-            "x": 175,
-            "y": 186
+            "x": 158.5,
+            "y": 170.0
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -130,8 +130,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -27,
-          "y": 160
+          "x": -55.0,
+          "y": 56.125
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -176,7 +176,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 50,
-          "y": 279
+          "y": 171.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -208,7 +208,7 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 235,
+          "x": 267.0,
           "y": 171.125
         },
         "locked": false,
@@ -232,7 +232,7 @@
           "height": 90,
           "width": 512,
           "x": -27,
-          "y": -60
+          "y": -151.875
         },
         "locked": false,
         "text": "Write Call Chain\nWrite the two call sites Main and Read in order.\nCompare the result with the values in Readme.md.",
@@ -241,7 +241,7 @@
     ],
     "viewport_origin": {
       "x": -177,
-      "y": -78
+      "y": -182
     },
     "wire_fragments": [],
     "zoom_percent": 100

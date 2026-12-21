@@ -24,16 +24,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 99,
-            "y": 195
-          },
-          {
-            "x": 99,
-            "y": 177
-          }
-        ],
         "from": {
           "node": "incoming-terminal",
           "port": "value"
@@ -360,7 +350,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 17,
-          "y": 180
+          "y": 162.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -489,7 +479,7 @@
           "y": 4
         },
         "locked": false,
-        "text": "Edit only — Read a game controller\nTrace device index 0 from initialization to the axes and buttons.\nCheck the wiring after saving and reopening a copy.",
+        "text": "Read a game controller\nRead the first available controller and close its reference.\nCheck the wiring after saving and reopening a copy.",
         "vertical_arrangement": "none"
       }
     ],
@@ -521,7 +511,7 @@
         "bounds": {
           "height": 173,
           "width": 174,
-          "x": 36,
+          "x": 24,
           "y": 40
         },
         "classId": "frog.widgets.cluster_control",
@@ -702,10 +692,10 @@
       },
       {
         "bounds": {
-          "height": 173,
-          "width": 174,
-          "x": 250,
-          "y": 40
+          "height": 264,
+          "width": 508,
+          "x": 230,
+          "y": 42
         },
         "classId": "frog.widgets.cluster_indicator",
         "id": "outgoing",
@@ -822,10 +812,10 @@
               "technical_name": "source",
               "widget": {
                 "bounds": {
-                  "height": 48,
-                  "width": 150,
-                  "x": 15,
-                  "y": 112
+                  "height": 140,
+                  "width": 478,
+                  "x": 14,
+                  "y": 110
                 },
                 "classId": "frog.widgets.string_indicator",
                 "geometry": {
@@ -840,7 +830,7 @@
                   "display.horizontal_scrollbar_visible": false,
                   "display.string.style": "normal",
                   "display.string.style_selector_visible": false,
-                  "display.vertical_scrollbar_visible": false,
+                  "display.vertical_scrollbar_visible": true,
                   "interaction.text.single_line": false,
                   "interaction.text.update_while_typing": true,
                   "interaction.text.wrap_at_word_breaks": true,
@@ -887,8 +877,8 @@
         "bounds": {
           "height": 112,
           "width": 168,
-          "x": 250,
-          "y": 253
+          "x": 24,
+          "y": 362
         },
         "classId": "frog.widgets.cluster_indicator",
         "id": "reading",
@@ -1095,15 +1085,15 @@
   "metadata": {
     "author": "",
     "automatic_versioning": false,
-    "description": "Trace device index 0 from initialization to the axes and buttons.\nEdit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.",
+    "description": "Use a disposable local version store and its work folder with permission for exercice.frog. Changes can modify the reserved file and local history. Check the status message and final error. Open Project and Close Project delimit the session.",
     "documentation_uri": "",
-    "name": "Edit only — Read a game controller",
+    "name": "Read a game controller",
     "name_source": "document",
     "program_version": "0.0.0.0",
     "tags": [
       "connectivity",
       "input_device",
-      "editor-only",
+      "windows-input",
       "example"
     ]
   },
@@ -1111,5 +1101,5 @@
     "array_mode": "automatic",
     "version": 1
   },
-  "title": "Edit only — Read a game controller"
+  "title": "Read a game controller"
 }

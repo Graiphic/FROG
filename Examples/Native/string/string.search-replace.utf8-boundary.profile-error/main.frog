@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 76,
-            "y": 185
+            "x": 66,
+            "y": 185.0
           },
           {
-            "x": 76,
-            "y": 226
+            "x": 66,
+            "y": 226.0
           }
         ],
         "from": {
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 76,
-            "y": 293
+            "x": 55,
+            "y": 293.0
           },
           {
-            "x": 76,
-            "y": 250
+            "x": 55,
+            "y": 250.0
           }
         ],
         "from": {
@@ -57,12 +57,12 @@
       {
         "bends": [
           {
-            "x": 81.32941176470588,
-            "y": 347
+            "x": 70,
+            "y": 344.5
           },
           {
-            "x": 81.32941176470588,
-            "y": 261
+            "x": 70,
+            "y": 261.0
           }
         ],
         "from": {
@@ -78,12 +78,12 @@
       {
         "bends": [
           {
-            "x": 135,
-            "y": 226
+            "x": 142.0,
+            "y": 226.0
           },
           {
-            "x": 135,
-            "y": 196
+            "x": 142.0,
+            "y": 99.875
           }
         ],
         "from": {
@@ -105,17 +105,27 @@
         "to": {
           "node": "count-result-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 153.0,
+            "y": 250.0
+          },
+          {
+            "x": 153.0,
+            "y": 154.0
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 138,
-            "y": 261
+            "x": 172.075,
+            "y": 261.0
           },
           {
-            "x": 138,
-            "y": 304
+            "x": 172.075,
+            "y": 207.875
           }
         ],
         "from": {
@@ -129,16 +139,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 135,
-            "y": 272
-          },
-          {
-            "x": 135,
-            "y": 379
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -152,12 +152,12 @@
       {
         "bends": [
           {
-            "x": 334,
-            "y": 355.1838588989845
+            "x": 295.075,
+            "y": 260.86
           },
           {
-            "x": 334,
-            "y": 325
+            "x": 295.075,
+            "y": 239.165
           }
         ],
         "from": {
@@ -179,7 +179,17 @@
         "to": {
           "node": "error-code-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 295.075,
+            "y": 272.0
+          },
+          {
+            "x": 295.075,
+            "y": 293.165
+          }
+        ]
       }
     ],
     "nodes": [
@@ -244,7 +254,7 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": -48,
+          "x": -73,
           "y": 169
         },
         "locked": false,
@@ -291,7 +301,7 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": -48,
+          "x": -73,
           "y": 223
         },
         "locked": false,
@@ -338,7 +348,7 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": -48,
+          "x": -73,
           "y": 277
         },
         "locked": false,
@@ -385,7 +395,7 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": -0.5,
+          "x": -25.5,
           "y": 332
         },
         "locked": false,
@@ -420,8 +430,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 140,
-          "y": 181
+          "x": 182,
+          "y": 85
         },
         "locked": false,
         "type": "string",
@@ -453,8 +463,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 140,
-          "y": 235.125
+          "x": 182,
+          "y": 139.125
         },
         "locked": false,
         "type": "i32",
@@ -486,8 +496,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 140,
-          "y": 289
+          "x": 182,
+          "y": 193
         },
         "locked": false,
         "type": "i32",
@@ -521,8 +531,8 @@
         "layout": {
           "height": 37.42,
           "width": 32,
-          "x": 140,
-          "y": 339
+          "x": 182,
+          "y": 253.29
         },
         "locked": false,
         "palette_catalog_id": "cluster.unbundle",
@@ -554,8 +564,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 336,
-          "y": 310
+          "x": 329,
+          "y": 224.29
         },
         "locked": false,
         "type": "bool",
@@ -587,8 +597,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 336,
-          "y": 364
+          "x": 329,
+          "y": 278.29
         },
         "locked": false,
         "type": "i32",
@@ -611,7 +621,7 @@
           "height": 90,
           "width": 855,
           "x": -197,
-          "y": 48
+          "y": -29.0
         },
         "locked": false,
         "text": "Search And Replace String — utf8-boundary.profile-error\nCheck the replacement count and the byte offset in the result.\nCheck text-result = \"é\", count-result = 0, offset-result = -1, error-status = true",
@@ -620,7 +630,7 @@
     ],
     "viewport_origin": {
       "x": -215,
-      "y": 30
+      "y": -57
     },
     "wire_fragments": [],
     "zoom_percent": 100

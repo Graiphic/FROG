@@ -15,12 +15,12 @@
       {
         "bends": [
           {
-            "x": -27,
-            "y": 195
+            "x": -34.0,
+            "y": 183.75
           },
           {
-            "x": -27,
-            "y": 155
+            "x": -34.0,
+            "y": 154.0
           }
         ],
         "from": {
@@ -71,10 +71,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 56,
-          "width": 56,
-          "x": -25,
-          "y": 120
+          "height": 48,
+          "width": 48,
+          "x": -21.0,
+          "y": 124.0
         },
         "locked": false,
         "palette_catalog_id": "boolean.implies",
@@ -106,8 +106,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": -102,
-          "y": 126.125
+          "x": -125.3,
+          "y": 127.125
         },
         "locked": false,
         "type": "bool",
@@ -139,8 +139,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": -101,
-          "y": 180
+          "x": -125.3,
+          "y": 168.875
         },
         "locked": false,
         "type": "bool",
@@ -172,7 +172,7 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 41,
+          "x": 51.0,
           "y": 133.125
         },
         "locked": false,
@@ -199,13 +199,13 @@
           "y": 2
         },
         "locked": false,
-        "text": "Implies — truth 00\nCompare the indicator with the result of the operation on the supplied values.\nCheck output-result = true",
+        "text": "Implies — truth 00\nOnly true followed by false gives a false result.\nCheck output-result = true",
         "vertical_arrangement": "none"
       }
     ],
     "viewport_origin": {
-      "x": -252,
-      "y": -16
+      "x": -291,
+      "y": -28
     },
     "wire_fragments": [],
     "zoom_percent": 100
@@ -355,7 +355,7 @@
   "metadata": {
     "author": "",
     "automatic_versioning": false,
-    "description": "Compare the indicator with the result of the operation on the supplied values.\nRun the example with the saved inputs.\nCheck output-result = true",
+    "description": "Only true followed by false gives a false result.\nRun the example with the saved inputs.\nCheck output-result = true",
     "documentation_uri": "",
     "name": "Implies — truth 00",
     "name_source": "document",

@@ -43,7 +43,17 @@
         "to": {
           "node": "capacity-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 207,
+            "y": 173.0
+          },
+          {
+            "x": 207,
+            "y": 173.0
+          }
+        ]
       },
       {
         "from": {
@@ -54,7 +64,17 @@
         "to": {
           "node": "take",
           "port": "semaphore"
-        }
+        },
+        "bends": [
+          {
+            "x": 208.0,
+            "y": 144.0
+          },
+          {
+            "x": 208.0,
+            "y": 214.0
+          }
+        ]
       },
       {
         "from": {
@@ -68,16 +88,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 213,
-            "y": 447
-          },
-          {
-            "x": 213,
-            "y": 250
-          }
-        ],
         "from": {
           "node": "incoming",
           "port": "value"
@@ -91,12 +101,12 @@
       {
         "bends": [
           {
-            "x": 372,
-            "y": 214
+            "x": 363.0,
+            "y": 214.0
           },
           {
-            "x": 372,
-            "y": 156
+            "x": 363.0,
+            "y": 156.0
           }
         ],
         "from": {
@@ -112,12 +122,12 @@
       {
         "bends": [
           {
-            "x": 431,
-            "y": 170
+            "x": 434,
+            "y": 170.0
           },
           {
-            "x": 431,
-            "y": 183.875
+            "x": 434,
+            "y": 77.875
           }
         ],
         "from": {
@@ -139,27 +149,19 @@
         "to": {
           "node": "release",
           "port": "semaphore"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 373,
-            "y": 250
+            "x": 535.5,
+            "y": 156.0
           },
           {
-            "x": 373,
-            "y": 254
-          },
-          {
-            "x": 646,
-            "y": 254
-          },
-          {
-            "x": 646,
-            "y": 192
+            "x": 535.5,
+            "y": 214.0
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "take",
           "port": "error_out"
@@ -179,17 +181,27 @@
         "to": {
           "node": "restored",
           "port": "semaphore"
-        }
+        },
+        "bends": [
+          {
+            "x": 730.5,
+            "y": 214.0
+          },
+          {
+            "x": 730.5,
+            "y": 156.0
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 817,
-            "y": 170
+            "x": 822,
+            "y": 170.0
           },
           {
-            "x": 817,
-            "y": 115
+            "x": 822,
+            "y": 72.875
           }
         ],
         "from": {
@@ -211,27 +223,19 @@
         "to": {
           "node": "close",
           "port": "semaphore"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 731,
-            "y": 192
+            "x": 849,
+            "y": 156.0
           },
           {
-            "x": 731,
-            "y": 200
-          },
-          {
-            "x": 821,
-            "y": 200
-          },
-          {
-            "x": 821,
-            "y": 192
+            "x": 849,
+            "y": 214.0
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "release",
           "port": "error_out"
@@ -251,7 +255,17 @@
         "to": {
           "node": "timed_out-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 295,
+            "y": 232.0
+          },
+          {
+            "x": 295,
+            "y": 324.0
+          }
+        ]
       },
       {
         "from": {
@@ -279,11 +293,11 @@
         "bends": [
           {
             "x": 1122,
-            "y": 192
+            "y": 250.0
           },
           {
             "x": 1122,
-            "y": 235
+            "y": 292.875
           }
         ],
         "from": {
@@ -538,8 +552,8 @@
         "layout": {
           "height": 369,
           "width": 52,
-          "x": 153,
-          "y": 263
+          "x": -142,
+          "y": 69.5
         },
         "locked": false,
         "palette_catalog_id": "error.constant",
@@ -575,8 +589,8 @@
         "layout": {
           "height": 28,
           "width": 40,
-          "x": 159,
-          "y": 269
+          "x": -136,
+          "y": 75.5
         },
         "locked": false,
         "text": "true",
@@ -613,8 +627,8 @@
         "layout": {
           "height": 24,
           "width": 40,
-          "x": 159,
-          "y": 299
+          "x": -136,
+          "y": 105.5
         },
         "locked": false,
         "text": "77",
@@ -651,8 +665,8 @@
         "layout": {
           "height": 301,
           "width": 40,
-          "x": 159,
-          "y": 325
+          "x": -136,
+          "y": 131.5
         },
         "locked": false,
         "string_constant": {
@@ -731,7 +745,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 439,
-          "y": 169
+          "y": 63
         },
         "locked": false,
         "type": "i32",
@@ -765,7 +779,7 @@
           "height": 48,
           "width": 48,
           "x": 648,
-          "y": 150
+          "y": 208.0
         },
         "locked": false,
         "palette_catalog_id": "synchronization.semaphore.release",
@@ -831,8 +845,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 823,
-          "y": 100
+          "x": 889,
+          "y": 58
         },
         "locked": false,
         "type": "i32",
@@ -865,8 +879,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 823,
-          "y": 150
+          "x": 864,
+          "y": 208.0
         },
         "locked": false,
         "palette_catalog_id": "synchronization.semaphore.release_reference",
@@ -899,7 +913,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 375,
-          "y": 217.125
+          "y": 309.125
         },
         "locked": false,
         "type": "bool",
@@ -934,7 +948,7 @@
           "height": 37.42,
           "width": 48,
           "x": 1070,
-          "y": 173.29
+          "y": 231.29
         },
         "locked": false,
         "palette_catalog_id": "cluster.unbundle",
@@ -967,7 +981,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 1128,
-          "y": 165.985
+          "y": 223.985
         },
         "locked": false,
         "type": "bool",
@@ -1000,7 +1014,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 1128,
-          "y": 220
+          "y": 278
         },
         "locked": false,
         "type": "i32",
@@ -1023,7 +1037,7 @@
           "height": 90,
           "width": 845,
           "x": 58,
-          "y": -24
+          "y": -190
         },
         "locked": false,
         "text": "Release a semaphore after an error\nTrack error 77 through acquisition, release and reference cleanup.\nCheck capacity = 1, available_held = 0, available_restored = 1, timed_out = false",

@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 323.0,
-            "y": 84.0
+            "x": 346.52,
+            "y": 54.02
           },
           {
-            "x": 323.0,
-            "y": 186.0
+            "x": 346.52,
+            "y": 185.52
           }
         ],
         "from": {
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 323.0,
-            "y": 248.0
+            "x": 332.52,
+            "y": 252.52
           },
           {
-            "x": 323.0,
-            "y": 210.0
+            "x": 332.52,
+            "y": 210.52
           }
         ],
         "from": {
@@ -57,12 +57,12 @@
       {
         "bends": [
           {
-            "x": 332.0,
-            "y": 298.0
+            "x": 346.52,
+            "y": 314.52
           },
           {
-            "x": 332.0,
-            "y": 222.0
+            "x": 346.52,
+            "y": 222.52
           }
         ],
         "from": {
@@ -78,12 +78,12 @@
       {
         "bends": [
           {
-            "x": 436.0,
-            "y": 194.0
+            "x": 421.48,
+            "y": 194.52
           },
           {
-            "x": 436.0,
-            "y": 235.0
+            "x": 421.48,
+            "y": 226.27
           }
         ],
         "from": {
@@ -133,10 +133,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 360,
-          "y": 180
+          "height": 48.96,
+          "width": 48.96,
+          "x": 359.52,
+          "y": 179.52
         },
         "locked": false,
         "palette_catalog_id": "math.statistics.hypothesis.t_test",
@@ -194,8 +194,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 82.0,
-          "y": 74.0
+          "x": 117.52,
+          "y": 44.02
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -228,8 +228,8 @@
         "layout": {
           "height": 25,
           "width": 24,
-          "x": 252.0,
-          "y": 185.5
+          "x": 283.52,
+          "y": 185.02
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -264,8 +264,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 219.0,
-          "y": 233.0
+          "x": 187.52,
+          "y": 240.02
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -299,8 +299,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 242.0,
-          "y": 283.0
+          "x": 187.52,
+          "y": 302.02
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -333,8 +333,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 473.0,
-          "y": 220.0
+          "x": 446.48,
+          "y": 211.395
         },
         "locked": false,
         "type": "f64",
@@ -365,8 +365,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 473.0,
-          "y": 170.125
+          "x": 446.48,
+          "y": 169.645
         },
         "locked": false,
         "type": "bool",
@@ -389,7 +389,7 @@
           "height": 64,
           "width": 532,
           "x": 78,
-          "y": -22.0
+          "y": -53.98
         },
         "locked": false,
         "text": "T Test\nCheck p_value = 0.8849001794597506, reject = false",
@@ -398,7 +398,7 @@
     ],
     "viewport_origin": {
       "x": -68,
-      "y": -40
+      "y": -84
     },
     "wire_fragments": [],
     "zoom_percent": 100

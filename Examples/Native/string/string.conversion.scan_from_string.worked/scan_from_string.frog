@@ -10,13 +10,27 @@
         "to": {
           "node": "operation",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 168.0,
+            "y": 223.125
+          },
+          {
+            "x": 168.0,
+            "y": 245.0
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 241,
-            "y": 191
+            "x": 228.0,
+            "y": 176.125
+          },
+          {
+            "x": 228.0,
+            "y": 239.0
           }
         ],
         "from": {
@@ -32,12 +46,12 @@
       {
         "bends": [
           {
-            "x": 211.80898876404495,
-            "y": 353.5
+            "x": 184.0,
+            "y": 362.75
           },
           {
-            "x": 211.80898876404495,
-            "y": 279
+            "x": 184.0,
+            "y": 279.0
           }
         ],
         "from": {
@@ -51,16 +65,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 198,
-            "y": 298.875
-          },
-          {
-            "x": 198,
-            "y": 269
-          }
-        ],
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -74,12 +78,12 @@
       {
         "bends": [
           {
-            "x": 271,
-            "y": 279
+            "x": 306.075,
+            "y": 279.0
           },
           {
-            "x": 271,
-            "y": 366
+            "x": 306.075,
+            "y": 341.5
           }
         ],
         "from": {
@@ -95,12 +99,12 @@
       {
         "bends": [
           {
-            "x": 282,
-            "y": 245
+            "x": 276.0,
+            "y": 245.0
           },
           {
-            "x": 282,
-            "y": 203.875
+            "x": 276.0,
+            "y": 179.5
           }
         ],
         "from": {
@@ -122,19 +126,19 @@
         "to": {
           "node": "offset_past_scan-terminal",
           "port": "value"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 272,
-            "y": 269
+            "x": 306.075,
+            "y": 258.0
           },
           {
-            "x": 272,
-            "y": 311.875
+            "x": 306.075,
+            "y": 224.25
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -208,8 +212,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 80,
-          "y": 229
+          "x": 44,
+          "y": 207.125
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -255,8 +259,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 80,
-          "y": 175
+          "x": 44,
+          "y": 160.125
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -302,8 +306,8 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": 127.5,
-          "y": 338
+          "x": 139.0,
+          "y": 350.75
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -337,8 +341,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 8,
-          "y": 284
+          "x": 97.7,
+          "y": 254.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -370,8 +374,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 290,
-          "y": 351
+          "x": 316,
+          "y": 326.625
         },
         "locked": false,
         "type": "i32",
@@ -403,8 +407,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 290,
-          "y": 189
+          "x": 316,
+          "y": 164.625
         },
         "locked": false,
         "type": "string",
@@ -436,8 +440,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 290,
-          "y": 243.125
+          "x": 316,
+          "y": 209.375
         },
         "locked": false,
         "type": "i32",
@@ -469,8 +473,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 290,
-          "y": 297
+          "x": 316,
+          "y": 254.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -493,7 +497,7 @@
           "height": 64,
           "width": 684,
           "x": -69,
-          "y": 80
+          "y": 72.125
         },
         "locked": false,
         "text": "Scan From String\nCheck result = 3, remaining_string = \"tail\", offset_past_scan = 4",
@@ -502,7 +506,7 @@
     ],
     "viewport_origin": {
       "x": -142,
-      "y": 62
+      "y": 44
     },
     "wire_fragments": [],
     "zoom_percent": 100

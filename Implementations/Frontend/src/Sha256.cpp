@@ -1,18 +1,11 @@
 #include "frog_native_engine/Sha256.hpp"
+#include <algorithm>
 #include <bit>
-#include <vector>
 namespace frog::native_engine::hashing {
 namespace {
 using Bytes = std::span<const std::uint8_t>;
 // Small, platform-independent hash implementations keep metadata inspection
 // distributable without an SDK, a managed runtime, or an external executable.
-std::vector<std::uint8_t> hashPadding(Bytes bytes) {
-    std::vector<std::uint8_t> padded(bytes.begin(), bytes.end()); padded.push_back(0x80);
-    while (padded.size() % 64 != 56) padded.push_back(0);
-    const auto bits = std::uint64_t(bytes.size()) * 8;
-    for (int i = 7; i >= 0; --i) padded.push_back(static_cast<std::uint8_t>(bits >> (8 * i)));
-    return padded;
-}
 template<std::size_t N> std::array<std::uint8_t, N * 4> hashOutput(const std::array<std::uint32_t, N> &words) {
     std::array<std::uint8_t, N * 4> result{};
     for (std::size_t i = 0; i < N; ++i) for (unsigned j = 0; j < 4; ++j)
@@ -35,10 +28,9 @@ std::array<std::uint8_t, 32> sha256(Bytes data) {
         0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
         0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2};
     std::array<std::uint32_t, 8> state{0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19};
-    const auto padded = hashPadding(data);
-    for (std::size_t offset = 0; offset < padded.size(); offset += 64) {
+    const auto compress = [&](Bytes block) {
         std::array<std::uint32_t, 64> w{};
-        for (unsigned i = 0; i < 16; ++i) w[i] = bigWord(padded, offset + i * 4);
+        for (unsigned i = 0; i < 16; ++i) w[i] = bigWord(block, i * 4);
         for (unsigned i = 16; i < 64; ++i) {
             const auto s0 = std::rotr(w[i-15],7) ^ std::rotr(w[i-15],18) ^ (w[i-15] >> 3);
             const auto s1 = std::rotr(w[i-2],17) ^ std::rotr(w[i-2],19) ^ (w[i-2] >> 10);
@@ -54,7 +46,26 @@ std::array<std::uint8_t, 32> sha256(Bytes data) {
         }
         const std::array round{a,b,c,d,e,f,g,h};
         for (unsigned i = 0; i < 8; ++i) state[i] += round[i];
-    }
+    };
+    constexpr std::size_t blockBytes = 64;
+    const auto remainder = data.size() % blockBytes;
+    const auto complete = data.size() - remainder;
+    for (std::size_t offset = 0; offset < complete; offset += blockBytes)
+        compress(data.subspan(offset, blockBytes));
+
+    // The last one or two blocks contain the padding. Complete input blocks
+    // are read in place, including when the caller uses a file mapping.
+    std::array<std::uint8_t, blockBytes * 2> tail{};
+    const auto last = data.subspan(complete);
+    std::copy(last.begin(), last.end(), tail.begin());
+    tail[remainder] = 0x80;
+    const auto tailSize = remainder < blockBytes - 8 ? blockBytes : tail.size();
+    const auto bits = std::uint64_t(data.size()) * 8;
+    for (unsigned byte = 0; byte < 8; ++byte)
+        tail[tailSize - 1 - byte] = static_cast<std::uint8_t>(bits >> (8 * byte));
+    const auto padding = Bytes(tail).first(tailSize);
+    for (std::size_t offset = 0; offset < tailSize; offset += blockBytes)
+        compress(padding.subspan(offset, blockBytes));
     return hashOutput(state);
 }
 std::string sha256Hex(std::string_view bytes) {

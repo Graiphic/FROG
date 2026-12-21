@@ -15,12 +15,12 @@
       {
         "bends": [
           {
-            "x": 116,
-            "y": 190
+            "x": 109.0,
+            "y": 180.75
           },
           {
-            "x": 116,
-            "y": 149
+            "x": 109.0,
+            "y": 150.0
           }
         ],
         "from": {
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 182,
-            "y": 136
+            "x": 183.0,
+            "y": 139.0
           },
           {
-            "x": 182,
-            "y": 95
+            "x": 183.0,
+            "y": 108.25
           }
         ],
         "from": {
@@ -68,12 +68,12 @@
       {
         "bends": [
           {
-            "x": 182,
-            "y": 163
+            "x": 197.0,
+            "y": 162.0
           },
           {
-            "x": 182,
-            "y": 203
+            "x": 197.0,
+            "y": 191.75
           }
         ],
         "from": {
@@ -89,12 +89,12 @@
       {
         "bends": [
           {
-            "x": 181,
-            "y": 176
+            "x": 183.0,
+            "y": 173.0
           },
           {
-            "x": 181,
-            "y": 257
+            "x": 183.0,
+            "y": 233.5
           }
         ],
         "from": {
@@ -134,10 +134,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 56,
-          "width": 56,
-          "x": 118,
-          "y": 128
+          "height": 48,
+          "width": 48,
+          "x": 122.0,
+          "y": 132.0
         },
         "locked": false,
         "palette_catalog_id": "math.special.elliptic_parabolic_functions.jacobi_elliptic",
@@ -169,8 +169,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 38,
-          "y": 121.125
+          "x": 17.7,
+          "y": 124.125
         },
         "locked": false,
         "type": "f64",
@@ -202,8 +202,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 42,
-          "y": 175
+          "x": 17.7,
+          "y": 165.875
         },
         "locked": false,
         "type": "f64",
@@ -235,8 +235,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 184,
-          "y": 80
+          "x": 222.0,
+          "y": 93.375
         },
         "locked": false,
         "type": "f64",
@@ -268,8 +268,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 184,
-          "y": 134.125
+          "x": 222.0,
+          "y": 135.125
         },
         "locked": false,
         "type": "f64",
@@ -301,8 +301,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 184,
-          "y": 188
+          "x": 222.0,
+          "y": 176.875
         },
         "locked": false,
         "type": "f64",
@@ -334,8 +334,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 184,
-          "y": 242
+          "x": 222.0,
+          "y": 218.625
         },
         "locked": false,
         "type": "f64",
@@ -366,8 +366,8 @@
       }
     ],
     "viewport_origin": {
-      "x": -133,
-      "y": -34
+      "x": -175,
+      "y": -46
     },
     "wire_fragments": [],
     "zoom_percent": 100

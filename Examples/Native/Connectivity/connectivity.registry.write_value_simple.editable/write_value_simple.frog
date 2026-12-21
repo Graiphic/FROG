@@ -2,24 +2,6 @@
   "diagram": {
     "edges": [
       {
-        "bends": [
-          {
-            "x": 266,
-            "y": 346
-          },
-          {
-            "x": 266,
-            "y": 365
-          },
-          {
-            "x": 842,
-            "y": 365
-          },
-          {
-            "x": 842,
-            "y": 337
-          }
-        ],
         "from": {
           "node": "create_key",
           "port": "error_out"
@@ -31,16 +13,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 900,
-            "y": 337
-          },
-          {
-            "x": 900,
-            "y": 346
-          }
-        ],
         "from": {
           "node": "write_value_simple",
           "port": "error_out"
@@ -52,24 +24,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": -83,
-            "y": 346
-          },
-          {
-            "x": -83,
-            "y": 362
-          },
-          {
-            "x": 202,
-            "y": 362
-          },
-          {
-            "x": 202,
-            "y": 346
-          }
-        ],
         "from": {
           "node": "incoming-terminal",
           "port": "value"
@@ -125,16 +79,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 836,
-            "y": 337
-          },
-          {
-            "x": 836,
-            "y": 319
-          }
-        ],
         "from": {
           "node": "write_value_simple-value",
           "port": "value"
@@ -146,16 +90,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 836,
-            "y": 282
-          },
-          {
-            "x": 836,
-            "y": 301
-          }
-        ],
         "from": {
           "node": "write_value_simple-string_binary_data",
           "port": "value"
@@ -195,8 +129,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 210,
-          "y": 304
+          "x": 345,
+          "y": 242
         },
         "locked": false,
         "palette_catalog_id": "connectivity.registry.create_key",
@@ -269,8 +203,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 844,
-          "y": 295
+          "x": 579.5,
+          "y": 242
         },
         "locked": false,
         "palette_catalog_id": "connectivity.registry.write_value_simple",
@@ -343,8 +277,8 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 908,
-          "y": 304
+          "x": 814,
+          "y": 242
         },
         "locked": false,
         "palette_catalog_id": "connectivity.registry.close_key",
@@ -416,8 +350,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": -157,
-          "y": 331.125
+          "x": 38,
+          "y": 275
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -449,8 +383,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 972,
-          "y": 331.125
+          "x": 956,
+          "y": 275
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -481,10 +415,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 58,
-          "width": 120,
-          "x": 74,
-          "y": 296
+          "height": 32,
+          "width": 196,
+          "x": 125,
+          "y": 175
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -499,7 +433,7 @@
           "vertical_scrollbar_visible": false,
           "wrap_at_word_breaks": true
         },
-        "text": "Software\\ExerciceFROG",
+        "text": "memory://ExerciceFROG",
         "type": "frog.studio.string.constant",
         "value_type": "string"
       },
@@ -529,9 +463,9 @@
         "label_visible": true,
         "layout": {
           "height": 32,
-          "width": 120,
-          "x": 423,
-          "y": 321
+          "width": 124,
+          "x": 452,
+          "y": 175
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -576,9 +510,9 @@
         "label_visible": true,
         "layout": {
           "height": 32,
-          "width": 120,
-          "x": 708,
-          "y": 266
+          "width": 196,
+          "x": 452,
+          "y": 121
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -598,7 +532,7 @@
         "value_type": "string"
       },
       {
-        "comment_auto_size": false,
+        "comment_auto_size": true,
         "font": {
           "family": "",
           "geometry_initialized": false,
@@ -611,19 +545,19 @@
         "id": "example-explanation",
         "kind": "comment",
         "layout": {
-          "height": 90,
-          "width": 582,
-          "x": -157,
-          "y": 116
+          "height": 103,
+          "width": 820,
+          "x": 35,
+          "y": -52
         },
         "locked": false,
-        "text": "Edit only — Write a registry value\nIdentify the target key, value name and sample payload.\nCheck the wiring after saving and reopening a copy.",
+        "text": "Écrire une valeur\nÉcrire une valeur. La clé temporaire reste isolée du registre Windows.\nEntrées -> opération -> indicateurs. Résultat attendu : outgoing (cluster<\"status\":bool,\"code\":i32,\"source\":string>) = {\"status\":false,\"code\":0,\"source\":\"\"}\n",
         "vertical_arrangement": "none"
       }
     ],
     "viewport_origin": {
-      "x": -307,
-      "y": 98
+      "x": -18,
+      "y": -80
     },
     "wire_fragments": [],
     "zoom_percent": 100
@@ -830,10 +764,10 @@
       },
       {
         "bounds": {
-          "height": 173,
-          "width": 174,
-          "x": 380,
-          "y": 40
+          "height": 264,
+          "width": 508,
+          "x": 230,
+          "y": 42
         },
         "classId": "frog.widgets.cluster_indicator",
         "id": "outgoing",
@@ -950,10 +884,10 @@
               "technical_name": "source",
               "widget": {
                 "bounds": {
-                  "height": 48,
-                  "width": 150,
-                  "x": 15,
-                  "y": 112
+                  "height": 140,
+                  "width": 478,
+                  "x": 14,
+                  "y": 110
                 },
                 "classId": "frog.widgets.string_indicator",
                 "geometry": {
@@ -968,7 +902,7 @@
                   "display.horizontal_scrollbar_visible": false,
                   "display.string.style": "normal",
                   "display.string.style_selector_visible": false,
-                  "display.vertical_scrollbar_visible": false,
+                  "display.vertical_scrollbar_visible": true,
                   "interaction.text.single_line": false,
                   "interaction.text.update_while_typing": true,
                   "interaction.text.wrap_at_word_breaks": true,
@@ -1040,15 +974,16 @@
   "metadata": {
     "author": "",
     "automatic_versioning": false,
-    "description": "Identify the target key, value name and sample payload.\nEdit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.",
+    "description": "La ruche privée est créée dans la session. Vérifier le code nul après Close Key. Aucune donnée ne subsiste à la fin de la session.",
     "documentation_uri": "",
-    "name": "Edit only — Write a registry value",
+    "name": "Écrire une valeur",
     "name_source": "document",
     "program_version": "0.0.0.0",
     "tags": [
       "connectivity",
       "registry",
-      "editor-only",
+      "registre",
+      "memory",
       "example"
     ]
   },
@@ -1056,5 +991,5 @@
     "array_mode": "automatic",
     "version": 1
   },
-  "title": "Edit only — Write a registry value"
+  "title": "Write a registry value"
 }

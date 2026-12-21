@@ -1,12 +1,12 @@
-# Edit only — Read a game controller
+# Read a game controller
 
 [Open the diagram](acquire_input_data.frog)
 
-Trace device index 0 from initialization to the axes and buttons.
+Read the first available controller and close its reference.
 
 ## Try it
 
-Edit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.
+Use a disposable local version store and its work folder with permission for exercice.frog. Changes can modify the reserved file and local history. Check the status message and final error. Open Project and Close Project delimit the session.
 
 ## Saved controls and constants
 
@@ -22,5 +22,5 @@ Compare the reopened drawing with the original. Check each connection and the sa
 - Example `` connectivity.input_device.acquire_input_data.editable ``
 - Profile `` studio-draft ``
 - Mode `` persistence ``
-- Backends editor only
+- Backends `` native-fast ``
 - Palette `` connectivity.input_device.acquire_input_data ``, `` connectivity.input_device.initialize_joystick ``, `` connectivity.input_device.close_input_device ``

@@ -13,11 +13,11 @@
         },
         "bends": [
           {
-            "x": 63.25,
-            "y": 371.0
+            "x": 101.0,
+            "y": 299.0
           },
           {
-            "x": 63.25,
+            "x": 101.0,
             "y": 506.0
           }
         ]
@@ -34,8 +34,12 @@
         },
         "bends": [
           {
-            "x": 131.0,
-            "y": 318.0
+            "x": 118.0,
+            "y": 176.0
+          },
+          {
+            "x": 118.0,
+            "y": 500.0
           }
         ]
       },
@@ -48,7 +52,17 @@
         "to": {
           "node": "operation",
           "port": "includes_size"
-        }
+        },
+        "bends": [
+          {
+            "x": 59.0,
+            "y": 422.0
+          },
+          {
+            "x": 59.0,
+            "y": 517.0
+          }
+        ]
       },
       {
         "from": {
@@ -59,17 +73,7 @@
         "to": {
           "node": "operation",
           "port": "error_in"
-        },
-        "bends": [
-          {
-            "x": 56.0,
-            "y": 570.0
-          },
-          {
-            "x": 56.0,
-            "y": 540.0
-          }
-        ]
+        }
       },
       {
         "from": {
@@ -80,7 +84,17 @@
         "to": {
           "node": "value-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 231.0,
+            "y": 517.0
+          },
+          {
+            "x": 231.0,
+            "y": 495.0
+          }
+        ]
       },
       {
         "from": {
@@ -94,12 +108,12 @@
         },
         "bends": [
           {
-            "x": 204.0,
+            "x": 173.0,
             "y": 506.0
           },
           {
-            "x": 204.0,
-            "y": 464.0
+            "x": 173.0,
+            "y": 450.0
           }
         ]
       },
@@ -112,17 +126,7 @@
         "to": {
           "node": "error_out-terminal",
           "port": "value"
-        },
-        "bends": [
-          {
-            "x": 204.0,
-            "y": 540.0
-          },
-          {
-            "x": 204.0,
-            "y": 570.0
-          }
-        ]
+        }
       }
     ],
     "nodes": [
@@ -218,7 +222,7 @@
           "height": 34,
           "width": 190,
           "x": -198.0,
-          "y": 361.0
+          "y": 289.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -253,7 +257,7 @@
           "height": 31,
           "width": 25,
           "x": -17.5,
-          "y": 302.5
+          "y": 163.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -289,7 +293,7 @@
           "height": 32,
           "width": 120,
           "x": -65.0,
-          "y": 501.0
+          "y": 406.0
         },
         "locked": false,
         "palette_catalog_id": "boolean.false_constant",
@@ -324,7 +328,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": -55.15,
-          "y": 555.125
+          "y": 525.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -357,7 +361,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 268.85,
-          "y": 502.125
+          "y": 480.125
         },
         "locked": false,
         "type": "f64",
@@ -390,7 +394,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 268.85,
-          "y": 449.125
+          "y": 435.125
         },
         "locked": false,
         "type": "array:u8",
@@ -423,7 +427,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 268.85,
-          "y": 555.125
+          "y": 525.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -446,7 +450,7 @@
           "height": 90,
           "width": 633,
           "x": -215.0,
-          "y": 153
+          "y": 42.0
         },
         "locked": false,
         "text": "Decode a measurement from a frame\nThe first eight bytes encode 12.5 in network order.\nCheck Value = 12.5, Bytes left = [165], error out = no error",
@@ -455,7 +459,7 @@
     ],
     "viewport_origin": {
       "x": -365,
-      "y": 135
+      "y": 14
     },
     "wire_fragments": [],
     "zoom_percent": 100

@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 323.0,
-            "y": 40.0
+            "x": 345.08,
+            "y": -1.42
           },
           {
-            "x": 323.0,
-            "y": 185.0
+            "x": 345.08,
+            "y": 183.08
           }
         ],
         "from": {
@@ -25,12 +25,12 @@
       {
         "bends": [
           {
-            "x": 314.0,
-            "y": 154.0
+            "x": 331.08,
+            "y": 142.08
           },
           {
-            "x": 314.0,
-            "y": 194.0
+            "x": 331.08,
+            "y": 194.08
           }
         ],
         "from": {
@@ -57,12 +57,12 @@
       {
         "bends": [
           {
-            "x": 314.0,
-            "y": 254.0
+            "x": 331.08,
+            "y": 259.08
           },
           {
-            "x": 314.0,
-            "y": 214.0
+            "x": 331.08,
+            "y": 214.08
           }
         ],
         "from": {
@@ -78,12 +78,12 @@
       {
         "bends": [
           {
-            "x": 323.0,
-            "y": 304.0
+            "x": 345.08,
+            "y": 321.08
           },
           {
-            "x": 323.0,
-            "y": 223.0
+            "x": 345.08,
+            "y": 225.08
           }
         ],
         "from": {
@@ -99,12 +99,12 @@
       {
         "bends": [
           {
-            "x": 436.0,
-            "y": 194.0
+            "x": 422.92,
+            "y": 194.08
           },
           {
-            "x": 436.0,
-            "y": 235.0
+            "x": 422.92,
+            "y": 224.83
           }
         ],
         "from": {
@@ -154,10 +154,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 360,
-          "y": 180
+          "height": 51.84,
+          "width": 51.84,
+          "x": 358.08,
+          "y": 178.08
         },
         "locked": false,
         "palette_catalog_id": "math.statistics.hypothesis.z_test",
@@ -215,8 +215,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 73.0,
-          "y": 30.0
+          "x": 116.08,
+          "y": -11.42
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -249,8 +249,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 243.0,
-          "y": 139.0
+          "x": 186.08,
+          "y": 129.58
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -284,8 +284,8 @@
         "layout": {
           "height": 25,
           "width": 46,
-          "x": 210.0,
-          "y": 191.5
+          "x": 260.08,
+          "y": 191.58
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -320,8 +320,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 233.0,
-          "y": 239.0
+          "x": 186.08,
+          "y": 246.58
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -355,8 +355,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 168.0,
-          "y": 289.0
+          "x": 186.08,
+          "y": 308.58
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -389,8 +389,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 473.0,
-          "y": 220.0
+          "x": 447.92,
+          "y": 209.955
         },
         "locked": false,
         "type": "f64",
@@ -421,8 +421,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 473.0,
-          "y": 170.125
+          "x": 447.92,
+          "y": 168.205
         },
         "locked": false,
         "type": "bool",
@@ -445,7 +445,7 @@
           "height": 90,
           "width": 734,
           "x": 73.0,
-          "y": -92.0
+          "y": -135.42
         },
         "locked": false,
         "text": "Z Test\nTest five observations against the stated mean and standard deviation.\nCheck p_value = 0.8413447460685428, reject = false",
@@ -454,7 +454,7 @@
     ],
     "viewport_origin": {
       "x": -77,
-      "y": -110
+      "y": -165
     },
     "wire_fragments": [],
     "zoom_percent": 100

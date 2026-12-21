@@ -123,8 +123,8 @@
         "type": "frog.studio.string.constant",
         "palette_catalog_id": "string.constant",
         "layout": {
-          "x": 61,
-          "y": 213,
+          "x": 42.0,
+          "y": 394.5,
           "width": 106,
           "height": 24
         },
@@ -142,8 +142,8 @@
         "type": "frog.studio.boolean.false_constant",
         "palette_catalog_id": "boolean.false_constant",
         "layout": {
-          "x": 72,
-          "y": 254,
+          "x": 111.0,
+          "y": 437.0,
           "width": 35,
           "height": 20
         },
@@ -157,8 +157,8 @@
         "type": "frog.studio.string.constant",
         "palette_catalog_id": "string.constant",
         "layout": {
-          "x": 168,
-          "y": 321,
+          "x": 151.0,
+          "y": 296.5,
           "width": 83,
           "height": 24
         },
@@ -176,8 +176,8 @@
         "type": "frog.studio.boolean.true_constant",
         "palette_catalog_id": "boolean.true_constant",
         "layout": {
-          "x": 209,
-          "y": 353,
+          "x": 202.0,
+          "y": 516.0,
           "width": 35,
           "height": 20
         },
@@ -191,10 +191,10 @@
         "type": "frog.studio.hardware.raspberry_pi.gpio.open",
         "palette_catalog_id": "hardware.raspberry_pi.gpio.open",
         "layout": {
-          "x": 202,
-          "y": 193,
-          "width": 63,
-          "height": 63
+          "x": 196.0,
+          "y": 417.0,
+          "width": 48,
+          "height": 48
         },
         "label_visible": true,
         "label": "Open button"
@@ -205,10 +205,10 @@
         "type": "frog.studio.hardware.raspberry_pi.gpio.open",
         "palette_catalog_id": "hardware.raspberry_pi.gpio.open",
         "layout": {
-          "x": 322,
-          "y": 310,
-          "width": 63,
-          "height": 63
+          "x": 313.0,
+          "y": 417.0,
+          "width": 48,
+          "height": 48
         },
         "label_visible": true,
         "label": "Open LED"
@@ -238,10 +238,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "x": 371,
-          "y": 105,
-          "width": 34,
-          "height": 24
+          "x": 360.0,
+          "y": 169.5,
+          "width": 42.0,
+          "height": 25.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -274,10 +274,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "x": 371,
-          "y": 306,
-          "width": 34,
-          "height": 24
+          "x": 391.0,
+          "y": 308.5,
+          "width": 24.0,
+          "height": 25.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -362,7 +362,17 @@
                   "to": {
                     "node": "poll",
                     "port": "gpio"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 509.5,
+                      "y": 237.0
+                    },
+                    {
+                      "x": 509.5,
+                      "y": 423.0
+                    }
+                  ]
                 },
                 {
                   "id": "agent-wire-poll-error",
@@ -384,7 +394,17 @@
                   "to": {
                     "node": "edge-ready",
                     "port": "cluster"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 632.5,
+                      "y": 441.0
+                    },
+                    {
+                      "x": 632.5,
+                      "y": 254.0
+                    }
+                  ]
                 },
                 {
                   "id": "agent-wire-event-ready",
@@ -395,7 +415,17 @@
                   "to": {
                     "node": "select",
                     "port": "select"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 777.0,
+                      "y": 254.0
+                    },
+                    {
+                      "x": 777.0,
+                      "y": 261.0
+                    }
+                  ]
                 },
                 {
                   "id": "agent-wire-increment",
@@ -406,7 +436,17 @@
                   "to": {
                     "node": "select",
                     "port": "true"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 764.0,
+                      "y": 204.0
+                    },
+                    {
+                      "x": 764.0,
+                      "y": 243.0
+                    }
+                  ]
                 },
                 {
                   "id": "agent-wire-unchanged",
@@ -417,7 +457,17 @@
                   "to": {
                     "node": "select",
                     "port": "false"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 764.0,
+                      "y": 305.0
+                    },
+                    {
+                      "x": 764.0,
+                      "y": 277.0
+                    }
+                  ]
                 },
                 {
                   "id": "agent-wire-delta",
@@ -428,7 +478,17 @@
                   "to": {
                     "node": "add",
                     "port": "b"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 889.25,
+                      "y": 259.0
+                    },
+                    {
+                      "x": 889.25,
+                      "y": 285.0
+                    }
+                  ]
                 },
                 {
                   "id": "agent-wire-previous",
@@ -439,7 +499,17 @@
                   "to": {
                     "node": "add",
                     "port": "a"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 922.0,
+                      "y": 321.0
+                    },
+                    {
+                      "x": 922.0,
+                      "y": 264.0
+                    }
+                  ]
                 },
                 {
                   "id": "agent-wire-next",
@@ -450,7 +520,25 @@
                   "to": {
                     "node": "loop",
                     "port": "tunnel:next:input"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 983.5,
+                      "y": 274.0
+                    },
+                    {
+                      "x": 983.5,
+                      "y": 258.0
+                    },
+                    {
+                      "x": 1159.0,
+                      "y": 258.0
+                    },
+                    {
+                      "x": 1159.0,
+                      "y": 321.0
+                    }
+                  ]
                 },
                 {
                   "id": "agent-wire-test-count",
@@ -461,7 +549,17 @@
                   "to": {
                     "node": "any-press",
                     "port": "x"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 983.5,
+                      "y": 274.0
+                    },
+                    {
+                      "x": 983.5,
+                      "y": 326.0
+                    }
+                  ]
                 },
                 {
                   "id": "agent-wire-set-led",
@@ -472,7 +570,17 @@
                   "to": {
                     "node": "indicate",
                     "port": "value"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 1080.25,
+                      "y": 326.0
+                    },
+                    {
+                      "x": 1080.25,
+                      "y": 441.0
+                    }
+                  ]
                 },
                 {
                   "id": "agent-wire-led-in",
@@ -483,7 +591,25 @@
                   "to": {
                     "node": "indicate",
                     "port": "gpio"
-                  }
+                  },
+                  "bends": [
+                    {
+                      "x": 480.0,
+                      "y": 364.0
+                    },
+                    {
+                      "x": 480.0,
+                      "y": 478.0
+                    },
+                    {
+                      "x": 1091.0,
+                      "y": 478.0
+                    },
+                    {
+                      "x": 1091.0,
+                      "y": 423.0
+                    }
+                  ]
                 },
                 {
                   "id": "agent-wire-write-error",
@@ -526,10 +652,10 @@
                   "type": "frog.studio.hardware.raspberry_pi.gpio.poll_edge",
                   "palette_catalog_id": "hardware.raspberry_pi.gpio.poll_edge",
                   "layout": {
-                    "x": 533,
-                    "y": 240,
-                    "width": 63,
-                    "height": 63
+                    "x": 551.0,
+                    "y": 417.0,
+                    "width": 48,
+                    "height": 48
                   },
                   "label_visible": true,
                   "label": "Read edge"
@@ -568,8 +694,8 @@
                   "label_vertical_arrangement": "none",
                   "label_visible": false,
                   "layout": {
-                    "x": 660,
-                    "y": 236,
+                    "x": 665.0,
+                    "y": 233.0,
                     "width": 88,
                     "height": 42
                   },
@@ -602,8 +728,8 @@
                   "label_vertical_arrangement": "none",
                   "label_visible": false,
                   "layout": {
-                    "x": 675,
-                    "y": 191,
+                    "x": 713.0,
+                    "y": 191.5,
                     "width": 34,
                     "height": 24
                   },
@@ -638,8 +764,8 @@
                   "label_vertical_arrangement": "none",
                   "label_visible": false,
                   "layout": {
-                    "x": 675,
-                    "y": 289,
+                    "x": 713.0,
+                    "y": 292.5,
                     "width": 34,
                     "height": 24
                   },
@@ -674,10 +800,10 @@
                   "label_vertical_arrangement": "none",
                   "label_visible": false,
                   "layout": {
-                    "x": 798,
-                    "y": 229,
-                    "width": 45,
-                    "height": 50
+                    "x": 797.0,
+                    "y": 231.0,
+                    "width": 57.6,
+                    "height": 57.6
                   },
                   "locked": false,
                   "palette_catalog_id": "structures.select",
@@ -708,10 +834,10 @@
                   "label_vertical_arrangement": "none",
                   "label_visible": true,
                   "layout": {
-                    "x": 905,
-                    "y": 280,
-                    "width": 44,
-                    "height": 44
+                    "x": 931.0,
+                    "y": 250.0,
+                    "width": 48,
+                    "height": 48
                   },
                   "locked": false,
                   "palette_catalog_id": "numeric.add",
@@ -742,10 +868,10 @@
                   "label_vertical_arrangement": "none",
                   "label_visible": true,
                   "layout": {
-                    "x": 994,
-                    "y": 335,
-                    "width": 46,
-                    "height": 46
+                    "x": 1017.0,
+                    "y": 302.0,
+                    "width": 48,
+                    "height": 48
                   },
                   "locked": false,
                   "palette_catalog_id": "comparison.greater_zero",
@@ -757,10 +883,10 @@
                   "type": "frog.studio.hardware.raspberry_pi.gpio.write",
                   "palette_catalog_id": "hardware.raspberry_pi.gpio.write",
                   "layout": {
-                    "x": 1082,
-                    "y": 374,
-                    "width": 63,
-                    "height": 63
+                    "x": 1103.0,
+                    "y": 417.0,
+                    "width": 48,
+                    "height": 48
                   },
                   "label_visible": true,
                   "label": "Set LED"
@@ -792,10 +918,10 @@
                   "locked": false,
                   "group": "",
                   "layout": {
-                    "x": 587,
-                    "y": 385,
-                    "width": 44,
-                    "height": 44
+                    "x": 778.0,
+                    "y": 376.0,
+                    "width": 48,
+                    "height": 48
                   }
                 },
                 {
@@ -827,10 +953,10 @@
                   "locked": false,
                   "group": "",
                   "layout": {
-                    "x": 520,
-                    "y": 396,
-                    "width": 35,
-                    "height": 22
+                    "x": 672.0,
+                    "y": 387.5,
+                    "width": 32.0,
+                    "height": 25.0
                   }
                 }
               ],
@@ -917,10 +1043,10 @@
         "type": "frog.studio.hardware.raspberry_pi.gpio.close",
         "palette_catalog_id": "hardware.raspberry_pi.gpio.close",
         "layout": {
-          "x": 1251,
-          "y": 359,
-          "width": 63,
-          "height": 63
+          "x": 1280.0,
+          "y": 417.0,
+          "width": 48,
+          "height": 48
         },
         "label_visible": true,
         "label": "Release button"
@@ -931,10 +1057,10 @@
         "type": "frog.studio.hardware.raspberry_pi.gpio.close",
         "palette_catalog_id": "hardware.raspberry_pi.gpio.close",
         "layout": {
-          "x": 1362,
-          "y": 396,
-          "width": 63,
-          "height": 63
+          "x": 1431.0,
+          "y": 417.0,
+          "width": 48,
+          "height": 48
         },
         "label_visible": true,
         "label": "Release LED"
@@ -945,10 +1071,10 @@
         "type": "frog.studio.error.is_error",
         "palette_catalog_id": "error.is_error",
         "layout": {
-          "x": 1463,
-          "y": 425,
-          "width": 43,
-          "height": 43
+          "x": 1550.0,
+          "y": 452.0,
+          "width": 48,
+          "height": 48
         },
         "label_visible": true,
         "label": "I/O error"
@@ -959,8 +1085,8 @@
         "type": "u32",
         "widget": "count",
         "layout": {
-          "x": 1312,
-          "y": 305,
+          "x": 1390.0,
+          "y": 167.0,
           "width": 66,
           "height": 30
         },
@@ -974,8 +1100,8 @@
         "type": "bool",
         "widget": "error",
         "layout": {
-          "x": 1542,
-          "y": 428,
+          "x": 1642.0,
+          "y": 444.0,
           "width": 66,
           "height": 30
         },
@@ -994,7 +1120,17 @@
         "to": {
           "node": "open-button",
           "port": "alias"
-        }
+        },
+        "bends": [
+          {
+            "x": 161.0,
+            "y": 407.0
+          },
+          {
+            "x": 161.0,
+            "y": 435.0
+          }
+        ]
       },
       {
         "id": "agent-wire-led-alias",
@@ -1005,7 +1141,17 @@
         "to": {
           "node": "open-led",
           "port": "alias"
-        }
+        },
+        "bends": [
+          {
+            "x": 290.0,
+            "y": 309.0
+          },
+          {
+            "x": 290.0,
+            "y": 435.0
+          }
+        ]
       },
       {
         "id": "agent-wire-input",
@@ -1027,7 +1173,17 @@
         "to": {
           "node": "open-led",
           "port": "output"
-        }
+        },
+        "bends": [
+          {
+            "x": 266.75,
+            "y": 526.0
+          },
+          {
+            "x": 266.75,
+            "y": 447.0
+          }
+        ]
       },
       {
         "id": "agent-wire-admission-error",
@@ -1082,7 +1238,17 @@
         "to": {
           "node": "count-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 1365,
+            "y": 321
+          },
+          {
+            "x": 1365,
+            "y": 182
+          }
+        ]
       },
       {
         "id": "agent-wire-finish",
@@ -1137,7 +1303,17 @@
         "to": {
           "node": "loop",
           "port": "tunnel:button:input"
-        }
+        },
+        "bends": [
+          {
+            "x": 279.0,
+            "y": 423.0
+          },
+          {
+            "x": 279.0,
+            "y": 237.0
+          }
+        ]
       },
       {
         "id": "agent-wire-button-to-close",
@@ -1148,7 +1324,25 @@
         "to": {
           "node": "close-button",
           "port": "gpio"
-        }
+        },
+        "bends": [
+          {
+            "x": 272,
+            "y": 423
+          },
+          {
+            "x": 272,
+            "y": 112
+          },
+          {
+            "x": 1247,
+            "y": 112
+          },
+          {
+            "x": 1247,
+            "y": 423
+          }
+        ]
       },
       {
         "id": "agent-wire-led-to-loop",
@@ -1159,7 +1353,17 @@
         "to": {
           "node": "loop",
           "port": "tunnel:led:input"
-        }
+        },
+        "bends": [
+          {
+            "x": 407.5,
+            "y": 423.0
+          },
+          {
+            "x": 407.5,
+            "y": 364.0
+          }
+        ]
       },
       {
         "id": "agent-wire-led-to-close",
@@ -1170,13 +1374,31 @@
         "to": {
           "node": "close-led",
           "port": "gpio"
-        }
+        },
+        "bends": [
+          {
+            "x": 427,
+            "y": 423
+          },
+          {
+            "x": 427,
+            "y": 100
+          },
+          {
+            "x": 1355,
+            "y": 100
+          },
+          {
+            "x": 1355,
+            "y": 423
+          }
+        ]
       }
     ],
     "zoom_percent": 100,
     "wire_fragments": []
   },
   "icon": {
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\">\n  <title>Open GPIO</title>\n  <rect x=\"1\" y=\"1\" width=\"46\" height=\"46\" rx=\"5\" fill=\"#30343b\" stroke=\"#aab4c0\" stroke-width=\"2\"/>\n  <path d=\"M9 33V17h17m-5-5 5 5-5 5m9-7h9v18h-9\" fill=\"none\" stroke=\"#f8fafc\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n</svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\">\n  <title>Open GPIO</title>\n  <rect x=\"1\" y=\"1\" width=\"46\" height=\"46\" rx=\"5\" fill=\"#30343b\" stroke=\"#aab4c0\" stroke-width=\"2\"/>\n  <path d=\"M9 33V17h17m-5-5 5 5-5 5m9-7h9v18h-9\" fill=\"none\" stroke=\"#f8fafc\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n</svg>\n"
   }
 }

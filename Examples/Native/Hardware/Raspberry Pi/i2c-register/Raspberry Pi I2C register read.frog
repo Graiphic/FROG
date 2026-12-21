@@ -195,10 +195,10 @@
         "type": "frog.studio.hardware.raspberry_pi.i2c.open",
         "palette_catalog_id": "hardware.raspberry_pi.i2c.open",
         "layout": {
-          "x": 240,
-          "y": 182,
-          "width": 90,
-          "height": 90
+          "x": 255.0,
+          "y": 298.0,
+          "width": 51.84,
+          "height": 51.84
         },
         "label_visible": false
       },
@@ -208,10 +208,10 @@
         "type": "frog.studio.hardware.raspberry_pi.i2c.transfer",
         "palette_catalog_id": "hardware.raspberry_pi.i2c.transfer",
         "layout": {
-          "x": 650,
-          "y": 182,
-          "width": 90,
-          "height": 90
+          "x": 708.0,
+          "y": 266.0,
+          "width": 88.8,
+          "height": 88.8
         },
         "label_visible": false
       },
@@ -221,10 +221,10 @@
         "type": "frog.studio.hardware.raspberry_pi.i2c.close",
         "palette_catalog_id": "hardware.raspberry_pi.i2c.close",
         "layout": {
-          "x": 1020,
-          "y": 182,
-          "width": 90,
-          "height": 90
+          "x": 931.0,
+          "y": 302.0,
+          "width": 48,
+          "height": 48
         },
         "label_visible": false
       },
@@ -234,8 +234,8 @@
         "type": "frog.studio.string.constant",
         "palette_catalog_id": "string.constant",
         "layout": {
-          "x": 40,
-          "y": 182,
+          "x": 57.0,
+          "y": 270.5,
           "width": 128,
           "height": 24
         },
@@ -253,10 +253,10 @@
         "type": "frog.studio.numeric.numeric_constant",
         "palette_catalog_id": "numeric.numeric_constant",
         "layout": {
-          "x": 115,
-          "y": 214,
-          "width": 55,
-          "height": 20
+          "x": 153.0,
+          "y": 311.5,
+          "width": 32.0,
+          "height": 25.0
         },
         "label_visible": false,
         "value_type": "u32",
@@ -268,8 +268,8 @@
         "type": "frog.studio.boolean.false_constant",
         "palette_catalog_id": "boolean.false_constant",
         "layout": {
-          "x": 130,
-          "y": 244,
+          "x": 149.0,
+          "y": 361.0,
           "width": 36,
           "height": 24
         },
@@ -326,8 +326,8 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "x": 340,
-          "y": 74,
+          "x": 391.0,
+          "y": 143.5,
           "width": 248,
           "height": 104
         },
@@ -353,8 +353,8 @@
         "type": "frog.studio.numeric.numeric_array_constant",
         "palette_catalog_id": "array.constant",
         "layout": {
-          "x": 484,
-          "y": 276,
+          "x": 520.0,
+          "y": 460.0,
           "width": 103,
           "height": 34
         },
@@ -390,8 +390,8 @@
         "type": "frog.studio.error.is_error",
         "palette_catalog_id": "error.is_error",
         "layout": {
-          "x": 1175,
-          "y": 245,
+          "x": 1038.0,
+          "y": 337.0,
           "width": 48,
           "height": 48
         },
@@ -403,8 +403,8 @@
         "type": "array:u8",
         "widget": "received",
         "layout": {
-          "x": 864,
-          "y": 98,
+          "x": 877.0,
+          "y": 224.125,
           "width": 66,
           "height": 29.75
         },
@@ -418,8 +418,8 @@
         "type": "u32",
         "widget": "completed",
         "layout": {
-          "x": 864,
-          "y": 327,
+          "x": 877.0,
+          "y": 447.125,
           "width": 66,
           "height": 29.75
         },
@@ -433,8 +433,8 @@
         "type": "bool",
         "widget": "has-error",
         "layout": {
-          "x": 1264,
-          "y": 254,
+          "x": 1130.0,
+          "y": 329.125,
           "width": 66,
           "height": 29.75
         },
@@ -453,7 +453,17 @@
         "to": {
           "node": "transfer",
           "port": "device"
-        }
+        },
+        "bends": [
+          {
+            "x": 508.0,
+            "y": 305.0
+          },
+          {
+            "x": 508.0,
+            "y": 277.0
+          }
+        ]
       },
       {
         "id": "open-error",
@@ -475,7 +485,17 @@
         "to": {
           "node": "close",
           "port": "device"
-        }
+        },
+        "bends": [
+          {
+            "x": 863.5,
+            "y": 277.0
+          },
+          {
+            "x": 863.5,
+            "y": 308.0
+          }
+        ]
       },
       {
         "id": "transfer-error",
@@ -497,7 +517,17 @@
         "to": {
           "node": "open",
           "port": "alias"
-        }
+        },
+        "bends": [
+          {
+            "x": 243.0,
+            "y": 283.0
+          },
+          {
+            "x": 243.0,
+            "y": 314.0
+          }
+        ]
       },
       {
         "id": "address-input",
@@ -519,7 +549,17 @@
         "to": {
           "node": "open",
           "port": "ten_bit"
-        }
+        },
+        "bends": [
+          {
+            "x": 243.0,
+            "y": 373.0
+          },
+          {
+            "x": 243.0,
+            "y": 334.0
+          }
+        ]
       },
       {
         "id": "message-list",
@@ -530,7 +570,17 @@
         "to": {
           "node": "transfer",
           "port": "messages"
-        }
+        },
+        "bends": [
+          {
+            "x": 676.0,
+            "y": 182.0
+          },
+          {
+            "x": 676.0,
+            "y": 299.0
+          }
+        ]
       },
       {
         "id": "register-input",
@@ -541,7 +591,17 @@
         "to": {
           "node": "transfer",
           "port": "data_in"
-        }
+        },
+        "bends": [
+          {
+            "x": 668.0,
+            "y": 470.0
+          },
+          {
+            "x": 668.0,
+            "y": 322.0
+          }
+        ]
       },
       {
         "id": "close-error",
@@ -563,7 +623,17 @@
         "to": {
           "node": "received-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 852.5,
+            "y": 287.0
+          },
+          {
+            "x": 852.5,
+            "y": 239.0
+          }
+        ]
       },
       {
         "id": "completed-out",
@@ -574,7 +644,17 @@
         "to": {
           "node": "completed-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 852.5,
+            "y": 315.0
+          },
+          {
+            "x": 852.5,
+            "y": 462.0
+          }
+        ]
       },
       {
         "id": "has-error-out",
@@ -590,6 +670,6 @@
     ]
   },
   "icon": {
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 38 38\">\n  <title>Open I2C Device</title>\n  <rect x=\"1\" y=\"1\" width=\"36\" height=\"36\" rx=\"3\" fill=\"#34495b\" stroke=\"#718aa0\" stroke-width=\"2\"/>\n  <path fill=\"none\" stroke=\"#f4f7fa\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M7 25h10l4-6-4-6H7v12m14-6h10m-3-3 3 3-3 3\"/>\n</svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 38 38\">\n  <title>Open I2C Device</title>\n  <rect x=\"1\" y=\"1\" width=\"36\" height=\"36\" rx=\"3\" fill=\"#34495b\" stroke=\"#718aa0\" stroke-width=\"2\"/>\n  <path fill=\"none\" stroke=\"#f4f7fa\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M7 25h10l4-6-4-6H7v12m14-6h10m-3-3 3 3-3 3\"/>\n</svg>\n"
   }
 }

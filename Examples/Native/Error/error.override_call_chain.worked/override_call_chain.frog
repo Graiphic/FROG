@@ -2,7 +2,16 @@
   "diagram": {
     "edges": [
       {
-        "bends": [],
+        "bends": [
+          {
+            "x": 291.0,
+            "y": 166.125
+          },
+          {
+            "x": 291.0,
+            "y": 196.0
+          }
+        ],
         "from": {
           "node": "input-location",
           "port": "value"
@@ -14,16 +23,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 334.0,
-            "y": 246.0
-          },
-          {
-            "x": 334.0,
-            "y": 212.0
-          }
-        ],
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -106,8 +105,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 178.0,
-          "y": 167.0
+          "x": 161.0,
+          "y": 150.125
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -151,8 +150,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 231.0,
-          "y": 231.0
+          "x": 211.0,
+          "y": 197.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -183,7 +182,7 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 462.0,
+          "x": 491.0,
           "y": 197.125
         },
         "locked": false,
@@ -207,7 +206,7 @@
           "height": 64,
           "width": 512,
           "x": 50,
-          "y": 71
+          "y": 62.125
         },
         "locked": false,
         "text": "Override Call Chain\nCompare the result with the values in Readme.md.",
@@ -216,7 +215,7 @@
     ],
     "viewport_origin": {
       "x": 28,
-      "y": 53
+      "y": 32
     },
     "wire_fragments": [],
     "zoom_percent": 100

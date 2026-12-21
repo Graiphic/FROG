@@ -11,10 +11,6 @@ import subprocess
 import sys
 import tempfile
 from types import SimpleNamespace
-import numpy as np
-import onnx
-from onnx import TensorProto as T, helper as h, numpy_helper
-from onnx.reference import ReferenceEvaluator
 
 
 def load(name, path):
@@ -23,18 +19,14 @@ def load(name, path):
     return module
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--frontend", type=Path, required=True); p.add_argument("--clang", type=Path, required=True)
-    args = p.parse_args(); importers = Path(__file__).resolve().parents[1]
+def check_onnx(args, importers, check):
+    import numpy as np
+    import onnx
+    from onnx import TensorProto as T, helper as h, numpy_helper
+    from onnx.reference import ReferenceEvaluator
+
     tool = load("onnx_import", importers / "Import-OnnxGraph.py")
-    c = load("c_import", importers / "Import-CProject.py")
     fixtures = load("boolean_fixtures", Path(__file__).with_name("boolean_compatibility.py"))
-    cases = 0
-    def check(value, label):
-        nonlocal cases
-        if not value: raise AssertionError(label)
-        cases += 1; print("IMPORT_COMPATIBILITY_PASS", label, flush=True)
     def model(shape=(), *, raw=False, ir=9, opset=18, operator="Xor", override=False):
         array = np.ones(shape, dtype=np.bool_)
         initializer = numpy_helper.from_array(array, name="mask") if raw else h.make_tensor("mask", T.BOOL, list(shape), array.reshape(-1).tolist())
@@ -103,6 +95,23 @@ def main():
         changed = subprocess.run([sys.executable, "-I", "-B", str(importers / "Import-OnnxGraph.py"), str(source),
             "--frontend", str(args.frontend), "--output", str(root/"changed"), "--expected-sha256", "0"*64], capture_output=True, text=True)
         check(changed.returncode == 2 and "onnx_import.source_changed" in changed.stdout and not (root/"changed").exists(), "changed_source_refused_atomically")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--frontend", type=Path, required=True); p.add_argument("--clang", type=Path, required=True)
+    p.add_argument("--c-only", action="store_true")
+    args = p.parse_args(); importers = Path(__file__).resolve().parents[1]
+    cases = 0
+    def check(value, label):
+        nonlocal cases
+        if not value: raise AssertionError(label)
+        cases += 1; print("IMPORT_COMPATIBILITY_PASS", label, flush=True)
+    if not args.c_only:
+        check_onnx(args, importers, check)
+    c = load("c_import", importers / "Import-CProject.py")
+    with tempfile.TemporaryDirectory(prefix="frog-import-c-compatibility-") as temporary:
+        root = Path(temporary)
         header = root / "includes"; header.mkdir(); (header/"shared.h").write_text("typedef unsigned int U32;\n", encoding="utf-8")
         source = root / "functions.c"
         source.write_text('#include "shared.h"\nstatic U32 refine(U32 x){return x+7u;}\nU32 calculate(U32 x,U32 y){return refine(x)*3u+y;}\n_Bool gate(_Bool x,_Bool y){return x && !y;}\n#ifndef FROG_REFERENCE_ONLY\n_Bool effect(_Bool x,_Bool y){return x && y++;}\nfloat floating(float x){return x+1.0f;}\n#endif\n', encoding="utf-8")

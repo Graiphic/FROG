@@ -10,19 +10,19 @@
         "to": {
           "node": "operation",
           "port": "x"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 172,
-            "y": 238
+            "x": 174.04,
+            "y": 138.04
           },
           {
-            "x": 172,
-            "y": 193
+            "x": 174.04,
+            "y": 183.04
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "input-y",
           "port": "value"
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 178,
-            "y": 292
+            "x": 146.04,
+            "y": 254.04
           },
           {
-            "x": 178,
-            "y": 203
+            "x": 146.04,
+            "y": 203.04
           }
         ],
         "from": {
@@ -57,12 +57,12 @@
       {
         "bends": [
           {
-            "x": 180,
-            "y": 357
+            "x": 160.04,
+            "y": 343.54
           },
           {
-            "x": 180,
-            "y": 213
+            "x": 160.04,
+            "y": 213.04
           }
         ],
         "from": {
@@ -78,12 +78,12 @@
       {
         "bends": [
           {
-            "x": 186,
-            "y": 421
+            "x": 174.04,
+            "y": 427.04
           },
           {
-            "x": 186,
-            "y": 222
+            "x": 174.04,
+            "y": 223.04
           }
         ],
         "from": {
@@ -97,16 +97,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 244,
-            "y": 184
-          },
-          {
-            "x": 244,
-            "y": 228
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "x_out"
@@ -120,12 +110,12 @@
       {
         "bends": [
           {
-            "x": 242,
-            "y": 193
+            "x": 263.96,
+            "y": 193.04
           },
           {
-            "x": 242,
-            "y": 282
+            "x": 263.96,
+            "y": 224.79
           }
         ],
         "from": {
@@ -141,12 +131,12 @@
       {
         "bends": [
           {
-            "x": 240,
-            "y": 203
+            "x": 249.96,
+            "y": 203.04
           },
           {
-            "x": 240,
-            "y": 336
+            "x": 249.96,
+            "y": 266.54
           }
         ],
         "from": {
@@ -186,10 +176,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 188,
-          "y": 179
+          "height": 49.92,
+          "width": 49.92,
+          "x": 187.04,
+          "y": 178.04
         },
         "locked": false,
         "palette_catalog_id": "math.geometry.rotation_3d_euler",
@@ -222,8 +212,8 @@
         "layout": {
           "height": 25,
           "width": 24,
-          "x": -48,
-          "y": 171.5
+          "x": 97.04,
+          "y": 125.54
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -259,8 +249,8 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": -48,
-          "y": 223
+          "x": 96.04,
+          "y": 180.54
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -295,8 +285,8 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": -48,
-          "y": 277
+          "x": 96.04,
+          "y": 241.54
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -335,8 +325,8 @@
         "layout": {
           "height": 60,
           "width": 190,
-          "x": -12,
-          "y": 327
+          "x": -68.96,
+          "y": 313.54
         },
         "locked": false,
         "palette_catalog_id": "cluster.constant",
@@ -372,8 +362,8 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": -12,
-          "y": 412
+          "x": -68.96,
+          "y": 398.54
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -411,8 +401,8 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": -12,
-          "y": 497
+          "x": -68.96,
+          "y": 483.54
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -450,8 +440,8 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": -12,
-          "y": 582
+          "x": -68.96,
+          "y": 568.54
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -486,8 +476,8 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": -48,
-          "y": 406
+          "x": 96.04,
+          "y": 414.54
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -521,8 +511,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 246,
-          "y": 213
+          "x": 288.96,
+          "y": 168.165
         },
         "locked": false,
         "type": "f64",
@@ -554,8 +544,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 246,
-          "y": 267
+          "x": 288.96,
+          "y": 209.915
         },
         "locked": false,
         "type": "f64",
@@ -587,8 +577,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 246,
-          "y": 321
+          "x": 288.96,
+          "y": 251.665
         },
         "locked": false,
         "type": "f64",
@@ -611,7 +601,7 @@
           "height": 90,
           "width": 562,
           "x": -188,
-          "y": 47
+          "y": 1.54
         },
         "locked": false,
         "text": "3D Rot. (Euler)\nA zero Euler rotation preserves the vector (1, 2, 3).\nCheck x_out = 1, y_out = 2, z_out = 3",
@@ -619,8 +609,8 @@
       }
     ],
     "viewport_origin": {
-      "x": -206,
-      "y": 29
+      "x": -218,
+      "y": -28
     },
     "wire_fragments": [],
     "zoom_percent": 100

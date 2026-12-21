@@ -376,7 +376,7 @@
     "zoom_percent": 100,
     "viewport_origin": {
       "x": -70,
-      "y": -46
+      "y": -116
     },
     "nodes": [
       {
@@ -390,7 +390,7 @@
         "label_vertical_arrangement": "none",
         "label_offset": {
           "x": 0,
-          "y": 111
+          "y": -96
         },
         "label_size": {
           "width": 24,
@@ -406,10 +406,10 @@
         "locked": false,
         "group": "",
         "layout": {
-          "x": 450,
-          "y": 160,
-          "width": 64,
-          "height": 64
+          "x": 457.52,
+          "y": 167.52,
+          "width": 48.96,
+          "height": 48.96
         }
       },
       {
@@ -452,8 +452,8 @@
         "locked": false,
         "group": "",
         "layout": {
-          "x": 272,
-          "y": 722,
+          "x": 177.52,
+          "y": 710.52,
           "width": 190,
           "height": 32
         }
@@ -511,8 +511,8 @@
         "locked": false,
         "group": "",
         "layout": {
-          "x": 80,
-          "y": 572,
+          "x": 177.52,
+          "y": 528.52,
           "width": 190,
           "height": 110
         }
@@ -570,8 +570,8 @@
         "locked": false,
         "group": "",
         "layout": {
-          "x": 80,
-          "y": 272,
+          "x": 177.52,
+          "y": 164.52,
           "width": 190,
           "height": 110
         }
@@ -629,8 +629,8 @@
         "locked": false,
         "group": "",
         "layout": {
-          "x": 80,
-          "y": 422,
+          "x": 177.52,
+          "y": 346.52,
           "width": 190,
           "height": 110
         }
@@ -664,8 +664,8 @@
         "locked": false,
         "group": "",
         "layout": {
-          "x": 200,
-          "y": 76,
+          "x": 177.52,
+          "y": 60.52,
           "width": 190,
           "height": 32
         }
@@ -696,8 +696,8 @@
         "locked": false,
         "group": "",
         "layout": {
-          "x": 700,
-          "y": 160,
+          "x": 580.48,
+          "y": 117.895,
           "width": 66.3,
           "height": 29.75
         }
@@ -728,8 +728,8 @@
         "locked": false,
         "group": "",
         "layout": {
-          "x": 700,
-          "y": 240,
+          "x": 580.48,
+          "y": 159.645,
           "width": 66.3,
           "height": 29.75
         }
@@ -737,7 +737,7 @@
       {
         "id": "output-y_values-terminal",
         "kind": "widget_value",
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "output-y_values",
         "label_visible": true,
         "label_auto_size": true,
@@ -760,8 +760,8 @@
         "locked": false,
         "group": "",
         "layout": {
-          "x": 700,
-          "y": 320,
+          "x": 580.48,
+          "y": 201.395,
           "width": 66.3,
           "height": 29.75
         }
@@ -792,8 +792,8 @@
         "locked": false,
         "group": "",
         "layout": {
-          "x": 700,
-          "y": 400,
+          "x": 580.48,
+          "y": 243.145,
           "width": 66.3,
           "height": 29.75
         }
@@ -816,7 +816,7 @@
         "group": "",
         "layout": {
           "x": 80,
-          "y": -28,
+          "y": -86.48,
           "width": 774,
           "height": 64
         }
@@ -832,7 +832,17 @@
         "to": {
           "node": "operation",
           "port": "formula"
-        }
+        },
+        "bends": [
+          {
+            "x": 440.52,
+            "y": 726.52
+          },
+          {
+            "x": 440.52,
+            "y": 209.52
+          }
+        ]
       },
       {
         "id": "wire-1",
@@ -846,8 +856,12 @@
         },
         "bends": [
           {
-            "x": 342,
-            "y": 200
+            "x": 424.52,
+            "y": 538.52
+          },
+          {
+            "x": 424.52,
+            "y": 197.52
           }
         ]
       },
@@ -860,13 +874,7 @@
         "to": {
           "node": "operation",
           "port": "start"
-        },
-        "bends": [
-          {
-            "x": 310,
-            "y": 169
-          }
-        ]
+        }
       },
       {
         "id": "wire-3",
@@ -880,8 +888,12 @@
         },
         "bends": [
           {
-            "x": 326,
-            "y": 184
+            "x": 408.52,
+            "y": 356.52
+          },
+          {
+            "x": 408.52,
+            "y": 186.52
           }
         ]
       },
@@ -897,12 +909,8 @@
         },
         "bends": [
           {
-            "x": 474,
-            "y": 92
-          },
-          {
-            "x": 474,
-            "y": 143
+            "x": 476.52,
+            "y": 73.02
           }
         ]
       },
@@ -918,16 +926,8 @@
         },
         "bends": [
           {
-            "x": 490,
-            "y": 158
-          },
-          {
-            "x": 698,
-            "y": 158
-          },
-          {
-            "x": 698,
-            "y": 175
+            "x": 487.52,
+            "y": 132.77
           }
         ]
       },
@@ -940,17 +940,7 @@
         "to": {
           "node": "output-x2_values-terminal",
           "port": "value"
-        },
-        "bends": [
-          {
-            "x": 693,
-            "y": 169
-          },
-          {
-            "x": 693,
-            "y": 255
-          }
-        ]
+        }
       },
       {
         "id": "wire-7",
@@ -964,12 +954,12 @@
         },
         "bends": [
           {
-            "x": 690,
-            "y": 184
+            "x": 539.48,
+            "y": 186.52
           },
           {
-            "x": 690,
-            "y": 335
+            "x": 539.48,
+            "y": 216.27
           }
         ]
       },
@@ -982,7 +972,17 @@
         "to": {
           "node": "output-error-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 523.48,
+            "y": 209.52
+          },
+          {
+            "x": 523.48,
+            "y": 258.02
+          }
+        ]
       }
     ],
     "wire_fragments": []

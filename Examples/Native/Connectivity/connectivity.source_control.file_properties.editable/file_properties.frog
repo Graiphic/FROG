@@ -2,16 +2,6 @@
   "diagram": {
     "edges": [
       {
-        "bends": [
-          {
-            "x": 254,
-            "y": 237
-          },
-          {
-            "x": 254,
-            "y": 187
-          }
-        ],
         "from": {
           "node": "open_project",
           "port": "error_out"
@@ -23,16 +13,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 416,
-            "y": 187
-          },
-          {
-            "x": 416,
-            "y": 199
-          }
-        ],
         "from": {
           "node": "file_properties",
           "port": "error_out"
@@ -68,20 +48,12 @@
       {
         "bends": [
           {
-            "x": 246,
-            "y": 201
-          },
-          {
-            "x": 246,
-            "y": 182
-          },
-          {
-            "x": 361,
-            "y": 182
-          },
-          {
-            "x": 361,
+            "x": 254,
             "y": 163
+          },
+          {
+            "x": 254,
+            "y": 175
           }
         ],
         "from": {
@@ -103,7 +75,17 @@
         "to": {
           "node": "close_project",
           "port": "source_control_reference_in"
-        }
+        },
+        "bends": [
+          {
+            "x": 448.5,
+            "y": 175
+          },
+          {
+            "x": 448.5,
+            "y": 163
+          }
+        ]
       },
       {
         "from": {
@@ -114,17 +96,27 @@
         "to": {
           "node": "file_properties",
           "port": "file_path"
-        }
+        },
+        "bends": [
+          {
+            "x": 357,
+            "y": 67
+          },
+          {
+            "x": 357,
+            "y": 163
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 419,
-            "y": 175
+            "x": 417,
+            "y": 187
           },
           {
-            "x": 419,
-            "y": 265
+            "x": 417,
+            "y": 264.875
           }
         ],
         "from": {
@@ -167,7 +159,7 @@
           "height": 48,
           "width": 48,
           "x": 97,
-          "y": 195
+          "y": 157
         },
         "locked": false,
         "palette_catalog_id": "connectivity.source_control.open_project",
@@ -241,7 +233,7 @@
           "height": 48,
           "width": 48,
           "x": 363,
-          "y": 145
+          "y": 157
         },
         "locked": false,
         "palette_catalog_id": "connectivity.source_control.file_properties",
@@ -314,7 +306,7 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 421,
+          "x": 486,
           "y": 157
         },
         "locked": false,
@@ -387,8 +379,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 21,
-          "y": 222.125
+          "x": -11,
+          "y": 184.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -420,7 +412,7 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 719,
+          "x": 784,
           "y": 184.125
         },
         "locked": false,
@@ -455,7 +447,7 @@
           "height": 58,
           "width": 120,
           "x": 233,
-          "y": 122
+          "y": 38
         },
         "locked": false,
         "palette_catalog_id": "path.constant",
@@ -537,7 +529,7 @@
           "height": 90,
           "width": 643,
           "x": -56,
-          "y": 4
+          "y": -126
         },
         "locked": false,
         "text": "Edit only — Inspect file properties\nIdentify the project file whose properties the node requests.\nCheck the wiring after saving and reopening a copy.",
@@ -546,7 +538,7 @@
     ],
     "viewport_origin": {
       "x": -129,
-      "y": -14
+      "y": -154
     },
     "wire_fragments": [],
     "zoom_percent": 100
@@ -572,7 +564,7 @@
         "bounds": {
           "height": 173,
           "width": 174,
-          "x": 36,
+          "x": 24,
           "y": 40
         },
         "classId": "frog.widgets.cluster_control",
@@ -753,10 +745,10 @@
       },
       {
         "bounds": {
-          "height": 173,
-          "width": 174,
-          "x": 250,
-          "y": 40
+          "height": 264,
+          "width": 508,
+          "x": 230,
+          "y": 42
         },
         "classId": "frog.widgets.cluster_indicator",
         "id": "outgoing",
@@ -873,10 +865,10 @@
               "technical_name": "source",
               "widget": {
                 "bounds": {
-                  "height": 48,
-                  "width": 150,
-                  "x": 15,
-                  "y": 112
+                  "height": 140,
+                  "width": 478,
+                  "x": 14,
+                  "y": 110
                 },
                 "classId": "frog.widgets.string_indicator",
                 "geometry": {
@@ -891,7 +883,7 @@
                   "display.horizontal_scrollbar_visible": false,
                   "display.string.style": "normal",
                   "display.string.style_selector_visible": false,
-                  "display.vertical_scrollbar_visible": false,
+                  "display.vertical_scrollbar_visible": true,
                   "interaction.text.single_line": false,
                   "interaction.text.update_while_typing": true,
                   "interaction.text.wrap_at_word_breaks": true,
@@ -936,10 +928,10 @@
       },
       {
         "bounds": {
-          "height": 32,
-          "width": 120,
-          "x": 250,
-          "y": 247
+          "height": 96,
+          "width": 680,
+          "x": 24,
+          "y": 362
         },
         "classId": "frog.widgets.string_indicator",
         "id": "reading",
@@ -948,7 +940,7 @@
           "display.horizontal_scrollbar_visible": false,
           "display.string.style": "normal",
           "display.string.style_selector_visible": false,
-          "display.vertical_scrollbar_visible": false,
+          "display.vertical_scrollbar_visible": true,
           "interaction.text.single_line": true,
           "interaction.text.update_while_typing": true,
           "interaction.text.wrap_at_word_breaks": true,
@@ -999,7 +991,7 @@
   "metadata": {
     "author": "",
     "automatic_versioning": false,
-    "description": "Identify the project file whose properties the node requests.\nEdit only. Move a node on a copy, save and reopen it. Check the types, values and connections. No Run is required.",
+    "description": "Use a disposable local version store and its work folder with permission for exercice.frog. Changes can modify the reserved file and local history. Check the status message and final error. Open Project and Close Project delimit the session.",
     "documentation_uri": "",
     "name": "Edit only — Inspect file properties",
     "name_source": "document",
@@ -1015,5 +1007,5 @@
     "array_mode": "automatic",
     "version": 1
   },
-  "title": "Edit only — Inspect file properties"
+  "title": "Inspect file properties"
 }

@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 300.364406779661,
-            "y": 90.0
+            "x": 326.04,
+            "y": 39.54
           },
           {
-            "x": 300.364406779661,
-            "y": 195.0
+            "x": 326.04,
+            "y": 194.04
           }
         ],
         "from": {
@@ -25,12 +25,12 @@
       {
         "bends": [
           {
-            "x": 312.8686440677966,
-            "y": -34.0
+            "x": 342.04,
+            "y": -132.46
           },
           {
-            "x": 312.8686440677966,
-            "y": 184.0
+            "x": 342.04,
+            "y": 183.04
           }
         ],
         "from": {
@@ -57,12 +57,12 @@
       {
         "bends": [
           {
-            "x": 305.2373540856031,
-            "y": 270.0
+            "x": 342.04,
+            "y": 300.04
           },
           {
-            "x": 305.2373540856031,
-            "y": 223.0
+            "x": 342.04,
+            "y": 224.04
           }
         ],
         "from": {
@@ -78,12 +78,8 @@
       {
         "bends": [
           {
-            "x": 326.0,
-            "y": 326.0
-          },
-          {
-            "x": 326.0,
-            "y": 228.0
+            "x": 375.04,
+            "y": 393.04
           }
         ],
         "from": {
@@ -99,12 +95,12 @@
       {
         "bends": [
           {
-            "x": 444.0,
-            "y": 195.0
+            "x": 425.96,
+            "y": 194.04
           },
           {
-            "x": 444.0,
-            "y": 237.75
+            "x": 425.96,
+            "y": 224.79
           }
         ],
         "from": {
@@ -144,8 +140,8 @@
           "use_default_size": true
         },
         "label_offset": {
-          "x": 0,
-          "y": 0
+          "x": 105,
+          "y": 112
         },
         "label_size": {
           "height": 31,
@@ -154,10 +150,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 360,
-          "y": 180
+          "height": 49.92,
+          "width": 49.92,
+          "x": 359.04,
+          "y": 179.04
         },
         "locked": false,
         "palette_catalog_id": "math.fitting.gaussian_fit_intervals",
@@ -219,8 +215,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 53.5,
-          "y": 80.0
+          "x": 95.04,
+          "y": 29.54
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -283,8 +279,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 53.5,
-          "y": -44.0
+          "x": 95.04,
+          "y": -142.46
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -317,8 +313,8 @@
         "layout": {
           "height": 25,
           "width": 24,
-          "x": 234.5,
-          "y": 201.5
+          "x": 261.04,
+          "y": 201.54
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -353,8 +349,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 234.0,
-          "y": 255.0
+          "x": 165.04,
+          "y": 287.54
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -388,8 +384,8 @@
         "layout": {
           "height": 32,
           "width": 120,
-          "x": 234.0,
-          "y": 311.0
+          "x": 165.04,
+          "y": 380.54
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -422,8 +418,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 486.0,
-          "y": 222.75
+          "x": 466.96,
+          "y": 209.915
         },
         "locked": false,
         "type": "array:f64",
@@ -454,8 +450,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 486.0,
-          "y": 169.125
+          "x": 466.96,
+          "y": 168.165
         },
         "locked": false,
         "type": "array:f64",
@@ -478,7 +474,7 @@
           "height": 64,
           "width": 512,
           "x": 49.0,
-          "y": -140.0
+          "y": -289.46
         },
         "locked": false,
         "text": "Gauss Fit Intvl\nCompare the result with the values in Readme.md.",
@@ -487,7 +483,7 @@
     ],
     "viewport_origin": {
       "x": -101,
-      "y": -158
+      "y": -319
     },
     "wire_fragments": [],
     "zoom_percent": 100

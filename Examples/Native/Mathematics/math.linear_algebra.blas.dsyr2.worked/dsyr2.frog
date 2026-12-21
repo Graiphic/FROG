@@ -15,12 +15,12 @@
       {
         "bends": [
           {
-            "x": 139,
-            "y": 1154
+            "x": 95,
+            "y": 1109.0
           },
           {
-            "x": 139,
-            "y": 949
+            "x": 95,
+            "y": 949.0
           }
         ],
         "from": {
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 141,
-            "y": 1391
+            "x": 111,
+            "y": 1301.0
           },
           {
-            "x": 141,
-            "y": 962
+            "x": 111,
+            "y": 962.0
           }
         ],
         "from": {
@@ -57,8 +57,8 @@
       {
         "bends": [
           {
-            "x": 163,
-            "y": 1559
+            "x": 163.0,
+            "y": 1557.5
           }
         ],
         "from": {
@@ -74,12 +74,12 @@
       {
         "bends": [
           {
-            "x": 142,
-            "y": 1505
+            "x": 127,
+            "y": 1465.5
           },
           {
-            "x": 142,
-            "y": 974
+            "x": 127,
+            "y": 974.0
           }
         ],
         "from": {
@@ -178,7 +178,7 @@
         "label_horizontal_anchor": "center",
         "label_offset": {
           "x": 153,
-          "y": -132
+          "y": -86.0
         },
         "label_size": {
           "height": 39,
@@ -189,8 +189,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -60,
-          "y": 927
+          "x": -136,
+          "y": 927.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -236,7 +236,7 @@
         "label_horizontal_anchor": "center",
         "label_offset": {
           "x": 153,
-          "y": -132
+          "y": -86.0
         },
         "label_size": {
           "height": 39,
@@ -247,8 +247,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -60,
-          "y": 1144
+          "x": -136,
+          "y": 1099.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -301,7 +301,7 @@
         "label_horizontal_anchor": "center",
         "label_offset": {
           "x": 140,
-          "y": -137
+          "y": -91.0
         },
         "label_size": {
           "height": 39,
@@ -312,8 +312,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": -60,
-          "y": 1361
+          "x": -136,
+          "y": 1271.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -347,8 +347,8 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": 80,
-          "y": 1544
+          "x": 29,
+          "y": 1545.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -383,8 +383,8 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": 80,
-          "y": 1490
+          "x": 29,
+          "y": 1453.0
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -418,11 +418,11 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 202,
+          "x": 234,
           "y": 947.125
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "result"
       },
       {
@@ -442,7 +442,7 @@
           "height": 64,
           "width": 552,
           "x": 305,
-          "y": 829
+          "y": 780.0
         },
         "locked": false,
         "text": "dsyr2\nCheck result = {\"elements\":[1,0,0,13],\"shape\":[2,2]}",
@@ -451,7 +451,7 @@
     ],
     "viewport_origin": {
       "x": -210,
-      "y": 790
+      "y": 750
     },
     "wire_fragments": [],
     "zoom_percent": 100

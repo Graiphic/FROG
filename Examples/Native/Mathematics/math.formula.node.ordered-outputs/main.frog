@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 278,
-            "y": 498
+            "x": 277.0,
+            "y": 561.0
           },
           {
-            "x": 278,
-            "y": 226
+            "x": 277.0,
+            "y": 221.0
           }
         ],
         "from": {
@@ -36,8 +36,8 @@
       {
         "bends": [
           {
-            "x": 310.0,
-            "y": 8
+            "x": 312.0,
+            "y": 9.0
           }
         ],
         "from": {
@@ -53,12 +53,12 @@
       {
         "bends": [
           {
-            "x": 267.5,
-            "y": 364
+            "x": 261.0,
+            "y": 373.0
           },
           {
-            "x": 267.5,
-            "y": 207
+            "x": 261.0,
+            "y": 207.0
           }
         ],
         "from": {
@@ -80,19 +80,19 @@
         "to": {
           "node": "output-output_values-terminal",
           "port": "value"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": 359,
-            "y": 222
+            "x": 390.0,
+            "y": 195.0
           },
           {
-            "x": 359,
-            "y": 245.875
+            "x": 390.0,
+            "y": 174.25
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -130,10 +130,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 64,
-          "width": 64,
-          "x": 286,
-          "y": 175
+          "height": 48,
+          "width": 48,
+          "x": 294.0,
+          "y": 183.0
         },
         "locked": false,
         "palette_catalog_id": "math.formula.node",
@@ -166,8 +166,8 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": 80,
-          "y": 482
+          "x": 30.0,
+          "y": 545.0
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -239,8 +239,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 55.0,
-          "y": 176
+          "x": 30.0,
+          "y": 181.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -311,8 +311,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 55.0,
-          "y": -2
+          "x": 30.0,
+          "y": -1.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -371,8 +371,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 55,
-          "y": 354
+          "x": 30.0,
+          "y": 363.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -416,8 +416,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 367,
-          "y": 177.125
+          "x": 400.0,
+          "y": 159.375
         },
         "locked": false,
         "type": "array:f64",
@@ -449,8 +449,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 367,
-          "y": 231
+          "x": 400.0,
+          "y": 204.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -473,7 +473,7 @@
           "height": 90,
           "width": 441,
           "x": -55,
-          "y": -152
+          "y": -174.0
         },
         "locked": false,
         "text": "Evaluate assignments with ordered outputs\nInput names [x,z,q] bind [3,4,5].\nCheck output-output_values = [25,10]",
@@ -482,7 +482,7 @@
     ],
     "viewport_origin": {
       "x": -131,
-      "y": -170
+      "y": -204
     },
     "wire_fragments": [],
     "zoom_percent": 100

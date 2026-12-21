@@ -13,16 +13,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 76,
-            "y": 240.875
-          },
-          {
-            "x": 76,
-            "y": 221
-          }
-        ],
         "from": {
           "node": "error-in-terminal",
           "port": "value"
@@ -45,16 +35,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 245,
-            "y": 221
-          },
-          {
-            "x": 245,
-            "y": 240.875
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "error_out"
@@ -164,7 +144,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 2,
-          "y": 226
+          "y": 206.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -230,7 +210,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 253,
-          "y": 226
+          "y": 206.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",

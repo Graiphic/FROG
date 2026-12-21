@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": 280,
-            "y": 170
+            "x": 267,
+            "y": 166.0
           },
           {
-            "x": 280,
-            "y": 326
+            "x": 267,
+            "y": 326.0
           }
         ],
         "from": {
@@ -36,12 +36,12 @@
       {
         "bends": [
           {
-            "x": 280,
-            "y": 506
+            "x": 251,
+            "y": 510.0
           },
           {
-            "x": 280,
-            "y": 350
+            "x": 251,
+            "y": 350.0
           }
         ],
         "from": {
@@ -57,12 +57,12 @@
       {
         "bends": [
           {
-            "x": 282,
-            "y": 674
+            "x": 267,
+            "y": 682.0
           },
           {
-            "x": 282,
-            "y": 362
+            "x": 267,
+            "y": 362.0
           }
         ],
         "from": {
@@ -78,12 +78,12 @@
       {
         "bends": [
           {
-            "x": 335,
-            "y": 326
+            "x": 349,
+            "y": 326.0
           },
           {
-            "x": 335,
-            "y": 284
+            "x": 349,
+            "y": 296.25
           }
         ],
         "from": {
@@ -110,12 +110,12 @@
       {
         "bends": [
           {
-            "x": 336,
-            "y": 350
+            "x": 349,
+            "y": 350.0
           },
           {
-            "x": 336,
-            "y": 392
+            "x": 349,
+            "y": 379.75
           }
         ],
         "from": {
@@ -214,8 +214,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 80,
-          "y": 160
+          "x": 20,
+          "y": 156.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -272,8 +272,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 80,
-          "y": 328
+          "x": 20,
+          "y": 328.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -329,8 +329,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 80,
-          "y": 496
+          "x": 20,
+          "y": 500.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -387,8 +387,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 80,
-          "y": 664
+          "x": 20,
+          "y": 672.0
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -421,8 +421,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 342,
-          "y": 269
+          "x": 390,
+          "y": 281.375
         },
         "locked": false,
         "type": "array:f64",
@@ -454,7 +454,7 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 342,
+          "x": 390,
           "y": 323.125
         },
         "locked": false,
@@ -487,8 +487,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 342,
-          "y": 377
+          "x": 390,
+          "y": 364.875
         },
         "locked": false,
         "type": "i32",
@@ -511,7 +511,7 @@
           "height": 64,
           "width": 704,
           "x": 38,
-          "y": 15
+          "y": 9.0
         },
         "locked": false,
         "text": "Negative Feedback with Rational Polynomials\nCheck numerator_out = [3,4,1], denominator_out = [8,7,1], error = 0",
@@ -520,7 +520,7 @@
     ],
     "viewport_origin": {
       "x": -70,
-      "y": -3
+      "y": -21
     },
     "wire_fragments": [],
     "zoom_percent": 100

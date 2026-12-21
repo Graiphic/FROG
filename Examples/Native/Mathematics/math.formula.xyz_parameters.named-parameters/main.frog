@@ -4,8 +4,12 @@
       {
         "bends": [
           {
-            "x": 358,
-            "y": 181.2
+            "x": 441.0,
+            "y": 687.2
+          },
+          {
+            "x": 441.0,
+            "y": 175.2
           }
         ],
         "from": {
@@ -21,8 +25,12 @@
       {
         "bends": [
           {
-            "x": 342,
-            "y": 166.2
+            "x": 425.0,
+            "y": 505.2
+          },
+          {
+            "x": 425.0,
+            "y": 164.2
           }
         ],
         "from": {
@@ -36,12 +44,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 310,
-            "y": 135.2
-          }
-        ],
         "from": {
           "node": "input-start",
           "port": "value"
@@ -55,8 +57,12 @@
       {
         "bends": [
           {
-            "x": 326,
-            "y": 150.2
+            "x": 409.0,
+            "y": 323.2
+          },
+          {
+            "x": 409.0,
+            "y": 152.2
           }
         ],
         "from": {
@@ -72,12 +78,8 @@
       {
         "bends": [
           {
-            "x": 474.0,
-            "y": 92.0
-          },
-          {
-            "x": 474.0,
-            "y": 120.25
+            "x": 476.0,
+            "y": 39.7
           }
         ],
         "from": {
@@ -93,16 +95,8 @@
       {
         "bends": [
           {
-            "x": 490,
-            "y": 125.5
-          },
-          {
-            "x": 698,
-            "y": 125.5
-          },
-          {
-            "x": 698,
-            "y": 141.2
+            "x": 488.0,
+            "y": 99.45
           }
         ],
         "from": {
@@ -116,16 +110,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 693,
-            "y": 135.2
-          },
-          {
-            "x": 693,
-            "y": 210.8
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "y_values"
@@ -139,12 +123,12 @@
       {
         "bends": [
           {
-            "x": 690,
+            "x": 539.0,
             "y": 158.2
           },
           {
-            "x": 690,
-            "y": 289.3375
+            "x": 539.0,
+            "y": 182.95
           }
         ],
         "from": {
@@ -166,7 +150,17 @@
         "to": {
           "node": "output-error-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 523.0,
+            "y": 172.2
+          },
+          {
+            "x": 523.0,
+            "y": 224.7
+          }
+        ]
       }
     ],
     "nodes": [
@@ -185,7 +179,7 @@
         },
         "label_offset": {
           "x": 0,
-          "y": 111
+          "y": -96
         },
         "label_size": {
           "height": 31,
@@ -194,10 +188,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 64,
-          "width": 64,
-          "x": 450,
-          "y": 126.2
+          "height": 48,
+          "width": 48,
+          "x": 458.0,
+          "y": 134.2
         },
         "locked": false,
         "palette_catalog_id": "math.formula.xyz_parameters",
@@ -255,8 +249,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 80,
-          "y": 612.6375
+          "x": 178.0,
+          "y": 677.2
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -326,8 +320,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 80,
-          "y": 488.6375
+          "x": 178.0,
+          "y": 495.2
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -385,8 +379,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 80,
-          "y": 226.3375
+          "x": 178.0,
+          "y": 131.2
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -444,8 +438,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 80,
-          "y": 364.6375
+          "x": 178.0,
+          "y": 313.2
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -478,8 +472,8 @@
         "layout": {
           "height": 32,
           "width": 190,
-          "x": 260.5,
-          "y": 76
+          "x": 178.0,
+          "y": 27.2
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -512,8 +506,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 700,
-          "y": 126.2
+          "x": 580.0,
+          "y": 84.58
         },
         "locked": false,
         "type": "array:f64",
@@ -544,8 +538,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 700,
-          "y": 195.8
+          "x": 580.0,
+          "y": 126.325
         },
         "locked": false,
         "type": "array:f64",
@@ -576,8 +570,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 700,
-          "y": 274.3375
+          "x": 580.0,
+          "y": 168.07
         },
         "locked": false,
         "type": "array:f64",
@@ -608,8 +602,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 700,
-          "y": 342.6375
+          "x": 580.0,
+          "y": 209.82
         },
         "locked": false,
         "type": "i32",
@@ -632,7 +626,7 @@
           "height": 90,
           "width": 875,
           "x": 80,
-          "y": -28.0
+          "y": -145.8
         },
         "locked": false,
         "text": "Sample three coordinates with parameters\nNamed a=2,b=3,c=5 scale and offset three coordinate formulas.\nCheck output-x_values = [0,2,0,2], output-y_values = [30,30,60,60], output-error = 0",
@@ -641,7 +635,7 @@
     ],
     "viewport_origin": {
       "x": -70,
-      "y": -46
+      "y": -176
     },
     "wire_fragments": [],
     "zoom_percent": 100

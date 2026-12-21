@@ -13,12 +13,12 @@
         },
         "bends": [
           {
-            "x": 170.0,
-            "y": 975.0
+            "x": 176.84,
+            "y": 716.805
           },
           {
-            "x": 170.0,
-            "y": 815.0
+            "x": 176.84,
+            "y": 815.68
           }
         ]
       },
@@ -31,7 +31,17 @@
         "to": {
           "node": "operation",
           "port": "variables"
-        }
+        },
+        "bends": [
+          {
+            "x": 197.68,
+            "y": 523.805
+          },
+          {
+            "x": 197.68,
+            "y": 793.68
+          }
+        ]
       },
       {
         "from": {
@@ -45,12 +55,12 @@
         },
         "bends": [
           {
-            "x": 156.0,
-            "y": 926.0
+            "x": 187.68,
+            "y": 657.805
           },
           {
-            "x": 156.0,
-            "y": 806.0
+            "x": 187.68,
+            "y": 804.68
           }
         ]
       },
@@ -63,17 +73,7 @@
         "to": {
           "node": "operation",
           "port": "error_in"
-        },
-        "bends": [
-          {
-            "x": 184.0,
-            "y": 1167.0
-          },
-          {
-            "x": 184.0,
-            "y": 833.0
-          }
-        ]
+        }
       },
       {
         "from": {
@@ -98,12 +98,12 @@
         },
         "bends": [
           {
-            "x": 284.0,
-            "y": 806.0
+            "x": 270.68,
+            "y": 804.68
           },
           {
-            "x": 284.0,
-            "y": 850.0
+            "x": 270.68,
+            "y": 835.43
           }
         ]
       }
@@ -134,10 +134,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 210,
-          "y": 791
+          "height": 56.64,
+          "width": 56.64,
+          "x": 205.68,
+          "y": 786.68
         },
         "locked": false,
         "palette_catalog_id": "math.optimization.unconstrained.simplex.formula",
@@ -193,8 +193,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -115.0,
-          "y": 965.0
+          "x": -50.32,
+          "y": 706.805
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -251,8 +251,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -115.0,
-          "y": 787
+          "x": -50.32,
+          "y": 513.805
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -297,8 +297,8 @@
         "layout": {
           "height": 58,
           "width": 120,
-          "x": 18.0,
-          "y": 897.0
+          "x": 19.68,
+          "y": 628.805
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -343,8 +343,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 44.85,
-          "y": 1152.12
+          "x": 73.38,
+          "y": 821.805
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -376,8 +376,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 348.85,
-          "y": 782.125
+          "x": 300.32,
+          "y": 778.805
         },
         "locked": false,
         "type": "array:f64",
@@ -409,8 +409,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 348.85,
-          "y": 835.125
+          "x": 300.32,
+          "y": 820.555
         },
         "locked": false,
         "type": "f64",
@@ -433,7 +433,7 @@
           "height": 64,
           "width": 350,
           "x": -115.0,
-          "y": 658
+          "y": 421.125
         },
         "locked": false,
         "text": "Unconstr NLP — simplex\nCheck minimum = [1,-2], cost = 3",
@@ -442,7 +442,7 @@
     ],
     "viewport_origin": {
       "x": -265,
-      "y": 640
+      "y": 393
     },
     "wire_fragments": [],
     "zoom_percent": 100

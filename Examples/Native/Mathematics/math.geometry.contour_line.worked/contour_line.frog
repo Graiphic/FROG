@@ -2,16 +2,6 @@
   "diagram": {
     "edges": [
       {
-        "bends": [
-          {
-            "x": 307.5,
-            "y": 183
-          },
-          {
-            "x": 307.5,
-            "y": 86
-          }
-        ],
         "from": {
           "node": "input-x_axis",
           "port": "value"
@@ -25,12 +15,12 @@
       {
         "bends": [
           {
-            "x": 328.5,
-            "y": 302
+            "x": 314.52,
+            "y": 257.52
           },
           {
-            "x": 328.5,
-            "y": 98
+            "x": 314.52,
+            "y": 98.52
           }
         ],
         "from": {
@@ -52,17 +42,27 @@
         "to": {
           "node": "operation",
           "port": "z"
-        }
+        },
+        "bends": [
+          {
+            "x": 330.52,
+            "y": -76.48
+          },
+          {
+            "x": 330.52,
+            "y": 73.52
+          }
+        ]
       },
       {
         "bends": [
           {
-            "x": 345.68253968253964,
-            "y": 426.5
+            "x": 330.52,
+            "y": 432.02
           },
           {
-            "x": 345.68253968253964,
-            "y": 110
+            "x": 330.52,
+            "y": 110.52
           }
         ],
         "from": {
@@ -76,16 +76,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 438,
-            "y": 73
-          },
-          {
-            "x": 438,
-            "y": 124.875
-          }
-        ],
         "from": {
           "node": "operation",
           "port": "points"
@@ -99,12 +89,12 @@
       {
         "bends": [
           {
-            "x": 404,
-            "y": 82
+            "x": 413.48,
+            "y": 82.52
           },
           {
-            "x": 404,
-            "y": 178.875
+            "x": 413.48,
+            "y": 114.27
           }
         ],
         "from": {
@@ -134,8 +124,8 @@
         },
         "label_horizontal_anchor": "center",
         "label_offset": {
-          "x": 0,
-          "y": 0
+          "x": 105,
+          "y": 112
         },
         "label_size": {
           "height": 39,
@@ -144,10 +134,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 348,
-          "y": 68
+          "height": 48.96,
+          "width": 48.96,
+          "x": 347.52,
+          "y": 67.52
         },
         "locked": false,
         "palette_catalog_id": "math.geometry.contour_line",
@@ -200,8 +190,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 82,
-          "y": 173
+          "x": 83.52,
+          "y": 75.52
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -255,8 +245,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": 82,
-          "y": 292
+          "x": 83.52,
+          "y": 247.52
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -322,8 +312,8 @@
         "layout": {
           "height": 110,
           "width": 190,
-          "x": 82.0,
-          "y": 44
+          "x": 83.52,
+          "y": -106.48
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -357,8 +347,8 @@
         "layout": {
           "height": 31,
           "width": 45,
-          "x": 257.0,
-          "y": 411
+          "x": 228.52,
+          "y": 419.52
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -392,11 +382,11 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 446,
-          "y": 110
+          "x": 454.48,
+          "y": 57.645
         },
         "locked": false,
-        "type": "array:f64",
+        "type": "array<f64,rank=2>",
         "widget": "points"
       },
       {
@@ -425,8 +415,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 412,
-          "y": 164
+          "x": 454.48,
+          "y": 99.395
         },
         "locked": false,
         "type": "array:i32",
@@ -449,7 +439,7 @@
           "height": 90,
           "width": 875,
           "x": 14,
-          "y": -106
+          "y": -279.48
         },
         "locked": false,
         "text": "Contour Line\nTrace the level supplied to the sampled matrix.\nCheck points = {\"elements\":[0.5,1,1,0.5,1.5,0],\"shape\":[3,2]}, curve_offsets = [0,3]",
@@ -458,7 +448,7 @@
     ],
     "viewport_origin": {
       "x": -136,
-      "y": -124
+      "y": -309
     },
     "wire_fragments": [],
     "zoom_percent": 100

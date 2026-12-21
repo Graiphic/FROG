@@ -86,7 +86,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 50,
-          "y": 330
+          "y": 172.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -119,7 +119,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 700,
-          "y": 240
+          "y": 172.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",

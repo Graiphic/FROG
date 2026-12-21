@@ -124,8 +124,8 @@
         "type": "frog.studio.string.constant",
         "palette_catalog_id": "string.constant",
         "layout": {
-          "x": 64,
-          "y": 138.4,
+          "x": 70.0,
+          "y": 201.5,
           "width": 64,
           "height": 24
         },
@@ -143,8 +143,8 @@
         "type": "frog.studio.boolean.true_constant",
         "palette_catalog_id": "boolean.true_constant",
         "layout": {
-          "x": 93,
-          "y": 169.2,
+          "x": 139.0,
+          "y": 250.0,
           "width": 35,
           "height": 20
         },
@@ -158,8 +158,8 @@
         "type": "bool",
         "widget": "agent-request",
         "layout": {
-          "x": 340,
-          "y": 169.125,
+          "x": 297.0,
+          "y": 315.125,
           "width": 66.3,
           "height": 29.75
         },
@@ -173,10 +173,10 @@
         "type": "frog.studio.hardware.raspberry_pi.gpio.open",
         "palette_catalog_id": "hardware.raspberry_pi.gpio.open",
         "layout": {
-          "x": 170,
-          "y": 121.6,
-          "width": 115.2,
-          "height": 115.2
+          "x": 216.0,
+          "y": 230.0,
+          "width": 48,
+          "height": 48
         },
         "label_visible": false
       },
@@ -186,10 +186,10 @@
         "type": "frog.studio.hardware.raspberry_pi.gpio.write",
         "palette_catalog_id": "hardware.raspberry_pi.gpio.write",
         "layout": {
-          "x": 442,
-          "y": 136,
-          "width": 96,
-          "height": 96
+          "x": 394.0,
+          "y": 230.0,
+          "width": 48,
+          "height": 48
         },
         "label_visible": false
       },
@@ -199,10 +199,10 @@
         "type": "frog.studio.hardware.raspberry_pi.gpio.read",
         "palette_catalog_id": "hardware.raspberry_pi.gpio.read",
         "layout": {
-          "x": 632,
-          "y": 128,
-          "width": 120,
-          "height": 120
+          "x": 513.0,
+          "y": 230.0,
+          "width": 48,
+          "height": 48
         },
         "label_visible": false
       },
@@ -212,10 +212,10 @@
         "type": "frog.studio.hardware.raspberry_pi.gpio.close",
         "palette_catalog_id": "hardware.raspberry_pi.gpio.close",
         "layout": {
-          "x": 831,
-          "y": 168,
-          "width": 60,
-          "height": 60
+          "x": 676.0,
+          "y": 230.0,
+          "width": 48,
+          "height": 48
         },
         "label_visible": false
       },
@@ -225,8 +225,8 @@
         "type": "frog.studio.error.is_error",
         "palette_catalog_id": "error.is_error",
         "layout": {
-          "x": 949,
-          "y": 201.32217573221757,
+          "x": 788.0,
+          "y": 265.0,
           "width": 48,
           "height": 48
         },
@@ -238,8 +238,8 @@
         "type": "bool",
         "widget": "agent-readback",
         "layout": {
-          "x": 1060,
-          "y": 143.125,
+          "x": 645.0,
+          "y": 154.125,
           "width": 66.3,
           "height": 29.75
         },
@@ -253,8 +253,8 @@
         "type": "bool",
         "widget": "agent-error",
         "layout": {
-          "x": 1060,
-          "y": 193.125,
+          "x": 880.0,
+          "y": 257.125,
           "width": 66.3,
           "height": 29.75
         },
@@ -273,7 +273,17 @@
         "to": {
           "node": "agent-open",
           "port": "alias"
-        }
+        },
+        "bends": [
+          {
+            "x": 204.0,
+            "y": 214.0
+          },
+          {
+            "x": 204.0,
+            "y": 248.0
+          }
+        ]
       },
       {
         "id": "agent-wire-output-mode",
@@ -295,7 +305,17 @@
         "to": {
           "node": "agent-write",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 380,
+            "y": 330.0
+          },
+          {
+            "x": 380,
+            "y": 254.0
+          }
+        ]
       },
       {
         "id": "agent-wire-open-ref",
@@ -383,7 +403,17 @@
         "to": {
           "node": "agent-terminal-readback",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 619.075,
+            "y": 254.0
+          },
+          {
+            "x": 619.075,
+            "y": 169.0
+          }
+        ]
       },
       {
         "id": "agent-wire-status",
@@ -399,6 +429,6 @@
     ]
   },
   "icon": {
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\">\n  <title>Open GPIO</title>\n  <rect x=\"1\" y=\"1\" width=\"46\" height=\"46\" rx=\"5\" fill=\"#30343b\" stroke=\"#aab4c0\" stroke-width=\"2\"/>\n  <path d=\"M9 33V17h17m-5-5 5 5-5 5m9-7h9v18h-9\" fill=\"none\" stroke=\"#f8fafc\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n</svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\">\n  <title>Open GPIO</title>\n  <rect x=\"1\" y=\"1\" width=\"46\" height=\"46\" rx=\"5\" fill=\"#30343b\" stroke=\"#aab4c0\" stroke-width=\"2\"/>\n  <path d=\"M9 33V17h17m-5-5 5 5-5 5m9-7h9v18h-9\" fill=\"none\" stroke=\"#f8fafc\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n</svg>\n"
   }
 }

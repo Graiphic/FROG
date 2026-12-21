@@ -4,12 +4,12 @@
       {
         "bends": [
           {
-            "x": -14,
-            "y": 348
+            "x": -25,
+            "y": 320.0
           },
           {
-            "x": -14,
-            "y": 222
+            "x": -25,
+            "y": 222.0
           }
         ],
         "from": {
@@ -31,19 +31,19 @@
         "to": {
           "node": "operation",
           "port": "axis1"
-        }
-      },
-      {
+        },
         "bends": [
           {
-            "x": -18,
-            "y": 240
+            "x": -25,
+            "y": 143.0
           },
           {
-            "x": -18,
-            "y": 198
+            "x": -25,
+            "y": 186.0
           }
-        ],
+        ]
+      },
+      {
         "from": {
           "node": "input-axis2",
           "port": "value"
@@ -57,12 +57,12 @@
       {
         "bends": [
           {
-            "x": -17,
-            "y": 294
+            "x": -39,
+            "y": 259.0
           },
           {
-            "x": -17,
-            "y": 210
+            "x": -39,
+            "y": 210.0
           }
         ],
         "from": {
@@ -89,12 +89,12 @@
       {
         "bends": [
           {
-            "x": 44,
-            "y": 198
+            "x": 77,
+            "y": 198.0
           },
           {
-            "x": 44,
-            "y": 240
+            "x": 77,
+            "y": 227.75
           }
         ],
         "from": {
@@ -110,12 +110,12 @@
       {
         "bends": [
           {
-            "x": 42,
-            "y": 210
+            "x": 63,
+            "y": 210.0
           },
           {
-            "x": 42,
-            "y": 294
+            "x": 63,
+            "y": 269.5
           }
         ],
         "from": {
@@ -131,12 +131,12 @@
       {
         "bends": [
           {
-            "x": 40,
-            "y": 222
+            "x": 49,
+            "y": 222.0
           },
           {
-            "x": 40,
-            "y": 348
+            "x": 49,
+            "y": 311.25
           }
         ],
         "from": {
@@ -212,8 +212,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": -48,
-          "y": 333
+          "x": -90,
+          "y": 307.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -248,8 +248,8 @@
         "layout": {
           "height": 25,
           "width": 24,
-          "x": -48,
-          "y": 173.5
+          "x": -88,
+          "y": 130.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -285,8 +285,8 @@
         "layout": {
           "height": 31,
           "width": 25,
-          "x": -48,
-          "y": 225
+          "x": -89,
+          "y": 185.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -321,8 +321,8 @@
         "layout": {
           "height": 31,
           "width": 26,
-          "x": -48,
-          "y": 279
+          "x": -90,
+          "y": 246.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
@@ -356,7 +356,7 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 46,
+          "x": 102,
           "y": 171.125
         },
         "locked": false,
@@ -389,8 +389,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 46,
-          "y": 225
+          "x": 102,
+          "y": 212.875
         },
         "locked": false,
         "type": "f64",
@@ -422,8 +422,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 46,
-          "y": 279
+          "x": 102,
+          "y": 254.625
         },
         "locked": false,
         "type": "f64",
@@ -455,8 +455,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 46,
-          "y": 333
+          "x": 102,
+          "y": 296.375
         },
         "locked": false,
         "type": "i32",
@@ -479,7 +479,7 @@
           "height": 64,
           "width": 815,
           "x": -188,
-          "y": 75
+          "y": 32.5
         },
         "locked": false,
         "text": "3D Coordinate Conversion\nCheck axis1_out = 4.123105625617661, axis2_out = 0.7853981633974483, error = 0",
@@ -487,8 +487,8 @@
       }
     ],
     "viewport_origin": {
-      "x": -206,
-      "y": 57
+      "x": -218,
+      "y": 2
     },
     "wire_fragments": [],
     "zoom_percent": 100

@@ -13,12 +13,12 @@
         },
         "bends": [
           {
-            "x": 170.0,
-            "y": 971.0
+            "x": 169.62,
+            "y": 722.365
           },
           {
-            "x": 170.0,
-            "y": 811.0
+            "x": 169.62,
+            "y": 810.24
           }
         ]
       },
@@ -31,7 +31,17 @@
         "to": {
           "node": "operation",
           "port": "variables"
-        }
+        },
+        "bends": [
+          {
+            "x": 191.24,
+            "y": 529.365
+          },
+          {
+            "x": 191.24,
+            "y": 788.24
+          }
+        ]
       },
       {
         "from": {
@@ -45,12 +55,12 @@
         },
         "bends": [
           {
-            "x": 156.0,
-            "y": 924.0
+            "x": 180.24,
+            "y": 663.365
           },
           {
-            "x": 156.0,
-            "y": 804.0
+            "x": 180.24,
+            "y": 799.24
           }
         ]
       },
@@ -63,17 +73,7 @@
         "to": {
           "node": "operation",
           "port": "error_in"
-        },
-        "bends": [
-          {
-            "x": 184.0,
-            "y": 1167.0
-          },
-          {
-            "x": 184.0,
-            "y": 833.0
-          }
-        ]
+        }
       },
       {
         "from": {
@@ -98,12 +98,12 @@
         },
         "bends": [
           {
-            "x": 284.0,
-            "y": 804.0
+            "x": 277.24,
+            "y": 799.24
           },
           {
-            "x": 284.0,
-            "y": 850.0
+            "x": 277.24,
+            "y": 829.99
           }
         ]
       }
@@ -134,10 +134,10 @@
         "label_vertical_arrangement": "none",
         "label_visible": false,
         "layout": {
-          "height": 48,
-          "width": 48,
-          "x": 210,
-          "y": 791
+          "height": 71.52,
+          "width": 71.52,
+          "x": 198.24,
+          "y": 779.24
         },
         "locked": false,
         "palette_catalog_id": "math.optimization.unconstrained.conjugate_gradient.formula",
@@ -193,8 +193,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -115.0,
-          "y": 961.0
+          "x": -57.76,
+          "y": 712.365
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -251,8 +251,8 @@
         "layout": {
           "height": 100,
           "width": 190,
-          "x": -115.0,
-          "y": 787
+          "x": -57.76,
+          "y": 519.365
         },
         "locked": false,
         "palette_catalog_id": "array.constant",
@@ -297,8 +297,8 @@
         "layout": {
           "height": 58,
           "width": 120,
-          "x": 18.0,
-          "y": 895.0
+          "x": 12.24,
+          "y": 634.365
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -343,8 +343,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 44.85,
-          "y": 1152.12
+          "x": 65.94,
+          "y": 827.365
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -376,8 +376,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 348.85,
-          "y": 782.125
+          "x": 307.76,
+          "y": 773.365
         },
         "locked": false,
         "type": "array:f64",
@@ -409,8 +409,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 348.85,
-          "y": 835.125
+          "x": 307.76,
+          "y": 815.115
         },
         "locked": false,
         "type": "f64",
@@ -433,7 +433,7 @@
           "height": 64,
           "width": 360,
           "x": -115.0,
-          "y": 658
+          "y": 426.125
         },
         "locked": false,
         "text": "Unconstr NLP — conjugate gradient\nCheck minimum = [1,-2], cost = 3",
@@ -442,7 +442,7 @@
     ],
     "viewport_origin": {
       "x": -265,
-      "y": 640
+      "y": 398
     },
     "wire_fragments": [],
     "zoom_percent": 100
