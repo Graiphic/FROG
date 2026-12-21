@@ -4516,6 +4516,21 @@
                       ]
                     },
                     {
+                      "key": "examples/native/connectivity/connectivity.registry.roundtrip/",
+                      "title": "connectivity.registry.roundtrip",
+                      "path": "/Examples/Native/Connectivity/connectivity.registry.roundtrip/Readme.md",
+                      "kind": "category",
+                      "children": [
+                        {
+                          "key": "examples/native/connectivity/connectivity.registry.roundtrip/registry_roundtrip.frog",
+                          "title": "registry_roundtrip.frog",
+                          "path": "/Examples/Native/Connectivity/connectivity.registry.roundtrip/registry_roundtrip.frog",
+                          "kind": "code",
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
                       "key": "examples/native/connectivity/connectivity.registry.write_value_simple.editable/",
                       "title": "connectivity.registry.write value simple.editable",
                       "path": "/Examples/Native/Connectivity/connectivity.registry.write_value_simple.editable/Readme.md",
@@ -24181,6 +24196,8 @@
     "/Examples/Native/Connectivity/connectivity.registry.query_key_info.editable/Readme.md",
     "/Examples/Native/Connectivity/connectivity.registry.read_value_simple.editable/read_value_simple.frog",
     "/Examples/Native/Connectivity/connectivity.registry.read_value_simple.editable/Readme.md",
+    "/Examples/Native/Connectivity/connectivity.registry.roundtrip/registry_roundtrip.frog",
+    "/Examples/Native/Connectivity/connectivity.registry.roundtrip/Readme.md",
     "/Examples/Native/Connectivity/connectivity.registry.write_value_simple.editable/write_value_simple.frog",
     "/Examples/Native/Connectivity/connectivity.registry.write_value_simple.editable/Readme.md",
     "/Examples/Native/Connectivity/connectivity.source_control.add.editable/add.frog",

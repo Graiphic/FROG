@@ -606,6 +606,8 @@
         - [query_key_info.frog](/Examples/Native/Connectivity/connectivity.registry.query_key_info.editable/query_key_info.frog)
       - [connectivity.registry.read value simple.editable](/Examples/Native/Connectivity/connectivity.registry.read_value_simple.editable/Readme.md)
         - [read_value_simple.frog](/Examples/Native/Connectivity/connectivity.registry.read_value_simple.editable/read_value_simple.frog)
+      - [connectivity.registry.roundtrip](/Examples/Native/Connectivity/connectivity.registry.roundtrip/Readme.md)
+        - [registry_roundtrip.frog](/Examples/Native/Connectivity/connectivity.registry.roundtrip/registry_roundtrip.frog)
       - [connectivity.registry.write value simple.editable](/Examples/Native/Connectivity/connectivity.registry.write_value_simple.editable/Readme.md)
         - [write_value_simple.frog](/Examples/Native/Connectivity/connectivity.registry.write_value_simple.editable/write_value_simple.frog)
       - [connectivity.source control.add.editable](/Examples/Native/Connectivity/connectivity.source_control.add.editable/Readme.md)
