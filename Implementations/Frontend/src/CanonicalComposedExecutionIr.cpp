@@ -1,4 +1,5 @@
 #include "frog_native_engine/CanonicalFrontendMetrics.hpp"
+#include "frog_native_engine/StructureBindingDefinition.hpp"
 #include "frog_native_engine/FrogDraftData.hpp"
 #include "frog_native_engine/ContextPathIdentity.hpp"
 #include "CanonicalComposedExecutionIr.hpp"
@@ -13,6 +14,7 @@
 #include "frog_native_engine/DiagramStructureShelfCatalog.hpp"
 #include "frog_native_engine/CanonicalObjectReferenceDescriptor.hpp"
 #include "frog_native_engine/CanonicalPiGpio.hpp"
+#include "frog_native_engine/CanonicalDaq.hpp"
 #include "frog_native_engine/CanonicalPiStream.hpp"
 #include "frog_native_engine/CanonicalPiBoard.hpp"
 #include "frog_native_engine/CanonicalPiSerial.hpp"
@@ -299,6 +301,11 @@ struct Builder {
         if(target.family=="widget_value")return target.role=="indicator"&&pid=="value";
         if(target.family=="structure") {
             if(scalarShiftRegisterReceiver(target,pid,sourceType,targetType,edge))return true;
+            if(target.kind=="case" && target.authoredKind=="frog.studio.structures.case_structure" &&
+               pid=="selector" && edge.owner!=target.sourceNodeId) {
+                const auto receiver=binding::caseFloatReceiver(sourceType,targetType.canonical());
+                return receiver && binding::fullTypeEqual(*receiver,targetType);
+            }
             if((target.kind=="case"||target.kind=="event_structure")&&edge.owner==target.sourceNodeId&&
                pid.starts_with("tunnel:")&&numericTunnelWidening(sourceType,targetType)) {
                 const auto &raw=rawNodes.at(target.sourceNodeId);
@@ -538,7 +545,7 @@ struct Builder {
                     const auto *operation=v.member("type");
                     if(n.family!="primitive" || !operation || !isLabViewResourceErrorOperation(operation->string) ||
                        chain->type!=Json::Type::String || chain->string.size()>65535 ||
-                       chain->string.find('\r')!=std::string::npos || chain->string.starts_with('\n') ||
+                       chain->string.find('\r')!=std::string::npos || chain->string.find('\0')!=std::string::npos || chain->string.starts_with('\n') ||
                        chain->string.ends_with('\n') || chain->string.find("\n\n")!=std::string::npos)
                         fail("IR_LABVIEW_RESOURCE_ERROR_SOURCE","Invalid imported synchronization Error call chain.",p+"/studio_configuration/labview_resource_error_call_chain");
                 }
@@ -718,6 +725,22 @@ struct Builder {
                     std::string why,at;
                     if(!canonicalNumericAggregateSignatureValid(n.kind,signature,&why,&at))
                         fail(n.kind==canonicalNumericExactAbsId?"IR_NUMERIC_EXACT_ABS_SIGNATURE":"IR_NUMERIC_CONVERSION_SIGNATURE",why,p+(at.empty()?"":"/"+at));
+                }
+                if(const auto *task=daq::findOperation(n.kind); task || daq::findAuthored(n.authoredKind)) {
+                    constexpr auto code="IR_DAQ_SIGNATURE";
+                    if(!task || task!=daq::findAuthored(n.authoredKind) || n.ports.size()!=task->ports.size())
+                        fail(code,"The DAQ operation must match its authored function and complete connector set.",p);
+                    for(const auto &declared:task->ports) {
+                        const auto match=[&](const auto &a){return a.id==declared.id && a.input==declared.input;};
+                        if(std::count_if(n.ports.begin(),n.ports.end(),match)!=1)
+                            fail(code,"Missing or duplicate DAQ connector.",p+"/"+std::string(declared.id));
+                        const auto &actual=*std::find_if(n.ports.begin(),n.ports.end(),match);
+                        const auto expected=binding::parseType(declared.type);
+                        const auto schema=canonicalObjectReferenceReadType(parse(actual.fullTypeJson));
+                        if(actual.typeRef!=declared.type || !expected.valid() || !schema ||
+                           !canonicalObjectReferenceFullTypeEqual(*schema,expected.type))
+                            fail(code,"A DAQ connector differs from its fixed nominal type.",p+"/"+actual.id);
+                    }
                 }
                 if(const auto *orin=orin_gpio::findOperation(n.kind)) {
                     constexpr auto code="IR_ORIN_SIGNATURE";
@@ -2016,6 +2039,10 @@ void Builder::write() {
         if(pi_board::findOperation(n.kind)) {
             attributes.object["effect"]=string("external_hardware_io");
             attributes.object["state_access"]=string("board_telemetry_read");
+        }
+        if(daq::findOperation(n.kind)) {
+            attributes.object["effect"]=string("external_hardware_io");
+            attributes.object["state_access"]=string("daq_task_operation");
         }
         if(pi_stream::findOperation(n.kind)) {
             attributes.object["effect"]=string("external_hardware_io");

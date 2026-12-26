@@ -143,8 +143,8 @@ public:
     RuntimeIpeValue(const RuntimeIpeValue &other)
         :kind_(other.kind_),type_(other.type_),owner_(other.owner_),element_(other.element_),key_(other.key_),
         shape_(other.shape_),values_(other.values_),attributes_(other.attributes_),entries_(other.entries_),
-        seconds_(other.seconds_),fraction_(other.fraction_),payloadSchemaJson_(other.payloadSchemaJson_),
-        appendStorage_(other.appendStorage_),appendMetadata_(other.appendMetadata_),prefixShape_(other.prefixShape_),prefixRank_(other.prefixRank_),
+        seconds_(other.seconds_),fraction_(other.fraction_),payloadSchemaJson_(other.payloadSchemaJson_),payloadName_(other.payloadName_),
+        appendStorage_(other.appendStorage_),appendMetadata_(other.appendMetadata_),prefixShape_(other.prefixShape_),prefixRank_(other.prefixRank_),viewOffset_(other.viewOffset_),
         prefixSize_(other.prefixSize_),prefixCopies_(other.prefixCopies_),
         storageAllocations_(other.storageAllocations_),elementView_(appendStorage_?other.elementView_:std::span<const RuntimeValue>(values_)),
         orderedIntegers_(other.orderedIntegers_),integralMetadata_(other.integralMetadata_){}
@@ -170,6 +170,9 @@ public:
     const ValueType &valueType()const noexcept{return elementType();}
     const ValueType &keyType()const noexcept{return integralMetadata_?integralMetadata_->key:key_;}
     const std::string &payloadSchemaJson()const noexcept{return payloadSchemaJson_;}
+    // Optional source provenance for a live Variant. It is neither a type
+    // component nor a user attribute. An explicitly empty name is meaningful.
+    const std::string *payloadName()const noexcept{return payloadName_.get();}
     std::span<const std::uint32_t> shape()const noexcept{return appendStorage_?std::span(prefixShape_).first(prefixRank_):std::span<const std::uint32_t>(shape_);}
     std::size_t elementCount()const noexcept {
         return orderedIntegers_&&kind_==Kind::Set?orderedIntegers_->size():appendStorage_?prefixSize_:values_.size();
@@ -190,7 +193,7 @@ public:
     }
     template<class T> std::span<const T> numericElements()const noexcept {
         const auto *cells=packedCells()?std::get_if<std::vector<T>>(&appendStorage_->numeric):nullptr;
-        return cells?std::span<const T>(cells->data(),prefixSize_):std::span<const T>{};
+        return cells?std::span<const T>(*cells).subspan(viewOffset_,prefixSize_):std::span<const T>{};
     }
     RuntimeValue numericElement(std::size_t index)const {
         if(index>=elementCount())return {};
@@ -203,7 +206,7 @@ public:
         });
     }
     std::span<const std::int32_t> i32Elements()const noexcept{return numericElements<std::int32_t>();}
-    bool finiteNumericElements()const noexcept{return packedNumeric()&&prefixSize_<=appendStorage_->finitePrefix.load(std::memory_order_acquire);}
+    bool finiteNumericElements()const noexcept{return packedNumeric()&&viewOffset_+prefixSize_<=appendStorage_->finitePrefix.load(std::memory_order_acquire);}
     const float *f32Data()const noexcept{return numericElements<float>().data();}
     std::span<const double> f64Elements()const noexcept{return numericElements<double>();}
     // Compatibility projection for consumers requiring generic cells. It is
@@ -227,20 +230,23 @@ public:
             appendStorage_->genericReady.store(true,std::memory_order_release);
             if(validation_metrics::active)++validation_metrics::active->materializations;
         }
+        // Compatibility slots belong to the whole lease. Project in physical
+        // order even when the first reader is a non-zero window of that lease.
+        const auto limit=viewOffset_+prefixSize_;
         if(packedBoolean()) {
             const auto cells=booleanElements();
-            for(auto i=appendStorage_->genericUsed;i<prefixSize_;++i)
+            for(auto i=appendStorage_->genericUsed;i<limit;++i)
                 appendStorage_->slots[i]=cells[i]!=0;
         }else compound_detail::visitPackedNumericKind(appendStorage_->kind,[&]<class T>() {
             if constexpr(!std::is_void_v<T>) {
-                const auto cells=numericElements<T>();
-                for(auto i=appendStorage_->genericUsed;i<prefixSize_;++i)
+                const auto &cells=std::get<std::vector<T>>(appendStorage_->numeric);
+                for(auto i=appendStorage_->genericUsed;i<limit;++i)
                     appendStorage_->slots[i]=static_cast<compound_detail::NumericScalarCarrier<T>>(cells[i]);
             }
         });
-        if(validation_metrics::active)validation_metrics::active->materializedElements+=prefixSize_>appendStorage_->genericUsed?prefixSize_-appendStorage_->genericUsed:0;
-        appendStorage_->genericUsed=(std::max)(appendStorage_->genericUsed,prefixSize_);
-        return {appendStorage_->slots.data(),prefixSize_};
+        if(validation_metrics::active)validation_metrics::active->materializedElements+=limit>appendStorage_->genericUsed?limit-appendStorage_->genericUsed:0;
+        appendStorage_->genericUsed=(std::max)(appendStorage_->genericUsed,limit);
+        return std::span<const RuntimeValue>(appendStorage_->slots).subspan(viewOffset_,prefixSize_);
     }
     bool sealedArrayFor(const ValueType &type,const RuntimeValueOwner *owner)const noexcept {
         return appendMetadata_&&type==appendMetadata_->physical&&(!owner||*owner==appendMetadata_->owner);
@@ -359,8 +365,9 @@ private:
     friend std::optional<RuntimeValue> appendRuntimePrimitiveArray(const RuntimeIpeValue &,
         std::span<const RuntimeValue>, const RuntimeValueOwner &, std::size_t, const PrimitiveArrayAppendReservation *);
     RuntimeIpeValue(std::shared_ptr<const AppendMetadata> metadata,std::shared_ptr<AppendStorage> storage,
-        std::span<const std::uint32_t> shape,std::uint32_t length,std::size_t copies,std::size_t allocations)
-        :kind_(Kind::Array),seconds_(0),fraction_(0),appendStorage_(std::move(storage)),appendMetadata_(std::move(metadata)),prefixRank_(shape.size()),
+        std::span<const std::uint32_t> shape,std::uint32_t length,std::size_t copies,std::size_t allocations,
+        std::uint32_t viewOffset=0)
+        :kind_(Kind::Array),seconds_(0),fraction_(0),appendStorage_(std::move(storage)),appendMetadata_(std::move(metadata)),prefixRank_(static_cast<std::uint32_t>(shape.size())),viewOffset_(viewOffset),
         prefixSize_(length),prefixCopies_(copies),storageAllocations_(allocations),
         elementView_(hasPackedStorage()?std::span<const RuntimeValue>{}:std::span<const RuntimeValue>(appendStorage_->slots.data(),length)) {
         std::copy(shape.begin(),shape.end(),prefixShape_.begin());
@@ -373,7 +380,7 @@ private:
         std::shared_ptr<const OrderedIntegers> values)
         :kind_(kind),seconds_(0),fraction_(0),orderedIntegers_(std::move(values)),integralMetadata_(std::move(metadata)) {}
     friend std::optional<RuntimeValue> makeRuntimeVariant(ValueType,RuntimeValue,
-        std::vector<RuntimeNamedField>,const RuntimeValueOwner &,std::string);
+        std::vector<RuntimeNamedField>,const RuntimeValueOwner &,std::string,const std::string *);
     friend std::optional<RuntimeValue> makeRuntimeEmptyVariant(
         std::vector<RuntimeNamedField>,const RuntimeValueOwner &);
     static std::optional<RuntimeValue> finishVariant(std::shared_ptr<RuntimeIpeValue>);
@@ -384,10 +391,12 @@ private:
     const std::vector<RuntimeValue> values_;const std::vector<RuntimeNamedField> attributes_;
     const std::vector<std::pair<RuntimeValue,RuntimeValue>> entries_;
     const std::int64_t seconds_;const std::uint64_t fraction_;const std::string payloadSchemaJson_;
+    std::shared_ptr<const std::string> payloadName_;
     const std::shared_ptr<AppendStorage> appendStorage_;
     const std::shared_ptr<const AppendMetadata> appendMetadata_;
     std::array<std::uint32_t,16> prefixShape_{};
-    const std::size_t prefixRank_=0;
+    // Both are bounded by construction (rank <= 16, sealed backing <= UINT32_MAX).
+    const std::uint32_t prefixRank_=0,viewOffset_=0;
     const std::size_t prefixSize_=0,prefixCopies_=0,storageAllocations_=0;
     const std::span<const RuntimeValue> elementView_;
     const std::shared_ptr<const OrderedIntegers> orderedIntegers_;
@@ -715,6 +724,10 @@ inline bool validateIpe(const RuntimeIpeValue &v,const RuntimeValueOwner *owner,
             bytes+=integers->bytes();
             return true;
         }
+        if(const auto *name=v.payloadName()) {
+            if(name->size()>65536)return false;
+            bytes+=name->size();
+        }
         bytes+=v.payloadSchemaJson().size();if(bytes>16'000'000)return false;
         if(validation_metrics::active)++validation_metrics::active->types;
         const auto type=valueTypeFromCanonicalName(v.canonicalType());
@@ -1002,7 +1015,7 @@ inline std::optional<RuntimeValue> appendRuntimePrimitiveArray(const RuntimeIpeV
     if(kind==K::F32&&(!base.finiteNumericElements()||
         !std::all_of(suffix.begin(),suffix.end(),[](const auto &v){return std::isfinite(std::get<double>(v));})))
         kind=K::None;
-    const bool detach=!storage||!storage->capacity()||storage->used!=prefixSize||length>storage->capacity()||storage->kind!=kind;
+    const bool detach=base.viewOffset_!=0||!storage||!storage->capacity()||storage->used!=prefixSize||length>storage->capacity()||storage->kind!=kind;
     const auto reserveStorage=[&](std::size_t capacity,bool shared) {
         if(!reservation)return true;
         const auto cellBytes=sizeof(RuntimeValue)+compound_detail::packedNumericWidth(kind);
@@ -1085,9 +1098,13 @@ inline std::optional<RuntimeValue> RuntimeIpeValue::finishVariant(std::shared_pt
     return RuntimeValue{std::shared_ptr<const CompoundRuntimeValue>{std::move(v)}};
 }
 inline std::optional<RuntimeValue> makeRuntimeVariant(ValueType payloadType,RuntimeValue payload,
-    std::vector<RuntimeNamedField> attributes,const RuntimeValueOwner &owner,std::string payloadSchemaJson={}) {
-    return RuntimeIpeValue::finishVariant(std::make_shared<RuntimeIpeValue>(RuntimeIpeValue::Kind::Variant,"variant",owner,std::move(payloadType),ValueType{},
-        std::vector<std::uint32_t>{},std::vector<RuntimeValue>{std::move(payload)},std::move(attributes),std::vector<std::pair<RuntimeValue,RuntimeValue>>{},0,0,std::move(payloadSchemaJson)));
+    std::vector<RuntimeNamedField> attributes,const RuntimeValueOwner &owner,std::string payloadSchemaJson={},
+    const std::string *payloadName=nullptr) {
+    if(payloadName && payloadName->size()>65536)return {};
+    auto variant=std::make_shared<RuntimeIpeValue>(RuntimeIpeValue::Kind::Variant,"variant",owner,std::move(payloadType),ValueType{},
+        std::vector<std::uint32_t>{},std::vector<RuntimeValue>{std::move(payload)},std::move(attributes),std::vector<std::pair<RuntimeValue,RuntimeValue>>{},0,0,std::move(payloadSchemaJson));
+    if(payloadName)variant->payloadName_=std::make_shared<const std::string>(*payloadName);
+    return RuntimeIpeValue::finishVariant(std::move(variant));
 }
 inline std::optional<RuntimeValue> makeRuntimeEmptyVariant(
     std::vector<RuntimeNamedField> attributes,const RuntimeValueOwner &owner) {

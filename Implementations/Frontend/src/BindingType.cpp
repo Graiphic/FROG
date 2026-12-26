@@ -269,7 +269,10 @@ bool referenceClassAssignable(std::string_view source, std::string_view target) 
         source=sourceBase;
     }
     if (const auto *family = controlReferenceFamily(source)) {
-        if (target == family->id) return true;
+        // Legacy Control/Indicator names are two spellings of a reference
+        // family. The object registry retains the actual role, identity and
+        // value schema. Never infer a specialized class from a family here.
+        if (controlReferenceFamily(target) == family) return true;
         if (source == family->id) return target == "frog.control" || target == "frog.gobject" || target == "frog.object";
     }
     const auto found=std::find_if(generated::widgets::definitions.begin(),generated::widgets::definitions.end(),

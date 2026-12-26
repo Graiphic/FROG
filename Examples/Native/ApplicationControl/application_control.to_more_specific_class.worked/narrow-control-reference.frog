@@ -13,12 +13,12 @@
         },
         "bends": [
           {
-            "x": 285.0,
+            "x": 285,
             "y": 78.125
           },
           {
-            "x": 285.0,
-            "y": 111
+            "x": 285,
+            "y": 115
           }
         ]
       },
@@ -34,12 +34,8 @@
         },
         "bends": [
           {
-            "x": 347.0,
+            "x": 388,
             "y": 24.125
-          },
-          {
-            "x": 347.0,
-            "y": 95
           }
         ]
       },
@@ -55,12 +51,12 @@
         },
         "bends": [
           {
-            "x": 461.0,
-            "y": 111
+            "x": 461,
+            "y": 115
           },
           {
-            "x": 461.0,
-            "y": 118.0
+            "x": 461,
+            "y": 118
           }
         ]
       },
@@ -200,7 +196,7 @@
         "label_visible": false,
         "layout": {
           "height": 39,
-          "width": 95,
+          "width": 172,
           "x": 115,
           "y": 4.125
         },
@@ -226,7 +222,14 @@
             "field_names": []
           }
         },
-        "type": "frog.studio.application_control.reference"
+        "type": "frog.studio.application_control.reference",
+        "font": {
+          "family": "",
+          "geometry_initialized": true,
+          "point_size": 11.25,
+          "style": "plain",
+          "use_default_size": false
+        }
       },
       {
         "group": "",
@@ -254,7 +257,7 @@
         "label_visible": false,
         "layout": {
           "x": 360,
-          "y": 87,
+          "y": 88,
           "width": 56,
           "height": 54
         },
@@ -308,7 +311,7 @@
         "label_visible": true,
         "layout": {
           "height": 58,
-          "width": 73,
+          "width": 79,
           "x": 506,
           "y": 108
         },
@@ -340,7 +343,14 @@
             "field_names": []
           }
         },
-        "type": "frog.studio.application_control.property_node"
+        "type": "frog.studio.application_control.property_node",
+        "font": {
+          "family": "",
+          "geometry_initialized": true,
+          "point_size": 11.25,
+          "style": "plain",
+          "use_default_size": false
+        }
       },
       {
         "group": "",

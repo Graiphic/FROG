@@ -166,8 +166,8 @@
         "layout": {
           "height": 25,
           "width": 24,
-          "x": 80,
-          "y": 111.5
+          "x": 200,
+          "y": 75
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",

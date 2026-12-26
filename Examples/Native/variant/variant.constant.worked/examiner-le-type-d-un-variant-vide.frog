@@ -234,7 +234,7 @@
     "version": 1
   },
   "icon": {
-    "svg": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\" data-frog-shape-standard=\"fixed-constant\">\n<style type=\"text/css\">\n\t.st0{fill:#AD1CB6;stroke:#AAB4C0;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}\n\t.st1{fill:#4B5563;stroke:#F8FAFC;stroke-miterlimit:10;}\n</style>\n<rect data-frog-selection-shell=\"true\" x=\"6.75\" y=\"12.5\" width=\"34.5\" height=\"23\" rx=\"11.5\" fill=\"#AD1CB6\" stroke=\"#AAB4C0\" stroke-width=\"1.8\"/>\n<g transform=\"translate(5.85 11.6)\">\n<g>\n\t<rect x=\"12.13\" y=\"6.38\" class=\"st1\" width=\"12.05\" height=\"12.05\"/>\n\t<rect x=\"24.17\" y=\"9.38\" class=\"st1\" width=\"6.03\" height=\"6.03\"/>\n\t<rect x=\"6.09\" y=\"9.38\" class=\"st1\" width=\"6.03\" height=\"6.03\"/>\n</g>\n</g>\n</svg>\n"
+    "svg": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\" data-frog-shape-standard=\"fixed-constant\">\n<style type=\"text/css\">\n\t.st0{fill:#AD1CB6;stroke:#AAB4C0;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}\n\t.st1{fill:#4B5563;stroke:#F8FAFC;stroke-miterlimit:10;}\n</style>\n<rect data-frog-selection-shell=\"true\" x=\"6.75\" y=\"12.5\" width=\"34.5\" height=\"23\" rx=\"0\" ry=\"0\" fill=\"#AD1CB6\" stroke=\"#AAB4C0\" stroke-width=\"1.8\"/>\n<g transform=\"translate(5.85 11.6)\">\n<g>\n\t<rect x=\"12.13\" y=\"6.38\" class=\"st1\" width=\"12.05\" height=\"12.05\"/>\n\t<rect x=\"24.17\" y=\"9.38\" class=\"st1\" width=\"6.03\" height=\"6.03\"/>\n\t<rect x=\"6.09\" y=\"9.38\" class=\"st1\" width=\"6.03\" height=\"6.03\"/>\n</g>\n</g>\n</svg>\n"
   },
   "language": "FROG",
   "metadata": {

@@ -42,6 +42,7 @@
 #include "frog_native_engine/ApplicationControlSourceCodec.hpp"
 #include "frog_native_engine/CanonicalObjectReferenceDescriptor.hpp"
 #include "frog_native_engine/CanonicalPiGpio.hpp"
+#include "frog_native_engine/CanonicalDaq.hpp"
 #include "frog_native_engine/CanonicalPiStream.hpp"
 #include "frog_native_engine/CanonicalPiBoard.hpp"
 #include "frog_native_engine/CanonicalPiSerial.hpp"
@@ -485,7 +486,7 @@ bool requiresScope(const Json &scope,unsigned depth) {
         if(scalarLiteral(node))if(const auto *t=node.member("value_type");t&&t->type==Json::Type::String&&(t->string=="c32"||t->string=="c64"))return true;
         if(const auto *t=node.member("type");t&&t->type==Json::Type::String) {
             const auto id=bare(t->string);
-            if(orin_gpio::findAuthored(id)||pi_gpio::findAuthored(id)||pi_stream::findAuthored(id)||pi_serial::findAuthored(id)||pi_i2c::findAuthored(id)||pi_spi::findAuthored(id)||pi_pwm::findAuthored(id)||pi_adc::findAuthored(id)||pi_board::findAuthored(id))return true;
+            if(orin_gpio::findAuthored(id)||pi_gpio::findAuthored(id)||daq::findAuthored(id)||pi_stream::findAuthored(id)||pi_serial::findAuthored(id)||pi_i2c::findAuthored(id)||pi_spi::findAuthored(id)||pi_pwm::findAuthored(id)||pi_adc::findAuthored(id)||pi_board::findAuthored(id))return true;
             if(optimizationDefinition(t->string))return true;
             if(id=="array.index"&&node.member("index_default_if_out_of_bounds"))return true;
             if(id=="numeric.ring_constant")if(const auto *ring=node.member("ring_constant"))
@@ -1457,20 +1458,38 @@ struct Adapter {
         }
         return found;
     }
-    bool triangularModeOnly(std::string_view widgetId) const {
+    bool specialRealInputOnly(std::string_view widgetId, bool gammaLimit) const {
         bool found=false;
         for(const auto &[id,n]:nodes) {
             const auto *widget=n.raw->member("widget");
             if(!widget || widget->type!=Json::Type::String || widget->string!=widgetId)continue;
-            bool connected=false;
-            for(const auto &edge:edges) {
+            const auto trace=[&](auto &&self,const auto &sourceId,std::string_view port,unsigned depth)->bool {
+              if(depth>32)return false;
+              bool connected=false;
+              for(const auto &edge:edges) {
                 const auto &from=objectAt(edge.raw->member("from"),edge.path);
-                if(text(from.member("node"),edge.path)!=id)continue;
+                if(text(from.member("node"),edge.path)!=sourceId)continue;
+                if(text(from.member("port"),edge.path)!=port) {
+                    if(depth==0)return false;
+                    continue;
+                }
                 const auto &to=objectAt(edge.raw->member("to"),edge.path);
-                if(text(from.member("port"),edge.path)!="value" || text(to.member("port"),edge.path)!="xmode")return false;
                 const auto target=nodes.find(text(to.member("node"),edge.path));
-                if(target==nodes.end() || target->second.scope!=n.scope)return false;
+                if(target==nodes.end() || (!depth && target->second.scope!=n.scope))return false;
                 const auto &other=*target->second.raw;
+                const auto key=text(to.member("port"),edge.path);
+                if(key!=(gammaLimit?"a":"xmode")) {
+                    if(!key.starts_with("tunnel:__subfrog_") || !key.ends_with(":input") ||
+                       text(other.member("kind"),edge.path)!="structure" ||
+                       text(other.member("structure_type"),edge.path)!="sequence_structure" ||
+                       !self(self,target->first,std::string(key.substr(0,key.size()-5))+"output",depth+1))return false;
+                    connected=true;continue;
+                }
+                if(gammaLimit) {
+                    const auto type=text(other.member("type"),edge.path);
+                    if(type!="frog.studio.math.labview.gamma_p" && type!="frog.studio.math.labview.gamma_q")return false;
+                    connected=true;continue;
+                }
                 const auto *variant=other.member("statistics_variant");
                 if(!variant || variant->type!=Json::Type::String || (variant->string!="triangular" && variant->string!="labview_triangular"))return false;
                 const auto type=text(other.member("type"),edge.path);
@@ -1481,8 +1500,10 @@ struct Adapter {
                      type=="frog.studio.math.statistics.probability.continuous_moments" ||
                      type=="frog.studio.math.statistics.probability.continuous_pdf"))return false;
                 connected=true;
-            }
-            if(!connected)return false;
+              }
+              return connected;
+            };
+            if(!trace(trace,id,"value",0))return false;
             found=true;
         }
         return found;
@@ -1587,10 +1608,10 @@ struct Adapter {
                    present && present->type==Json::Type::Boolean && present->boolean)
                     return string(literal);
             }
-            if(fieldId.empty() && schema.name=="f64" && literal=="NaN" && !raw && !controlId.empty()) {
+            if(fieldId.empty() && schema.name=="f64" && (literal=="NaN" || literal=="+Infinity") && !raw && !controlId.empty()) {
                 const auto *present=state.member("numeric_value_present");
-                if(present && present->type==Json::Type::Boolean && present->boolean && triangularModeOnly(controlId))
-                    return string("NaN");
+                if(present && present->type==Json::Type::Boolean && present->boolean && specialRealInputOnly(controlId,literal=="+Infinity"))
+                    return string(literal);
             }
             if(!controlId.empty() && !fieldId.empty() && schema.name=="f64" &&
                klass=="frog.widgets.numeric_control" && !raw) {
@@ -1722,11 +1743,27 @@ struct Adapter {
                     fail(at,"The widget's "+std::string(valueRole)+" value"+reason,
                         "migration.composed_widget_projection_unavailable",Domain::FrontendCapability);
                 }
-                const auto raw=source::parseJson(encoded,nullptr,source::JsonNumberPolicy::PreserveLexeme);
-                if(raw && raw->member(document_internal::composedNumericArrayField)) {
+                std::string parseError;
+                const auto raw=source::parseJson(encoded,&parseError,source::JsonNumberPolicy::PreserveLexeme);
+                if(!raw) {
+                    const bool budget=frogJsonResourceLimit(parseError);
+                    fail(at,"Invalid exact typed widget projection ("+std::string(valueRole)+"): "+parseError,
+                        budget?"migration.composed_widget_projection_unavailable":"migration.composed_source_invalid",
+                        budget?Domain::FrontendCapability:Domain::Integrity);
+                }
+                if(raw->member(document_internal::composedNumericArrayField)) {
                     const auto record=source::parseJson(encodedWidget,nullptr,source::JsonNumberPolicy::PreserveLexeme);
                     const auto *actual=record?document_internal::privateWidgetValueObject(*record):nullptr;
-                    const auto expected=record?document_internal::projectDenseNumericWidgetValue(*record):std::nullopt;
+                    auto expected=record?document_internal::projectDenseNumericWidgetValue(*record):std::nullopt;
+                    if(actual && !expected) {
+                        // Derive the witness independently from the persisted sparse cells.
+                        const auto decoded=deserializeArrayElementWidget(encodedWidget);
+                        if(decoded && decoded->instanceId==id) {
+                            const auto type=binding::widgetType(*decoded);
+                            if(type.valid() && canonicalObjectReferenceFullTypeEqual(type.type,schema))
+                                expected=packedSparseNumericWidgetValue(*decoded);
+                        }
+                    }
                     DiagramArrayValues cells;
                     std::vector<std::uint32_t> extents;
                     std::vector<std::pair<std::size_t,std::uint64_t>> spellings;
@@ -1829,6 +1866,7 @@ struct Adapter {
         if(authored==kNativeCallDiagramNodeType)return std::string(kNativeCallScalarOperationId);
         if(const auto *orin=orin_gpio::findAuthored(authored))return std::string(orin->operationId);
         if(const auto *gpio=pi_gpio::findAuthored(authored))return std::string(gpio->operationId);
+        if(const auto *task=daq::findAuthored(authored))return std::string(task->operationId);
         if(const auto *stream=pi_stream::findAuthored(authored))return std::string(stream->operationId);
         if(const auto *board=pi_board::findAuthored(authored))return std::string(board->operationId);
         if(const auto *serial=pi_serial::findAuthored(authored))return std::string(serial->operationId);
@@ -2554,9 +2592,10 @@ struct Adapter {
                 !exact(*stored,serializeConnectivityConfiguration(*configuration)))
                 fail(at,"The Connectivity configuration cannot be represented losslessly by its authored operation.",
                     "migration.connectivity_configuration_unavailable",Domain::Compatibility);
-            // Only the typed Python, fixed device, registry and SCC signatures have a provider here.
+            // Admit only exact authored shapes covered by the native provider.
             // Nothing from a custom, optional or unavailable instance may be discarded.
-            if (configuration->catalogId == "connectivity.source_control.open_project" ||
+            if (configuration->catalogId == "connectivity.system_exec" ||
+                configuration->catalogId == "connectivity.source_control.open_project" ||
                 configuration->catalogId == "connectivity.source_control.close_project" ||
                 configuration->catalogId == "connectivity.source_control.file_status" ||
                 configuration->catalogId == "connectivity.source_control.file_properties" ||
@@ -2650,6 +2689,9 @@ struct Adapter {
                         (configuration->instanceId=="str" || configuration->instanceId=="u32"))
                         base.instanceId=configuration->instanceId;
                 }
+                if (base.catalogId == "connectivity.system_exec" &&
+                    (configuration->instanceId == "cmd" || configuration->instanceId == "documented_optional"))
+                    base.instanceId = configuration->instanceId;
                 base.unresolvedReason = configuration->unresolvedReason;
                 if (*configuration == base) return;
             }
@@ -2857,6 +2899,7 @@ struct Adapter {
                     }
                 }
                 if(orinOperation||pi_gpio::findAuthored(text(node.member("type"),at))||
+                   daq::findAuthored(text(node.member("type"),at))||
                    pi_stream::findAuthored(text(node.member("type"),at))||
                    pi_board::findAuthored(text(node.member("type"),at))||
                    pi_serial::findAuthored(text(node.member("type"),at))||
@@ -2990,10 +3033,14 @@ struct Adapter {
                                      "migration.python.parameter",Domain::Semantics);
                     }
                     const auto filePorts=canonicalFileWiringPorts(authored);
-                    const auto configuration=canonicalFileNativeConfiguration(owner,
+                    auto configuration=canonicalFileNativeConfiguration(owner,
                         wired(filePorts.operand,true),
                         authored=="file.text_read"&&wired("count",true),
                         !filePorts.referenceOutput.empty()&&wired(filePorts.referenceOutput,false));
+                    if (authored=="connectivity.system_exec" && node.member("studio_connectivity")) {
+                        const auto exec=deserializeConnectivityConfiguration(*node.member("studio_connectivity"));
+                        configuration.commandPrompt=exec && exec->instanceId=="cmd";
+                    }
                     const auto encoded=canonicalFileNativeConfigurationJson(configuration);
                     const auto parsed=source::parseJson(encoded,nullptr,source::JsonNumberPolicy::PreserveLexeme);
                     if(!parsed)fail(at,"The exact File recipe could not be sealed.","migration.file.configuration_invalid", Domain::Semantics);

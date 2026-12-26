@@ -34,20 +34,6 @@
         }
       },
       {
-        "bends": [
-          {
-            "x": 398,
-            "y": 117.5
-          },
-          {
-            "x": 398,
-            "y": 109
-          },
-          {
-            "x": 424,
-            "y": 109
-          }
-        ],
         "from": {
           "node": "input-type",
           "port": "value"
@@ -233,16 +219,17 @@
         "label_vertical_arrangement": "none",
         "label_visible": true,
         "layout": {
-          "height": 31,
-          "width": 40,
-          "x": 350,
-          "y": 102
+          "height": 25,
+          "width": 32,
+          "x": 408,
+          "y": 66
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",
         "text": "17",
         "type": "frog.studio.numeric.numeric_constant",
-        "value_type": "i32"
+        "value_type": "i32",
+        "constant_text_bounds_automatic": false
       },
       {
         "cluster_function_terminals": 3,

@@ -78,11 +78,11 @@ public:
         return sharedIntegerShape(source,type,owner,std::array{count},budget);
     }
 
-    // Only the shape changes. The backing remains an immutable prefix, with
-    // the same owner and the full physical capacity charged to the view.
+    // A window can only narrow its parent. Keep the owner and charge the
+    // entire physical allocation, including cells before and after the view.
     static std::optional<RuntimeValue> sharedIntegerShape(const RuntimeIpeValue &source,
         const ValueType &output,const RuntimeValueOwner &owner,
-        std::span<const std::uint32_t> shape,std::size_t budget) {
+        std::span<const std::uint32_t> shape,std::size_t budget,std::size_t first=0) {
         if (!source.packedCells() || !source.appendMetadata_ || source.owner()!=owner ||
             !runtimeValueOwnerValid(owner) || shape.empty() || shape.size()>16 ||
             output.rank!=shape.size() || output.elementType!=source.elementType().canonicalName ||
@@ -90,7 +90,8 @@ public:
         const auto count=array_detail::elementCount(shape);
         const auto capacity=source.arrayStorageCapacity();
         const auto overhead=budgetBytes(output,0);
-        if (!count || !*count || *count>UINT32_MAX || *count>source.elementCount() ||
+        if (!count || !*count || *count>UINT32_MAX || first>source.elementCount() ||
+            *count>source.elementCount()-first || first>UINT32_MAX-source.viewOffset_ ||
             *count<capacity/4+std::size_t(capacity%4!=0) || !overhead || *overhead>budget ||
             source.arrayStorageBudgetBytes()>budget-*overhead) return {};
         auto metadata=source.appendMetadata_;
@@ -101,7 +102,8 @@ public:
                 RuntimeIpeValue::AppendMetadata{name,output,source.elementType(),owner});
         }
         return RuntimeValue{std::shared_ptr<const CompoundRuntimeValue>{new RuntimeIpeValue(
-            std::move(metadata),source.appendStorage_,shape,static_cast<std::uint32_t>(*count),0,0)}};
+            std::move(metadata),source.appendStorage_,shape,static_cast<std::uint32_t>(*count),0,0,
+            static_cast<std::uint32_t>(source.viewOffset_+first))}};
     }
 
     FROG_ARRAY_EDIT_NOINLINE static std::unique_ptr<RuntimePrimitiveArrayEdit> begin(const RuntimeIpeValue &source,

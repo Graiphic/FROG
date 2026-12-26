@@ -131,7 +131,17 @@
         "to": {
           "node": "reading-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 998,
+            "y": 257
+          },
+          {
+            "x": 998,
+            "y": 392.875
+          }
+        ]
       }
     ],
     "nodes": [
@@ -530,7 +540,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 38,
-          "y": 275
+          "y": 269.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -563,7 +573,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 1240,
-          "y": 275
+          "y": 269.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",

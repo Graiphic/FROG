@@ -65,6 +65,8 @@ std::vector<CanonicalDraftMigrationDiagnostic> appendCanonicalDraftWidgetResolut
                     if(const auto packed=document_internal::projectDenseNumericWidgetValue(*record))
                         return canonical_json::encode(*packed);
             }
+            if(const auto packed=packedSparseNumericWidgetValue(widget))
+                return canonical_json::encode(*packed);
             const auto value=typedWidgetSourceValue(widget);
             return value?canonical_json::encode(*value):std::string{};
         };

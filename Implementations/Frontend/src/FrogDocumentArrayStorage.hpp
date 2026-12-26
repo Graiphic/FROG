@@ -37,6 +37,10 @@ struct NumericResourceResolver {
     Load load;
 };
 inline thread_local const NumericResourceResolver *numericResourceResolver=nullptr;
+// A compatibility reader can leave numeric resources intentionally unbound.
+// Consumers transferring that projection must then reload under the host's
+// verified resolver. Count actual reads, including escaped/nested descriptors.
+inline thread_local std::uint64_t numericResourceReads=0;
 inline constexpr std::string_view numericResourceProfile="numeric-resource-le-v1";
 [[nodiscard]] bool inspectComposedPackedNumericArray(const source::JsonValue &,const binding::TypeRef &,
     DiagramArrayValues &,std::vector<std::uint32_t> &,

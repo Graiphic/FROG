@@ -16,11 +16,11 @@
         "bends": [
           {
             "x": 349.32,
-            "y": 196.68
+            "y": 196
           },
           {
             "x": 349.32,
-            "y": 166.93
+            "y": 166.25
           }
         ],
         "from": {
@@ -74,7 +74,7 @@
           "height": 56.64,
           "width": 56.64,
           "x": 279.68,
-          "y": 185.68
+          "y": 185
         },
         "locked": false,
         "palette_catalog_id": "math.linear_algebra.lu",
@@ -172,7 +172,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 374.32,
-          "y": 152.055
+          "y": 151.375
         },
         "locked": false,
         "type": "array<f64,rank=2>",
@@ -205,7 +205,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 374.32,
-          "y": 193.805
+          "y": 193.125
         },
         "locked": false,
         "type": "array<f64,rank=2>",

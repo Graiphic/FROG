@@ -9,7 +9,7 @@
           },
           {
             "x": 243.72,
-            "y": 369.72
+            "y": 369
           }
         ],
         "from": {
@@ -41,7 +41,7 @@
           },
           {
             "x": 243.72,
-            "y": 393.72
+            "y": 393
           }
         ],
         "from": {
@@ -95,7 +95,7 @@
           "height": 94.56,
           "width": 94.56,
           "x": 260.72,
-          "y": 357.72
+          "y": 357
         },
         "locked": false,
         "palette_catalog_id": "math.linear_algebra.sylvester_equations",
@@ -323,7 +323,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 397.28,
-          "y": 361.845
+          "y": 361.125
         },
         "locked": false,
         "type": "array<f64,rank=2>",

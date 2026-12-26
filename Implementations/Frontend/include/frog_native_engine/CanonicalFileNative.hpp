@@ -12,6 +12,7 @@ namespace binding {struct TypeRef;}
 struct CanonicalFileNativeConfiguration {
     bool readLines=false,convertEol=true,countConnected=false,fileConnected=true,retainReference=false;
     std::optional<std::string> labViewXmlRootName;
+    bool commandPrompt=false;
     bool operator==(const CanonicalFileNativeConfiguration &)const=default;
 };
 [[nodiscard]] std::string_view canonicalFileMigrationIdentity(std::string_view)noexcept;

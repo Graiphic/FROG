@@ -138,7 +138,7 @@ std::optional<CanonicalObjectReferenceDescriptor> canonicalObjectReferenceDescri
         // checks the payload of the Variant against its real field schema.
         const auto *family=binding::controlReferenceFamily(type.name);
         const bool wiredFamily=wired.known() && cfg->target.kind==ApplicationControlTargetKind::Unbound &&
-            family && family->id==type.name && type.name==cfg->expectedClass;
+            family && family==binding::controlReferenceFamily(cfg->expectedClass);
         const bool genericControlView=applicationControlCastReference(type)&&type.children.empty()&&
             !cfg->valueType.known()&&(!accessesValue || wiredFamily || type.name=="frog.control" ||
                 type.name=="frog.gobject" || type.name=="frog.object");

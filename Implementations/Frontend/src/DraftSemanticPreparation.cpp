@@ -567,7 +567,8 @@ CanonicalDraftResolvedTypes resolveCanonicalDraftTypes(FrogDraftDataView documen
             edge.diagramOwnerStructureId==found->id&&std::any_of(found->caseStructureTunnels.begin(),found->caseStructureTunnels.end(),
                 [&](const auto &face){return face.outputFromStructure&&face.shiftRegisterPairId.empty()&&
                     edge.to.portId==binding::tunnelInputId(face.id);});
-        bool implicit=shiftFace||alternative;
+        const bool caseSelector=binding::isCase(*found)&&edge.to.portId=="selector";
+        bool implicit=shiftFace||alternative||caseSelector;
         if(found->kind=="widget_value"&&edge.to.portId=="value") {
             const auto *widget=document.canvas.objectById(found->widgetId);
             implicit=widget&&widget->widget&&widget->widget->role=="indicator";

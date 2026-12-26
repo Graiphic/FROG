@@ -20,7 +20,7 @@
           },
           {
             "x": 224.04,
-            "y": 692.04
+            "y": 692
           }
         ],
         "from": {
@@ -74,7 +74,7 @@
           "height": 49.92,
           "width": 49.92,
           "x": 241.04,
-          "y": 673.04
+          "y": 673
         },
         "locked": false,
         "palette_catalog_id": "math.linear_algebra.blas.trsv",
@@ -230,7 +230,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 332.96,
-          "y": 677.165
+          "y": 677.125
         },
         "locked": false,
         "type": "array:f64",

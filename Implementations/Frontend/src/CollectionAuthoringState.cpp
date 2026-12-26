@@ -1,4 +1,4 @@
-#include "frog_native_engine/CollectionAuthoringState.hpp"
+#include "frog_native_engine/CollectionPosition.hpp"
 #include "frog_native_engine/ApplicationControlSourceCodec.hpp"
 #include "frog/sdk/collection_order.hpp"
 #include "CanonicalJsonSupport.hpp"
@@ -311,6 +311,33 @@ const source::JsonValue *collectionEntrySourceValue(const CollectionAuthoringSta
     if(!items||index>=items->array.size())return nullptr;
     const auto &entry=items->array[index];
     return state.kind==CollectionKind::Map?entry.member(key?"key":"value"):&entry;
+}
+std::optional<std::size_t> correspondingCollectionEntry(
+    const CollectionAuthoringState &before, std::size_t index,
+    const CollectionAuthoringState &after) {
+    if (before.kind != after.kind || before.comparisonPolicy != kCollectionComparisonPolicy ||
+        after.comparisonPolicy != kCollectionComparisonPolicy ||
+        !collectionTypesEqual(collectionType(before), collectionType(after))) return {};
+    const bool map = before.kind == CollectionKind::Map;
+    const auto *key = collectionEntrySourceValue(before, map, index);
+    if (!key || after.data.empty()) return {};
+    if (before.data.storageIdentity() == after.data.storageIdentity()) return index;
+    // Both stores were normalized with this same SDK comparator. Probe
+    // the old slot first, then binary search only if the key moved.
+    const auto *type = map ? &before.keyType : &before.valueType;
+    std::size_t lo = 0, hi = after.data.size();
+    auto mid = index < hi ? index : hi / 2;
+    while (lo < hi) {
+        const auto *entry = collectionEntrySourceValue(after, map, mid);
+        if (!entry) return {};
+        const auto result = order::compare(ValueView{type,entry}, ValueView{type,key});
+        if (!result.accepted()) return {};
+        if (result.order == order::Order::Equal) return mid;
+        if (result.order == order::Order::Less) lo = mid + 1;
+        else hi = mid;
+        mid = lo + (hi - lo) / 2;
+    }
+    return {};
 }
 std::optional<CollectionAuthoringState> makeCollectionState(const CollectionTypedValue &value,std::string *error) {
     return guarded(error,[&]()->std::optional<CollectionAuthoringState>{

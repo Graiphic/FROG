@@ -105,7 +105,10 @@ FileTypeResult resolveFilePort(const DiagramNode &node, std::string_view request
             accepts = *type == TypeRef::primitive("path") || *type == TypeRef::reference("file");
         else if (input.typeExpression == "T:text") accepts = textType(*type);
         else if (input.typeExpression == "T:spreadsheet") accepts = spreadsheetType(*type) &&
-            (id != "file.spreadsheet_write" || type->children.front() == TypeRef::primitive(node.fileDataType));
+            (id != "file.spreadsheet_write" || type->children.front() == TypeRef::primitive(node.fileDataType) ||
+             // A new writer starts as DBL. A wired String matrix supplies its own
+             // exact type, even in an older diagram saved before specialization.
+             (node.fileDataType == "f64" && type->rank == 2 && type->children.front() == TypeRef::primitive("string")));
         else if (input.typeExpression == "T:binary_array") accepts = binaryType(*type);
         else if (input.typeExpression == "T:any") accepts = xmlType(*type);
         else {

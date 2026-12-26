@@ -32,7 +32,8 @@ const FunctionBindingDefinition *fixedMathDefinition(std::string_view id) noexce
     constexpr std::string_view prefix="frog.studio.";
     if(id.starts_with(prefix))id.remove_prefix(prefix.size());
     if(id=="math.labview.airy_ai_bi"||id=="math.labview.fresnel"||
-       id=="math.labview.jacobi_elliptic"||id=="math.labview.binomial")
+       id=="math.labview.jacobi_elliptic"||id=="math.labview.binomial"||
+       id=="math.labview.gamma_p"||id=="math.labview.gamma_q"||id=="math.labview.parabolic_cylinder")
         return findFunctionBindingDefinition(id);
     if(isImportedComplex(id))return findFunctionBindingDefinition(id);
     if(!id.starts_with("math.gating.") && id!="math.discrete.gcd" &&

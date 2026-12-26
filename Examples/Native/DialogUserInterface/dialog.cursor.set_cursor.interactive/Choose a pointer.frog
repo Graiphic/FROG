@@ -350,7 +350,7 @@
                   "structure_tunnels": [
                     {
                       "id": "tunnel-1",
-                      "normalized_position": 0.8752598752598753,
+                      "normalized_position": 0.8757281553398059,
                       "output_from_structure": true,
                       "side": "right",
                       "use_default_if_unwired": true,

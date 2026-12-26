@@ -29347,6 +29347,81 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsBindingsChunk
     }
     {
         FunctionBindingDefinition definition;
+        definition.catalogId = "math.labview.parabolic_cylinder";
+        definition.definitionId = "frog.studio.math.labview.parabolic_cylinder";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.labview.parabolic_cylinder";
+        definition.providerRequirement = "frog.studio.math.labview.parabolic_cylinder@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "argument", "x", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "order", "v", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "value", "Dv(x)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.labview.gamma_p";
+        definition.definitionId = "frog.studio.math.labview.gamma_p";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.labview.gamma_p";
+        definition.providerRequirement = "frog.studio.math.labview.gamma_p@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "x", "x", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "a", "a", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "value", "P", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "math.labview.gamma_q";
+        definition.definitionId = "frog.studio.math.labview.gamma_q";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.studio.math.labview.gamma_q";
+        definition.providerRequirement = "frog.studio.math.labview.gamma_q@1";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::Unspecified;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "x", "x", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "a", "a", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "value", "Q", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
         definition.catalogId = "math.labview.hankel_cyl";
         definition.definitionId = "frog.studio.math.labview.hankel_cyl";
         definition.schemaVersion = 1U;
@@ -29422,6 +29497,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsBindingsChunk
         };
         definitions.push_back(std::move(definition));
     }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsBindingsChunk14(std::vector<FunctionBindingDefinition> &definitions) {
     {
         FunctionBindingDefinition definition;
         definition.catalogId = "math.labview.kelvin_ke";
@@ -29463,6 +29540,7 @@ void appendGeneratedMathematicsBindings(std::vector<FunctionBindingDefinition> &
     appendGeneratedMathematicsBindingsChunk11(definitions);
     appendGeneratedMathematicsBindingsChunk12(definitions);
     appendGeneratedMathematicsBindingsChunk13(definitions);
+    appendGeneratedMathematicsBindingsChunk14(definitions);
 }
 FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedFileBindingsChunk0(std::vector<FunctionBindingDefinition> &definitions) {
     {
@@ -29755,7 +29833,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedFileBindingsChunk0(std::
         definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
         definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
         definition.ports = {
-            FunctionPortBinding{ "path", "image path", FunctionPortDirection::Input, "path", "path", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "path", "image path", FunctionPortDirection::Input, "path", "path", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "pixels", "pixels", FunctionPortDirection::Output, "array<u32,rank=2>", "array<u32,rank=2>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
             FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<status:bool,code:i32,source:string>", "cluster<status:bool,code:i32,source:string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
@@ -36943,6 +37021,735 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareBindingsChunk4(s
         };
         definitions.push_back(std::move(definition));
     }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.task.di";
+        definition.definitionId = "frog.studio.hardware.daq.task.di";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.task.di.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "selection", "project task requirement", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "DI task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.input\">", "ref<\"graiphic.daq.input\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.task.do";
+        definition.definitionId = "frog.studio.hardware.daq.task.do";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.task.do.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "selection", "project task requirement", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "DO task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.output\">", "ref<\"graiphic.daq.output\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.start.di";
+        definition.definitionId = "frog.studio.hardware.daq.start.di";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.start.di.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "DI task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.input\">", "ref<\"graiphic.daq.input\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "DI task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.input\">", "ref<\"graiphic.daq.input\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.start.do";
+        definition.definitionId = "frog.studio.hardware.daq.start.do";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.start.do.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "DO task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.output\">", "ref<\"graiphic.daq.output\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "DO task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.output\">", "ref<\"graiphic.daq.output\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.read.edges";
+        definition.definitionId = "frog.studio.hardware.daq.read.edges";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.read.edges.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "DI task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.input\">", "ref<\"graiphic.daq.input\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "DI task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.input\">", "ref<\"graiphic.daq.input\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "delta", "new edges", FunctionPortDirection::Output, "u32", "u32", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.read.level";
+        definition.definitionId = "frog.studio.hardware.daq.read.level";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.read.level.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "DI task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.input\">", "ref<\"graiphic.daq.input\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "DI task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.input\">", "ref<\"graiphic.daq.input\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "level", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareBindingsChunk5(std::vector<FunctionBindingDefinition> &definitions) {
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.write.line";
+        definition.definitionId = "frog.studio.hardware.daq.write.line";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.write.line.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "DO task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.output\">", "ref<\"graiphic.daq.output\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "level", FunctionPortDirection::Input, "bool", "bool", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "DO task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.output\">", "ref<\"graiphic.daq.output\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.stop.di";
+        definition.definitionId = "frog.studio.hardware.daq.stop.di";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.stop.di.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "DI task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.input\">", "ref<\"graiphic.daq.input\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "DI task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.input\">", "ref<\"graiphic.daq.input\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.stop.do";
+        definition.definitionId = "frog.studio.hardware.daq.stop.do";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.stop.do.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "DO task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.output\">", "ref<\"graiphic.daq.output\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "DO task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.output\">", "ref<\"graiphic.daq.output\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.clear.di";
+        definition.definitionId = "frog.studio.hardware.daq.clear.di";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.clear.di.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "DI task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.input\">", "ref<\"graiphic.daq.input\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.clear.do";
+        definition.definitionId = "frog.studio.hardware.daq.clear.do";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.clear.do.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "DO task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.output\">", "ref<\"graiphic.daq.output\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.task.ai";
+        definition.definitionId = "frog.studio.hardware.daq.task.ai";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.task.ai.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "selection", "selection", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "AI task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.ai\">", "ref<\"graiphic.daq.ai\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.task.ao";
+        definition.definitionId = "frog.studio.hardware.daq.task.ao";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.task.ao.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "selection", "selection", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "AO task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.ao\">", "ref<\"graiphic.daq.ao\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.start.ai";
+        definition.definitionId = "frog.studio.hardware.daq.start.ai";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.start.ai.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "AI task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.ai\">", "ref<\"graiphic.daq.ai\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "AI task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.ai\">", "ref<\"graiphic.daq.ai\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.start.ao";
+        definition.definitionId = "frog.studio.hardware.daq.start.ao";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.start.ao.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "AO task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.ao\">", "ref<\"graiphic.daq.ao\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "AO task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.ao\">", "ref<\"graiphic.daq.ao\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.read.ai";
+        definition.definitionId = "frog.studio.hardware.daq.read.ai";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.read.ai.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "AI task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.ai\">", "ref<\"graiphic.daq.ai\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "AI task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.ai\">", "ref<\"graiphic.daq.ai\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "raw", "raw (V or mA)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "valid", "valid", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "done", "done", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "time", "time (s)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.write.ao";
+        definition.definitionId = "frog.studio.hardware.daq.write.ao";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.write.ao.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "AO task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.ao\">", "ref<\"graiphic.daq.ao\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "data", "data", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "AO task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.ao\">", "ref<\"graiphic.daq.ao\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "raw", "raw (V or mA)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "valid", "valid", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "done", "done", FunctionPortDirection::Output, "bool", "bool", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "time", "time (s)", FunctionPortDirection::Output, "f64", "f64", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.stop.ai";
+        definition.definitionId = "frog.studio.hardware.daq.stop.ai";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.stop.ai.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "AI task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.ai\">", "ref<\"graiphic.daq.ai\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "AI task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.ai\">", "ref<\"graiphic.daq.ai\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.stop.ao";
+        definition.definitionId = "frog.studio.hardware.daq.stop.ao";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.stop.ao.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "AO task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.ao\">", "ref<\"graiphic.daq.ao\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "AO task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.ao\">", "ref<\"graiphic.daq.ao\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.clear.ai";
+        definition.definitionId = "frog.studio.hardware.daq.clear.ai";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.clear.ai.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "AI task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.ai\">", "ref<\"graiphic.daq.ai\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.clear.ao";
+        definition.definitionId = "frog.studio.hardware.daq.clear.ao";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.clear.ao.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "AO task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.ao\">", "ref<\"graiphic.daq.ao\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.scale.ai";
+        definition.definitionId = "frog.studio.hardware.daq.scale.ai";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.scale.ai.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "AI task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.ai\">", "ref<\"graiphic.daq.ai\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "low", "low", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "high", "high", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "unit", "unit", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "AI task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.ai\">", "ref<\"graiphic.daq.ai\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.scale.ao";
+        definition.definitionId = "frog.studio.hardware.daq.scale.ao";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.scale.ao.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "AO task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.ao\">", "ref<\"graiphic.daq.ao\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "low", "low", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "high", "high", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "unit", "unit", FunctionPortDirection::Input, "string", "string", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "AO task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.ao\">", "ref<\"graiphic.daq.ao\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.timing.ai";
+        definition.definitionId = "frog.studio.hardware.daq.timing.ai";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.timing.ai.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "AI task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.ai\">", "ref<\"graiphic.daq.ai\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "mode", "mode", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "hz", "rate (Hz)", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "count", "samples", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "AI task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.ai\">", "ref<\"graiphic.daq.ai\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.timing.ao";
+        definition.definitionId = "frog.studio.hardware.daq.timing.ao";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.timing.ao.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "AO task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.ao\">", "ref<\"graiphic.daq.ao\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "mode", "mode", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "hz", "rate (Hz)", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "count", "samples", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "AO task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.ao\">", "ref<\"graiphic.daq.ao\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.trigger.ai";
+        definition.definitionId = "frog.studio.hardware.daq.trigger.ai";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.trigger.ai.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "AI task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.ai\">", "ref<\"graiphic.daq.ai\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "edge", "edge", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "threshold", "threshold (V or mA)", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "AI task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.ai\">", "ref<\"graiphic.daq.ai\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
+    {
+        FunctionBindingDefinition definition;
+        definition.catalogId = "hardware.daq.trigger.ao";
+        definition.definitionId = "frog.studio.hardware.daq.trigger.ao";
+        definition.schemaVersion = 1U;
+        definition.resolverId = "";
+        definition.implementationId = "frog.daq.trigger.ao.v1";
+        definition.providerRequirement = "";
+        definition.documentationUrl = "";
+        definition.variadicInputPrefix = "";
+        definition.minimumInputCount = 0U;
+        definition.maximumInputCount = 0U;
+        definition.maturity = FunctionBindingMaturity::Draft;
+        definition.typeResolution = FunctionTypeResolutionPolicy::Fixed;
+        definition.implementationKind = FunctionImplementationKind::BuiltInProvider;
+        definition.evaluationOrder = FunctionEvaluationOrder::CanonicalPortOrder;
+        definition.reductionPolicy = FunctionReductionPolicy::Unspecified;
+        definition.arrayLiftingPolicy = FunctionArrayLiftingPolicy::None;
+        definition.ports = {
+            FunctionPortBinding{ "task_in", "AO task in", FunctionPortDirection::Input, "ref<\"graiphic.daq.ao\">", "ref<\"graiphic.daq.ao\">", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "edge", "edge", FunctionPortDirection::Input, "u32", "u32", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "threshold", "threshold (V or mA)", FunctionPortDirection::Input, "f64", "f64", FunctionPortRequirement::Required, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_in", "error in", FunctionPortDirection::Input, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Optional, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "task_out", "AO task out", FunctionPortDirection::Output, "ref<\"graiphic.daq.ao\">", "ref<\"graiphic.daq.ao\">", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+            FunctionPortBinding{ "error_out", "error out", FunctionPortDirection::Output, "cluster<\"status\":bool,\"code\":i32,\"source\":string>", "cluster<\"status\":bool,\"code\":i32,\"source\":string>", FunctionPortRequirement::Recommended, FunctionPortCardinality::Single, FunctionPortConnectionPolicy::Exact },
+        };
+        definitions.push_back(std::move(definition));
+    }
 }
 void appendGeneratedHardwareBindings(std::vector<FunctionBindingDefinition> &definitions) {
     appendGeneratedHardwareBindingsChunk0(definitions);
@@ -36950,10 +37757,11 @@ void appendGeneratedHardwareBindings(std::vector<FunctionBindingDefinition> &def
     appendGeneratedHardwareBindingsChunk2(definitions);
     appendGeneratedHardwareBindingsChunk3(definitions);
     appendGeneratedHardwareBindingsChunk4(definitions);
+    appendGeneratedHardwareBindingsChunk5(definitions);
 }
 std::vector<FunctionBindingDefinition> generatedFunctionBindingDefinitions() {
     std::vector<FunctionBindingDefinition> definitions;
-    definitions.reserve(1363U);
+    definitions.reserve(1393U);
     appendGeneratedStructuresBindings(definitions);
     appendGeneratedNumericBindings(definitions);
     appendGeneratedBooleanBindings(definitions);
@@ -79120,6 +79928,105 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsContractsChun
     }
     {
         FunctionBindingContract contract;
+        contract.catalogId = "math.labview.parabolic_cylinder";
+        contract.profileId = "frog.studio.math.labview.parabolic_cylinder.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "LabVIEW scalar import compatibility. D(v,x) evaluated at signed x on the standard real branch.";
+        contract.blockers = std::vector<std::string>{ "Only the declared input types and ranks are supported." };
+        contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/vi-lib/gmath/specialfunctions-llb/parabolic-cylinder-function-vi.html", "https://dlmf.nist.gov/22.16", "https://dlmf.nist.gov/12.2" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "f64", "f64" };
+        contract.overload.result = "f64";
+        contract.overload.implicitCoercion = false;
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.labview.parabolic_cylinder";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.math.labview.parabolic_cylinder@1";
+        contract.runtimeAvailability.notes = "LabVIEW GMath compatibility. No implicit scalar promotion.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "argument", std::vector<std::string>{  } },
+            FunctionPortAliases{ "order", std::vector<std::string>{  } },
+            FunctionPortAliases{ "value", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.labview.gamma_p";
+        contract.profileId = "frog.studio.math.labview.gamma_p.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "LabVIEW scalar import compatibility. Regularized Gamma P evaluated at signed x with the imported positive infinite shape convention.";
+        contract.blockers = std::vector<std::string>{ "Only the declared input types and ranks are supported." };
+        contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/vi-lib/gmath/specialfunctions-llb/incomplete-gamma-function-vi-2.html", "https://dlmf.nist.gov/5.2", "https://dlmf.nist.gov/5.11", "https://dlmf.nist.gov/5.12", "https://dlmf.nist.gov/8.2", "https://dlmf.nist.gov/8.17" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "f64", "f64" };
+        contract.overload.result = "f64";
+        contract.overload.implicitCoercion = false;
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.labview.gamma_p";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.math.labview.gamma_p@1";
+        contract.runtimeAvailability.notes = "LabVIEW GMath compatibility. No implicit scalar promotion.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "x", std::vector<std::string>{  } },
+            FunctionPortAliases{ "a", std::vector<std::string>{  } },
+            FunctionPortAliases{ "value", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "math.labview.gamma_q";
+        contract.profileId = "frog.studio.math.labview.gamma_q.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "LabVIEW scalar import compatibility. Regularized Gamma Q evaluated at signed x with the imported positive infinite shape convention.";
+        contract.blockers = std::vector<std::string>{ "Only the declared input types and ranks are supported." };
+        contract.authorityRefs = std::vector<std::string>{ "https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/vi-lib/gmath/specialfunctions-llb/complementary-incomplete-gamma-function-vi.html", "https://dlmf.nist.gov/5.2", "https://dlmf.nist.gov/5.11", "https://dlmf.nist.gov/5.12", "https://dlmf.nist.gov/8.2", "https://dlmf.nist.gov/8.17" };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "f64", "f64" };
+        contract.overload.result = "f64";
+        contract.overload.implicitCoercion = false;
+        contract.variadicity.enabled = false;
+        contract.arrayPolicy.lifting = "none";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = false;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.studio.math.labview.gamma_q";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "frog.studio.math.labview.gamma_q@1";
+        contract.runtimeAvailability.notes = "LabVIEW GMath compatibility. No implicit scalar promotion.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "x", std::vector<std::string>{  } },
+            FunctionPortAliases{ "a", std::vector<std::string>{  } },
+            FunctionPortAliases{ "value", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
         contract.catalogId = "math.labview.hankel_cyl";
         contract.profileId = "frog.studio.math.labview.hankel_cyl.v1";
         contract.contractStatus = "partial";
@@ -79219,6 +80126,8 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsContractsChun
         };
         contracts.push_back(std::move(contract));
     }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedMathematicsContractsChunk14(std::vector<FunctionBindingContract> &contracts) {
     {
         FunctionBindingContract contract;
         contract.catalogId = "math.labview.kelvin_ke";
@@ -79268,6 +80177,7 @@ void appendGeneratedMathematicsContracts(std::vector<FunctionBindingContract> &c
     appendGeneratedMathematicsContractsChunk11(contracts);
     appendGeneratedMathematicsContractsChunk12(contracts);
     appendGeneratedMathematicsContractsChunk13(contracts);
+    appendGeneratedMathematicsContractsChunk14(contracts);
 }
 FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedFileContractsChunk0(std::vector<FunctionBindingContract> &contracts) {
     {
@@ -89487,6 +90397,1005 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareContractsChunk4(
         };
         contracts.push_back(std::move(contract));
     }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.task.di";
+        contract.profileId = "frog.studio.palette.hardware.daq.task.di.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Resolve the confirmed GHM input task of this project.";
+        contract.blockers = std::vector<std::string>{ "Integration of the PC task runtime and target qualification are pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "selection", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.task.di.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires an explicit PC DAQ runtime and a matched station binding.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "selection", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.task.do";
+        contract.profileId = "frog.studio.palette.hardware.daq.task.do.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Resolve the confirmed GHM output task of this project.";
+        contract.blockers = std::vector<std::string>{ "Integration of the PC task runtime and target qualification are pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "selection", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.task.do.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires an explicit PC DAQ runtime and a matched station binding.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "selection", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.start.di";
+        contract.profileId = "frog.studio.palette.hardware.daq.start.di.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Start acquisition on the selected input task.";
+        contract.blockers = std::vector<std::string>{ "Integration of the PC task runtime and target qualification are pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.input\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.start.di.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires an explicit PC DAQ runtime and a matched station binding.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.start.do";
+        contract.profileId = "frog.studio.palette.hardware.daq.start.do.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Start generation on the selected output task at its configured initial state.";
+        contract.blockers = std::vector<std::string>{ "Integration of the PC task runtime and target qualification are pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.output\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.start.do.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires an explicit PC DAQ runtime and a matched station binding.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.read.edges";
+        contract.profileId = "frog.studio.palette.hardware.daq.read.edges.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read the count of new rising edges and pass the same input task onward.";
+        contract.blockers = std::vector<std::string>{ "Integration of the PC task runtime and target qualification are pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.input\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.read.edges.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires an explicit PC DAQ runtime and a matched station binding.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "delta", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.read.level";
+        contract.profileId = "frog.studio.palette.hardware.daq.read.level.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read the current Boolean level and pass the same input task onward. Rising edges remain available to the next edge read.";
+        contract.blockers = std::vector<std::string>{ "Integration of the PC task runtime and target qualification are pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.input\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.read.level.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires an explicit PC DAQ runtime and a matched station binding.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+}
+FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedHardwareContractsChunk5(std::vector<FunctionBindingContract> &contracts) {
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.write.line";
+        contract.profileId = "frog.studio.palette.hardware.daq.write.line.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Write a Boolean level and pass the same output task onward.";
+        contract.blockers = std::vector<std::string>{ "Integration of the PC task runtime and target qualification are pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.output\">", "bool", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "data", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.write.line.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires an explicit PC DAQ runtime and a matched station binding.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.stop.di";
+        contract.profileId = "frog.studio.palette.hardware.daq.stop.di.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Stop acquisition and retain the reference for cleanup.";
+        contract.blockers = std::vector<std::string>{ "Integration of the PC task runtime and target qualification are pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.input\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.stop.di.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires an explicit PC DAQ runtime and a matched station binding.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.stop.do";
+        contract.profileId = "frog.studio.palette.hardware.daq.stop.do.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Stop generation and retain the reference for cleanup.";
+        contract.blockers = std::vector<std::string>{ "Integration of the PC task runtime and target qualification are pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.output\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.stop.do.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires an explicit PC DAQ runtime and a matched station binding.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.clear.di";
+        contract.profileId = "frog.studio.palette.hardware.daq.clear.di.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Release the running instance even on error. Keep its GHM definition.";
+        contract.blockers = std::vector<std::string>{ "Integration of the PC task runtime and target qualification are pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.input\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.clear.di.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires an explicit PC DAQ runtime and a matched station binding.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.clear.do";
+        contract.profileId = "frog.studio.palette.hardware.daq.clear.do.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Release the running instance even on error. Keep its GHM definition.";
+        contract.blockers = std::vector<std::string>{ "Integration of the PC task runtime and target qualification are pending." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.output\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.clear.do.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires an explicit PC DAQ runtime and a matched station binding.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.task.ai";
+        contract.profileId = "frog.studio.palette.hardware.daq.task.ai.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Select an analog task or channel saved on this station. Use a virtual device and a local PC DAQ Run. The reference is valid only for this Run.";
+        contract.blockers = std::vector<std::string>{ "No physical device or stand-alone EXE support." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "selection", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.task.ai.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires a matched virtual analog task in a local PC DAQ Run.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "selection", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.task.ao";
+        contract.profileId = "frog.studio.palette.hardware.daq.task.ao.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Select an analog task or channel saved on this station. Use a virtual device and a local PC DAQ Run. The reference is valid only for this Run.";
+        contract.blockers = std::vector<std::string>{ "No physical device or stand-alone EXE support." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "selection", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.task.ao.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires a matched virtual analog task in a local PC DAQ Run.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "selection", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.start.ai";
+        contract.profileId = "frog.studio.palette.hardware.daq.start.ai.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Start the virtual task with its effective scale, clock and trigger. With a trigger, the first point arms detection.";
+        contract.blockers = std::vector<std::string>{ "No physical device or stand-alone EXE support." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.ai\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.start.ai.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires a matched virtual analog task in a local PC DAQ Run.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.start.ao";
+        contract.profileId = "frog.studio.palette.hardware.daq.start.ao.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Start the virtual task with its effective scale, clock and trigger. With a trigger, the first point arms detection.";
+        contract.blockers = std::vector<std::string>{ "No physical device or stand-alone EXE support." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.ao\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.start.ao.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires a matched virtual analog task in a local PC DAQ Run.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.read.ai";
+        contract.profileId = "frog.studio.palette.hardware.daq.read.ai.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Read one simulated sample. When valid is true, data gives the scaled value and raw gives V or mA. Time is virtual seconds. Done marks the final sample in finite mode.";
+        contract.blockers = std::vector<std::string>{ "No physical device or stand-alone EXE support." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.ai\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.read.ai.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires a matched virtual analog task in a local PC DAQ Run.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "raw", std::vector<std::string>{  } },
+            FunctionPortAliases{ "valid", std::vector<std::string>{  } },
+            FunctionPortAliases{ "done", std::vector<std::string>{  } },
+            FunctionPortAliases{ "time", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.write.ao";
+        contract.profileId = "frog.studio.palette.hardware.daq.write.ao.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Write one simulated sample in the configured unit. When valid is true, raw gives V or mA. Time is virtual seconds. Done marks the final sample in finite mode.";
+        contract.blockers = std::vector<std::string>{ "No physical device or stand-alone EXE support." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.ao\">", "f64", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "data", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 3U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.write.ao.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires a matched virtual analog task in a local PC DAQ Run.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "data", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "raw", std::vector<std::string>{  } },
+            FunctionPortAliases{ "valid", std::vector<std::string>{  } },
+            FunctionPortAliases{ "done", std::vector<std::string>{  } },
+            FunctionPortAliases{ "time", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.stop.ai";
+        contract.profileId = "frog.studio.palette.hardware.daq.stop.ai.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Stop the virtual task even after an error. The same task may start again before it is cleared.";
+        contract.blockers = std::vector<std::string>{ "No physical device or stand-alone EXE support." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.ai\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.stop.ai.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires a matched virtual analog task in a local PC DAQ Run.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.stop.ao";
+        contract.profileId = "frog.studio.palette.hardware.daq.stop.ao.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Stop the virtual task even after an error. The same task may start again before it is cleared.";
+        contract.blockers = std::vector<std::string>{ "No physical device or stand-alone EXE support." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.ao\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.stop.ao.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires a matched virtual analog task in a local PC DAQ Run.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.clear.ai";
+        contract.profileId = "frog.studio.palette.hardware.daq.clear.ai.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Release the virtual reference even after an error. Keep its saved definition on the station.";
+        contract.blockers = std::vector<std::string>{ "No physical device or stand-alone EXE support." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.ai\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.clear.ai.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires a matched virtual analog task in a local PC DAQ Run.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.clear.ao";
+        contract.profileId = "frog.studio.palette.hardware.daq.clear.ao.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Release the virtual reference even after an error. Keep its saved definition on the station.";
+        contract.blockers = std::vector<std::string>{ "No physical device or stand-alone EXE support." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.ao\">", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 2U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.clear.ao.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires a matched virtual analog task in a local PC DAQ Run.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.scale.ai";
+        contract.profileId = "frog.studio.palette.hardware.daq.scale.ai.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Before Start, map the electrical range endpoints to low and high in the specified unit. The two values must differ. A decreasing scale is supported. Applies only to this Run.";
+        contract.blockers = std::vector<std::string>{ "No physical device or stand-alone EXE support." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.ai\">", "f64", "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "low", "high", "unit", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 5U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.scale.ai.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires a matched virtual analog task in a local PC DAQ Run.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "low", std::vector<std::string>{  } },
+            FunctionPortAliases{ "high", std::vector<std::string>{  } },
+            FunctionPortAliases{ "unit", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.scale.ao";
+        contract.profileId = "frog.studio.palette.hardware.daq.scale.ao.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Before Start, map the electrical range endpoints to low and high in the specified unit. The two values must differ. A decreasing scale is supported. Applies only to this Run.";
+        contract.blockers = std::vector<std::string>{ "No physical device or stand-alone EXE support." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.ao\">", "f64", "string", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "low", "high", "unit", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 5U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.scale.ao.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires a matched virtual analog task in a local PC DAQ Run.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "low", std::vector<std::string>{  } },
+            FunctionPortAliases{ "high", std::vector<std::string>{  } },
+            FunctionPortAliases{ "unit", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.timing.ai";
+        contract.profileId = "frog.studio.palette.hardware.daq.timing.ai.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Before Start, set mode to 0 for on demand, 1 for finite or 2 for continuous. Select 1\342\200\223""1000 Hz and 1\342\200\223""4096 samples. Each call advances one virtual step.";
+        contract.blockers = std::vector<std::string>{ "No physical device or stand-alone EXE support." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.ai\">", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "mode", "hz", "count", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 5U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.timing.ai.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires a matched virtual analog task in a local PC DAQ Run.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "mode", std::vector<std::string>{  } },
+            FunctionPortAliases{ "hz", std::vector<std::string>{  } },
+            FunctionPortAliases{ "count", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.timing.ao";
+        contract.profileId = "frog.studio.palette.hardware.daq.timing.ao.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Before Start, set mode to 0 for on demand, 1 for finite or 2 for continuous. Select 1\342\200\223""1000 Hz and 1\342\200\223""4096 samples. Each call advances one virtual step.";
+        contract.blockers = std::vector<std::string>{ "No physical device or stand-alone EXE support." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.ao\">", "u32", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "mode", "hz", "count", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 5U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.timing.ao.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires a matched virtual analog task in a local PC DAQ Run.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "mode", std::vector<std::string>{  } },
+            FunctionPortAliases{ "hz", std::vector<std::string>{  } },
+            FunctionPortAliases{ "count", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.trigger.ai";
+        contract.profileId = "frog.studio.palette.hardware.daq.trigger.ai.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Before Start, set edge to 0 for immediate, 1 or 2 for rising or falling threshold, 3 or 4 for rising or falling digital edge. Set threshold inside the V or mA range, before scaling.";
+        contract.blockers = std::vector<std::string>{ "No physical device or stand-alone EXE support." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.ai\">", "u32", "f64", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "edge", "threshold", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.trigger.ai.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires a matched virtual analog task in a local PC DAQ Run.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "edge", std::vector<std::string>{  } },
+            FunctionPortAliases{ "threshold", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
+    {
+        FunctionBindingContract contract;
+        contract.catalogId = "hardware.daq.trigger.ao";
+        contract.profileId = "frog.studio.palette.hardware.daq.trigger.ao.v1";
+        contract.contractStatus = "partial";
+        contract.authorityScope = "studio_authoring_profile";
+        contract.behaviorSummary = "Before Start, set edge to 0 for immediate, 1 or 2 for rising or falling threshold, 3 or 4 for rising or falling digital edge. Set threshold inside the V or mA range, before scaling.";
+        contract.blockers = std::vector<std::string>{ "No physical device or stand-alone EXE support." };
+        contract.overload.policy = "fixed";
+        contract.overload.acceptedOperands = std::vector<std::string>{ "ref<\"graiphic.daq.ao\">", "u32", "f64", "cluster<\"status\":bool,\"code\":i32,\"source\":string>" };
+        contract.overload.result = "declared_output_type";
+        contract.overload.implicitCoercion = false;
+        contract.overload.description = "Strict direction and task type. No coercion from a number or device name.";
+        contract.variadicity.enabled = false;
+        contract.variadicity.portOrder = std::vector<std::string>{ "task_in", "edge", "threshold", "error_in" };
+        contract.arrayPolicy.lifting = "none";
+        contract.arrayPolicy.description = "One task instance. No implicit lifting over an array of devices.";
+        contract.variadicity.inputCount.declared = true;
+        contract.variadicity.inputCount.value = 4U;
+        contract.arrayPolicy.accepted.declared = true;
+        contract.arrayPolicy.accepted.value = false;
+        contract.runtimeAvailability.available = true;
+        contract.runtimeAvailability.implementationKind = "built_in_provider";
+        contract.runtimeAvailability.implementationId = "frog.daq.trigger.ao.v1";
+        contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
+        contract.runtimeAvailability.providerRequirement = "";
+        contract.runtimeAvailability.notes = "Requires a matched virtual analog task in a local PC DAQ Run.";
+        contract.presentation = FunctionContractPresentation{ "square", "none" };
+        contract.portAliases = {
+            FunctionPortAliases{ "task_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "edge", std::vector<std::string>{  } },
+            FunctionPortAliases{ "threshold", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_in", std::vector<std::string>{  } },
+            FunctionPortAliases{ "task_out", std::vector<std::string>{  } },
+            FunctionPortAliases{ "error_out", std::vector<std::string>{  } },
+        };
+        contracts.push_back(std::move(contract));
+    }
 }
 void appendGeneratedHardwareContracts(std::vector<FunctionBindingContract> &contracts) {
     appendGeneratedHardwareContractsChunk0(contracts);
@@ -89494,10 +91403,11 @@ void appendGeneratedHardwareContracts(std::vector<FunctionBindingContract> &cont
     appendGeneratedHardwareContractsChunk2(contracts);
     appendGeneratedHardwareContractsChunk3(contracts);
     appendGeneratedHardwareContractsChunk4(contracts);
+    appendGeneratedHardwareContractsChunk5(contracts);
 }
 std::vector<FunctionBindingContract> generatedFunctionBindingContracts() {
     std::vector<FunctionBindingContract> contracts;
-    contracts.reserve(1363U);
+    contracts.reserve(1393U);
     appendGeneratedStructuresContracts(contracts);
     appendGeneratedNumericContracts(contracts);
     appendGeneratedBooleanContracts(contracts);

@@ -19,6 +19,7 @@
 #include "frog_native_engine/Sha256.hpp"
 #include "frog_native_engine/WidgetBindingType.hpp"
 #include <iterator>
+#include <memory>
 #include <filesystem>
 #include <deque>
 #include <mutex>
@@ -176,7 +177,18 @@ void indexSource(const Json &scope,const std::string &path,SourceIndex &index,un
         for(std::size_t e=0;e<edges->array.size();++e)index.edges.emplace(text(edges->array[e].member("id")),path+"/edges/"+std::to_string(e));
 }
 using NominalClusterPorts=std::map<std::string,std::string,std::less<>>;
+struct FrozenInterface {
+    struct Port {
+        const WidgetInstance *widget{};
+        binding::TypeRef type;
+        std::vector<std::string> terminals;
+    };
+    FrogDraftInterfaceInspection declaration;
+    std::map<std::string,std::string> origins;
+    std::vector<Port> ports;
+};
 struct Frozen {
+    std::optional<FrozenInterface> interfacePlan;
     NominalClusterPorts nominalPorts;
     std::map<std::string,NominalClusterPorts,std::less<>> nominalCalls;
     DraftSubFrogFrozenSource source;
@@ -651,7 +663,9 @@ struct Projection {
                 control->methodId.empty() && control->parameters.empty() && control->properties.empty() &&
                 cursorSources.contains(node.id) && !otherUses.contains(node.id);
             if((control&&!throughReference&&!referenceConstant&&!sameApplication&&!cursorOwner)||t=="frog.studio.structures.event_structure"||
-                t=="frog.studio.error.build_cluster"||t=="frog.studio.error.translate_code"||t=="frog.studio.error.write_current_call_chain"||
+                // Build Error Cluster is a pure value operation. Its diagnostic
+                // frames come from the frozen source + callPath map at launch.
+                t=="frog.studio.error.translate_code"||t=="frog.studio.error.write_current_call_chain"||
                 // The four context constants have no local effect. Current FROG
                 // retains the frozen caller mapping. APP, DEF and TMP use the
                 // root execution, host and process, respectively.
@@ -671,11 +685,8 @@ struct Projection {
         return nodes;
     }
 
-    Expanded expand(Frozen &source,const std::string &callPath,std::vector<std::string> ancestry,
-        std::vector<std::string_view> callers={},unsigned depth=0) {
-        if(depth>maximumDepth)refuse("subfrog.dependency.limit",source.source.source.canonicalUri,"/diagram","Call nesting exceeds32.");
-        ancestry.push_back(source.identity);Expanded result;result.document=source.active;
-        callers.push_back(source.active.title);
+    void annotate(Expanded &result,const Frozen &source,const std::string &callPath,
+        const std::vector<std::string_view> &callers) {
         for(const auto &node:result.document.diagramNodes) {
             const auto found=source.index.nodes.find(node.id);
             result.nodes.emplace(node.id,DraftSubFrogExecutionIdentity{node.id,source.source.source.canonicalUri,
@@ -764,6 +775,272 @@ struct Projection {
             result.document.diagramEdges.push_back(std::move(wire));
             out.changed=true;
         }
+    }
+    struct Boundary {
+        const FrogDraftDeclaredPort *declared;
+        const DiagramCallPort *call;
+        const WidgetInstance *widget;
+        const binding::TypeRef &type;
+        std::string tunnel;
+        const std::vector<std::string> &terminals;
+    };
+    // Frozen is local to this projection. No site IDs, caller wires or
+    // mutable values may be shared between invocations of the same target.
+    std::vector<Boundary> bindPorts(Frozen &callee,const Frozen &source,const DiagramNode &call,
+        const std::string &pointer,const std::string &site,const std::string &callId) {
+        const bool prepare=!callee.interfacePlan.has_value();
+        if (prepare) {
+            auto &plan=callee.interfacePlan.emplace();
+            const auto &rawInterface=object(callee.raw.member("interface"),callee.source.source.canonicalUri,"/interface",callId);
+            fields(rawInterface,{"inputs","outputs","map"},callee.source.source.canonicalUri,"/interface",callId);
+            auto &bindingOrigins=plan.origins;
+            for(const auto side:{"inputs","outputs"})if(const auto *entries=rawInterface.member(side);entries&&entries->type==Json::Type::Array)
+                for(std::size_t i=0;i<entries->array.size();++i) {
+                    const auto &port=entries->array[i];
+                    fields(port,{"id","type","name","label","connection","binding_origin"},callee.source.source.canonicalUri,std::string("/interface/")+side+"/"+std::to_string(i),callId);
+                    if(const auto *origin=port.member("binding_origin"))
+                        bindingOrigins.emplace(text(port.member("id")),text(origin));
+                }
+            auto &declaration=plan.declaration;
+            declaration=inspectFrogDraftInterface(*callee.active.declaredInterface);
+            if(!declaration.inspectable||!declaration.contractValid)
+                refuse("subfrog.interface.invalid",callee.source.source.canonicalUri,"/interface","The callee interface declaration is malformed or ambiguous.",callId);
+            const auto bindingIssues=inspectFrogDraftInterfaceBindings(callee.active.declaredInterface,callee.active.widgets,
+                callee.active.diagramNodes,callee.active.properties,input.compilationContext);
+            if(!bindingIssues.empty())refuse("subfrog.interface.binding_missing",callee.source.source.canonicalUri,bindingIssues.front().subjectId,
+                bindingIssues.front().message,callId,bindingIssues.front().domain==DocumentDiagnosticDomain::RuntimeTarget);
+            plan.ports.reserve(declaration.ports.size());
+        }
+        auto &plan=*callee.interfacePlan;
+        const auto &declaration=plan.declaration;
+        const auto &bindingOrigins=plan.origins;
+        if(call.callPorts.size()!=declaration.ports.size())
+            refuse("subfrog.interface.stale",source.source.source.canonicalUri,pointer+"/call/ports","The call's port set is stale relative to the frozen callee declaration.",callId);
+        std::vector<Boundary> boundaries;std::set<std::string> boundWidgets;
+        boundaries.reserve(declaration.ports.size());
+        for(const auto &declared:declaration.ports) {
+            const auto port=std::find_if(call.callPorts.begin(),call.callPorts.end(),[&](const auto &p){return p.sourcePortId==declared.id;});
+            if(port!=call.callPorts.end()&&port->valueType!=declared.parsedType.type.canonical())
+                refuse("subfrog.interface.type_mismatch",source.source.source.canonicalUri,pointer+"/call/ports","The call connector type differs from the frozen callee declaration.",callId);
+            if(port==call.callPorts.end()||(!call.polymorphicFrogSelection&&port->id!=declared.id)||port->input!=declared.input||
+                (declared.input&&port->connectionRequirement!=declared.connection)||
+                std::count_if(call.callPorts.begin(),call.callPorts.end(),[&](const auto &p){return p.sourcePortId==declared.id;})!=1)
+                refuse("subfrog.interface.stale",source.source.source.canonicalUri,pointer+"/call/ports","A call connector contradicts the exact source ID, direction, type or input policy.",callId);
+            if (prepare) {
+                auto &b=plan.ports.emplace_back();
+                for(const auto &object:callee.active.widgets.objects())if(object.widget) {
+                    const auto &widget=*object.widget;const auto &id=declared.input?widget.publicInputId:widget.publicOutputId;
+                    if(id&&*id==declared.id) {
+                        if(b.widget)refuse("subfrog.interface.invalid",callee.source.source.canonicalUri,declared.sourcePath,"More than one widget claims the same declared interface port.",callId);
+                        b.widget=&widget;
+                    }
+                }
+                if(!b.widget)refuse("subfrog.interface.binding_missing",callee.source.source.canonicalUri,declared.sourcePath,"No explicit widget binding implements this declared port.",callId,true);
+                if(const auto origin=bindingOrigins.find(declared.id);origin!=bindingOrigins.end() && origin->second!="widget."+b.widget->instanceId+".value")
+                    refuse("subfrog.interface.invalid",callee.source.source.canonicalUri,declared.sourcePath+"/binding_origin",
+                        "The declared binding origin does not name this port's bound widget.",callId);
+                const auto schema=binding::widgetType(*b.widget);
+                if(!schema.valid()||!schema.type.known()||schema.type.canonical()!=declared.parsedType.type.canonical())
+                    refuse("subfrog.interface.type_mismatch",callee.source.source.canonicalUri,declared.sourcePath,"The bound widget's complete type contradicts its declaration.",callId);
+                b.type=schema.type;
+            }
+            const auto &p=plan.ports[boundaries.size()];
+            if(p.widget->interfaceMapSlotId&&port->interfaceMapSlotId!=*p.widget->interfaceMapSlotId)
+                refuse("subfrog.interface.stale",source.source.source.canonicalUri,pointer+"/call/ports","The call connector slot contradicts the explicitly bound widget slot.",callId);
+            if (prepare) {
+                auto &b=plan.ports.back();
+                if(!boundWidgets.insert(b.widget->instanceId).second)
+                    refuse("subfrog.interface.invalid",callee.source.source.canonicalUri,declared.sourcePath,"A widget cannot alias two independently declared call directions.",callId);
+                for(const auto &node:callee.active.diagramNodes)if(node.kind=="widget_value"&&node.widgetId==b.widget->instanceId) {
+                    if(!node.diagramOwnerStructureId.empty())
+                        refuse("subfrog.interface.binding_missing",callee.source.source.canonicalUri,at(callee,node),"The current boundary contract requires an explicit callee-root terminal; it cannot flatten a nested region.",callId,true);
+                    b.terminals.push_back(node.id);
+                }
+                if(b.terminals.empty())refuse("subfrog.interface.binding_missing",callee.source.source.canonicalUri,declared.sourcePath,"The declared widget has no active Diagram terminal.",callId,true);
+            }
+            boundaries.push_back({&declared,&*port,p.widget,p.type,fresh(site,"boundary",declared.id),p.terminals});
+        }
+        return boundaries;
+    }
+    void graft(Expanded &result,Expanded &body,Frozen &source,Frozen &callee,
+        const std::string &callId,const std::string &site,DiagramNode &call,
+        const std::vector<Boundary> &boundaries,const std::map<std::string,std::string> &boxesByDriver,
+        std::vector<DiagramNode> &defaults,std::vector<DiagramEdge> &defaultEdges) {
+        std::map<std::string,std::pair<const Boundary*,bool>> terminalPorts;
+        for(const auto &b:boundaries)for(const auto &terminal:b.terminals)terminalPorts.emplace(terminal,std::pair{&b,b.declared->input});
+        // Linked terminals become explicit boundary tokens. Other widgets
+        // remain real instance-qualified UI bindings in the specialized
+        // runtime snapshot; they are never painted in the parent canvas.
+        std::set<std::string> usedWidgets;
+        for(const auto &node:body.document.diagramNodes)if(node.kind=="widget_value"&&!terminalPorts.contains(node.id))usedWidgets.insert(node.widgetId);
+        std::map<std::string,std::string> nodeIds,edgeIds,widgetIds;
+        for(const auto &node:body.document.diagramNodes)if(!terminalPorts.contains(node.id))nodeIds.emplace(node.id,fresh(site,"node",node.id));
+        for(const auto &edge:body.document.diagramEdges)edgeIds.emplace(edge.id,fresh(site,"edge",edge.id));
+        for(const auto &id:usedWidgets)widgetIds.emplace(id,fresh(site,"widget",id));
+        for(const auto &id:usedWidgets) {
+            const auto &widgets=body.unchangedLeaf ? callee.active.widgets : body.document.widgets;
+            const auto *object=widgets.objectById(id);
+            if(!object||!object->widget||object->widget->instanceId!=id)
+                refuse("subfrog.projection.unsupported",callee.source.source.canonicalUri,"/frontPanel/widgets","An internal widget needs an explicit root runtime binding; contained terminals are not guessed.",callId,true);
+            if(object->widget->referenceValue)
+                refuse("subfrog.projection.owner_context_unavailable",callee.source.source.canonicalUri,"/frontPanel/widgets","A local Reference widget requires its original document authority.",callId,true);
+            auto clone=*object;clone.id=widgetIds.at(id);clone.widget->instanceId=clone.id;
+            const auto contained=[&](const auto &self,WidgetInstance &widget,std::string key,unsigned nesting)->void {
+                if(nesting>32)refuse("subfrog.dependency.limit",callee.source.source.canonicalUri,"/frontPanel/widgets","Contained widget depth exceeds32.",callId);
+                if(widget.clusterContainer)for(auto &field:widget.clusterContainer->elements)if(field.widget) {
+                    field.widget=std::make_shared<WidgetInstance>(*field.widget);const auto childKey=key+"/field:"+field.fieldId;
+                    field.widget->instanceId=fresh(site,"contained_widget",childKey);self(self,*field.widget,childKey,nesting+1);
+                }
+                if(widget.arrayContainer&&widget.arrayContainer->elementTemplate) {
+                    auto &element=widget.arrayContainer->elementTemplate;element=std::make_shared<WidgetInstance>(*element);
+                    element->instanceId=fresh(site,"contained_widget",key+"/element");self(self,*element,key+"/element",nesting+1);
+                }
+            };
+            contained(contained,*clone.widget,id,0);
+            if(clone.widget->publicInputId||clone.widget->publicOutputId)
+                refuse("subfrog.interface.invalid",callee.source.source.canonicalUri,"/frontPanel/widgets","An internal clone cannot retain an unprojected public interface binding.",callId);
+            if(!clone.parentTabId.empty()) {
+                const auto parent=widgetIds.find(clone.parentTabId);
+                if(parent==widgetIds.end())refuse("subfrog.projection.unsupported",callee.source.source.canonicalUri,"/frontPanel/widgets","The internal widget's actual Tab owner is outside the cloned runtime instance.",callId,true);
+                clone.parentTabId=parent->second;
+            }
+            result.document.widgets.addObject(std::move(clone),true);
+        }
+        std::set<std::string> outputWriters;
+        const auto endpoint=[&](DiagramEdgeEndpoint value,bool producer) {
+            if(const auto port=terminalPorts.find(value.nodeId);port!=terminalPorts.end()) {
+                if(value.portId!="value"||producer!=port->second.second)
+                    refuse("subfrog.interface.invalid",callee.source.source.canonicalUri,"/diagram","An interface terminal is used in the wrong direction or through an undeclared port.",callId);
+                if(!producer)outputWriters.insert(port->second.first->declared->id);
+                return DiagramEdgeEndpoint{callId,producer?diagram_identity::tunnelOutputId(port->second.first->tunnel):diagram_identity::tunnelInputId(port->second.first->tunnel)};
+            }
+            const auto n=nodeIds.find(value.nodeId);
+            if(n==nodeIds.end())refuse("subfrog.interface.invalid",callee.source.source.canonicalUri,"/diagram","An edge has no active instance-owned endpoint.",callId);
+            value.nodeId=n->second;return value;
+        };
+        for(auto &node:body.document.diagramNodes) {
+            if(terminalPorts.contains(node.id)) {
+                auto origin=body.nodes.at(node.id);origin.projectedId=callId;origin.callsiteId=callId;origin.generated=true;result.retired.push_back(std::move(origin));continue;
+            }
+            const auto old=node.id;node.id=nodeIds.at(old);
+            const auto remapNode=[&](std::string &id) {if(!id.empty()) {const auto mapped=nodeIds.find(id);if(mapped!=nodeIds.end())id=mapped->second;}};
+            for(auto &face:node.caseStructureTunnels) {
+                using State=DiagramCaseStructureTunnel::InvocationState;
+                if(face.invocationState) {
+                    auto state=*face.invocationState;
+                    state.frame=nodeIds.at(state.frame);
+                    face.invocationState=std::make_shared<const State>(std::move(state));
+                } else if(!face.shiftRegisterPairId.empty()&&face.side=="left"&&body.nodes.at(old).callsiteId.empty()) {
+                    const auto port=diagram_identity::tunnelInputId(face.id);
+                    const bool initialized=std::any_of(body.document.diagramEdges.begin(),body.document.diagramEdges.end(),
+                        [&](const auto &e){return e.to.nodeId==old&&e.to.portId==port&&
+                            e.diagramOwnerStructureId==node.diagramOwnerStructureId&&e.diagramOwnerRegionId==node.diagramOwnerRegionId;});
+                    if(!initialized) {
+                        const auto owner=hashing::sha256Hex(callee.source.source.canonicalUri);
+                        std::string identity;frame(identity,owner);frame(identity,old);frame(identity,face.shiftRegisterPairId);
+                        face.invocationState=std::make_shared<const State>(State{owner,hashing::sha256Hex(identity),callId});
+                    }
+                }
+            }
+            if(node.diagramOwnerStructureId.empty()){node.diagramOwnerStructureId=callId;node.diagramOwnerRegionId="body";}
+            else remapNode(node.diagramOwnerStructureId);
+            remapNode(node.constantOwnerNodeId);remapNode(node.feedbackInitializerLoopId);
+            if(!node.widgetId.empty())node.widgetId=widgetIds.at(node.widgetId);
+            if(node.commentAttachment) {
+                auto &target=node.commentAttachment->targetId;
+                if(node.commentAttachment->kind==DiagramCommentTargetKind::Node)remapNode(target);
+                else if(const auto found=edgeIds.find(target);found!=edgeIds.end())target=found->second;
+            }
+            for(auto &tunnel:node.caseStructureTunnels)if(!tunnel.sequenceLegacyEdgeId.empty())
+                if(const auto found=edgeIds.find(tunnel.sequenceLegacyEdgeId);found!=edgeIds.end())tunnel.sequenceLegacyEdgeId=found->second;
+            auto origin=body.nodes.at(old);origin.projectedId=node.id;origin.callsiteId=callId;
+            result.nodes.emplace(node.id,std::move(origin));result.document.diagramNodes.push_back(std::move(node));
+        }
+        for(auto &edge:body.document.diagramEdges) {
+            const auto old=edge.id;edge.id=edgeIds.at(old);edge.from=endpoint(std::move(edge.from),true);edge.to=endpoint(std::move(edge.to),false);
+            if(edge.diagramOwnerStructureId.empty()){edge.diagramOwnerStructureId=callId;edge.diagramOwnerRegionId="body";}
+            else edge.diagramOwnerStructureId=nodeIds.at(edge.diagramOwnerStructureId);
+            auto origin=body.edges.at(old);origin.projectedId=edge.id;origin.callsiteId=callId;
+            result.edges.emplace(edge.id,std::move(origin));result.document.diagramEdges.push_back(std::move(edge));
+        }
+        for(const auto &b:boundaries)if(!b.declared->input&&!outputWriters.contains(b.declared->id))
+            refuse("subfrog.interface.binding_missing",callee.source.source.canonicalUri,b.declared->sourcePath,"A call output requires a real body writer; an indicator's current/default value is not substituted.",callId,true);
+        for(auto origin:body.retired) {
+            if(const auto mapped=nodeIds.find(origin.projectedId);mapped!=nodeIds.end())origin.projectedId=mapped->second;
+            origin.callsiteId=callId;result.retired.push_back(std::move(origin));
+        }
+        std::vector<DiagramEdge> boxedBoundaryEdges;
+        for(auto &edge:result.document.diagramEdges) {
+            if(edge.to.nodeId==callId)for(const auto &b:boundaries)if(b.declared->input&&edge.to.portId==b.call->id)edge.to.portId=diagram_identity::tunnelInputId(b.tunnel);
+            if(edge.from.nodeId==callId)for(const auto &b:boundaries)if(!b.declared->input&&edge.from.portId==b.call->id)edge.from.portId=diagram_identity::tunnelOutputId(b.tunnel);
+            const auto boxing=boxesByDriver.find(edge.id);
+            if(boxing==boxesByDriver.end())continue;
+            // A sequence input tunnel infers its type from its parent wire.
+            // Box only the branch crossing this declared Variant boundary.
+            DiagramNode box;box.id=fresh(site,"variant_input",boxing->second);
+            box.kind="primitive";box.type="frog.studio.variant.to_variant";box.paletteCatalogId="variant.to_variant";
+            box.layout=call.layout;box.diagramOwnerStructureId=edge.diagramOwnerStructureId;box.diagramOwnerRegionId=edge.diagramOwnerRegionId;
+            DiagramEdge boxed;boxed.id=fresh(site,"variant_wire",boxing->second);
+            boxed.from={box.id,"variant"};boxed.to=edge.to;edge.to={box.id,"data"};
+            boxed.diagramOwnerStructureId=edge.diagramOwnerStructureId;boxed.diagramOwnerRegionId=edge.diagramOwnerRegionId;
+            auto origin=result.edges.at(edge.id);
+            origin.callsiteId=callId;origin.callPath=site;origin.generated=true;origin.projectedId=box.id;
+            result.nodes.emplace(box.id,origin);
+            origin.projectedId=boxed.id;result.edges.emplace(boxed.id,std::move(origin));
+            result.document.diagramNodes.push_back(std::move(box));
+            boxedBoundaryEdges.push_back(std::move(boxed));
+        }
+        result.document.diagramEdges.insert(result.document.diagramEdges.end(),
+            std::make_move_iterator(boxedBoundaryEdges.begin()),std::make_move_iterator(boxedBoundaryEdges.end()));
+        auto &wrapper=call;wrapper.kind="primitive";wrapper.type=std::string(kSequenceStructureType);
+        wrapper.callDocumentPath.clear();wrapper.callDocumentTitle.clear();wrapper.callIconSvgText.clear();wrapper.callPorts.clear();
+        wrapper.polymorphicFrogSelection.reset();
+        wrapper.polymorphicFrogSelectorCaption.clear();
+        wrapper.polymorphicFrogSelectorShown=false;
+        // The synthetic sequence has no authored documentation. The
+        // original call retains its help; the execution node uses only
+        // the selected member's concrete bindings.
+        wrapper.documentationSummary.clear();
+        wrapper.documentationUrl.clear();
+        wrapper.instanceDescription.reset();
+        wrapper.instanceTip.reset();
+        wrapper.sequenceSemanticProfile="stacked_sequence";wrapper.sequenceFrames={{"body","",240.0,""}};wrapper.sequenceSelectedFrameId="body";wrapper.caseStructureTunnels.clear();
+        wrapper.caseStructureTunnels.reserve(boundaries.size());
+        for(const auto &b:boundaries) {
+            DiagramCaseStructureTunnel tunnel;tunnel.id=b.tunnel;tunnel.valueType=b.type.canonical();tunnel.outputFromStructure=!b.declared->input;
+            tunnel.side=b.declared->input?"left":"right";tunnel.sequenceFrameId="body";tunnel.useDefaultIfUnwired=false;
+            wrapper.caseStructureTunnels.push_back(std::move(tunnel));
+        }
+        const auto replace=std::find_if(result.document.diagramNodes.begin(),result.document.diagramNodes.end(),[&](const auto &n){return n.id==callId;});
+        *replace=std::move(wrapper);result.nodes.at(callId).callsiteId=callId;
+        for(auto &node:defaults) {
+            result.nodes.emplace(node.id,DraftSubFrogExecutionIdentity{node.id,callee.source.source.canonicalUri,"/frontPanel/widgets",callId,site,true});
+            result.document.diagramNodes.push_back(std::move(node));
+        }
+        for(auto &edge:defaultEdges) {
+            result.edges.emplace(edge.id,DraftSubFrogExecutionIdentity{edge.id,callee.source.source.canonicalUri,"/interface/inputs",callId,site,true});
+            result.document.diagramEdges.push_back(std::move(edge));
+        }
+        out.changed=true;budget(result.document,source,callId);
+    }
+    Expanded expand(Frozen &source,const std::string &callPath,std::vector<std::string> ancestry,
+        std::vector<std::string_view> callers={},unsigned depth=0) {
+        if(depth>maximumDepth)refuse("subfrog.dependency.limit",source.source.source.canonicalUri,"/diagram","Call nesting exceeds32.");
+        ancestry.push_back(source.identity);
+        Expanded result;
+        // A validated leaf cannot contain a call, a selector or a caller-dependent
+        // literal. Only its diagram needs new IDs. The frozen widget source can
+        // be borrowed until graft clones any internal (non-terminal) widgets.
+        if (depth && source.leafValidated) {
+            budget(source.active,source,{});
+            result.document.diagramNodes=source.active.diagramNodes;
+            result.document.diagramEdges=source.active.diagramEdges;
+            annotate(result,source,callPath,callers);
+            return result;
+        }
+        result.document=source.active;
+        callers.push_back(source.active.title);
+        annotate(result,source,callPath,callers);
         std::vector<std::string> calls;
         const bool hasFamilies=std::any_of(result.document.diagramNodes.begin(),result.document.diagramNodes.end(),
             [](const auto &node){return node.polymorphicFrogSelection.has_value();});
@@ -796,12 +1073,16 @@ struct Projection {
         } else {
             for (const auto &node:result.document.diagramNodes) if (node.kind=="frog_call") calls.push_back(node.id);
         }
-        if (!calls.empty() || hasFamilies || classes) result.unchangedLeaf=false;
+        // Class lowering already took place in this frozen source. A field
+        // accessor with no calls is just as context-free as any other leaf.
+        // annotate() marks call-chain substitutions independently.
+        if (!calls.empty() || hasFamilies) result.unchangedLeaf=false;
         for(const auto &callId:calls) {
             if(input.checkpoint)input.checkpoint();
             const auto where=std::find_if(result.document.diagramNodes.begin(),result.document.diagramNodes.end(),[&](const auto &n){return n.id==callId;});
             if(where==result.document.diagramNodes.end())continue;
-            auto call=*where;const auto pointer=at(source,call);auto site=callPath;frame(site,call.id);
+            auto ownedCall=std::make_unique<DiagramNode>(*where);
+            auto &call=*ownedCall;const auto pointer=at(source,call);auto site=callPath;frame(site,call.id);
             if (call.polymorphicFrogSelection) {
                 const auto original=std::find_if(source.active.diagramNodes.begin(),source.active.diagramNodes.end(),
                     [&](const auto &node){return node.id==callId;});
@@ -833,66 +1114,7 @@ struct Projection {
             rejectLocalOwner(callee.active,callee,callId);
             if(!callee.active.declaredInterface)
                 refuse("subfrog.interface.invalid",source.source.source.canonicalUri,pointer+"/call/ports","The callee has no independently declared source interface; widget names or positions cannot create one.",callId,true);
-            const auto &rawInterface=object(callee.raw.member("interface"),callee.source.source.canonicalUri,"/interface",callId);
-            fields(rawInterface,{"inputs","outputs","map"},callee.source.source.canonicalUri,"/interface",callId);
-            std::map<std::string,std::string> bindingOrigins;
-            for(const auto side:{"inputs","outputs"})if(const auto *entries=rawInterface.member(side);entries&&entries->type==Json::Type::Array)
-                for(std::size_t i=0;i<entries->array.size();++i) {
-                    const auto &port=entries->array[i];
-                    fields(port,{"id","type","name","label","connection","binding_origin"},callee.source.source.canonicalUri,std::string("/interface/")+side+"/"+std::to_string(i),callId);
-                    if(const auto *origin=port.member("binding_origin"))
-                        bindingOrigins.emplace(text(port.member("id")),text(origin));
-                }
-            const auto declaration=inspectFrogDraftInterface(*callee.active.declaredInterface);
-            if(!declaration.inspectable||!declaration.contractValid)
-                refuse("subfrog.interface.invalid",callee.source.source.canonicalUri,"/interface","The callee interface declaration is malformed or ambiguous.",callId);
-            const auto bindingIssues=inspectFrogDraftInterfaceBindings(callee.active.declaredInterface,callee.active.widgets,
-                callee.active.diagramNodes,callee.active.properties,input.compilationContext);
-            if(!bindingIssues.empty())refuse("subfrog.interface.binding_missing",callee.source.source.canonicalUri,bindingIssues.front().subjectId,
-                bindingIssues.front().message,callId,bindingIssues.front().domain==DocumentDiagnosticDomain::RuntimeTarget);
-            if(call.callPorts.size()!=declaration.ports.size())
-                refuse("subfrog.interface.stale",source.source.source.canonicalUri,pointer+"/call/ports","The call's port set is stale relative to the frozen callee declaration.",callId);
-            struct Boundary {
-                const FrogDraftDeclaredPort *declared{};const DiagramCallPort *call{};const WidgetInstance *widget{};
-                binding::TypeRef type;std::string tunnel;std::vector<std::string> terminals;
-            };
-            std::vector<Boundary> boundaries;std::set<std::string> boundWidgets;
-            for(const auto &declared:declaration.ports) {
-                const auto port=std::find_if(call.callPorts.begin(),call.callPorts.end(),[&](const auto &p){return p.sourcePortId==declared.id;});
-                if(port!=call.callPorts.end()&&port->valueType!=declared.parsedType.type.canonical())
-                    refuse("subfrog.interface.type_mismatch",source.source.source.canonicalUri,pointer+"/call/ports","The call connector type differs from the frozen callee declaration.",callId);
-                if(port==call.callPorts.end()||(!call.polymorphicFrogSelection&&port->id!=declared.id)||port->input!=declared.input||
-                    (declared.input&&port->connectionRequirement!=declared.connection)||
-                    std::count_if(call.callPorts.begin(),call.callPorts.end(),[&](const auto &p){return p.sourcePortId==declared.id;})!=1)
-                    refuse("subfrog.interface.stale",source.source.source.canonicalUri,pointer+"/call/ports","A call connector contradicts the exact source ID, direction, type or input policy.",callId);
-                Boundary b;b.declared=&declared;b.call=&*port;b.tunnel=fresh(site,"boundary",declared.id);
-                for(const auto &object:callee.active.widgets.objects())if(object.widget) {
-                    const auto &widget=*object.widget;const auto &id=declared.input?widget.publicInputId:widget.publicOutputId;
-                    if(id&&*id==declared.id) {
-                        if(b.widget)refuse("subfrog.interface.invalid",callee.source.source.canonicalUri,declared.sourcePath,"More than one widget claims the same declared interface port.",callId);
-                        b.widget=&widget;
-                    }
-                }
-                if(!b.widget)refuse("subfrog.interface.binding_missing",callee.source.source.canonicalUri,declared.sourcePath,"No explicit widget binding implements this declared port.",callId,true);
-                if(const auto origin=bindingOrigins.find(declared.id);origin!=bindingOrigins.end() && origin->second!="widget."+b.widget->instanceId+".value")
-                    refuse("subfrog.interface.invalid",callee.source.source.canonicalUri,declared.sourcePath+"/binding_origin",
-                        "The declared binding origin does not name this port's bound widget.",callId);
-                const auto schema=binding::widgetType(*b.widget);
-                if(!schema.valid()||!schema.type.known()||schema.type.canonical()!=declared.parsedType.type.canonical())
-                    refuse("subfrog.interface.type_mismatch",callee.source.source.canonicalUri,declared.sourcePath,"The bound widget's complete type contradicts its declaration.",callId);
-                b.type=schema.type;
-                if(b.widget->interfaceMapSlotId&&port->interfaceMapSlotId!=*b.widget->interfaceMapSlotId)
-                    refuse("subfrog.interface.stale",source.source.source.canonicalUri,pointer+"/call/ports","The call connector slot contradicts the explicitly bound widget slot.",callId);
-                if(!boundWidgets.insert(b.widget->instanceId).second)
-                    refuse("subfrog.interface.invalid",callee.source.source.canonicalUri,declared.sourcePath,"A widget cannot alias two independently declared call directions.",callId);
-                for(const auto &node:callee.active.diagramNodes)if(node.kind=="widget_value"&&node.widgetId==b.widget->instanceId) {
-                    if(!node.diagramOwnerStructureId.empty())
-                        refuse("subfrog.interface.binding_missing",callee.source.source.canonicalUri,at(callee,node),"The current boundary contract requires an explicit callee-root terminal; it cannot flatten a nested region.",callId,true);
-                    b.terminals.push_back(node.id);
-                }
-                if(b.terminals.empty())refuse("subfrog.interface.binding_missing",callee.source.source.canonicalUri,declared.sourcePath,"The declared widget has no active Diagram terminal.",callId,true);
-                boundaries.push_back(std::move(b));
-            }
+            const auto boundaries=bindPorts(callee,source,call,pointer,site,callId);
             // The ordinary resolver proves actual parent producers before any
             // endpoint is rewritten. A call boundary never guesses a promotion.
             binding::TypeResolver resolver(result.document.diagramNodes,result.document.diagramEdges,result.document.widgets);
@@ -958,160 +1180,7 @@ struct Projection {
                 }
                 if (body.unchangedLeaf) callee.leafValidated=true;
             }
-            std::map<std::string,std::pair<const Boundary*,bool>> terminalPorts;
-            for(const auto &b:boundaries)for(const auto &terminal:b.terminals)terminalPorts.emplace(terminal,std::pair{&b,b.declared->input});
-            // Linked terminals become explicit boundary tokens. Other widgets
-            // remain real instance-qualified UI bindings in the specialized
-            // runtime snapshot; they are never painted in the parent canvas.
-            std::set<std::string> usedWidgets;
-            for(const auto &node:body.document.diagramNodes)if(node.kind=="widget_value"&&!terminalPorts.contains(node.id))usedWidgets.insert(node.widgetId);
-            std::map<std::string,std::string> nodeIds,edgeIds,widgetIds;
-            for(const auto &node:body.document.diagramNodes)if(!terminalPorts.contains(node.id))nodeIds.emplace(node.id,fresh(site,"node",node.id));
-            for(const auto &edge:body.document.diagramEdges)edgeIds.emplace(edge.id,fresh(site,"edge",edge.id));
-            for(const auto &id:usedWidgets)widgetIds.emplace(id,fresh(site,"widget",id));
-            for(const auto &id:usedWidgets) {
-                const auto *object=body.document.widgets.objectById(id);
-                if(!object||!object->widget||object->widget->instanceId!=id)
-                    refuse("subfrog.projection.unsupported",callee.source.source.canonicalUri,"/frontPanel/widgets","An internal widget needs an explicit root runtime binding; contained terminals are not guessed.",callId,true);
-                if(object->widget->referenceValue)
-                    refuse("subfrog.projection.owner_context_unavailable",callee.source.source.canonicalUri,"/frontPanel/widgets","A local Reference widget requires its original document authority.",callId,true);
-                auto clone=*object;clone.id=widgetIds.at(id);clone.widget->instanceId=clone.id;
-                const auto contained=[&](const auto &self,WidgetInstance &widget,std::string key,unsigned nesting)->void {
-                    if(nesting>32)refuse("subfrog.dependency.limit",callee.source.source.canonicalUri,"/frontPanel/widgets","Contained widget depth exceeds32.",callId);
-                    if(widget.clusterContainer)for(auto &field:widget.clusterContainer->elements)if(field.widget) {
-                        field.widget=std::make_shared<WidgetInstance>(*field.widget);const auto childKey=key+"/field:"+field.fieldId;
-                        field.widget->instanceId=fresh(site,"contained_widget",childKey);self(self,*field.widget,childKey,nesting+1);
-                    }
-                    if(widget.arrayContainer&&widget.arrayContainer->elementTemplate) {
-                        auto &element=widget.arrayContainer->elementTemplate;element=std::make_shared<WidgetInstance>(*element);
-                        element->instanceId=fresh(site,"contained_widget",key+"/element");self(self,*element,key+"/element",nesting+1);
-                    }
-                };
-                contained(contained,*clone.widget,id,0);
-                if(clone.widget->publicInputId||clone.widget->publicOutputId)
-                    refuse("subfrog.interface.invalid",callee.source.source.canonicalUri,"/frontPanel/widgets","An internal clone cannot retain an unprojected public interface binding.",callId);
-                if(!clone.parentTabId.empty()) {
-                    const auto parent=widgetIds.find(clone.parentTabId);
-                    if(parent==widgetIds.end())refuse("subfrog.projection.unsupported",callee.source.source.canonicalUri,"/frontPanel/widgets","The internal widget's actual Tab owner is outside the cloned runtime instance.",callId,true);
-                    clone.parentTabId=parent->second;
-                }
-                result.document.widgets.addObject(std::move(clone),true);
-            }
-            std::set<std::string> outputWriters;
-            const auto endpoint=[&](DiagramEdgeEndpoint value,bool producer) {
-                if(const auto port=terminalPorts.find(value.nodeId);port!=terminalPorts.end()) {
-                    if(value.portId!="value"||producer!=port->second.second)
-                        refuse("subfrog.interface.invalid",callee.source.source.canonicalUri,"/diagram","An interface terminal is used in the wrong direction or through an undeclared port.",callId);
-                    if(!producer)outputWriters.insert(port->second.first->declared->id);
-                    return DiagramEdgeEndpoint{callId,producer?diagram_identity::tunnelOutputId(port->second.first->tunnel):diagram_identity::tunnelInputId(port->second.first->tunnel)};
-                }
-                const auto n=nodeIds.find(value.nodeId);
-                if(n==nodeIds.end())refuse("subfrog.interface.invalid",callee.source.source.canonicalUri,"/diagram","An edge has no active instance-owned endpoint.",callId);
-                value.nodeId=n->second;return value;
-            };
-            for(auto node:body.document.diagramNodes) {
-                if(terminalPorts.contains(node.id)) {
-                    auto origin=body.nodes.at(node.id);origin.projectedId=callId;origin.callsiteId=callId;origin.generated=true;result.retired.push_back(std::move(origin));continue;
-                }
-                const auto old=node.id;node.id=nodeIds.at(old);
-                const auto remapNode=[&](std::string &id) {if(!id.empty()) {const auto mapped=nodeIds.find(id);if(mapped!=nodeIds.end())id=mapped->second;}};
-                for(auto &face:node.caseStructureTunnels) {
-                    using State=DiagramCaseStructureTunnel::InvocationState;
-                    if(face.invocationState) {
-                        auto state=*face.invocationState;
-                        state.frame=nodeIds.at(state.frame);
-                        face.invocationState=std::make_shared<const State>(std::move(state));
-                    } else if(!face.shiftRegisterPairId.empty()&&face.side=="left"&&body.nodes.at(old).callsiteId.empty()) {
-                        const auto port=diagram_identity::tunnelInputId(face.id);
-                        const bool initialized=std::any_of(body.document.diagramEdges.begin(),body.document.diagramEdges.end(),
-                            [&](const auto &e){return e.to.nodeId==old&&e.to.portId==port&&
-                                e.diagramOwnerStructureId==node.diagramOwnerStructureId&&e.diagramOwnerRegionId==node.diagramOwnerRegionId;});
-                        if(!initialized) {
-                            const auto owner=hashing::sha256Hex(callee.source.source.canonicalUri);
-                            std::string identity;frame(identity,owner);frame(identity,old);frame(identity,face.shiftRegisterPairId);
-                            face.invocationState=std::make_shared<const State>(State{owner,hashing::sha256Hex(identity),callId});
-                        }
-                    }
-                }
-                if(node.diagramOwnerStructureId.empty()){node.diagramOwnerStructureId=callId;node.diagramOwnerRegionId="body";}
-                else remapNode(node.diagramOwnerStructureId);
-                remapNode(node.constantOwnerNodeId);remapNode(node.feedbackInitializerLoopId);
-                if(!node.widgetId.empty())node.widgetId=widgetIds.at(node.widgetId);
-                if(node.commentAttachment) {
-                    auto &target=node.commentAttachment->targetId;
-                    if(node.commentAttachment->kind==DiagramCommentTargetKind::Node)remapNode(target);
-                    else if(const auto found=edgeIds.find(target);found!=edgeIds.end())target=found->second;
-                }
-                for(auto &tunnel:node.caseStructureTunnels)if(!tunnel.sequenceLegacyEdgeId.empty())
-                    if(const auto found=edgeIds.find(tunnel.sequenceLegacyEdgeId);found!=edgeIds.end())tunnel.sequenceLegacyEdgeId=found->second;
-                auto origin=body.nodes.at(old);origin.projectedId=node.id;origin.callsiteId=callId;
-                result.nodes.emplace(node.id,std::move(origin));result.document.diagramNodes.push_back(std::move(node));
-            }
-            for(auto edge:body.document.diagramEdges) {
-                const auto old=edge.id;edge.id=edgeIds.at(old);edge.from=endpoint(std::move(edge.from),true);edge.to=endpoint(std::move(edge.to),false);
-                if(edge.diagramOwnerStructureId.empty()){edge.diagramOwnerStructureId=callId;edge.diagramOwnerRegionId="body";}
-                else edge.diagramOwnerStructureId=nodeIds.at(edge.diagramOwnerStructureId);
-                auto origin=body.edges.at(old);origin.projectedId=edge.id;origin.callsiteId=callId;
-                result.edges.emplace(edge.id,std::move(origin));result.document.diagramEdges.push_back(std::move(edge));
-            }
-            for(const auto &b:boundaries)if(!b.declared->input&&!outputWriters.contains(b.declared->id))
-                refuse("subfrog.interface.binding_missing",callee.source.source.canonicalUri,b.declared->sourcePath,"A call output requires a real body writer; an indicator's current/default value is not substituted.",callId,true);
-            for(auto origin:body.retired) {
-                if(const auto mapped=nodeIds.find(origin.projectedId);mapped!=nodeIds.end())origin.projectedId=mapped->second;
-                origin.callsiteId=callId;result.retired.push_back(std::move(origin));
-            }
-            std::vector<DiagramEdge> boxedBoundaryEdges;
-            for(auto &edge:result.document.diagramEdges) {
-                if(edge.to.nodeId==callId)for(const auto &b:boundaries)if(b.declared->input&&edge.to.portId==b.call->id)edge.to.portId=diagram_identity::tunnelInputId(b.tunnel);
-                if(edge.from.nodeId==callId)for(const auto &b:boundaries)if(!b.declared->input&&edge.from.portId==b.call->id)edge.from.portId=diagram_identity::tunnelOutputId(b.tunnel);
-                const auto boxing=boxesByDriver.find(edge.id);
-                if(boxing==boxesByDriver.end())continue;
-                // A sequence input tunnel infers its type from its parent wire.
-                // Box only the branch crossing this declared Variant boundary.
-                DiagramNode box;box.id=fresh(site,"variant_input",boxing->second);
-                box.kind="primitive";box.type="frog.studio.variant.to_variant";box.paletteCatalogId="variant.to_variant";
-                box.layout=call.layout;box.diagramOwnerStructureId=edge.diagramOwnerStructureId;box.diagramOwnerRegionId=edge.diagramOwnerRegionId;
-                DiagramEdge boxed;boxed.id=fresh(site,"variant_wire",boxing->second);
-                boxed.from={box.id,"variant"};boxed.to=edge.to;edge.to={box.id,"data"};
-                boxed.diagramOwnerStructureId=edge.diagramOwnerStructureId;boxed.diagramOwnerRegionId=edge.diagramOwnerRegionId;
-                auto origin=result.edges.at(edge.id);
-                origin.callsiteId=callId;origin.callPath=site;origin.generated=true;origin.projectedId=box.id;
-                result.nodes.emplace(box.id,origin);
-                origin.projectedId=boxed.id;result.edges.emplace(boxed.id,std::move(origin));
-                result.document.diagramNodes.push_back(std::move(box));
-                boxedBoundaryEdges.push_back(std::move(boxed));
-            }
-            result.document.diagramEdges.insert(result.document.diagramEdges.end(),
-                std::make_move_iterator(boxedBoundaryEdges.begin()),std::make_move_iterator(boxedBoundaryEdges.end()));
-            DiagramNode wrapper=call;wrapper.kind="primitive";wrapper.type=std::string(kSequenceStructureType);
-            wrapper.callDocumentPath.clear();wrapper.callDocumentTitle.clear();wrapper.callIconSvgText.clear();wrapper.callPorts.clear();
-            wrapper.polymorphicFrogSelection.reset();
-            wrapper.polymorphicFrogSelectorCaption.clear();
-            wrapper.polymorphicFrogSelectorShown=false;
-            // The synthetic sequence has no authored documentation. The
-            // original call retains its help; the execution node uses only
-            // the selected member's concrete bindings.
-            wrapper.documentationSummary.clear();
-            wrapper.documentationUrl.clear();
-            wrapper.instanceDescription.reset();
-            wrapper.instanceTip.reset();
-            wrapper.sequenceSemanticProfile="stacked_sequence";wrapper.sequenceFrames={{"body","",240.0,""}};wrapper.sequenceSelectedFrameId="body";wrapper.caseStructureTunnels.clear();
-            for(const auto &b:boundaries) {
-                DiagramCaseStructureTunnel tunnel;tunnel.id=b.tunnel;tunnel.valueType=b.type.canonical();tunnel.outputFromStructure=!b.declared->input;
-                tunnel.side=b.declared->input?"left":"right";tunnel.sequenceFrameId="body";tunnel.useDefaultIfUnwired=false;
-                wrapper.caseStructureTunnels.push_back(std::move(tunnel));
-            }
-            const auto replace=std::find_if(result.document.diagramNodes.begin(),result.document.diagramNodes.end(),[&](const auto &n){return n.id==callId;});
-            *replace=std::move(wrapper);result.nodes.at(callId).callsiteId=callId;
-            for(auto &node:defaults) {
-                result.nodes.emplace(node.id,DraftSubFrogExecutionIdentity{node.id,callee.source.source.canonicalUri,"/frontPanel/widgets",callId,site,true});
-                result.document.diagramNodes.push_back(std::move(node));
-            }
-            for(auto &edge:defaultEdges) {
-                result.edges.emplace(edge.id,DraftSubFrogExecutionIdentity{edge.id,callee.source.source.canonicalUri,"/interface/inputs",callId,site,true});
-                result.document.diagramEdges.push_back(std::move(edge));
-            }
-            out.changed=true;budget(result.document,source,callId);
+            graft(result,body,source,callee,callId,site,call,boundaries,boxesByDriver,defaults,defaultEdges);
         }
         return result;
     }

@@ -1,4 +1,5 @@
 #include "frog_native_engine/ApplicationControlSchema.hpp"
+#include "frog_native_engine/ApplicationControlHierarchy.hpp"
 #include "frog_native_engine/ApplicationControlMemberLookup.hpp"
 #include "frog_native_engine/graph/XYGraphReferenceContract.hpp"
 #include "frog_native_engine/DiagramBindingResolver.hpp"
@@ -380,9 +381,27 @@ std::vector<Descriptor> referenceCatalogue(std::string_view classId,const TypeRe
         auto graph=xy_reference::members();result.insert(result.end(),std::make_move_iterator(graph.begin()),std::make_move_iterator(graph.end()));
     }
     property("identity.class_name","Class Name",primitive("string"));
-    if(control || text || classId=="frog.front_panel" || classId=="frog.pane") {
-        property("identity.owning_frog","Owning FROG",TypeRef::reference("frog.program"));
-        property("identity.owning_pane","Owning Pane",TypeRef::reference("frog.pane"));
+    const bool graphical=binding::referenceClassAssignable(classId,"frog.gobject");
+    if(graphical || text) {
+        const bool hasOwner=control || text || classId=="frog.front_panel" || classId=="frog.pane" || classId=="frog.gobject";
+        const auto reason=hasOwner?"":"This provider does not expose a document or pane owner.";
+        property("identity.owning_frog","Owning FROG",TypeRef::reference("frog.program"),true,false,hasOwner,reason);
+        property("identity.owning_pane","Owning Pane",TypeRef::reference("frog.pane"),true,false,hasOwner,reason);
+    }
+    if(graphical && !control) {
+        // A graphical reference can resolve to a widget. A known non-widget
+        // provider must not acquire editing rights from its graphical parent.
+        const bool generic=classId=="frog.gobject";
+        const auto geometry=[&](const char *id,TypeRef type) {
+            property(id,id,std::move(type),true,false,generic,
+                generic?"":"This provider does not expose widget geometry.");
+        };
+        geometry("bounds",rectType());
+        geometry("position",pointType());
+        geometry("size",sizeType());
+        for(const auto id:{"bounds.area_height","bounds.area_width","position.left","position.top","size.width","size.height"})
+            geometry(id,primitive("f64"));
+        method("object_highlight","Object Highlight",generic);
     }
     if(control) {
         property("indicator","Indicator",primitive("bool"));
@@ -700,11 +719,42 @@ std::vector<Descriptor> referenceCatalogue(std::string_view classId,const TypeRe
     place("path.match_pattern","Match Pattern",{"Browse Options"},3,1301,"frog.control.path");
     place("project.new","New",{"Project"},3,1500,"frog.application");
     place("project.open","Open",{"Project"},3,1501,"frog.application");
-    if(classId=="frog.control.color_box") {
-        std::erase_if(result,[](const auto &m){return m.id.starts_with("numeric.") || m.id.starts_with("text.");});
+    // The local builders resolve type, parameters and capability against the
+    // actual target. Only declaration metadata can be shared across instances.
+    // Index direct declarations, never paths through Label or Array Element.
+    struct Origin { std::string owner; unsigned depth; };
+    using Origins=std::unordered_map<std::string,Origin>;
+    static thread_local std::unordered_map<std::string,Origins> origins;
+    const auto actual=referenceInterface(classId);
+    const auto parent=applicationControlParent(actual);
+    const Origins *inherited=nullptr;
+    if(!parent.empty()) {
+        auto it=origins.find(std::string(parent));
+        if(it==origins.end()) {
+            Origins level;
+            for(const auto &m:referenceCatalogue(parent,{},nullptr))
+                if(m.memberPath.size()==1)
+                    level.emplace(m.id,Origin{m.declaringClass,m.menuSection});
+            it=origins.emplace(parent,std::move(level)).first;
+        }
+        inherited=&it->second;
     }
-    if(classId=="frog.control.timestamp") {
-        std::erase_if(result,[](const auto &m){return m.id.starts_with("numeric.");});
+    const auto depth=applicationControlClassDepth(actual);
+    for(auto &m:result) {
+        if(m.memberPath.size()!=1)continue;
+        if(!parent.empty() || actual=="frog.object") {
+            m.declaringClass=text?"frog.text":std::string(actual);
+            m.menuSection=depth;
+            if(inherited)if(const auto match=inherited->find(m.id);match!=inherited->end()) {
+                m.declaringClass=match->second.owner;
+                m.menuSection=match->second.depth;
+            }
+        }
+        if((actual=="frog.control.color_box" && (m.id.starts_with("text.") || m.id.starts_with("numeric."))) ||
+           (actual=="frog.control.timestamp" && m.id.starts_with("numeric."))) {
+            m.authoringAvailable=m.runtimeAvailable=false;
+            m.unavailableReason="This specialized display does not implement the numeric presentation property.";
+        }
     }
     // Subobject groups include the actual object catalogue, not aliases of Value.
     if(control) {
@@ -730,7 +780,17 @@ std::vector<Descriptor> referenceCatalogue(std::string_view classId,const TypeRe
             }
         }
     }
-    std::stable_sort(result.begin(),result.end(),[](const auto &a,const auto &b){return a.menuOrder<b.menuOrder;});
+    // At the root, a path belongs to the interface providing its first
+    // reference, not the class declaring the leaf on the referenced object.
+    if(!parent.empty() || actual=="frog.object") {
+        std::unordered_map<std::string_view,unsigned> sections;
+        for(const auto &m:result)if(m.memberPath.size()==1)sections.emplace(m.id,m.menuSection);
+        for(auto &m:result)if(m.memberPath.size()>1)
+            if(const auto head=sections.find(m.memberPath.front());head!=sections.end())m.menuSection=head->second;
+    }
+    std::stable_sort(result.begin(),result.end(),[](const auto &a,const auto &b){
+        return std::tie(a.menuSection,a.menuOrder)<std::tie(b.menuSection,b.menuOrder);
+    });
     return result;
 }
 }
@@ -780,6 +840,7 @@ std::vector<ApplicationControlMemberDescriptor> applicationControlMembers(std::s
             child.id=id+child.id;
             child.menuPath.insert(child.menuPath.begin(),prefix.begin(),prefix.end());
             child.memberPath.insert(child.memberPath.begin(),operation.begin(),operation.end());
+            child.menuSection=applicationControlClassDepth("frog.control.array");
             child.menuOrder=1301U+static_cast<std::uint32_t>(result.size());
             // A presentation template is not an indexed data cell.
             if(child.id.ends_with(".value") || child.id.ends_with(".default_value") || child.id.ends_with(".value_signaling")) {

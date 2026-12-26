@@ -98,7 +98,13 @@
         "to": {
           "node": "create_key-seed",
           "port": "subkey"
-        }
+        },
+        "bends": [
+          {
+            "x": 241,
+            "y": 260
+          }
+        ]
       },
       {
         "from": {
@@ -530,7 +536,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 38,
-          "y": 275
+          "y": 269.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -563,7 +569,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 1425,
-          "y": 275
+          "y": 269.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -594,9 +600,9 @@
         "label_visible": true,
         "layout": {
           "height": 32,
-          "width": 196,
-          "x": 125,
-          "y": 175
+          "width": 246,
+          "x": 118,
+          "y": 156
         },
         "locked": false,
         "palette_catalog_id": "string.constant",

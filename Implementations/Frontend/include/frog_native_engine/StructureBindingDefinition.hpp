@@ -17,4 +17,8 @@ struct StructureBindingDefinition {
 // install that runtime capability.
 [[nodiscard]] const StructureBindingDefinition *findStructureBindingDefinition(std::string_view id);
 [[nodiscard]] const StructureBindingDefinition &caseBindingDefinition();
+// A Case still matches discrete labels. Only the incoming wire may adapt
+// a plain SGL/DBL to the Case's integer representation.
+[[nodiscard]] std::optional<TypeRef> caseFloatReceiver(const TypeRef &source, std::string_view selectorType);
+[[nodiscard]] TypeResolution resolveCaseInput(const TypeRef &source, std::string_view selectorType);
 }

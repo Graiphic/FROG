@@ -25,6 +25,9 @@ const ConnectivityInstanceMetadata *selectedInstance(const ConnectivityFunctionM
     return nullptr;
 }
 bool missingInstance(const ConnectivityFunctionMetadata &function,const DiagramNode &node) {
+    // The CMD mode uses the base connector unchanged.
+    if (function.catalogId=="connectivity.system_exec" && node.connectivity && node.connectivity->instanceId=="cmd")
+        return false;
     return node.connectivity && !node.connectivity->instanceId.empty() && !selectedInstance(function,node);
 }
 std::string missingInstanceReason(const DiagramNode &node) {

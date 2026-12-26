@@ -152,6 +152,7 @@ std::string canonicalFileNativeConfigurationJson(const CanonicalFileNativeConfig
     auto result=std::string("{\"profile\":\"frog.studio.file.windows@1\",\"version\":1,\"read_lines\":")+bit(c.readLines)+
         ",\"convert_eol\":"+bit(c.convertEol)+",\"count_connected\":"+bit(c.countConnected)+
         ",\"file_connected\":"+bit(c.fileConnected)+",\"retain_reference\":"+bit(c.retainReference);
+    if(c.commandPrompt) result+=",\"system_exec_mode\":\"cmd\"";
     if(c.labViewXmlRootName)
         result+=",\"labview_xml_root_name\":"+canonical_json::encode(canonical_json::string(*c.labViewXmlRootName));
     return result+'}';
@@ -163,7 +164,9 @@ std::optional<CanonicalFileNativeConfiguration> canonicalFileNativeConfiguration
         if(!root||root->type!=source::JsonValue::Type::Object)return bad("The File recipe must be an object.");
         const auto *chain=root->member("labview_resource_error_call_chain");
         const auto *name=root->member("labview_xml_root_name");
-        if(root->object.size()!=7u+bool(chain)+bool(name) ||
+        const auto *mode=root->member("system_exec_mode");
+        if(root->object.size()!=7u+bool(chain)+bool(name)+bool(mode) ||
+           (mode && (name || chain || mode->type!=source::JsonValue::Type::String || mode->string!="cmd")) ||
            (chain && (chain->type!=source::JsonValue::Type::String || chain->string.size()>65535)) ||
            (name && (name->type!=source::JsonValue::Type::String || name->string.size()>8192)))
             return bad("Unknown File recipe field or invalid import metadata.");
@@ -175,6 +178,7 @@ std::optional<CanonicalFileNativeConfiguration> canonicalFileNativeConfiguration
             {"read_lines",&out.readLines},{"convert_eol",&out.convertEol},{"count_connected",&out.countConnected},
             {"file_connected",&out.fileConnected},{"retain_reference",&out.retainReference}}};
         for(const auto &[id,target]:fields){const auto *value=root->member(id);if(!value||value->type!=source::JsonValue::Type::Boolean)return bad("Every File recipe flag must retain its actual Boolean value.");*target=value->boolean;}
+        out.commandPrompt=mode!=nullptr;
         if(name)out.labViewXmlRootName=name->string;
         return out;
     }catch(...){return bad("The exact File configuration could not be decoded.");}

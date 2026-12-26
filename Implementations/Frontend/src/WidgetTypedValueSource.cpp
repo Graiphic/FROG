@@ -9,6 +9,8 @@
 #include "frog_native_engine/TimestampSourceProjection.hpp"
 #include "frog_native_engine/ArrayCapacity.hpp"
 #include "CanonicalJsonSupport.hpp"
+#include "FrogDocumentArrayStorage.hpp"
+#include "FrogDocumentZstdCodec.hpp"
 #include "frog_native_engine/ApplicationControlSourceCodec.hpp"
 #include "frog_native_engine/CanonicalObjectReferenceDescriptor.hpp"
 #include "frog_native_engine/CollectionAuthoringState.hpp"
@@ -571,5 +573,74 @@ typedWidgetSourceValue(const WidgetInstance &widget, std::string *error) {
       *error = e.what();
     return {};
   }
+}
+
+std::optional<source::JsonValue> packedSparseNumericWidgetValue(const WidgetInstance &widget) {
+  using namespace document_internal;
+  const auto *state = arrayContainerState(widget);
+  if (!state || !state->elementTemplate || state->rank != state->shape.size() ||
+      state->rank == 0 || state->rank > 16) return {};
+  const auto count = checkedArrayElementCount(state->shape);
+  if (!count || *count < minimumDenseNumericWidgetCells || state->elements.size() >= *count)
+    return {};
+  const auto schema = binding::widgetType(widget);
+  if (!schema.valid() || schema.type.kind != Kind::Array || schema.type.rank != state->rank ||
+      schema.type.children.size() != 1 || schema.type.children.front().kind != Kind::Primitive)
+    return {};
+  const auto &element = schema.type.children.front();
+  const auto width = DiagramArrayValues::numericWordBytes(element.name);
+  if (!width || *count > maximumDecodedNumericWordsBytes / width) return {};
+
+  // A missing cell has the prototype's typed value. Only use the implicit
+  // zero pages for positive zero. In particular, -0 has different bits.
+  auto token = [&](const WidgetInstance &cell) -> std::optional<std::string> {
+    const auto value = typedWidgetSourceValue(cell);
+    if (!value || value->type != Json::Type::Number ||
+        !DiagramArrayValues::numericWordFromToken(element.name, value->string)) return {};
+    return value->string;
+  };
+  const auto prototype = token(*state->elementTemplate);
+  if (!prototype) return {};
+  DiagramArrayValues cells;
+  if (!cells.resizeNumeric(*count, element.name)) return {};
+  if (*prototype != "0") {
+    for (std::size_t i = 0; i < *count; ++i) {
+      if ((i & 16383U) == 0) source::pollJsonReadCheckpoint();
+      cells.replaceAt(i, *prototype);
+    }
+  }
+  std::set<std::size_t> seen;
+  for (const auto &stored : state->elements) {
+    if (stored.indices.size() != state->rank) return {};
+    std::size_t ordinal = 0;
+    bool inside = true;
+    for (std::size_t axis = 0; axis < state->rank; ++axis) {
+      if (stored.indices[axis] >= state->shape[axis]) { inside = false; break; }
+      ordinal = ordinal * state->shape[axis] + stored.indices[axis];
+    }
+    if (!inside) {
+      if (stored.defined) return {};
+      continue;
+    }
+    if (!seen.insert(ordinal).second) return {};
+    if (!stored.defined) continue;
+    auto cell = *state->elementTemplate;
+    if (!data_operations::widget_data_detail::materialize(cell, &stored)) return {};
+    const auto text = token(cell);
+    if (!text) return {};
+    cells.replaceAt(ordinal, *text);
+  }
+  ArrayStorageWriteContext context;
+  context.mode = FrogArrayStorageMode::CompactStandalone;
+  context.compress = compressDocumentZstdChunk;
+  const auto encoded = encodeDiagramArrayStorage(cells, context, true, schema.type.canonical());
+  if (!encoded) return {};
+  auto payload = source::parseJson(*encoded, nullptr, source::JsonNumberPolicy::PreserveLexeme);
+  if (!payload) return {};
+  auto shape = canonical_json::array(), value = canonical_json::object();
+  for (const auto extent : state->shape) shape.array.push_back(numeric(std::to_string(extent)));
+  value.object.emplace("shape", std::move(shape));
+  value.object.emplace(std::string(composedNumericArrayField), std::move(*payload));
+  return value;
 }
 } // namespace frog::native_engine

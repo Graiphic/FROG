@@ -24,6 +24,15 @@ class DiagramArrayValues {
         std::vector<std::uint32_t> narrow;
         std::vector<std::uint64_t> wide;
         std::map<std::size_t, std::string> text;
+
+        // A sparse page is a patch over zeros or ONE immutable materialized
+        // page. Do not retain earlier patches, or a chain of Undo owners.
+        using Change = std::pair<std::size_t, std::uint64_t>;
+        std::shared_ptr<const Page> base;
+        std::vector<Change> changes;
+        bool sparse() const noexcept {
+            return bytes.empty() && shorts.empty() && narrow.empty() && wide.empty();
+        }
     };
     struct Storage {
         Representation representation;
@@ -32,6 +41,14 @@ class DiagramArrayValues {
         // A digest identifies immutable backing bytes, never a caller-provided path.
         std::string resource{};
         bool resolved=false;
+        // Conservative bounds: clearing a page need not rescan the table.
+        // Copies inherit the bounds; all page creation paths widen them.
+        std::size_t firstPage = (std::numeric_limits<std::size_t>::max)();
+        std::size_t endPage = 0;
+        void includePage(std::size_t index) noexcept {
+            firstPage = (std::min)(firstPage, index);
+            endPage = (std::max)(endPage, index + 1);
+        }
     };
 
 public:
@@ -166,6 +183,24 @@ public:
             const auto &page = numeric_->pages[i];
             const auto count = (std::min)(cellsPerPage,size()-i*cellsPerPage);
             if (!page) visit(count, std::span<const std::uint8_t>{});
+            else if (page->sparse()) {
+                // A codec consumes the view during this call. Materialize
+                // only the page currently being streamed, never the history.
+                const auto emit = [&]<class Word>(std::vector<Word> Page::*member) {
+                    std::vector<Word> words;
+                    if (page->base) words = page->base.get()->*member;
+                    else words.resize(cellsPerPage);
+                    for (const auto &[index, bits] : page->changes)
+                        words[index] = static_cast<Word>(bits);
+                    visit(count, std::span<const Word>(words));
+                };
+                switch (wordBytes(numeric_->representation)) {
+                case 1: emit(&Page::bytes); break;
+                case 2: emit(&Page::shorts); break;
+                case 4: emit(&Page::narrow); break;
+                default: emit(&Page::wide); break;
+                }
+            }
             else if (!page->bytes.empty()) visit(count, std::span<const std::uint8_t>(page->bytes));
             else if (!page->shorts.empty()) visit(count, std::span<const std::uint16_t>(page->shorts));
             else if (!page->narrow.empty()) visit(count, std::span<const std::uint32_t>(page->narrow));
@@ -196,6 +231,8 @@ public:
             }
             if (page && page.use_count()!=1) return false;
             if (!page) page = makePage(width);
+            else if (page->sparse()) page = expandPage(*page, width);
+            numeric_->includePage(first / cellsPerPage);
             if constexpr (std::endian::native == std::endian::little) {
                 std::memcpy(pageWordAddress(*page,offset),section.data(),section.size());
                 cursor += section.size();
@@ -239,19 +276,39 @@ public:
         }
     }
     template<class Visit> void visitAllocations(Visit &&visit) const {
+        visitAllocationsOutside(nullptr, std::forward<Visit>(visit));
+    }
+    // A positional match is just a shortcut. Only an identical owner in
+    // the live value qualifies. Emit unmatched allocations for global
+    // deduplication (including reordered nodes and cross-node aliases).
+    // Return the excluded bytes so callers can separate inline metadata.
+    template<class Visit> std::size_t visitAllocationsOutside(
+        const DiagramArrayValues *live, Visit &&visit) const {
+        if (live && storageIdentity() == live->storageIdentity()) return retainedBytes();
         if (!numeric_) {
             if (text_.storageIdentity()) visit(text_.storageIdentity(), text_.retainedBytes());
-            return;
+            return 0;
         }
         visit(numeric_.get(), sizeof(Storage) + 32 + numeric_->pages.capacity() * sizeof(std::shared_ptr<Page>));
-        for (const auto &page : numeric_->pages) {
-            if (!page) continue;
-            std::size_t bytes = sizeof(Page) + 32 + page->bytes.capacity() +
+        std::size_t excluded = 0;
+        const auto report = [&](const Page *page, const Page *active) {
+            std::size_t bytes = sizeof(Page) + 32 + page->changes.capacity() * sizeof(Page::Change) +
+                page->bytes.capacity() +
                 page->shorts.capacity() * sizeof(std::uint16_t) +
                 page->narrow.capacity() * sizeof(std::uint32_t) + page->wide.capacity() * sizeof(std::uint64_t);
             for (const auto &entry : page->text) bytes += sizeof(entry) + 32 + entry.second.capacity() + 1;
-            visit(page.get(), bytes);
+            if (active && (page == active || page == active->base.get())) excluded += bytes;
+            else visit(page, bytes);
+        };
+        const auto matched = live && live->numeric_ ? live->numeric_->pages.size() : 0U;
+        for (std::size_t i = numeric_->firstPage; i < numeric_->endPage; ++i) {
+            const auto &page = numeric_->pages[i];
+            if (!page) continue;
+            const auto *active = i < matched ? live->numeric_->pages[i].get() : nullptr;
+            report(page.get(), active);
+            if (page->base) report(page->base.get(), active);
         }
+        return excluded;
     }
     [[nodiscard]] const void *storageIdentity() const noexcept {
         return numeric_ ? static_cast<const void *>(numeric_.get()) : text_.storageIdentity();
@@ -303,7 +360,16 @@ private:
         else page->wide.resize(cellsPerPage);
         return page;
     }
+    static bool byOffset(const Page::Change &change, std::size_t index) noexcept {
+        return change.first < index;
+    }
     static std::uint64_t pageWord(const Page &page,std::size_t offset) noexcept {
+        if (!page.sparse()) return denseWord(page, offset);
+        const auto it = std::lower_bound(page.changes.begin(), page.changes.end(), offset, byOffset);
+        if (it != page.changes.end() && it->first == offset) return it->second;
+        return page.base ? denseWord(*page.base, offset) : 0;
+    }
+    static std::uint64_t denseWord(const Page &page,std::size_t offset) noexcept {
         if (!page.bytes.empty()) return page.bytes[offset];
         if (!page.shorts.empty()) return page.shorts[offset];
         if (!page.narrow.empty()) return page.narrow[offset];
@@ -372,6 +438,35 @@ private:
         default: throw std::logic_error("Invalid numeric Array representation.");
         }
     }
+    static std::shared_ptr<Page> expandPage(const Page &patch, unsigned width) {
+        auto result = patch.base ? std::make_shared<Page>(*patch.base) : makePage(width);
+        for (const auto &[offset, bits] : patch.changes) setPageWord(*result, offset, bits);
+        result->text = patch.text;
+        return result;
+    }
+    static void updateWord(std::shared_ptr<Page> &page, std::size_t offset, std::uint64_t bits, unsigned width) {
+        if (page->sparse()) {
+            auto &changes = page->changes;
+            const auto it = std::lower_bound(changes.begin(), changes.end(), offset, byOffset);
+            const bool found = it != changes.end() && it->first == offset;
+            const auto original = page->base ? denseWord(*page->base, offset) : 0;
+            if (bits == original) {
+                if (found) changes.erase(it);
+                return;
+            }
+            if (found) {
+                it->second = bits;
+                return;
+            }
+            // Bound search, copy cost and metadata even for narrow words.
+            if (changes.size() < 128) {
+                changes.emplace(it, offset, bits);
+                return;
+            }
+            page = expandPage(*page, width);
+        }
+        setPageWord(*page, offset, bits);
+    }
     void writeNumeric(std::size_t index, std::string value) {
         const auto pageIndex = index / cellsPerPage;
         const auto offset = index % cellsPerPage;
@@ -381,11 +476,28 @@ private:
         if (unresolvedResource()) throw std::logic_error("Resolve the Array resource before editing.");
         owner->resource.clear();
         auto &current = owner->pages[pageIndex];
-        auto page = current ? (current.use_count() == 1 ? current : std::make_shared<Page>(*current)) :
-            makePage(wordBytes(owner->representation));
-        if (bits) page->text.erase(offset);
-        else page->text.insert_or_assign(offset, std::move(value));
-        setPageWord(*page,offset,bits.value_or(0));
+        std::shared_ptr<Page> page;
+        if (!current) page = std::make_shared<Page>();
+        else if (current.use_count() == 1) page = current;
+        else if (current->sparse() || !current->text.empty()) page = std::make_shared<Page>(*current);
+        else {
+            page = std::make_shared<Page>();
+            page->base = current;
+        }
+        if (bits) {
+            updateWord(page, offset, *bits, wordBytes(owner->representation));
+            page->text.erase(offset);
+        } else {
+            // If inserting the spelling fails, the published word must
+            // remain visible. Prepare a private page before clearing it.
+            if (page == current && pageWord(*page, offset))
+                page = std::make_shared<Page>(*page);
+            updateWord(page, offset, 0, wordBytes(owner->representation));
+            page->text.insert_or_assign(offset, std::move(value));
+        }
+        if (page->sparse() && page->changes.empty() && page->text.empty() && !page->base)
+            page.reset();
+        if (page && !current) owner->includePage(pageIndex);
         current = std::move(page);
         numeric_ = std::move(owner);
     }

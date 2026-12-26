@@ -20,7 +20,8 @@ inline bool canonicalGammaNonFiniteOutput(std::string_view id,std::string_view p
     return port=="value"&&canonicalGammaIdentity(id);
 }
 inline bool canonicalGammaInfiniteLimit(std::string_view id,std::string_view port) noexcept {
-    return port=="a"&&(id=="frog.studio.math.gamma.regularized_lower"||id=="frog.studio.math.gamma.regularized_upper");
+    return port=="a"&&(id=="frog.studio.math.labview.gamma_p"||id=="frog.studio.math.labview.gamma_q"||
+                       id=="frog.studio.math.gamma.regularized_lower"||id=="frog.studio.math.gamma.regularized_upper");
 }
 inline std::optional<double> canonicalGammaInputDefault(std::string_view id,std::string_view port) noexcept {
     if(port!="a")return {};

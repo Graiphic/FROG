@@ -620,10 +620,14 @@ const JsonValue *ScopedJsonReads::lookup(std::string_view bytes,JsonNumberPolicy
     return nullptr;
 }
 void ScopedJsonReads::remember(std::string_view bytes,JsonNumberPolicy policy,const JsonValue &value,std::size_t count) {
-    // Keep dense numeric trees and very large documents out of the scratch
-    // set. The normal admission limits still apply to every initial parse.
+    // A dense root is already alive for the compatibility pass. Reuse its
+    // sealed COW branches for repeated strict reads of those exact bytes.
+    // Only the first slot can hold a dense tree. Never keep a second such
+    // tree for a rewrite, dependency or different numeric policy.
     if(!active_ || bytes.size()<256*1024 || bytes.size()>8*1024*1024 ||
-       count>16384 || value.type!=JsonValue::Type::Object || active_->entries_.size()>=2)return;
+       value.type!=JsonValue::Type::Object || active_->entries_.size()>=2)return;
+    if(count>16384 && (!active_->entries_.empty() ||
+       count>(128U*1024U*1024U)/sizeof(JsonValue)))return;
     active_->entries_.push_back({std::string(bytes),policy,value});
 }
 }

@@ -20,7 +20,7 @@
           },
           {
             "x": 262.68,
-            "y": 724.68
+            "y": 724
           }
         ],
         "from": {
@@ -74,7 +74,7 @@
           "height": 56.64,
           "width": 56.64,
           "x": 279.68,
-          "y": 701.68
+          "y": 701
         },
         "locked": false,
         "palette_catalog_id": "math.linear_algebra.lyapunov_equations",
@@ -237,7 +237,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 378.32,
-          "y": 700.805
+          "y": 700.125
         },
         "locked": false,
         "type": "array<f64,rank=2>",

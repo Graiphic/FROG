@@ -821,7 +821,7 @@
           },
           {
             "id": "samples",
-            "normalized_position": 0.25,
+            "normalized_position": 0.2490272373540856,
             "output_from_structure": true,
             "side": "right",
             "tunnel_mode": "indexing",
@@ -829,7 +829,7 @@
           },
           {
             "id": "timeouts",
-            "normalized_position": 0.46,
+            "normalized_position": 0.4591439688715953,
             "output_from_structure": true,
             "side": "right",
             "tunnel_mode": "indexing",
@@ -837,7 +837,7 @@
           },
           {
             "id": "error",
-            "normalized_position": 0.7,
+            "normalized_position": 0.7003891050583657,
             "output_from_structure": true,
             "side": "right",
             "use_default_if_unwired": true,

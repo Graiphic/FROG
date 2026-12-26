@@ -10,26 +10,16 @@
         "to": {
           "node": "open",
           "port": "access"
-        },
-        "bends": [
-          {
-            "x": 102.0,
-            "y": 254.5
-          },
-          {
-            "x": 102.0,
-            "y": 256.0
-          }
-        ]
+        }
       },
       {
         "bends": [
           {
-            "x": 132.075,
+            "x": 156,
             "y": 191.875
           },
           {
-            "x": 132.075,
+            "x": 156,
             "y": 246.0
           }
         ],
@@ -661,7 +651,7 @@
         "label_horizontal_anchor": "right",
         "label_offset": {
           "x": 0,
-          "y": 0
+          "y": -9
         },
         "label_size": {
           "height": 39,
@@ -672,8 +662,8 @@
         "layout": {
           "height": 25,
           "width": 24,
-          "x": 77.0,
-          "y": 242.0
+          "x": 118,
+          "y": 243.5
         },
         "locked": false,
         "palette_catalog_id": "numeric.numeric_constant",

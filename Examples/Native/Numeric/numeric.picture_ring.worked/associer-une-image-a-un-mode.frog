@@ -212,7 +212,7 @@
     "version": 1
   },
   "icon": {
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 82 34\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <title>Picture Ring Constant</title>\n  <rect x=\"1\" y=\"1\" width=\"80\" height=\"32\" rx=\"2\" fill=\"control\" stroke=\"#245DEB\" stroke-width=\"1.5\"/>\n  <rect x=\"7\" y=\"6\" width=\"39\" height=\"22\" rx=\"2\" stroke=\"icon\" stroke-width=\"1.5\"/>\n  <circle cx=\"16\" cy=\"13\" r=\"2.5\" fill=\"icon\"/>\n  <path d=\"m8 25 10-6 6 3 10-8 11 8m22-6 4 4 4-4\" stroke=\"icon\" stroke-width=\"1.5\"/>\n  <path d=\"M59 2v30\" stroke=\"#245DEB\"/>\n</svg>\n"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 58 36\">\n  <rect x=\"2\" y=\"2\" width=\"54\" height=\"32\" fill=\"control\" stroke=\"border\" stroke-width=\"1.4\"/>\n  <rect x=\"2\" y=\"2\" width=\"14\" height=\"32\" fill=\"spinner\" stroke=\"border\" stroke-width=\"1\"/>\n  <line x1=\"2\" y1=\"18\" x2=\"16\" y2=\"18\" stroke=\"border\" stroke-width=\"1\"/>\n  <path d=\"M9 7.5 L5.6 13 H12.4 Z\" fill=\"icon\"/>\n  <path d=\"M9 28.5 L5.6 23 H12.4 Z\" fill=\"icon\"/>\n  <rect x=\"23.975\" y=\"9.225\" width=\"24.05\" height=\"17.55\" rx=\"1.82\" fill=\"none\" stroke=\"icon\" stroke-width=\"1.43\"/>\n  <circle cx=\"30.15\" cy=\"14.49\" r=\"1.885\" fill=\"icon\"/>\n  <path d=\"M24.43 23.2 L30.8 18.65 L34.895 21.445 L40.355 15.92 L47.7 22.68\" stroke=\"icon\" stroke-linejoin=\"round\" fill=\"none\" stroke-width=\"1.43\"/>\n</svg>\n"
   },
   "language": "FROG",
   "metadata": {

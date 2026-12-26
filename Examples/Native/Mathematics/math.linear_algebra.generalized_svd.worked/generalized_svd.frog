@@ -9,7 +9,7 @@
           },
           {
             "x": 188.68,
-            "y": 380.68
+            "y": 380
           }
         ],
         "from": {
@@ -41,7 +41,7 @@
           },
           {
             "x": 188.68,
-            "y": 403.68
+            "y": 403
           }
         ],
         "from": {
@@ -95,7 +95,7 @@
           "height": 56.64,
           "width": 56.64,
           "x": 205.68,
-          "y": 369.68
+          "y": 369
         },
         "locked": false,
         "palette_catalog_id": "math.linear_algebra.generalized_svd",
@@ -288,7 +288,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 304.32,
-          "y": 361.805
+          "y": 361.125
         },
         "locked": false,
         "type": "array:f64",

@@ -757,7 +757,7 @@ inline LabViewResourceErrorSite labViewResourceErrorSite(std::string_view type) 
     // The draft carries the catalog ID, while FIR carries the realized operation ID.
     if (type.starts_with("variant.data_type_analysis.") && type.ends_with(".v1"))
         type.remove_suffix(3);
-    if (type.starts_with("variant.labview.") && type.ends_with(".v1"))
+    if ((type.starts_with("variant.labview.") || type=="variant.set_attribute.v1") && type.ends_with(".v1"))
         type.remove_suffix(3);
     if (type.starts_with("file.") && type.ends_with(".windows.v1"))
         type.remove_suffix(std::string_view(".windows.v1").size());
@@ -861,6 +861,17 @@ inline LabViewResourceErrorSite labViewResourceErrorSite(std::string_view type) 
         {"synchronization.notifier.wait_history", {"Wait on Notification with Notifier History in "}},
         {"synchronization.notifier.wait_multiple", {"Wait on Notification from Multiple in "}},
         {"synchronization.notifier.wait_multiple_history", {"Wait on Notification from Multiple with Notifier History in "}},
+        {"synchronization.semaphore.acquire", {"Dequeue Element in Acquire Semaphore.vi->"}},
+        {"synchronization.rendezvous.wait", {"Wait at Rendezvous.vi", true}},
+        {"synchronization.queue.dequeue", {"Dequeue Element in "}},
+        {"synchronization.queue.enqueue", {"Enqueue Element in "}},
+        {"synchronization.queue.status", {"Get Queue Status in "}},
+        {"synchronization.queue.flush", {"Flush Queue in "}},
+        {"synchronization.queue.preview", {"Preview Queue Element in "}},
+        {"synchronization.queue.release", {"Release Queue in "}},
+        {"synchronization.queue.lossy_enqueue", {"Lossy Enqueue Element in "}},
+        {"synchronization.queue.obtain", {"Obtain Queue in "}},
+        {"variant.set_attribute", {"Set Variant Attribute in "}},
         {"synchronization.semaphore.status", {"Get Queue Status in Get Semaphore Status.vi->"}},
         {"synchronization.semaphore.release", {"Release Semaphore.vi", true}},
         {"synchronization.semaphore.release_reference", {"Release Semaphore Reference.vi", true}},

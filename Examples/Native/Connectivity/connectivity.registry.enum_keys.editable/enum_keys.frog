@@ -112,6 +112,12 @@
         }
       },
       {
+        "bends": [
+          {
+            "x": 241,
+            "y": 260
+          }
+        ],
         "from": {
           "node": "create_key-seed-subkey",
           "port": "value"
@@ -164,7 +170,17 @@
         "to": {
           "node": "reading-terminal",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 1150,
+            "y": 266
+          },
+          {
+            "x": 1150,
+            "y": 392.875
+          }
+        ]
       }
     ],
     "nodes": [
@@ -267,7 +283,7 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 524.0,
+          "x": 524,
           "y": 242
         },
         "locked": false,
@@ -341,7 +357,7 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 703.0,
+          "x": 703,
           "y": 242
         },
         "locked": false,
@@ -415,7 +431,7 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 882.0,
+          "x": 882,
           "y": 242
         },
         "locked": false,
@@ -489,7 +505,7 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 1061.0,
+          "x": 1061,
           "y": 242
         },
         "locked": false,
@@ -637,7 +653,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 38,
-          "y": 275
+          "y": 269.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -670,7 +686,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 1382,
-          "y": 275
+          "y": 269.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -701,9 +717,9 @@
         "label_visible": true,
         "layout": {
           "height": 32,
-          "width": 196,
-          "x": 125,
-          "y": 175
+          "width": 246,
+          "x": 118,
+          "y": 156
         },
         "locked": false,
         "palette_catalog_id": "string.constant",

@@ -107,6 +107,7 @@ constexpr std::optional<CatalogTerminalValue> catalogTerminalDefault(std::string
         catalog == "string.conversion.flatten_to_json" || catalog == "string.conversion.unflatten_from_json"))
         return NoFileError{};
     if (catalog.starts_with("file.")) {
+        if (catalog == "file.read_image" && port == "path") return EmptyFilePath{};
         if ((catalog == "file.open" && (port == "operation" || port == "access")) ||
             (catalog == "file.deny_access" && port == "mode") ||
             (catalog == "file.binary_read_preallocated" && port == "byte_order")) return std::int64_t{0};

@@ -76,7 +76,13 @@
         "to": {
           "node": "create_key",
           "port": "subkey"
-        }
+        },
+        "bends": [
+          {
+            "x": 171,
+            "y": 263
+          }
+        ]
       },
       {
         "from": {
@@ -87,7 +93,13 @@
         "to": {
           "node": "write_value_simple",
           "port": "value"
-        }
+        },
+        "bends": [
+          {
+            "x": 469.5,
+            "y": 266
+          }
+        ]
       },
       {
         "from": {
@@ -98,7 +110,13 @@
         "to": {
           "node": "write_value_simple",
           "port": "string_binary_data"
-        }
+        },
+        "bends": [
+          {
+            "x": 551.5,
+            "y": 248
+          }
+        ]
       }
     ],
     "nodes": [
@@ -203,7 +221,7 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 579.5,
+          "x": 616.5,
           "y": 242
         },
         "locked": false,
@@ -277,7 +295,7 @@
         "layout": {
           "height": 48,
           "width": 48,
-          "x": 814,
+          "x": 888,
           "y": 242
         },
         "locked": false,
@@ -351,7 +369,7 @@
           "height": 29.75,
           "width": 66.3,
           "x": 38,
-          "y": 275
+          "y": 269.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -383,8 +401,8 @@
         "layout": {
           "height": 29.75,
           "width": 66.3,
-          "x": 956,
-          "y": 275
+          "x": 1030,
+          "y": 269.125
         },
         "locked": false,
         "type": "cluster<\"status\":bool,\"code\":i32,\"source\":string>",
@@ -417,8 +435,8 @@
         "layout": {
           "height": 32,
           "width": 196,
-          "x": 125,
-          "y": 175
+          "x": 73,
+          "y": 165
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -464,8 +482,8 @@
         "layout": {
           "height": 32,
           "width": 124,
-          "x": 452,
-          "y": 175
+          "x": 407.5,
+          "y": 160
         },
         "locked": false,
         "palette_catalog_id": "string.constant",
@@ -511,8 +529,8 @@
         "layout": {
           "height": 32,
           "width": 196,
-          "x": 452,
-          "y": 121
+          "x": 453.5,
+          "y": 90
         },
         "locked": false,
         "palette_catalog_id": "string.constant",

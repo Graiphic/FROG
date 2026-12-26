@@ -1532,6 +1532,57 @@ TypeResolution TypeResolver::byNameFieldSchema(TypeResolution rail) const {
     return rail;
 }
 
+namespace {
+// These built-in families depend solely on the exact type spelling. During
+// projection the same structure is queried for every port and every driver.
+// Remember only its dispatch, never a resolution or an authored port type.
+enum class MathBindingFamily {
+    None, PartialDifferential, Geometry, Interpolation, Statistics, Calculus, Fitting, Blas, Polynomial, LinearAlgebra, OrdinaryDifferential,
+    EllipticParabolic, ErrorFunctions, ExponentialIntegrals, Elliptic, Hypergeometric, Gamma, Bessel, DiscreteMath, Gating, Trigonometric, Hyperbolic, Exponential
+};
+template<bool Common>
+MathBindingFamily mathBindingFamily(std::string_view type) {
+    const auto classify = [type]() {
+        if constexpr (Common) {
+            if (isEllipticParabolicFunction(type)) return MathBindingFamily::EllipticParabolic;
+            if (isErrorFunctionsFunction(type)) return MathBindingFamily::ErrorFunctions;
+            if (isExponentialIntegralsFunction(type)) return MathBindingFamily::ExponentialIntegrals;
+            if (isEllipticFunction(type)) return MathBindingFamily::Elliptic;
+            if (isHypergeometricFunction(type)) return MathBindingFamily::Hypergeometric;
+            if (isGammaFunction(type)) return MathBindingFamily::Gamma;
+            if (isBesselFunction(type)) return MathBindingFamily::Bessel;
+            if (isDiscreteMathFunction(type)) return MathBindingFamily::DiscreteMath;
+            if (isGatingFunction(type)) return MathBindingFamily::Gating;
+            if (isTrigonometricFunction(type)) return MathBindingFamily::Trigonometric;
+            if (isHyperbolicFunction(type)) return MathBindingFamily::Hyperbolic;
+            if (isExponentialFunction(type)) return MathBindingFamily::Exponential;
+        } else {
+            if (isPartialDifferentialFunction(type)) return MathBindingFamily::PartialDifferential;
+            if (isGeometryFunction(type)) return MathBindingFamily::Geometry;
+            if (isInterpolationFunction(type)) return MathBindingFamily::Interpolation;
+            if (isStatisticsFunction(type)) return MathBindingFamily::Statistics;
+            if (isCalculusFunction(type)) return MathBindingFamily::Calculus;
+            if (isFittingFunction(type)) return MathBindingFamily::Fitting;
+            if (isBlasFunction(type)) return MathBindingFamily::Blas;
+            if (isPolynomialFunction(type)) return MathBindingFamily::Polynomial;
+            if (isLinearAlgebraFunction(type)) return MathBindingFamily::LinearAlgebra;
+            if (isOrdinaryDifferentialFunction(type)) return MathBindingFamily::OrdinaryDifferential;
+        }
+        return MathBindingFamily::None;
+    };
+    if (type.empty() || type.size() > 160) return classify();
+    struct Slot { std::string type; MathBindingFamily family{}; };
+    static thread_local std::array<Slot, 128> recent{};
+    auto &slot = recent[std::hash<std::string_view>{}(type) % recent.size()];
+    if (slot.type != type) {
+        const auto family = classify();
+        slot.type.assign(type);
+        slot.family = family;
+    }
+    return slot.family;
+}
+}
+
 BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_view port) {
     if(isClusterByName(node.type)) {
         auto rail=input(node,"cluster");
@@ -1658,7 +1709,8 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result = resolveFilePort(node, port, evidence);
         return {std::move(result.resolution), result.complete && upstreamComplete, {}};
     }
-    if(isPartialDifferentialFunction(node.type)) {
+    const auto resolutionFamily = mathBindingFamily<false>(node.type);
+    if(resolutionFamily == MathBindingFamily::PartialDifferential) {
         std::vector<PartialDifferentialTypeEvidence> evidence;
         bool upstreamComplete=true;
         for(const auto *edge:incomingEdges(node.id)) {
@@ -1674,7 +1726,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
             result.resolution.type=binding::parseType(niPolygonTraces).type;
         return {std::move(result.resolution),result.complete&&upstreamComplete,{}};
     }
-    if(isGeometryFunction(node.type)) {
+    if(resolutionFamily == MathBindingFamily::Geometry) {
         const auto *entry=findFunctionCatalogEntryByDiagramNodeType(node.type);
         if(entry)port=canonicalFunctionBindingPortId(entry->catalogId,port);
         std::vector<GeometryTypeEvidence> evidence;
@@ -1688,7 +1740,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result=resolveGeometryPort(node.type,port,evidence,node.geometryVariant);
         return {std::move(result.resolution),result.complete&&upstreamComplete,{}};
     }
-    if(isInterpolationFunction(node.type)) {
+    if(resolutionFamily == MathBindingFamily::Interpolation) {
         const auto *entry=findFunctionCatalogEntryByDiagramNodeType(node.type);
         if(entry)port=canonicalFunctionBindingPortId(entry->catalogId,port);
         std::vector<InterpolationTypeEvidence> evidence;
@@ -1702,7 +1754,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result=resolveInterpolationPort(node.type,port,evidence,node.interpolationVariant);
         return {std::move(result.resolution),result.complete&&upstreamComplete,{}};
     }
-    if(isStatisticsFunction(node.type)) {
+    if(resolutionFamily == MathBindingFamily::Statistics) {
         const auto *entry=findFunctionCatalogEntryByDiagramNodeType(node.type);
         if(entry)port=canonicalFunctionBindingPortId(entry->catalogId,port);
         std::vector<StatisticsTypeEvidence> evidence;
@@ -1716,7 +1768,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result=resolveStatisticsPort(node.type,port,evidence,node.statisticsVariant);
         return {std::move(result.resolution),result.complete&&upstreamComplete,{}};
     }
-    if(isCalculusFunction(node.type)) {
+    if(resolutionFamily == MathBindingFamily::Calculus) {
         const auto *entry=findFunctionCatalogEntryByDiagramNodeType(node.type);
         if(entry)port=canonicalFunctionBindingPortId(entry->catalogId,port);
         std::vector<CalculusTypeEvidence> evidence;
@@ -1730,7 +1782,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result=resolveCalculusPort(node.type,port,evidence,node.calculusVariant);
         return {std::move(result.resolution),result.complete&&upstreamComplete,{}};
     }
-    if(isFittingFunction(node.type)) {
+    if(resolutionFamily == MathBindingFamily::Fitting) {
         const auto *entry=findFunctionCatalogEntryByDiagramNodeType(node.type);
         if(entry)port=canonicalFunctionBindingPortId(entry->catalogId,port);
         std::vector<FittingTypeEvidence> evidence;
@@ -1744,7 +1796,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result=resolveFittingPort(node.type,port,evidence,node.fittingVariant);
         return {std::move(result.resolution),result.complete&&upstreamComplete,{}};
     }
-    if(isBlasFunction(node.type)) {
+    if(resolutionFamily == MathBindingFamily::Blas) {
         const auto *entry=findFunctionCatalogEntryByDiagramNodeType(node.type);
         if(entry)port=canonicalFunctionBindingPortId(entry->catalogId,port);
         std::vector<BlasTypeEvidence> evidence;
@@ -1758,7 +1810,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result=resolveBlasPort(node.type,port,evidence);
         return {std::move(result.resolution),result.complete&&upstreamComplete,{}};
     }
-    if(isPolynomialFunction(node.type)) {
+    if(resolutionFamily == MathBindingFamily::Polynomial) {
         const auto *entry=findFunctionCatalogEntryByDiagramNodeType(node.type);
         if(entry)port=canonicalFunctionBindingPortId(entry->catalogId,port);
         std::vector<PolynomialTypeEvidence> evidence;
@@ -1772,7 +1824,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result=resolvePolynomialPort(polynomialBindingId(node.type,node.labViewPolynomial),port,evidence);
         return {std::move(result.resolution),result.complete&&upstreamComplete,{}};
     }
-    if(isLinearAlgebraFunction(node.type)) {
+    if(resolutionFamily == MathBindingFamily::LinearAlgebra) {
         const auto *entry=findFunctionCatalogEntryByDiagramNodeType(node.type);
         if(entry)port=canonicalFunctionBindingPortId(entry->catalogId,port);
         std::vector<LinearAlgebraTypeEvidence> evidence;
@@ -1786,7 +1838,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result=resolveLinearAlgebraPort(node.type,port,evidence);
         return {std::move(result.resolution),result.complete&&upstreamComplete,{}};
     }
-    if(isOrdinaryDifferentialFunction(node.type)) {
+    if(resolutionFamily == MathBindingFamily::OrdinaryDifferential) {
         const auto *entry=findFunctionCatalogEntryByDiagramNodeType(node.type);
         if(entry)port=canonicalFunctionBindingPortId(entry->catalogId,port);
         const auto *definition=entry?findFunctionBindingDefinition(entry->catalogId):nullptr;
@@ -1810,7 +1862,8 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
             : result.complete&&upstreamComplete;
         return {std::move(result.resolution),complete,{}};
     }
-    if(isEllipticParabolicFunction(node.type)) {
+    const auto commonFamily = mathBindingFamily<true>(node.type);
+    if(commonFamily == MathBindingFamily::EllipticParabolic) {
         std::vector<EllipticParabolicTypeEvidence> evidence;
         bool upstreamComplete=true;
         for(const auto *edge:incomingEdges(node.id)) {
@@ -1822,7 +1875,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result=resolveEllipticParabolicPort(node.type,port,evidence);
         return {std::move(result.resolution),result.complete&&upstreamComplete,{}};
     }
-    if(isErrorFunctionsFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::ErrorFunctions) {
         std::vector<ErrorFunctionsTypeEvidence> evidence;
         bool upstreamComplete=true;
         for(const auto *edge:incomingEdges(node.id)) {
@@ -1834,7 +1887,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result=resolveErrorFunctionsPort(node.type,port,evidence);
         return {std::move(result.resolution),result.complete&&upstreamComplete,{}};
     }
-    if(isExponentialIntegralsFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::ExponentialIntegrals) {
         std::vector<ExponentialIntegralsTypeEvidence> evidence;
         bool upstreamComplete=true;
         for(const auto *edge:incomingEdges(node.id)) {
@@ -1846,7 +1899,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result=resolveExponentialIntegralsPort(node.type,port,evidence);
         return {std::move(result.resolution),result.complete&&upstreamComplete,{}};
     }
-    if(isEllipticFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::Elliptic) {
         std::vector<EllipticTypeEvidence> evidence;
         bool upstreamComplete=true;
         for(const auto *edge:incomingEdges(node.id)) {
@@ -1858,7 +1911,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result=resolveEllipticPort(node.type,port,evidence);
         return {std::move(result.resolution),result.complete&&upstreamComplete,{}};
     }
-    if(isHypergeometricFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::Hypergeometric) {
         std::vector<HypergeometricTypeEvidence> evidence;
         bool upstreamComplete=true;
         for(const auto *edge:incomingEdges(node.id)) {
@@ -1870,7 +1923,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result=resolveHypergeometricPort(node.type,port,evidence);
         return {std::move(result.resolution),result.complete&&upstreamComplete,{}};
     }
-    if(isGammaFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::Gamma) {
         std::vector<GammaTypeEvidence> evidence;
         bool upstreamComplete=true;
         for(const auto *edge:incomingEdges(node.id)) {
@@ -1882,7 +1935,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result=resolveGammaPort(node.type,port,evidence);
         return {std::move(result.resolution),result.complete&&upstreamComplete,{}};
     }
-    if(isBesselFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::Bessel) {
         std::vector<BesselTypeEvidence> evidence;
         bool upstreamComplete=true;
         for(const auto *edge:incomingEdges(node.id)) {
@@ -1894,7 +1947,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result=resolveBesselPort(node.type,port,evidence);
         return {std::move(result.resolution),result.complete&&upstreamComplete,{}};
     }
-    if(isDiscreteMathFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::DiscreteMath) {
         std::vector<DiscreteMathTypeEvidence> evidence;
         bool upstreamComplete=true;
         for(const auto *edge:incomingEdges(node.id)) {
@@ -1906,7 +1959,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result=resolveDiscreteMathPort(node.type,port,evidence);
         return {std::move(result.resolution),result.complete&&upstreamComplete,{}};
     }
-    if(isGatingFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::Gating) {
         std::vector<GatingTypeEvidence> evidence;
         bool upstreamComplete=true;
         for(const auto *edge:incomingEdges(node.id)) {
@@ -1918,7 +1971,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result=resolveGatingPort(node.type,port,evidence);
         return {std::move(result.resolution),result.complete && upstreamComplete,{}};
     }
-    if(isTrigonometricFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::Trigonometric) {
         std::vector<TrigonometricTypeEvidence> evidence;
         bool upstreamComplete=true;
         for(const auto *edge:incomingEdges(node.id)) {
@@ -1930,7 +1983,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result=resolveTrigonometricPort(node.type,port,evidence);
         return {std::move(result.resolution),result.complete && upstreamComplete,{}};
     }
-    if(isHyperbolicFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::Hyperbolic) {
         std::vector<HyperbolicTypeEvidence> evidence;
         bool upstreamComplete=true;
         for(const auto *edge:incomingEdges(node.id)) {
@@ -1942,7 +1995,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
         auto result=resolveHyperbolicPort(node.type,port,evidence);
         return {std::move(result.resolution),result.complete && upstreamComplete,{}};
     }
-    if(isExponentialFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::Exponential) {
         std::vector<ExponentialTypeEvidence> evidence;
         bool upstreamComplete=true;
         for(const auto *edge:incomingEdges(node.id)) {
@@ -2114,7 +2167,7 @@ BindingResult TypeResolver::resolveImpl(const DiagramNode &node, std::string_vie
                 node.caseStructureSelectorValueType.empty() ? "bool" : node.caseStructureSelectorValueType));
             if (result.resolution.status == ResolutionStatus::Incompatible) return result;
             if (result.resolution.type.known())
-                result.resolution = constrain(result.resolution.type, contract.selectorConstraint);
+                result.resolution = resolveCaseInput(result.resolution.type, node.caseStructureSelectorValueType);
             result.complete = result.complete && result.resolution.accepted();
             return result;
         }
@@ -2301,72 +2354,73 @@ std::optional<FunctionPortDirection> TypeResolver::direction(const DiagramEdgeEn
         const auto ports=collectionPorts(node,{});const auto p=std::find_if(ports.begin(),ports.end(),[&](const auto &p){return p.id==endpoint.portId;});
         return p==ports.end()?std::nullopt:std::optional{p->direction};
     }
-    if(isEllipticParabolicFunction(node.type)) {
+    const auto commonFamily = mathBindingFamily<true>(node.type);
+    if(commonFamily == MathBindingFamily::EllipticParabolic) {
         const auto inputs=ellipticParabolicInputPortIds(node.type),outputs=ellipticParabolicOutputPortIds(node.type);
         if(std::find(inputs.begin(),inputs.end(),endpoint.portId)!=inputs.end())return FunctionPortDirection::Input;
         if(std::find(outputs.begin(),outputs.end(),endpoint.portId)!=outputs.end())return FunctionPortDirection::Output;
         return std::nullopt;
     }
 
-    if(isErrorFunctionsFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::ErrorFunctions) {
         const auto inputs=errorFunctionsInputPortIds(node.type),outputs=errorFunctionsOutputPortIds(node.type);
         if(std::find(inputs.begin(),inputs.end(),endpoint.portId)!=inputs.end())return FunctionPortDirection::Input;
         if(std::find(outputs.begin(),outputs.end(),endpoint.portId)!=outputs.end())return FunctionPortDirection::Output;
         return std::nullopt;
     }
-    if(isExponentialIntegralsFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::ExponentialIntegrals) {
         const auto inputs=exponentialIntegralsInputPortIds(node.type),outputs=exponentialIntegralsOutputPortIds(node.type);
         if(std::find(inputs.begin(),inputs.end(),endpoint.portId)!=inputs.end())return FunctionPortDirection::Input;
         if(std::find(outputs.begin(),outputs.end(),endpoint.portId)!=outputs.end())return FunctionPortDirection::Output;
         return std::nullopt;
     }
-    if(isEllipticFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::Elliptic) {
         const auto inputs=ellipticInputPortIds(node.type),outputs=ellipticOutputPortIds(node.type);
         if(std::find(inputs.begin(),inputs.end(),endpoint.portId)!=inputs.end())return FunctionPortDirection::Input;
         if(std::find(outputs.begin(),outputs.end(),endpoint.portId)!=outputs.end())return FunctionPortDirection::Output;
         return std::nullopt;
     }
-    if(isHypergeometricFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::Hypergeometric) {
         const auto inputs=hypergeometricInputPortIds(node.type),outputs=hypergeometricOutputPortIds(node.type);
         if(std::find(inputs.begin(),inputs.end(),endpoint.portId)!=inputs.end())return FunctionPortDirection::Input;
         if(std::find(outputs.begin(),outputs.end(),endpoint.portId)!=outputs.end())return FunctionPortDirection::Output;
         return std::nullopt;
     }
-    if(isGammaFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::Gamma) {
         const auto inputs=gammaInputPortIds(node.type),outputs=gammaOutputPortIds(node.type);
         if(std::find(inputs.begin(),inputs.end(),endpoint.portId)!=inputs.end())return FunctionPortDirection::Input;
         if(std::find(outputs.begin(),outputs.end(),endpoint.portId)!=outputs.end())return FunctionPortDirection::Output;
         return std::nullopt;
     }
-    if(isBesselFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::Bessel) {
         const auto inputs=besselInputPortIds(node.type),outputs=besselOutputPortIds(node.type);
         if(std::find(inputs.begin(),inputs.end(),endpoint.portId)!=inputs.end())return FunctionPortDirection::Input;
         if(std::find(outputs.begin(),outputs.end(),endpoint.portId)!=outputs.end())return FunctionPortDirection::Output;
         return std::nullopt;
     }
-    if(isDiscreteMathFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::DiscreteMath) {
         const auto inputs=discreteMathInputPortIds(node.type),outputs=discreteMathOutputPortIds(node.type);
         if(std::find(inputs.begin(),inputs.end(),endpoint.portId)!=inputs.end())return FunctionPortDirection::Input;
         if(std::find(outputs.begin(),outputs.end(),endpoint.portId)!=outputs.end())return FunctionPortDirection::Output;
         return std::nullopt;
     }
-    if(isGatingFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::Gating) {
         if(endpoint.portId=="result")return FunctionPortDirection::Output;
         if(endpoint.portId=="x")return FunctionPortDirection::Input;
         return std::nullopt;
     }
-    if(isTrigonometricFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::Trigonometric) {
         const auto inputs=trigonometricInputPortIds(node.type),outputs=trigonometricOutputPortIds(node.type);
         if(std::find(inputs.begin(),inputs.end(),endpoint.portId)!=inputs.end())return FunctionPortDirection::Input;
         if(std::find(outputs.begin(),outputs.end(),endpoint.portId)!=outputs.end())return FunctionPortDirection::Output;
         return std::nullopt;
     }
-    if(isHyperbolicFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::Hyperbolic) {
         if(endpoint.portId=="result")return FunctionPortDirection::Output;
         if(endpoint.portId=="x")return FunctionPortDirection::Input;
         return std::nullopt;
     }
-    if(isExponentialFunction(node.type)) {
+    if(commonFamily == MathBindingFamily::Exponential) {
         if(endpoint.portId=="result")return FunctionPortDirection::Output;
         const auto names=exponentialInputPortIds(node.type);
         if(std::find(names.begin(),names.end(),endpoint.portId)!=names.end())return FunctionPortDirection::Input;
@@ -2953,7 +3007,7 @@ TypeResolution TypeResolver::connectionInRegion(const DiagramEdgeEndpoint &sourc
             "For count requires an exact primitive integer or a supported real scalar coerced to I64."};
     }
     if (found != nodesById_.end() && isCase(*found->second) && target.portId == "selector")
-        return constrain(sourceResult.resolution.type, caseBindingDefinition().selectorConstraint);
+        return resolveCaseInput(sourceResult.resolution.type, found->second->caseStructureSelectorValueType);
     if(found!=nodesById_.end()&&found->second->type=="frog.studio.structures.feedback_node"){
         if(target.portId=="enable")return connect(sourceResult.resolution.type,TypeRef::primitive("bool"),ConnectionPolicy::Exact);
         if(target.portId!="value"&&target.portId!="initial_value")return {ResolutionStatus::Incompatible,{},"binding.missing_port","Feedback has no such input."};

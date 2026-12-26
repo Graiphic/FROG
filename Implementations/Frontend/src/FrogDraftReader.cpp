@@ -3138,7 +3138,9 @@ std::optional<FrogDraftData> readFrogDraftData(
                     const bool invalidInvoke = node.type.ends_with("application_control.invoke_node") &&
                         (!node.applicationControl || !applicationControlWiredRestart(*node.applicationControl));
                     if (invalidInvoke || !isLabViewResourceErrorOperation(node.type) || chain->type!=JsonValue::Type::String ||
-                        chain->string.size()>65535 || chain->string.find('\r')!=std::string::npos) {
+                        chain->string.size()>65535 || chain->string.find('\r')!=std::string::npos ||
+                        chain->string.find('\0')!=std::string::npos || chain->string.starts_with('\n') ||
+                        chain->string.ends_with('\n') || chain->string.find("\n\n")!=std::string::npos) {
                         if(error)*error="Invalid imported synchronization Error source configuration.";
                         return std::nullopt;
                     }

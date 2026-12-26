@@ -14,6 +14,7 @@
 #include "frog_native_engine/Sha256.hpp"
 #include "CanonicalJsonSupport.hpp"
 #include <algorithm>
+#include <iterator>
 #include <map>
 #include <set>
 #include <stdexcept>
@@ -290,12 +291,15 @@ DraftClassProjection projectDraftClassOperations(const FrogDraftData &authored,c
             memberByName.insert(node.id);
         }
         std::map<std::string, TypeRef, std::less<>> objectProperties;
+        std::size_t propertyRows = 0;
         for (const auto &node : authored.diagramNodes) {
             if (!node.applicationControl || node.applicationControl->kind != ApplicationControlKind::Property) continue;
             const auto receiver = resolver.resolveInRegion({node.id, "reference_in"},
                 node.diagramOwnerStructureId, node.diagramOwnerRegionId);
-            if (receiver.resolution.accepted() && receiver.resolution.type.kind == TypeKind::Object)
+            if (receiver.resolution.accepted() && receiver.resolution.type.kind == TypeKind::Object) {
+                propertyRows += node.applicationControl->properties.size();
                 objectProperties.emplace(node.id, receiver.resolution.type);
+            }
         }
         const auto permissible=[&](const DiagramEdgeEndpoint &endpoint,const TypeRef &nominal) {
             const auto n=std::find_if(authored.diagramNodes.begin(),authored.diagramNodes.end(),[&](const auto &v){return v.id==endpoint.nodeId;});
@@ -349,11 +353,21 @@ DraftClassProjection projectDraftClassOperations(const FrogDraftData &authored,c
             result.generatedFrom.emplace(id, prior == result.generatedFrom.end() ? std::string(origin) : prior->second);
             return id;
         };
+        // The same nominal object occurs on both sides of each call and on
+        // every case tunnel. Its physical schema belongs to this closure.
+        std::map<std::string, ClassRecordLayout, std::less<>> layouts;
+        const auto layoutFor = [&](const std::string &name) -> const ClassRecordLayout & {
+            auto [entry, inserted] = layouts.try_emplace(name);
+            if (inserted) {
+                auto layout = hierarchy.recordLayout(name);
+                if (!layout) refuse("class.layout_unavailable", "The nominal object has no admitted closed value layout.", "/diagram", name);
+                entry->second = std::move(*layout);
+            }
+            return entry->second;
+        };
         const auto lowerValue=[&](auto &self,TypeRef &type) -> void {
             if(type.kind==TypeKind::Object) {
-                const auto layout=hierarchy.recordLayout(type.name);
-                if(!layout)refuse("class.layout_unavailable","The nominal object has no admitted closed value layout.","/diagram",type.name);
-                type=layout->schema;
+                type = layoutFor(type.name).schema;
             } else if(type.kind==TypeKind::Cluster) {
                 for(auto &field:type.children)self(self,field);
             }
@@ -481,8 +495,19 @@ DraftClassProjection projectDraftClassOperations(const FrogDraftData &authored,c
                 if (edge.from.portId == "error_out" && objectProperties.contains(edge.from.nodeId))
                     errorConsumers.insert(edge.from.nodeId);
             }
-            std::vector<DiagramNode> calls;
+            // Read only from authored. Emit straight into the execution copy
+            // in row order, without staging and moving a second node vector.
+            auto &calls = result.document.diagramNodes;
+            calls.reserve(calls.size() + std::min<std::size_t>(propertyRows, 1024));
             std::vector<DiagramEdge> dependencies;
+            dependencies.reserve(propertyRows);
+            // At most two signatures (read and write) in this immutable scope.
+            // Neither the object nor the field value belongs to the signature.
+            struct RecentAccessor {
+                std::string_view receiver, member;
+                std::optional<ClassPropertyAccessor> accessor;
+            };
+            RecentAccessor lastRead, lastWrite;
             for (const auto &node : authored.diagramNodes) {
                 const auto nominal = objectProperties.find(node.id);
                 if (nominal == objectProperties.end()) continue;
@@ -537,9 +562,15 @@ DraftClassProjection projectDraftClassOperations(const FrogDraftData &authored,c
                     if (row.id.empty() || !rows.insert(row.id).second)
                         refuse("class.property_row_identity", "Property row identities must be unique and stable.", rowPath);
                     const bool write = row.mode == ApplicationControlPropertyMode::Write;
-                    ClassIssue issue;
-                    const auto accessor = hierarchy.propertyAccessor(nominal->second.name, row.memberId, write, &issue);
-                    if (!accessor) refuse(issue.code, issue.message, rowPath + "/member_id", issue.classId);
+                    auto &recent = write ? lastWrite : lastRead;
+                    if (!recent.accessor || recent.receiver != nominal->second.name || recent.member != row.memberId) {
+                        ClassIssue issue;
+                        recent.accessor = hierarchy.propertyAccessor(nominal->second.name, row.memberId, write, &issue);
+                        if (!recent.accessor) refuse(issue.code, issue.message, rowPath + "/member_id", issue.classId);
+                        recent.receiver = nominal->second.name;
+                        recent.member = row.memberId;
+                    }
+                    const auto &accessor = recent.accessor;
                     const auto &target = accessor->target;
                     if (!hierarchy.canAccess(caller, target))
                         refuse("class.property_access", "Property '" + row.memberId + "' cannot call accessor '" +
@@ -598,16 +629,79 @@ DraftClassProjection projectDraftClassOperations(const FrogDraftData &authored,c
                     edge.from = found->second;
                 }
             }
-            result.document.diagramNodes.insert(result.document.diagramNodes.end(),
-                std::make_move_iterator(calls.begin()), std::make_move_iterator(calls.end()));
         }
+        // A projection owns one immutable class/member capture and one authenticated
+        // caller. A method pointer identifies a single signature in that capture.
+        // Never keep a plan or a port past this scope (even across same-ID edits).
+        struct Dispatch {
+            ClassDispatchPlan plan;
+            std::map<std::string, const ClassDispatchArm *, std::less<>> byClass;
+        };
+        struct Connector {
+            std::string uri, title;
+            std::vector<DiagramCallPort> ports;
+            std::map<std::string, std::string, std::less<>> publicIdBySlot;
+        };
+        std::map<const ClassMethod *, Dispatch> dispatches;
+        std::map<std::pair<std::string, std::string>, Connector> connectors;
+        const auto configureCall = [&](DiagramNode &call, const ClassCallTarget &target,
+                                       const std::string &origin) -> const Connector & {
+            auto [entry, freshConnector] = connectors.try_emplace({target.classId, target.methodId});
+            auto &connector = entry->second;
+            if (freshConnector) {
+                const auto *actual = program.findMember(target);
+                const auto *method = hierarchy.findMethod(target);
+                if (!actual || !method)
+                    refuse("class.member_unavailable", "The selected implementation has no actual captured member.", path(origin));
+                connector.uri = actual->source.canonicalUri;
+                connector.title = method->name;
+                connector.ports.reserve(method->ports.size());
+                for (const auto &p : method->ports) {
+                    auto type = p.kind == ClassPortKind::Object ? classType(target.classId) : p.dataType.canonical();
+                    physical(type);
+                    auto boundary = port(p.publicPortId, std::move(type), p.input);
+                    for (const auto &object : actual->document->widgets.objects()) if (object.widget) {
+                        const auto &widget = *object.widget;
+                        const auto &id = p.input ? widget.publicInputId : widget.publicOutputId;
+                        if (id && *id == p.publicPortId) {
+                            if (widget.interfaceMapSlotId) boundary.interfaceMapSlotId = *widget.interfaceMapSlotId;
+                            if (widget.interfaceConnectionRequirement) boundary.connectionRequirement = *widget.interfaceConnectionRequirement;
+                        }
+                    }
+                    connector.ports.push_back(std::move(boundary));
+                    connector.publicIdBySlot.emplace(p.slot, p.publicPortId);
+                }
+            }
+            call.kind = "frog_call";
+            call.type = "frog.studio.frog_call";
+            call.callDocumentPath = connector.uri;
+            call.callDocumentTitle = connector.title;
+            call.callPorts = connector.ports;
+            call.polymorphicFrogSelection.reset();
+            call.classOperation.reset();
+            result.memberCalls.emplace(call.id, target);
+            return connector;
+        };
+        const auto corresponding = [&](const Connector &connector, const ClassPort &slot,
+                                       const std::string &origin) -> const std::string & {
+            const auto found = connector.publicIdBySlot.find(slot.slot);
+            if (found == connector.publicIdBySlot.end())
+                refuse("class.override_signature", "An actual override lost its stable connector slot.", path(origin));
+            return found->second;
+        };
+        std::map<std::string, std::string, std::less<>> literals;
+        for (const auto &node : authored.diagramNodes)
+            if (node.classOperation && node.classOperation->kind == ClassOperationKind::Default)
+                literals.emplace(node.id, node.classOperation->owner.id);
+
         for(auto &node:result.document.diagramNodes)if(node.classOperation) {
             const auto op=*node.classOperation;const auto origin=node.id;
             node.classOperation.reset();
             if(op.kind==ClassOperationKind::Default) {
-                const auto layout=hierarchy.recordLayout(op.owner.id);const auto value=layout?hierarchy.defaultRecord(op.owner.id,*layout):std::nullopt;
-                if(!layout||!value)refuse("class.default_invalid","The concrete object's declared defaults cannot be realized.",path(origin));
-                literal(literal,node,layout->schema,*value,origin);replaced.insert(origin);continue;
+                const auto &layout = layoutFor(op.owner.id);
+                const auto value = hierarchy.defaultRecord(op.owner.id, layout);
+                if(!value)refuse("class.default_invalid","The concrete object's declared defaults cannot be realized.",path(origin));
+                literal(literal,node,layout.schema,*value,origin);replaced.insert(origin);continue;
             }
             if(op.kind==ClassOperationKind::ReadField||op.kind==ClassOperationKind::WriteField) {
                 const bool update=op.kind==ClassOperationKind::WriteField;
@@ -619,26 +713,7 @@ DraftClassProjection projectDraftClassOperations(const FrogDraftData &authored,c
                 remap(origin,"value","element1",update);if(update)remap(origin,"updated","result",false);continue;
             }
             const ClassCallTarget declaration{op.owner.id,op.memberId};const auto *declared=hierarchy.findMethod(declaration);
-            const auto configureCall=[&](DiagramNode &call,const ClassCallTarget &target) {
-                const auto *actual=program.findMember(target);const auto *method=hierarchy.findMethod(target);
-                if(!actual||!method)refuse("class.member_unavailable","The selected implementation has no actual captured member.",path(origin));
-                call.kind="frog_call";call.type="frog.studio.frog_call";call.callDocumentPath=actual->source.canonicalUri;
-                call.callDocumentTitle=method->name;call.callPorts.clear();call.polymorphicFrogSelection.reset();call.classOperation.reset();
-                result.memberCalls.emplace(call.id,target);
-                for(const auto &p:method->ports) {
-                    auto type=p.kind==ClassPortKind::Object?classType(target.classId):p.dataType.canonical();physical(type);
-                    auto boundary=port(p.publicPortId,std::move(type),p.input);
-                    for(const auto &object:actual->document->widgets.objects())if(object.widget) {
-                        const auto &widget=*object.widget;const auto &id=p.input?widget.publicInputId:widget.publicOutputId;
-                        if(id && *id == p.publicPortId) {
-                            if(widget.interfaceMapSlotId)boundary.interfaceMapSlotId=*widget.interfaceMapSlotId;
-                            if(widget.interfaceConnectionRequirement)boundary.connectionRequirement=*widget.interfaceConnectionRequirement;
-                        }
-                    }
-                    call.callPorts.push_back(std::move(boundary));
-                }
-            };
-            if(op.kind==ClassOperationKind::StaticCall){configureCall(node,declaration);continue;}
+            if(op.kind==ClassOperationKind::StaticCall){configureCall(node,declaration,origin);continue;}
             if (op.kind == ClassOperationKind::ParentCall) {
                 const auto target = hierarchy.parentImplementation(declaration);
                 if (!target) refuse("class.parent_call_context", "The overriding member has no ancestor implementation.", path(origin));
@@ -657,18 +732,60 @@ DraftClassProjection projectDraftClassOperations(const FrogDraftData &authored,c
                     translate(edge.from,false);
                     translate(edge.to,true);
                 }
-                configureCall(node, *target);
+                configureCall(node, *target, origin);
                 continue;
             }
-            const auto plan=hierarchy.planDynamicCall(op.owner.id,declaration,caller,path(origin));
-            if(!plan)refuse("class.dynamic_dispatch","The original dynamic slot has no valid concrete implementations.",path(origin));
-            const auto receiver=std::find_if(declared->ports.begin(),declared->ports.end(),[](const auto &p){return p.kind==ClassPortKind::Object&&p.input;});
+            auto [position, freshDispatch] = dispatches.try_emplace(declared);
+            auto &dispatch = position->second;
+            if (freshDispatch) {
+                auto resolved = hierarchy.planDynamicCall(op.owner.id, declaration, caller, path(origin));
+                if (!resolved)
+                    refuse("class.dynamic_dispatch", "The original dynamic slot has no valid concrete implementations.", path(origin));
+                dispatch.plan = std::move(*resolved);
+                for (const auto &arm : dispatch.plan.arms) dispatch.byClass.emplace(arm.concreteClassId, &arm);
+            }
+            const auto *plan = &dispatch.plan;
+            const auto receiver = std::find_if(declared->ports.begin(), declared->ports.end(),
+                [](const auto &p) { return p.kind == ClassPortKind::Object && p.input; });
+            const auto drivesReceiver = [&](const auto &e) {
+                return e.to.nodeId == origin && e.to.portId == receiver->publicPortId;
+            };
+            const auto driver = std::find_if(result.document.diagramEdges.begin(), result.document.diagramEdges.end(), drivesReceiver);
+            if (driver == result.document.diagramEdges.end())
+                refuse("class.receiver_required", "Dynamic dispatch requires a real object producer.", path(origin));
+
+            // Only a direct, immutable constructor proves the exact tag. Never
+            // infer it from a nominal wire, FP default, selector or prior Run.
+            const auto literalClass = literals.find(driver->from.nodeId);
+            if (literalClass != literals.end() && driver->from.portId == "value" &&
+                std::none_of(std::next(driver), result.document.diagramEdges.end(), drivesReceiver)) {
+                const auto selected = dispatch.byClass.find(literalClass->second);
+                if (selected == dispatch.byClass.end())
+                    refuse("class.dynamic_dispatch", "The concrete class is outside the dispatch slot.", path(origin));
+                const auto &target = selected->second->implementation;
+                const auto &connector = configureCall(node, target, origin);
+                // Translate once per endpoint. Two overrides may permute IDs.
+                if (target != declaration) {
+                    const auto translate = [&](DiagramEdgeEndpoint &endpoint, bool input) {
+                        if (endpoint.nodeId != origin) return;
+                        const auto slot = std::find_if(declared->ports.begin(), declared->ports.end(),
+                            [&](const auto &p) { return p.input == input && p.publicPortId == endpoint.portId; });
+                        if (slot == declared->ports.end())
+                            refuse("class.connector_stale", "Unknown dynamic connector.", path(origin));
+                        endpoint.portId = corresponding(connector, *slot, origin);
+                    };
+                    for (auto &edge : result.document.diagramEdges) {
+                        translate(edge.from, false);
+                        translate(edge.to, true);
+                    }
+                }
+                continue;
+            }
+
             DiagramNode selector;selector.id=fresh(origin,"discriminant",op.owner.id);selector.kind="primitive";
             selector.type="frog.studio.cluster.unbundle_by_name";selector.clusterFunctionTerminals=1;
             selector.clusterFieldIdPaths=plan->selector.fieldPaths;selector.clusterFieldNames={"Concrete type"};
             selector.diagramOwnerStructureId=node.diagramOwnerStructureId;selector.diagramOwnerRegionId=node.diagramOwnerRegionId;
-            const auto driver=std::find_if(result.document.diagramEdges.begin(),result.document.diagramEdges.end(),[&](const auto &e){return e.to.nodeId==origin&&e.to.portId==receiver->publicPortId;});
-            if(driver==result.document.diagramEdges.end())refuse("class.receiver_required","Dynamic dispatch requires a real object producer.",path(origin));
             auto edge=*driver;edge.id=fresh(origin,"receiver",receiver->publicPortId);edge.to={selector.id,"cluster"};edge.bends.clear();wires.push_back(std::move(edge));
             edge={};edge.id=fresh(origin,"selector",op.owner.id);edge.from={selector.id,"element1"};edge.to={origin,"selector"};
             edge.diagramOwnerStructureId=node.diagramOwnerStructureId;edge.diagramOwnerRegionId=node.diagramOwnerRegionId;wires.push_back(std::move(edge));
@@ -691,15 +808,14 @@ DraftClassProjection projectDraftClassOperations(const FrogDraftData &authored,c
                 r.isDefault=armIndex==0;
                 if(!r.isDefault)r.matches.push_back({"integer_exact",std::to_string(arm.discriminant),{}, {}});
                 node.caseStructureRegions.push_back(std::move(r));
-                DiagramNode call;call.id=fresh(origin,"implementation",arm.concreteClassId);configureCall(call,arm.implementation);
+                DiagramNode call;call.id=fresh(origin,"implementation",arm.concreteClassId);
+                const auto &connector = configureCall(call, arm.implementation, origin);
                 call.diagramOwnerStructureId=origin;call.diagramOwnerRegionId=region;
-                const auto *implementation=hierarchy.findMethod(arm.implementation);
                 for(const auto &p:declared->ports) {
-                    const auto corresponding=std::find_if(implementation->ports.begin(),implementation->ports.end(),[&](const auto &q){return q.slot==p.slot;});
-                    if(corresponding==implementation->ports.end())refuse("class.override_signature","An actual override lost its stable connector slot.",path(origin));
+                    const auto &publicId = corresponding(connector, p, origin);
                     DiagramEdge wire;wire.id=fresh(origin,"argument",arm.concreteClassId+":"+p.slot);
-                    if(p.input){wire.from={origin,diagram_identity::tunnelOutputId(p.publicPortId)};wire.to={call.id,corresponding->publicPortId};}
-                    else{wire.from={call.id,corresponding->publicPortId};wire.to={origin,diagram_identity::tunnelInputId(p.publicPortId)};}
+                    if(p.input){wire.from={origin,diagram_identity::tunnelOutputId(p.publicPortId)};wire.to={call.id,publicId};}
+                    else{wire.from={call.id,publicId};wire.to={origin,diagram_identity::tunnelInputId(p.publicPortId)};}
                     wire.diagramOwnerStructureId=origin;wire.diagramOwnerRegionId=region;wires.push_back(std::move(wire));
                 }
                 extra.push_back(std::move(call));

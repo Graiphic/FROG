@@ -404,6 +404,7 @@ bool decodeDiagramArrayStorage(const Json &configuration, DiagramArrayValues &ou
             return fail("invalid numeric resource digest, shape or byte length.");
         DiagramArrayValues resource;
         if(!resource.resizeNumeric(count,elementType))return fail("unsupported numeric resource type.");
+        ++numericResourceReads;
         const auto *resolver=numericResourceResolver;
         if(resolver && !resolver->load(resolver->context,digest,byteCount,resource,error))return false;
         resource.bindResource(digest,resolver!=nullptr);
@@ -800,6 +801,9 @@ static bool inflateArrayStorageImpl(Json &root, std::string &error, bool allowCo
                             return false;
                         }
                         remainingWords-=bytes;
+                        // This envelope is consumed later by the typed widget
+                        // reader. Keep its revision even without a Diagram array.
+                        if (keptPackedArrays) *keptPackedArrays=true;
                         continue;
                     }
                     std::uint32_t count = 0;
