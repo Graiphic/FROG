@@ -20,7 +20,7 @@
     "FROG": "FROG"
   },
   "sourceOriginManifest": "source-origin.json",
-  "sourceOriginManifestSha256": "565a37742a1c59f76c42f9801e1f251a5157b6ecce387a982475f993335526ca",
+  "sourceOriginManifestSha256": "1403c4b6e84f7d807b388324e75c2042a6c83419ae51d4d911cf9f2cfa9ef02a",
   "licenceDocuments": [
     {
       "path": "LICENSE",
@@ -1811,8 +1811,8 @@
       },
       {
         "path": "manifests/function-bindings/studio.function-bindings.v2.inc",
-        "sha256": "775941ee48deea1d269c0dc1b441847d49a2cb5da756784aed7af0706a8d49b6",
-        "size": 8484238
+        "sha256": "3db71dcfc97f681de4d6f61f2ad6a46dc19696afefe1db8ba4d31a02f331a87f",
+        "size": 8482955
       },
       {
         "path": "manifests/math/entries.inc",
@@ -30563,8 +30563,8 @@
       "ownership": "snapshot",
       "original_hash": "940c4fc5189b6e51e468296363eeb216e8ceaf50dfe097dc0edef6f42deb1eb5",
       "original_hash_basis": "source-origin.json extraction capture",
-      "current_hash": "775941ee48deea1d269c0dc1b441847d49a2cb5da756784aed7af0706a8d49b6",
-      "current_bytes": 8484238,
+      "current_hash": "3db71dcfc97f681de4d6f61f2ad6a46dc19696afefe1db8ba4d31a02f331a87f",
+      "current_bytes": 8482955,
       "capture_relation": "evolved-after-extraction",
       "inProductionIncludeClosure": true,
       "provenanceGroup": "studio-derived-production-input",
@@ -33150,7 +33150,7 @@
       "provenanceGroup": "frontend-autonomous-support",
       "root": "frontend",
       "repositoryPath": "FROG/Implementations/Frontend/source-origin.json",
-      "current_hash": "565a37742a1c59f76c42f9801e1f251a5157b6ecce387a982475f993335526ca",
+      "current_hash": "1403c4b6e84f7d807b388324e75c2042a6c83419ae51d4d911cf9f2cfa9ef02a",
       "current_bytes": 297979,
       "capture_relation": "no-capture",
       "inProductionIncludeClosure": false,
@@ -50889,6 +50889,14 @@
       "updatedCurrentHashes": 2,
       "scope": "Common Frontend and public SDK declarations",
       "sourceOriginCapturesPreserved": true
+    },
+    {
+      "date": "2026-12-26",
+      "priorInventorySha256": "74b16c829388ebe7f98229633e4fb95cedfd603228ef4f9e34c0964402bc0b50",
+      "addedFiles": [],
+      "updatedCurrentHashes": 2,
+      "scope": "Common Frontend and public SDK declarations",
+      "sourceOriginCapturesPreserved": true
     }
   ],
   "currentCandidateKitSelection": {
@@ -52412,8 +52420,8 @@
       },
       {
         "path": "Implementations/Frontend/manifests/function-bindings/studio.function-bindings.v2.inc",
-        "sha256": "775941ee48deea1d269c0dc1b441847d49a2cb5da756784aed7af0706a8d49b6",
-        "bytes": 8484238
+        "sha256": "3db71dcfc97f681de4d6f61f2ad6a46dc19696afefe1db8ba4d31a02f331a87f",
+        "bytes": 8482955
       },
       {
         "path": "Implementations/Frontend/manifests/math/entries.inc",
@@ -52697,7 +52705,7 @@
       },
       {
         "path": "Implementations/Frontend/source-origin.json",
-        "sha256": "565a37742a1c59f76c42f9801e1f251a5157b6ecce387a982475f993335526ca",
+        "sha256": "1403c4b6e84f7d807b388324e75c2042a6c83419ae51d4d911cf9f2cfa9ef02a",
         "bytes": 297979
       },
       {
@@ -54741,5 +54749,5 @@
       "sha256": "0d675a04be4b1caa2ae7ed08ea4f3c9c8a85cdacafddf9a2bb85918abb7f5d02"
     }
   ],
-  "currentCandidateSelectionSha256": "ce27cdee7c0f392c7a1e3c28a7d9aae6dbf21ed281692bf19f14e4beb961f651"
+  "currentCandidateSelectionSha256": "39eff2baf95388ee07b309c21a635a53b7040986195d6f38ae03783cbf3107fd"
 }

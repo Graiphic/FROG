@@ -54101,14 +54101,14 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<f32>", "i64", "string" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.overload.description = "Calculate one score per regression target and sample.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.arrayPolicy.description = "Calculate one score per regression target and sample.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 5U;
         contract.arrayPolicy.accepted.declared = true;
@@ -54118,7 +54118,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.ml-linear-regressor.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.ml-linear-regressor@1";
-        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.runtimeAvailability.notes = "Calculate one score per regression target and sample.";
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "coefficients", std::vector<std::string>{  } },
@@ -54224,14 +54224,14 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<f32>", "bool", "string" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.overload.description = "Calculate scores and choose the label for each sample.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.arrayPolicy.description = "Calculate scores and choose the label for each sample.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 6U;
         contract.arrayPolicy.accepted.declared = true;
@@ -54241,7 +54241,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.ml-linear-classifier.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.ml-linear-classifier@1";
-        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.runtimeAvailability.notes = "Calculate scores and choose the label for each sample.";
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "coefficients", std::vector<std::string>{  } },
@@ -54298,21 +54298,21 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.profileId = "frog.studio.polymorphic.array.tensor.ml-binarizer.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.behaviorSummary = "Assign one or zero at a strict feature threshold.";
         contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.ml-binarizer.v1.json", "https://onnx.ai/onnx/operators/onnx_aionnxml_Binarizer.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "f32" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.overload.description = "Assign one or zero at a strict feature threshold.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.arrayPolicy.description = "Assign one or zero at a strict feature threshold.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 2U;
         contract.arrayPolicy.accepted.declared = true;
@@ -54322,7 +54322,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.ml-binarizer.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.ml-binarizer@1";
-        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.runtimeAvailability.notes = "Assign one or zero at a strict feature threshold.";
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "threshold", std::vector<std::string>{  } },
@@ -54336,21 +54336,21 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.profileId = "frog.studio.polymorphic.array.tensor.ml-normalizer.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.behaviorSummary = "Normalize each row using MAX, L1 or L2.";
         contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.ml-normalizer.v1.json", "https://onnx.ai/onnx/operators/onnx_aionnxml_Normalizer.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "string" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.overload.description = "Normalize each row using MAX, L1 or L2.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.arrayPolicy.description = "Normalize each row using MAX, L1 or L2.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 2U;
         contract.arrayPolicy.accepted.declared = true;
@@ -54360,7 +54360,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.ml-normalizer.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.ml-normalizer@1";
-        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.runtimeAvailability.notes = "Normalize each row using MAX, L1 or L2.";
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "norm", std::vector<std::string>{  } },
@@ -54374,21 +54374,21 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.profileId = "frog.studio.polymorphic.array.tensor.ml-scaler.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.behaviorSummary = "Subtract an offset and scale each feature.";
         contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.ml-scaler.v1.json", "https://onnx.ai/onnx/operators/onnx_aionnxml_Scaler.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<f32>" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.overload.description = "Subtract an offset and scale each feature.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.arrayPolicy.description = "Subtract an offset and scale each feature.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 3U;
         contract.arrayPolicy.accepted.declared = true;
@@ -54398,7 +54398,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.ml-scaler.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.ml-scaler@1";
-        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.runtimeAvailability.notes = "Subtract an offset and scale each feature.";
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "offset", std::vector<std::string>{  } },
@@ -54413,21 +54413,21 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.profileId = "frog.studio.polymorphic.array.tensor.ml-imputer.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.behaviorSummary = "Replace a missing value with a feature value.";
         contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.ml-imputer.v1.json", "https://onnx.ai/onnx/operators/onnx_aionnxml_Imputer.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<f32>", "array<i64>", "f32", "i64" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.overload.description = "Replace a missing value with a feature value.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.arrayPolicy.description = "Replace a missing value with a feature value.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 5U;
         contract.arrayPolicy.accepted.declared = true;
@@ -54437,7 +54437,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.ml-imputer.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.ml-imputer@1";
-        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.runtimeAvailability.notes = "Replace a missing value with a feature value.";
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "imputed_value_floats", std::vector<std::string>{  } },
@@ -54454,21 +54454,21 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.profileId = "frog.studio.polymorphic.array.tensor.ml-array-feature-extractor.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.behaviorSummary = "Select features from the last axis using zero-based indices.";
         contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.ml-array-feature-extractor.v1.json", "https://onnx.ai/onnx/operators/onnx_aionnxml_ArrayFeatureExtractor.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.overload.description = "Select features from the last axis using zero-based indices.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.arrayPolicy.description = "Select features from the last axis using zero-based indices.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 2U;
         contract.arrayPolicy.accepted.declared = true;
@@ -54478,7 +54478,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.ml-array-feature-extractor.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.ml-array-feature-extractor@1";
-        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.runtimeAvailability.notes = "Select features from the last axis using zero-based indices.";
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "indices", std::vector<std::string>{  } },
@@ -54492,21 +54492,21 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.profileId = "frog.studio.polymorphic.array.tensor.tf-idf-vectorizer.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.behaviorSummary = "Count and weight token n-grams against a learned vocabulary.";
         contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.tf-idf-vectorizer.v1.json", "https://onnx.ai/onnx/operators/onnx__TfIdfVectorizer.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "string", "i64", "array<i64>", "array<string>", "array<f32>" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.overload.description = "Count and weight token n-grams against a learned vocabulary.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.arrayPolicy.description = "Count and weight token n-grams against a learned vocabulary.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 10U;
         contract.arrayPolicy.accepted.declared = true;
@@ -54516,7 +54516,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.tf-idf-vectorizer.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.tf-idf-vectorizer@1";
-        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.runtimeAvailability.notes = "Count and weight token n-grams against a learned vocabulary.";
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "mode", std::vector<std::string>{  } },
@@ -54538,21 +54538,21 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.profileId = "frog.studio.polymorphic.array.tensor.non-max-suppression.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.behaviorSummary = "Select boxes per batch and class using scores and overlap.";
         contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.non-max-suppression.v1.json", "https://onnx.ai/onnx/operators/onnx__NonMaxSuppression.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "array<f32,rank=3>", "T:any", "bool" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.overload.description = "Select boxes per batch and class using scores and overlap.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.arrayPolicy.description = "Select boxes per batch and class using scores and overlap.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 6U;
         contract.arrayPolicy.accepted.declared = true;
@@ -54562,7 +54562,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.non-max-suppression.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.non-max-suppression@1";
-        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.runtimeAvailability.notes = "Select boxes per batch and class using scores and overlap.";
         contract.portAliases = {
             FunctionPortAliases{ "boxes", std::vector<std::string>{  } },
             FunctionPortAliases{ "scores", std::vector<std::string>{  } },
@@ -54580,21 +54580,21 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.profileId = "frog.studio.polymorphic.array.tensor.deform-conv.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.behaviorSummary = "Apply grouped convolution with per-point offsets and an optional mask.";
         contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.deform-conv.v1.json", "https://onnx.ai/onnx/operators/onnx__DeformConv.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<i64>", "i64" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.overload.description = "Apply grouped convolution with per-point offsets and an optional mask.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.arrayPolicy.description = "Apply grouped convolution with per-point offsets and an optional mask.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 11U;
         contract.arrayPolicy.accepted.declared = true;
@@ -54604,7 +54604,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.deform-conv.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.deform-conv@1";
-        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.runtimeAvailability.notes = "Apply grouped convolution with per-point offsets and an optional mask.";
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "weight", std::vector<std::string>{  } },
@@ -54627,21 +54627,21 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.profileId = "frog.studio.polymorphic.array.tensor.random-uniform.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.behaviorSummary = "Draw uniform samples with an explicit shape.";
         contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.random-uniform.v1.json", "https://onnx.ai/onnx/operators/onnx__RandomUniform.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "array<i64>", "f32", "T:any" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.overload.description = "Draw uniform samples with an explicit shape.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.arrayPolicy.description = "Draw uniform samples with an explicit shape.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 5U;
         contract.arrayPolicy.accepted.declared = true;
@@ -54651,7 +54651,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.random-uniform.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.random-uniform@1";
-        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.runtimeAvailability.notes = "Draw uniform samples with an explicit shape.";
         contract.portAliases = {
             FunctionPortAliases{ "shape", std::vector<std::string>{  } },
             FunctionPortAliases{ "low", std::vector<std::string>{  } },
@@ -54668,21 +54668,21 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.profileId = "frog.studio.polymorphic.array.tensor.random-normal.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.behaviorSummary = "Draw normal samples with an explicit shape.";
         contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.random-normal.v1.json", "https://onnx.ai/onnx/operators/onnx__RandomNormal.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "array<i64>", "f32", "T:any" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.overload.description = "Draw normal samples with an explicit shape.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.arrayPolicy.description = "Draw normal samples with an explicit shape.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 5U;
         contract.arrayPolicy.accepted.declared = true;
@@ -54692,7 +54692,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.random-normal.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.random-normal@1";
-        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.runtimeAvailability.notes = "Draw normal samples with an explicit shape.";
         contract.portAliases = {
             FunctionPortAliases{ "shape", std::vector<std::string>{  } },
             FunctionPortAliases{ "mean", std::vector<std::string>{  } },
@@ -54709,21 +54709,21 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.profileId = "frog.studio.polymorphic.array.tensor.random-uniform-like.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.behaviorSummary = "Draw uniform samples with the shape of the input.";
         contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.random-uniform-like.v1.json", "https://onnx.ai/onnx/operators/onnx__RandomUniformLike.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "f32" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.overload.description = "Draw uniform samples with the shape of the input.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.arrayPolicy.description = "Draw uniform samples with the shape of the input.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 5U;
         contract.arrayPolicy.accepted.declared = true;
@@ -54733,7 +54733,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.random-uniform-like.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.random-uniform-like@1";
-        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.runtimeAvailability.notes = "Draw uniform samples with the shape of the input.";
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "low", std::vector<std::string>{  } },
@@ -54750,21 +54750,21 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.profileId = "frog.studio.polymorphic.array.tensor.random-normal-like.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.behaviorSummary = "Draw normal samples with the shape of the input.";
         contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.random-normal-like.v1.json", "https://onnx.ai/onnx/operators/onnx__RandomNormalLike.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "f32" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.overload.description = "Draw normal samples with the shape of the input.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.arrayPolicy.description = "Draw normal samples with the shape of the input.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 5U;
         contract.arrayPolicy.accepted.declared = true;
@@ -54774,7 +54774,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.random-normal-like.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.random-normal-like@1";
-        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.runtimeAvailability.notes = "Draw normal samples with the shape of the input.";
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "mean", std::vector<std::string>{  } },
@@ -54791,21 +54791,21 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.profileId = "frog.studio.polymorphic.array.tensor.bernoulli.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.behaviorSummary = "Draw one Bernoulli sample per input probability.";
         contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.bernoulli.v1.json", "https://onnx.ai/onnx/operators/onnx__Bernoulli.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "f32" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.overload.description = "Draw one Bernoulli sample per input probability.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.arrayPolicy.description = "Draw one Bernoulli sample per input probability.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 3U;
         contract.arrayPolicy.accepted.declared = true;
@@ -54815,7 +54815,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.bernoulli.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.bernoulli@1";
-        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.runtimeAvailability.notes = "Draw one Bernoulli sample per input probability.";
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "seed", std::vector<std::string>{  } },
@@ -54830,21 +54830,21 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.profileId = "frog.studio.polymorphic.array.tensor.multinomial.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.behaviorSummary = "Sample class indices from the logits of each batch element.";
         contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.multinomial.v1.json", "https://onnx.ai/onnx/operators/onnx__Multinomial.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "i64", "f32" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.overload.description = "Sample class indices from the logits of each batch element.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.arrayPolicy.description = "Sample class indices from the logits of each batch element.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 4U;
         contract.arrayPolicy.accepted.declared = true;
@@ -54854,7 +54854,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.multinomial.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.multinomial@1";
-        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.runtimeAvailability.notes = "Sample class indices from the logits of each batch element.";
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "sample_size", std::vector<std::string>{  } },
@@ -54870,21 +54870,21 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.profileId = "frog.studio.polymorphic.array.tensor.rnn.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.behaviorSummary = "Evaluate an ONNX RNN recurrent sequence and its final state.";
         contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.rnn.v1.json", "https://onnx.ai/onnx/operators/onnx__RNN.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<i32>", "i64", "string", "array<string>", "array<f32>", "f32" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.overload.description = "Evaluate an ONNX RNN recurrent sequence and its final state.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.arrayPolicy.description = "Evaluate an ONNX RNN recurrent sequence and its final state.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 13U;
         contract.arrayPolicy.accepted.declared = true;
@@ -54894,7 +54894,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.rnn.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.rnn@1";
-        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.runtimeAvailability.notes = "Evaluate an ONNX RNN recurrent sequence and its final state.";
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "weight", std::vector<std::string>{  } },
@@ -54920,21 +54920,21 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.profileId = "frog.studio.polymorphic.array.tensor.gru.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.behaviorSummary = "Evaluate an ONNX GRU recurrent sequence and its final state.";
         contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.gru.v1.json", "https://onnx.ai/onnx/operators/onnx__GRU.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<i32>", "i64", "string", "array<string>", "array<f32>", "f32" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.overload.description = "Evaluate an ONNX GRU recurrent sequence and its final state.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.arrayPolicy.description = "Evaluate an ONNX GRU recurrent sequence and its final state.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 14U;
         contract.arrayPolicy.accepted.declared = true;
@@ -54944,7 +54944,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.gru.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.gru@1";
-        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.runtimeAvailability.notes = "Evaluate an ONNX GRU recurrent sequence and its final state.";
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "weight", std::vector<std::string>{  } },
@@ -54971,21 +54971,21 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.profileId = "frog.studio.polymorphic.array.tensor.lstm.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.behaviorSummary = "Evaluate an ONNX LSTM recurrent sequence and its final state.";
         contract.blockers = std::vector<std::string>{ "Native dense tensor element types, rank and payload limits." };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.lstm.v1.json", "https://onnx.ai/onnx/operators/onnx__LSTM.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any", "array<i32>", "i64", "string", "array<string>", "array<f32>", "f32" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.overload.description = "Evaluate an ONNX LSTM recurrent sequence and its final state.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named tensor and geometry connectors.";
         contract.arrayPolicy.shapeRule = "resolved_by_tensor_geometry";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.arrayPolicy.description = "Evaluate an ONNX LSTM recurrent sequence and its final state.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 16U;
         contract.arrayPolicy.accepted.declared = true;
@@ -54995,7 +54995,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk7(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.lstm.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.lstm@1";
-        contract.runtimeAvailability.notes = "Collect distinct elements or slices, with optional indices and counts.";
+        contract.runtimeAvailability.notes = "Evaluate an ONNX LSTM recurrent sequence and its final state.";
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "weight", std::vector<std::string>{  } },
@@ -55980,21 +55980,21 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk8(std
         contract.profileId = "frog.studio.polymorphic.array.tensor.neg.v1";
         contract.contractStatus = "partial";
         contract.authorityScope = "studio_authoring_profile";
-        contract.behaviorSummary = "Abs applied element by element, preserving data type and shape.";
+        contract.behaviorSummary = "Negate each element, preserving the input data type and shape.";
         contract.blockers = std::vector<std::string>{ "Qualified dense element types: f32, f64" };
         contract.authorityRefs = std::vector<std::string>{ "FROG/Libraries/Manifests/frog.core.tensor.neg.v1.json", "https://onnx.ai/onnx/operators/onnx__Exp.html" };
         contract.overload.policy = "custom_resolver";
         contract.overload.acceptedOperands = std::vector<std::string>{ "T:any" };
         contract.overload.result = "resolve:frog.studio.polymorphic.type-resolution@1";
         contract.overload.implicitCoercion = false;
-        contract.overload.description = "Abs applied element by element, preserving data type and shape.";
+        contract.overload.description = "Negate each element, preserving the input data type and shape.";
         contract.variadicity.enabled = false;
         contract.variadicity.description = "Fixed named elementwise connectors.";
         contract.arrayPolicy.shapeRule = "preserve_input_shape";
         contract.arrayPolicy.scalarLift = false;
         contract.arrayPolicy.broadcasting = false;
         contract.arrayPolicy.lifting = "none";
-        contract.arrayPolicy.description = "Abs applied element by element, preserving data type and shape.";
+        contract.arrayPolicy.description = "Negate each element, preserving the input data type and shape.";
         contract.variadicity.inputCount.declared = true;
         contract.variadicity.inputCount.value = 1U;
         contract.arrayPolicy.accepted.declared = true;
@@ -56004,7 +56004,7 @@ FROG_FUNCTION_BINDING_INIT_NOINLINE void appendGeneratedArrayContractsChunk8(std
         contract.runtimeAvailability.implementationId = "frog.core.tensor.neg.v1";
         contract.runtimeAvailability.availabilityScope = "requires_explicit_target_capability";
         contract.runtimeAvailability.providerRequirement = "frog.tensor.neg@1";
-        contract.runtimeAvailability.notes = "Abs applied element by element, preserving data type and shape.";
+        contract.runtimeAvailability.notes = "Negate each element, preserving the input data type and shape.";
         contract.portAliases = {
             FunctionPortAliases{ "data", std::vector<std::string>{  } },
             FunctionPortAliases{ "result", std::vector<std::string>{  } },

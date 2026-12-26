@@ -915,8 +915,8 @@
     {
       "upstream": "FROG-STUDIO/native-portable-engine/manifests/function-bindings/studio.function-bindings.v2.inc",
       "path": "manifests/function-bindings/studio.function-bindings.v2.inc",
-      "sha256": "775941ee48deea1d269c0dc1b441847d49a2cb5da756784aed7af0706a8d49b6",
-      "bytes": 8484238,
+      "sha256": "3db71dcfc97f681de4d6f61f2ad6a46dc19696afefe1db8ba4d31a02f331a87f",
+      "bytes": 8482955,
       "ownership": "snapshot"
     },
     {
