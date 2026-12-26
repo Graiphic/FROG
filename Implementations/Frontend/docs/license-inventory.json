@@ -2416,8 +2416,8 @@
       },
       {
         "path": "src/DraftFrontendPreparation.cpp",
-        "sha256": "0b9194793346bb4af9f1ea93f8328443ebbc56d8140becfd7c16bea2bdb6ae36",
-        "size": 34862
+        "sha256": "6b84f4cb84e938329a217772070f2443d89461be11b2b7201e4d43c39aa9f7ca",
+        "size": 35012
       },
       {
         "path": "src/DraftInterfaceInspection.cpp",
@@ -37285,8 +37285,8 @@
       "repositoryPath": "FROG/Implementations/Frontend/src/DraftFrontendPreparation.cpp",
       "upstream": "FROG/Implementations/Frontend/src/DraftFrontendPreparation.cpp",
       "ownership": "created",
-      "current_hash": "0b9194793346bb4af9f1ea93f8328443ebbc56d8140becfd7c16bea2bdb6ae36",
-      "current_bytes": 34862,
+      "current_hash": "6b84f4cb84e938329a217772070f2443d89461be11b2b7201e4d43c39aa9f7ca",
+      "current_bytes": 35012,
       "inProductionIncludeClosure": true,
       "observedSpdx": [],
       "earlierOrigins": [],
@@ -50897,6 +50897,14 @@
       "updatedCurrentHashes": 2,
       "scope": "Common Frontend and public SDK declarations",
       "sourceOriginCapturesPreserved": true
+    },
+    {
+      "date": "2026-12-26",
+      "priorInventorySha256": "54035d954576dc643ad90bf743ef4e27399ebe36bf155efd726006d4e5c4a642",
+      "addedFiles": [],
+      "updatedCurrentHashes": 1,
+      "scope": "Common Frontend and public SDK declarations",
+      "sourceOriginCapturesPreserved": true
     }
   ],
   "currentCandidateKitSelection": {
@@ -53065,8 +53073,8 @@
       },
       {
         "path": "Implementations/Frontend/src/DraftFrontendPreparation.cpp",
-        "sha256": "0b9194793346bb4af9f1ea93f8328443ebbc56d8140becfd7c16bea2bdb6ae36",
-        "bytes": 34862
+        "sha256": "6b84f4cb84e938329a217772070f2443d89461be11b2b7201e4d43c39aa9f7ca",
+        "bytes": 35012
       },
       {
         "path": "Implementations/Frontend/src/DraftInterfaceInspection.cpp",
@@ -54749,5 +54757,5 @@
       "sha256": "0d675a04be4b1caa2ae7ed08ea4f3c9c8a85cdacafddf9a2bb85918abb7f5d02"
     }
   ],
-  "currentCandidateSelectionSha256": "39eff2baf95388ee07b309c21a635a53b7040986195d6f38ae03783cbf3107fd"
+  "currentCandidateSelectionSha256": "7c29cfaca33b7a56de937d4ad2c91e0b9a241b1840b1e8592c6b4af45db41e26"
 }

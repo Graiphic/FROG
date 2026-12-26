@@ -419,7 +419,9 @@ DraftFrontendPreparation prepareDraftFrontend(std::string_view bytes,std::string
             // Report the source widget before scalar migration sees its presentation map.
             // Keep unsupported boundaries on their existing capability path.
             if(!issue.blocksBuild || (issue.code!="draft_interface.binding_id_missing" &&
-                issue.code!="draft_interface.binding_direction_mismatch"))continue;
+                issue.code!="draft_interface.binding_direction_mismatch" &&
+                issue.code!="draft_interface.binding_type_mismatch" &&
+                issue.code!="draft_interface.binding_connection_mismatch"))continue;
             issue.sourceUri=uri;
             issue.stage=DocumentDiagnosticStage::Validation;
             attributeDraftSourceDiagnostic(issue,*document,*raw);
