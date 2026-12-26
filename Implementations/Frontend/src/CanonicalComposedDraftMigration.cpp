@@ -2884,6 +2884,28 @@ struct Adapter {
                 }
             } else if(kind=="primitive") {
                 item.object.emplace("type",string(operation(node,at)));item.object.emplace("studio_authored_type",*node.member("type"));Json cfg=object();
+                // The two Pi transfer inputs carry arrays of records. A widget
+                // repeats each stable field ID as its display label. Preserve
+                // those labels on the producer and use the exact service schema
+                // on the input only when removing that repetition is lossless.
+                const auto &operationId=item.object.at("type").string;
+                if(operationId=="frog.pi.i2c.transfer.v1" || operationId=="frog.pi.spi.transfer.v1") {
+                    const bool i2c=operationId=="frog.pi.i2c.transfer.v1";
+                    const auto expected=binding::parseType(i2c?pi_i2c::messagesType:pi_spi::segmentsType);
+                    for(auto &declared:item.object.at("studio_ports").array) {
+                        if(text(declared.member("direction"),at)!="input" ||
+                           text(declared.member("id"),at)!=(i2c?"messages":"segments"))continue;
+                        auto actual=canonicalObjectReferenceReadType(declared.object.at("studio_type_schema"));
+                        if(!expected.valid() || !actual || actual->kind!=binding::TypeKind::Array ||
+                           actual->children.size()!=1)continue;
+                        auto &element=actual->children.front();
+                        if(element.kind!=binding::TypeKind::Cluster || element.fieldNames.empty() ||
+                           element.fieldNames!=element.fieldIds)continue;
+                        element.fieldNames.clear();
+                        if(canonicalObjectReferenceFullTypeEqual(*actual,expected.type))
+                            declared.object["studio_type_schema"]=canonicalObjectReferenceWriteType(expected.type);
+                    }
+                }
                 const auto *orinOperation=orin_gpio::findAuthored(text(node.member("type"),at));
                 if(orinOperation) {
                     for(auto &declared:item.object.at("studio_ports").array) {

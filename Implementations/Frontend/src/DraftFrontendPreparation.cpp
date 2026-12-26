@@ -416,7 +416,10 @@ DraftFrontendPreparation prepareDraftFrontend(std::string_view bytes,std::string
         // Reuse the common binding check and preserve the authored identity.
         for(auto &issue:inspectFrogDraftInterfaceBindings(
             document->declaredInterface,document->widgets,document->diagramNodes,document->properties,context)) {
-            if(issue.code!="draft_interface.binding_id_missing" || !issue.blocksBuild)continue;
+            // Report the source widget before scalar migration sees its presentation map.
+            // Keep unsupported boundaries on their existing capability path.
+            if(!issue.blocksBuild || (issue.code!="draft_interface.binding_id_missing" &&
+                issue.code!="draft_interface.binding_direction_mismatch"))continue;
             issue.sourceUri=uri;
             issue.stage=DocumentDiagnosticStage::Validation;
             attributeDraftSourceDiagnostic(issue,*document,*raw);
