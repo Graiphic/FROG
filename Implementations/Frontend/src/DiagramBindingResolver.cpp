@@ -1,4 +1,5 @@
 #include "frog/semantics/declared_resource_type.hpp"
+#include "frog_native_engine/HardwareEnumBinding.hpp"
 #include "frog_native_engine/CalculusNodeBinding.hpp"
 #include "frog_native_engine/CanonicalNumericFixedConstants.hpp"
 #include "frog_native_engine/NumericArrayReceiver.hpp"
@@ -1106,7 +1107,8 @@ BindingResult TypeResolver::tunnelPort(const DiagramNode &node,
 BindingResult TypeResolver::paletteFunction(const DiagramNode &node, std::string_view port) {
     const auto *entry = findFunctionCatalogEntryByDiagramNodeType(node.type);
     if(entry) port=canonicalFunctionBindingPortId(entry->catalogId,port);
-    const auto *definition = entry && (node.labViewOde || node.labViewOptimization || (tensorMath(entry->catalogId) && tensorMath(entry->catalogId)->variadic) || entry->catalogId=="array.tensor.split" || entry->catalogId=="array.tensor.concat" ||
+    const auto *definition = entry && (hardware_enum::marked(node.type) ||
+        node.labViewOde || node.labViewOptimization || (tensorMath(entry->catalogId) && tensorMath(entry->catalogId)->variadic) || entry->catalogId=="array.tensor.split" || entry->catalogId=="array.tensor.concat" ||
         entry->catalogId=="numeric.fixed_point.from_number")
         ? functionBindingDefinitionForNode(node) : entry ? findFunctionBindingDefinition(entry->catalogId) : nullptr;
     const auto *binding = definition ? functionPort(*definition, port) : nullptr;

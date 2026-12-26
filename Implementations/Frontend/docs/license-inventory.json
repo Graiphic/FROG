@@ -20,7 +20,7 @@
     "FROG": "FROG"
   },
   "sourceOriginManifest": "source-origin.json",
-  "sourceOriginManifestSha256": "1403c4b6e84f7d807b388324e75c2042a6c83419ae51d4d911cf9f2cfa9ef02a",
+  "sourceOriginManifestSha256": "0de49bab321a1e30ce534a61eae11a5e8f97a6fd86fb1407ee10c75f84a7d653",
   "licenceDocuments": [
     {
       "path": "LICENSE",
@@ -1310,6 +1310,11 @@
         "size": 380
       },
       {
+        "path": "include/frog_native_engine/HardwareEnumBinding.hpp",
+        "sha256": "13cba8d8c0670be0423d27a3a4f3e353b3c01bf8b49851d89e39b16b3db344d6",
+        "size": 919
+      },
+      {
         "path": "include/frog_native_engine/HeapOptional.hpp",
         "sha256": "2167425b9f8a78e58b820c04fdcc33164dccc5fd401ad4cb9721fbb49085099b",
         "size": 2947
@@ -2381,8 +2386,8 @@
       },
       {
         "path": "src/DiagramBindingResolver.cpp",
-        "sha256": "e4c2d3889b4070d0e270b661ea82834e1844f1818a276816e08e59e9af20726e",
-        "size": 216869
+        "sha256": "31211e3670e69b3fb8087b764ff6ba9c8dd68b8c946de3251fba87e9e6c286a3",
+        "size": 216967
       },
       {
         "path": "src/DiagramStructureCatalog.cpp",
@@ -2526,8 +2531,8 @@
       },
       {
         "path": "src/FittingNodeBinding.cpp",
-        "sha256": "63146df83558617edd771790948f7728986ec2ed2766abdeadce4228539a751d",
-        "size": 11891
+        "sha256": "60e4e2d28457898abae24c2eeec1e45b259be36a0e38155db02b57cd5d865b84",
+        "size": 12063
       },
       {
         "path": "src/FrogDocumentApplicationControlSerialization.cpp",
@@ -2856,8 +2861,8 @@
       },
       {
         "path": "src/FunctionCatalogSemantic.cpp",
-        "sha256": "67ce66537918a429f7c5a87b94247dcbb3eb96d0f6a910fd4e551e2e7705c03b",
-        "size": 10708
+        "sha256": "23fed4ff7965e92e14adac8d1c6404cc88dcd0a5a6b243519f538761dd7e60fe",
+        "size": 10918
       },
       {
         "path": "src/FunctionPolymorphicResolution.cpp",
@@ -2908,6 +2913,11 @@
         "path": "src/GeometryNodeBinding.cpp",
         "sha256": "5ee85d66055b52e28c4c717b873125c0bd19f69d9bcc32cc0153175e67e00061",
         "size": 2757
+      },
+      {
+        "path": "src/HardwareEnumBinding.inc",
+        "sha256": "22d5791d9c6c18d7b5ea2a83ae1a181308845e90eab2dd34887e4256f10af8dc",
+        "size": 10740
       },
       {
         "path": "src/HyperbolicBindingSemanticDetail.hpp",
@@ -5100,6 +5110,12 @@
       },
       {
         "source": "include/frog_native_engine/GeometryNodeBinding.hpp",
+        "line": 3,
+        "include": "frog_native_engine/FunctionBindingCatalog.hpp",
+        "destination": "include/frog_native_engine/FunctionBindingCatalog.hpp"
+      },
+      {
+        "source": "include/frog_native_engine/HardwareEnumBinding.hpp",
         "line": 3,
         "include": "frog_native_engine/FunctionBindingCatalog.hpp",
         "destination": "include/frog_native_engine/FunctionBindingCatalog.hpp"
@@ -8923,366 +8939,372 @@
       {
         "source": "src/DiagramBindingResolver.cpp",
         "line": 2,
+        "include": "frog_native_engine/HardwareEnumBinding.hpp",
+        "destination": "include/frog_native_engine/HardwareEnumBinding.hpp"
+      },
+      {
+        "source": "src/DiagramBindingResolver.cpp",
+        "line": 3,
         "include": "frog_native_engine/CalculusNodeBinding.hpp",
         "destination": "include/frog_native_engine/CalculusNodeBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 3,
+        "line": 4,
         "include": "frog_native_engine/CanonicalNumericFixedConstants.hpp",
         "destination": "include/frog_native_engine/CanonicalNumericFixedConstants.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 4,
+        "line": 5,
         "include": "frog_native_engine/NumericArrayReceiver.hpp",
         "destination": "include/frog_native_engine/NumericArrayReceiver.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 5,
+        "line": 6,
         "include": "frog_native_engine/CanonicalVariantAnalysisNative.hpp",
         "destination": "include/frog_native_engine/CanonicalVariantAnalysisNative.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 6,
+        "line": 7,
         "include": "frog_native_engine/DiagramBindingResolver.hpp",
         "destination": "include/frog_native_engine/DiagramBindingResolver.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 7,
+        "line": 8,
         "include": "frog_native_engine/ClassDefinition.hpp",
         "destination": "include/frog_native_engine/ClassDefinition.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 8,
+        "line": 9,
         "include": "frog_native_engine/DiagramTunnelIdentity.hpp",
         "destination": "include/frog_native_engine/DiagramTunnelIdentity.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 9,
+        "line": 10,
         "include": "frog_native_engine/SequenceStructure.hpp",
         "destination": "include/frog_native_engine/SequenceStructure.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 10,
+        "line": 11,
         "include": "frog_native_engine/ApplicationControlSchema.hpp",
         "destination": "include/frog_native_engine/ApplicationControlSchema.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 11,
+        "line": 12,
         "include": "frog_native_engine/ConnectivityCatalog.hpp",
         "destination": "include/frog_native_engine/ConnectivityCatalog.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 12,
+        "line": 13,
         "include": "frog_native_engine/ExponentialBinding.hpp",
         "destination": "include/frog_native_engine/ExponentialBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 13,
+        "line": 14,
         "include": "frog_native_engine/HyperbolicBinding.hpp",
         "destination": "include/frog_native_engine/HyperbolicBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 14,
+        "line": 15,
         "include": "frog_native_engine/TrigonometricBinding.hpp",
         "destination": "include/frog_native_engine/TrigonometricBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 15,
+        "line": 16,
         "include": "frog_native_engine/GatingBinding.hpp",
         "destination": "include/frog_native_engine/GatingBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 16,
+        "line": 17,
         "include": "frog_native_engine/DiscreteMathBinding.hpp",
         "destination": "include/frog_native_engine/DiscreteMathBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 17,
+        "line": 18,
         "include": "frog_native_engine/BesselBinding.hpp",
         "destination": "include/frog_native_engine/BesselBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 18,
+        "line": 19,
         "include": "frog_native_engine/GammaBinding.hpp",
         "destination": "include/frog_native_engine/GammaBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 19,
+        "line": 20,
         "include": "frog_native_engine/HypergeometricBinding.hpp",
         "destination": "include/frog_native_engine/HypergeometricBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 20,
+        "line": 21,
         "include": "frog_native_engine/EllipticBinding.hpp",
         "destination": "include/frog_native_engine/EllipticBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 21,
+        "line": 22,
         "include": "frog_native_engine/ExponentialIntegralsBinding.hpp",
         "destination": "include/frog_native_engine/ExponentialIntegralsBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 22,
+        "line": 23,
         "include": "frog_native_engine/ErrorFunctionsBinding.hpp",
         "destination": "include/frog_native_engine/ErrorFunctionsBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 23,
+        "line": 24,
         "include": "frog_native_engine/EllipticParabolicBinding.hpp",
         "destination": "include/frog_native_engine/EllipticParabolicBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 24,
+        "line": 25,
         "include": "frog_native_engine/OrdinaryDifferentialBinding.hpp",
         "destination": "include/frog_native_engine/OrdinaryDifferentialBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 25,
+        "line": 26,
         "include": "frog_native_engine/PartialDifferentialBinding.hpp",
         "destination": "include/frog_native_engine/PartialDifferentialBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 26,
+        "line": 27,
         "include": "frog_native_engine/LinearAlgebraBinding.hpp",
         "destination": "include/frog_native_engine/LinearAlgebraBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 27,
+        "line": 28,
         "include": "frog_native_engine/PolynomialBinding.hpp",
         "destination": "include/frog_native_engine/PolynomialBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 28,
+        "line": 29,
         "include": "frog_native_engine/BlasBinding.hpp",
         "destination": "include/frog_native_engine/BlasBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 29,
+        "line": 30,
         "include": "frog_native_engine/FittingBinding.hpp",
         "destination": "include/frog_native_engine/FittingBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 30,
+        "line": 31,
         "include": "frog_native_engine/CalculusBinding.hpp",
         "destination": "include/frog_native_engine/CalculusBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 31,
+        "line": 32,
         "include": "frog_native_engine/StatisticsBinding.hpp",
         "destination": "include/frog_native_engine/StatisticsBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 32,
+        "line": 33,
         "include": "frog_native_engine/InterpolationBinding.hpp",
         "destination": "include/frog_native_engine/InterpolationBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 33,
+        "line": 34,
         "include": "frog_native_engine/GeometryBinding.hpp",
         "destination": "include/frog_native_engine/GeometryBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 34,
+        "line": 35,
         "include": "frog_native_engine/ObjectReferenceSchema.hpp",
         "destination": "include/frog_native_engine/ObjectReferenceSchema.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 35,
+        "line": 36,
         "include": "frog_native_engine/InPlaceStructure.hpp",
         "destination": "include/frog_native_engine/InPlaceStructure.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 36,
+        "line": 37,
         "include": "frog_native_engine/DiagramLiteralSchema.hpp",
         "destination": "include/frog_native_engine/DiagramLiteralSchema.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 37,
+        "line": 38,
         "include": "frog_native_engine/DiagramStructureCatalog.hpp",
         "destination": "include/frog_native_engine/DiagramStructureCatalog.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 38,
+        "line": 39,
         "include": "frog_native_engine/FunctionBindingCatalog.hpp",
         "destination": "include/frog_native_engine/FunctionBindingCatalog.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 39,
+        "line": 40,
         "include": "frog_native_engine/FittingNodeBinding.hpp",
         "destination": "include/frog_native_engine/FittingNodeBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 40,
+        "line": 41,
         "include": "frog_native_engine/OptimizationBinding.hpp",
         "destination": "include/frog_native_engine/OptimizationBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 41,
+        "line": 42,
         "include": "frog_native_engine/FunctionBindingContract.hpp",
         "destination": "include/frog_native_engine/FunctionBindingContract.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 42,
+        "line": 43,
         "include": "frog_native_engine/StructureBindingDefinition.hpp",
         "destination": "include/frog_native_engine/StructureBindingDefinition.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 43,
+        "line": 44,
         "include": "frog_native_engine/StructureTunnelMode.hpp",
         "destination": "include/frog_native_engine/StructureTunnelMode.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 44,
+        "line": 45,
         "include": "frog_native_engine/StructureTunnelDefaults.hpp",
         "destination": "include/frog_native_engine/StructureTunnelDefaults.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 45,
+        "line": 46,
         "include": "FunctionPolymorphism.hpp",
         "destination": "src/FunctionPolymorphism.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 46,
+        "line": 47,
         "include": "StructureShelfPort.hpp",
         "destination": "src/StructureShelfPort.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 47,
+        "line": 48,
         "include": "frog_native_engine/ArrayEditSemantics.hpp",
         "destination": "include/frog_native_engine/ArrayEditSemantics.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 48,
+        "line": 49,
         "include": "frog_native_engine/BuildArrayBinding.hpp",
         "destination": "include/frog_native_engine/BuildArrayBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 49,
+        "line": 50,
         "include": "frog_native_engine/ReshapeArraySemantics.hpp",
         "destination": "include/frog_native_engine/ReshapeArraySemantics.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 50,
+        "line": 51,
         "include": "frog_native_engine/ArrayPaletteSemantics.hpp",
         "destination": "include/frog_native_engine/ArrayPaletteSemantics.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 51,
+        "line": 52,
         "include": "frog_native_engine/StringPaletteSemantics.hpp",
         "destination": "include/frog_native_engine/StringPaletteSemantics.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 52,
+        "line": 53,
         "include": "frog_native_engine/FileBinding.hpp",
         "destination": "include/frog_native_engine/FileBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 53,
+        "line": 54,
         "include": "frog_native_engine/QueueFunctionBinding.hpp",
         "destination": "include/frog_native_engine/QueueFunctionBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 54,
+        "line": 55,
         "include": "frog_native_engine/NotifierFunctionBinding.hpp",
         "destination": "include/frog_native_engine/NotifierFunctionBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 55,
+        "line": 56,
         "include": "frog_native_engine/SemaphoreFunctionBinding.hpp",
         "destination": "include/frog_native_engine/SemaphoreFunctionBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 56,
+        "line": 57,
         "include": "frog_native_engine/RendezvousFunctionBinding.hpp",
         "destination": "include/frog_native_engine/RendezvousFunctionBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 57,
+        "line": 58,
         "include": "frog_native_engine/OccurrenceFunctionBinding.hpp",
         "destination": "include/frog_native_engine/OccurrenceFunctionBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 58,
+        "line": 59,
         "include": "frog_native_engine/EventFunctionBinding.hpp",
         "destination": "include/frog_native_engine/EventFunctionBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 59,
+        "line": 60,
         "include": "frog_native_engine/ClusterFunctionBinding.hpp",
         "destination": "include/frog_native_engine/ClusterFunctionBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 60,
+        "line": 61,
         "include": "frog_native_engine/CollectionBinding.hpp",
         "destination": "include/frog_native_engine/CollectionBinding.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 61,
+        "line": 62,
         "include": "frog_native_engine/WidgetDataOperations.hpp",
         "destination": "include/frog_native_engine/WidgetDataOperations.hpp"
       },
       {
         "source": "src/DiagramBindingResolver.cpp",
-        "line": 62,
+        "line": 63,
         "include": "frog/math/formula_operation_contract.hpp",
         "destination": "snapshot/sdk/include/frog/math/formula_operation_contract.hpp"
       },
@@ -10357,38 +10379,50 @@
       {
         "source": "src/FittingNodeBinding.cpp",
         "line": 3,
+        "include": "frog_native_engine/HardwareEnumBinding.hpp",
+        "destination": "include/frog_native_engine/HardwareEnumBinding.hpp"
+      },
+      {
+        "source": "src/FittingNodeBinding.cpp",
+        "line": 4,
         "include": "frog_native_engine/CanonicalDifferentialNative.hpp",
         "destination": "include/frog_native_engine/CanonicalDifferentialNative.hpp"
       },
       {
         "source": "src/FittingNodeBinding.cpp",
-        "line": 4,
+        "line": 5,
         "include": "frog_native_engine/FunctionPortIdentities.hpp",
         "destination": "include/frog_native_engine/FunctionPortIdentities.hpp"
       },
       {
         "source": "src/FittingNodeBinding.cpp",
-        "line": 5,
+        "line": 6,
         "include": "frog_native_engine/CalculusNodeBinding.hpp",
         "destination": "include/frog_native_engine/CalculusNodeBinding.hpp"
       },
       {
         "source": "src/FittingNodeBinding.cpp",
-        "line": 6,
+        "line": 7,
         "include": "frog_native_engine/StatisticsNodeBinding.hpp",
         "destination": "include/frog_native_engine/StatisticsNodeBinding.hpp"
       },
       {
         "source": "src/FittingNodeBinding.cpp",
-        "line": 7,
+        "line": 8,
         "include": "frog_native_engine/InterpolationNodeBinding.hpp",
         "destination": "include/frog_native_engine/InterpolationNodeBinding.hpp"
       },
       {
         "source": "src/FittingNodeBinding.cpp",
-        "line": 8,
+        "line": 9,
         "include": "frog_native_engine/GeometryNodeBinding.hpp",
         "destination": "include/frog_native_engine/GeometryNodeBinding.hpp"
+      },
+      {
+        "source": "src/FittingNodeBinding.cpp",
+        "line": 53,
+        "include": "HardwareEnumBinding.inc",
+        "destination": "src/HardwareEnumBinding.inc"
       },
       {
         "source": "src/FrogDocumentApplicationControlSerialization.cpp",
@@ -12072,37 +12106,43 @@
       },
       {
         "source": "src/FunctionCatalogSemantic.cpp",
-        "line": 15,
+        "line": 2,
+        "include": "frog_native_engine/HardwareEnumBinding.hpp",
+        "destination": "include/frog_native_engine/HardwareEnumBinding.hpp"
+      },
+      {
+        "source": "src/FunctionCatalogSemantic.cpp",
+        "line": 16,
         "include": "FunctionCatalogEntries.inc",
         "destination": "src/FunctionCatalogEntries.inc"
       },
       {
         "source": "src/FunctionCatalogSemantic.cpp",
-        "line": 16,
+        "line": 17,
         "include": "../manifests/connectivity/entries.generated.inc",
         "destination": "manifests/connectivity/entries.generated.inc"
       },
       {
         "source": "src/FunctionCatalogSemantic.cpp",
-        "line": 17,
+        "line": 18,
         "include": "../manifests/math/entries.inc",
         "destination": "manifests/math/entries.inc"
       },
       {
         "source": "src/FunctionCatalogSemantic.cpp",
-        "line": 18,
+        "line": 19,
         "include": "../manifests/file/entries.inc",
         "destination": "manifests/file/entries.inc"
       },
       {
         "source": "src/FunctionCatalogSemantic.cpp",
-        "line": 34,
+        "line": 35,
         "include": "FunctionCatalogLegacyAliases.inc",
         "destination": "src/FunctionCatalogLegacyAliases.inc"
       },
       {
         "source": "src/FunctionCatalogSemantic.cpp",
-        "line": 110,
+        "line": 113,
         "include": "FunctionCatalogLegacyAliases.inc",
         "destination": "src/FunctionCatalogLegacyAliases.inc"
       },
@@ -25394,6 +25434,31 @@
       "currentReviewStatus": "graiphic-original-license-confirmed; technical qualification remains separate"
     },
     {
+      "path": "include/frog_native_engine/HardwareEnumBinding.hpp",
+      "root": "frontend",
+      "repositoryPath": "FROG/Implementations/Frontend/include/frog_native_engine/HardwareEnumBinding.hpp",
+      "upstream": "FROG/Implementations/Frontend/include/frog_native_engine/HardwareEnumBinding.hpp",
+      "ownership": "created",
+      "original_hash": null,
+      "original_hash_basis": "New common Frontend source",
+      "provenanceGroup": "frontend-autonomous-support",
+      "observedSpdx": [],
+      "licenseEvidence": "Apache-2.0",
+      "licenseDecisionId": "frog-common-frontend-apache2-2026-11-01",
+      "declaredLicenseScope": "Graiphic-owned common Frontend and public SDK source",
+      "graiphicOriginalRightsConfirmed": true,
+      "thirdPartyContentRelicensed": false,
+      "evidence": [
+        "Common Frontend source-origin and matching public SDK"
+      ],
+      "thirdPartyReviewFindingIds": [],
+      "currentReviewStatus": "graiphic-original-license-confirmed",
+      "current_hash": "13cba8d8c0670be0423d27a3a4f3e353b3c01bf8b49851d89e39b16b3db344d6",
+      "current_bytes": 919,
+      "inProductionIncludeClosure": true,
+      "capture_relation": "current-source-origin-declaration"
+    },
+    {
       "original_hash": "2167425b9f8a78e58b820c04fdcc33164dccc5fd401ad4cb9721fbb49085099b",
       "original_hash_basis": "Working-tree bytes captured before extraction",
       "path": "include/frog_native_engine/HeapOptional.hpp",
@@ -33150,8 +33215,8 @@
       "provenanceGroup": "frontend-autonomous-support",
       "root": "frontend",
       "repositoryPath": "FROG/Implementations/Frontend/source-origin.json",
-      "current_hash": "1403c4b6e84f7d807b388324e75c2042a6c83419ae51d4d911cf9f2cfa9ef02a",
-      "current_bytes": 297979,
+      "current_hash": "0de49bab321a1e30ce534a61eae11a5e8f97a6fd86fb1407ee10c75f84a7d653",
+      "current_bytes": 298567,
       "capture_relation": "no-capture",
       "inProductionIncludeClosure": false,
       "observedSpdx": [],
@@ -36919,8 +36984,8 @@
       "repositoryPath": "FROG/Implementations/Frontend/src/DiagramBindingResolver.cpp",
       "upstream": "FROG-STUDIO/native-portable-engine/src/DiagramBindingResolver.cpp",
       "ownership": "split",
-      "current_hash": "e4c2d3889b4070d0e270b661ea82834e1844f1818a276816e08e59e9af20726e",
-      "current_bytes": 216869,
+      "current_hash": "31211e3670e69b3fb8087b764ff6ba9c8dd68b8c946de3251fba87e9e6c286a3",
+      "current_bytes": 216967,
       "inProductionIncludeClosure": true,
       "observedSpdx": [],
       "earlierOrigins": [],
@@ -38488,8 +38553,8 @@
       "provenanceGroup": "frontend-autonomous-support",
       "root": "frontend",
       "repositoryPath": "FROG/Implementations/Frontend/src/FittingNodeBinding.cpp",
-      "current_hash": "63146df83558617edd771790948f7728986ec2ed2766abdeadce4228539a751d",
-      "current_bytes": 11891,
+      "current_hash": "60e4e2d28457898abae24c2eeec1e45b259be36a0e38155db02b57cd5d865b84",
+      "current_bytes": 12063,
       "capture_relation": "current-source-origin-declaration",
       "inProductionIncludeClosure": true,
       "observedSpdx": [],
@@ -41781,8 +41846,8 @@
       "ownership": "move",
       "original_hash": "51c5f1189b2cea3a02e366d9c3146144cd0bcd4bd02e7f70fbd903b1984003d6",
       "original_hash_basis": "source-origin.json extraction capture",
-      "current_hash": "67ce66537918a429f7c5a87b94247dcbb3eb96d0f6a910fd4e551e2e7705c03b",
-      "current_bytes": 10708,
+      "current_hash": "23fed4ff7965e92e14adac8d1c6404cc88dcd0a5a6b243519f538761dd7e60fe",
+      "current_bytes": 10918,
       "capture_relation": "evolved-after-extraction",
       "inProductionIncludeClosure": true,
       "provenanceGroup": "studio-derived-production-input",
@@ -42304,6 +42369,31 @@
       ],
       "thirdPartyReviewFindingIds": [],
       "currentReviewStatus": "graiphic-original-license-confirmed; technical qualification remains separate"
+    },
+    {
+      "path": "src/HardwareEnumBinding.inc",
+      "root": "frontend",
+      "repositoryPath": "FROG/Implementations/Frontend/src/HardwareEnumBinding.inc",
+      "upstream": "FROG/Implementations/Frontend/src/HardwareEnumBinding.inc",
+      "ownership": "created",
+      "original_hash": null,
+      "original_hash_basis": "New common Frontend source",
+      "provenanceGroup": "frontend-autonomous-support",
+      "observedSpdx": [],
+      "licenseEvidence": "Apache-2.0",
+      "licenseDecisionId": "frog-common-frontend-apache2-2026-11-01",
+      "declaredLicenseScope": "Graiphic-owned common Frontend and public SDK source",
+      "graiphicOriginalRightsConfirmed": true,
+      "thirdPartyContentRelicensed": false,
+      "evidence": [
+        "Common Frontend source-origin and matching public SDK"
+      ],
+      "thirdPartyReviewFindingIds": [],
+      "currentReviewStatus": "graiphic-original-license-confirmed",
+      "current_hash": "22d5791d9c6c18d7b5ea2a83ae1a181308845e90eab2dd34887e4256f10af8dc",
+      "current_bytes": 10740,
+      "inProductionIncludeClosure": true,
+      "capture_relation": "current-source-origin-declaration"
     },
     {
       "original_hash": "6ae0b562bb2b9d244713246684a13ceb9ca01c3ae635f703cf3117490e4dc424",
@@ -50063,18 +50153,18 @@
     "Original hashes/history remain distinct from current integration snapshots; repository-base hashes are never relabeled as pre-edit captures."
   ],
   "summary": {
-    "frontendFiles": 679,
-    "hashedCurrentFrontendFiles": 678,
-    "productionClosureFiles": 609,
+    "frontendFiles": 681,
+    "hashedCurrentFrontendFiles": 680,
+    "productionClosureFiles": 611,
     "productionTranslationUnits": 194,
-    "includeEdges": 1910,
+    "includeEdges": 1915,
     "closureIssues": 0,
-    "sourceOriginCapturesPreserved": 628,
+    "sourceOriginCapturesPreserved": 630,
     "captureRelations": {
       "no-capture": 49,
       "evolved-after-extraction": 296,
       "self-hash-excluded": 1,
-      "current-source-origin-declaration": 55,
+      "current-source-origin-declaration": 57,
       "same-as-capture": 278
     },
     "currentLicenceDeclarations": {
@@ -50085,7 +50175,7 @@
     "historicalKitSupportFiles": 56,
     "knownThirdPartySourceComponentsIdentified": 1,
     "documentaryContentReviewOpen": true,
-    "currentCandidateSelectedFiles": 766,
+    "currentCandidateSelectedFiles": 768,
     "publication": "Explicitly authorized 2026-11-27; remote identity recorded separately",
     "qualification": "Not inferred from inventory",
     "t298_document_codec_files_added": 30
@@ -50905,11 +50995,22 @@
       "updatedCurrentHashes": 1,
       "scope": "Common Frontend and public SDK declarations",
       "sourceOriginCapturesPreserved": true
+    },
+    {
+      "date": "2026-12-26",
+      "priorInventorySha256": "84845edea14837b34135b04c6a920b3f0981da64cefba9d8da04817859cdc1e2",
+      "addedFiles": [
+        "include/frog_native_engine/HardwareEnumBinding.hpp",
+        "src/HardwareEnumBinding.inc"
+      ],
+      "updatedCurrentHashes": 6,
+      "scope": "Common Frontend and public SDK declarations",
+      "sourceOriginCapturesPreserved": true
     }
   ],
   "currentCandidateKitSelection": {
     "date": "2026-12-26",
-    "frontendSelectedFiles": 679,
+    "frontendSelectedFiles": 681,
     "filesWithoutInventorySelfReference": [
       {
         "path": "IR/Backend contract.md",
@@ -51907,6 +52008,11 @@
         "bytes": 380
       },
       {
+        "path": "Implementations/Frontend/include/frog_native_engine/HardwareEnumBinding.hpp",
+        "sha256": "13cba8d8c0670be0423d27a3a4f3e353b3c01bf8b49851d89e39b16b3db344d6",
+        "bytes": 919
+      },
+      {
         "path": "Implementations/Frontend/include/frog_native_engine/HeapOptional.hpp",
         "sha256": "2167425b9f8a78e58b820c04fdcc33164dccc5fd401ad4cb9721fbb49085099b",
         "bytes": 2947
@@ -52713,8 +52819,8 @@
       },
       {
         "path": "Implementations/Frontend/source-origin.json",
-        "sha256": "1403c4b6e84f7d807b388324e75c2042a6c83419ae51d4d911cf9f2cfa9ef02a",
-        "bytes": 297979
+        "sha256": "0de49bab321a1e30ce534a61eae11a5e8f97a6fd86fb1407ee10c75f84a7d653",
+        "bytes": 298567
       },
       {
         "path": "Implementations/Frontend/src/ApplicationControlMemberContract.cpp",
@@ -53038,8 +53144,8 @@
       },
       {
         "path": "Implementations/Frontend/src/DiagramBindingResolver.cpp",
-        "sha256": "e4c2d3889b4070d0e270b661ea82834e1844f1818a276816e08e59e9af20726e",
-        "bytes": 216869
+        "sha256": "31211e3670e69b3fb8087b764ff6ba9c8dd68b8c946de3251fba87e9e6c286a3",
+        "bytes": 216967
       },
       {
         "path": "Implementations/Frontend/src/DiagramStructureCatalog.cpp",
@@ -53183,8 +53289,8 @@
       },
       {
         "path": "Implementations/Frontend/src/FittingNodeBinding.cpp",
-        "sha256": "63146df83558617edd771790948f7728986ec2ed2766abdeadce4228539a751d",
-        "bytes": 11891
+        "sha256": "60e4e2d28457898abae24c2eeec1e45b259be36a0e38155db02b57cd5d865b84",
+        "bytes": 12063
       },
       {
         "path": "Implementations/Frontend/src/FrogDocumentApplicationControlSerialization.cpp",
@@ -53513,8 +53619,8 @@
       },
       {
         "path": "Implementations/Frontend/src/FunctionCatalogSemantic.cpp",
-        "sha256": "67ce66537918a429f7c5a87b94247dcbb3eb96d0f6a910fd4e551e2e7705c03b",
-        "bytes": 10708
+        "sha256": "23fed4ff7965e92e14adac8d1c6404cc88dcd0a5a6b243519f538761dd7e60fe",
+        "bytes": 10918
       },
       {
         "path": "Implementations/Frontend/src/FunctionPolymorphicResolution.cpp",
@@ -53565,6 +53671,11 @@
         "path": "Implementations/Frontend/src/GeometryNodeBinding.cpp",
         "sha256": "5ee85d66055b52e28c4c717b873125c0bd19f69d9bcc32cc0153175e67e00061",
         "bytes": 2757
+      },
+      {
+        "path": "Implementations/Frontend/src/HardwareEnumBinding.inc",
+        "sha256": "22d5791d9c6c18d7b5ea2a83ae1a181308845e90eab2dd34887e4256f10af8dc",
+        "bytes": 10740
       },
       {
         "path": "Implementations/Frontend/src/HyperbolicBindingSemanticDetail.hpp",
@@ -54757,5 +54868,5 @@
       "sha256": "0d675a04be4b1caa2ae7ed08ea4f3c9c8a85cdacafddf9a2bb85918abb7f5d02"
     }
   ],
-  "currentCandidateSelectionSha256": "7c29cfaca33b7a56de937d4ad2c91e0b9a241b1840b1e8592c6b4af45db41e26"
+  "currentCandidateSelectionSha256": "b18c234f94bb0228bc3e523a7f06a8ab2baefd5f41cd05232b8c0e455a3b9e87"
 }

@@ -1,5 +1,6 @@
 #include "frog_native_engine/CanonicalNumericAggregate.hpp"
 #include "frog_native_engine/FittingNodeBinding.hpp"
+#include "frog_native_engine/HardwareEnumBinding.hpp"
 #include "frog_native_engine/CanonicalDifferentialNative.hpp"
 #include "frog_native_engine/FunctionPortIdentities.hpp"
 #include "frog_native_engine/CalculusNodeBinding.hpp"
@@ -49,7 +50,10 @@ const FunctionBindingDefinition *fittingBindingDefinition(std::string_view id,st
     }();
     const auto found=definitions.find(operation);return found==definitions.end()?nullptr:&found->second;
 }
+#include "HardwareEnumBinding.inc"
+
 const FunctionBindingDefinition *functionBindingDefinitionForNode(const DiagramNode &node) noexcept {
+    if (hardware_enum::marked(node.type)) return hardware_enum::definition(node);
     static constexpr std::array<std::string_view,9> tileIds{
         "array.tensor.concat","array.tensor.split","array.tensor.min","array.tensor.max","array.tensor.sum","array.tensor.mean","array.tensor.sequence-construct","array.tensor.ml-feature-vectorizer","array.tensor.einsum"};
     const auto *math=tensorMath(node.type);

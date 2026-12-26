@@ -6511,6 +6511,20 @@
       "ownership": "created",
       "sha256": "b67896b775faf9e8b36071589b73135d8bf6e095e4d453684191a1a56a71be4c",
       "bytes": 6240
+    },
+    {
+      "path": "include/frog_native_engine/HardwareEnumBinding.hpp",
+      "upstream": "FROG/Implementations/Frontend/include/frog_native_engine/HardwareEnumBinding.hpp",
+      "ownership": "created",
+      "sha256": "13cba8d8c0670be0423d27a3a4f3e353b3c01bf8b49851d89e39b16b3db344d6",
+      "bytes": 919
+    },
+    {
+      "path": "src/HardwareEnumBinding.inc",
+      "upstream": "FROG/Implementations/Frontend/src/HardwareEnumBinding.inc",
+      "ownership": "created",
+      "sha256": "22d5791d9c6c18d7b5ea2a83ae1a181308845e90eab2dd34887e4256f10af8dc",
+      "bytes": 10740
     }
   ],
   "repository_baselines": {
